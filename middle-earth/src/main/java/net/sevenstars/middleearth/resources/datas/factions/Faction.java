@@ -93,8 +93,6 @@ public class Faction {
             this.subFactions.addAll(newSubFactions.get());
         }
 
-        // TODO hand: faction NPC class pools per rank are read from the "npcs" field here
-
         this.bannerData = (bannerDataNbt.isEmpty()) ? null : new BannerData(bannerDataNbt);
         this.spawnDataHandler = new SpawnDataHandler(spawnsNbt);
 

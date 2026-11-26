@@ -3,13 +3,11 @@ package net.sevenstars.middleearth.resources.datas.races;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
-import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.resources.datas.common.RaceType;
-import net.sevenstars.middleearth.resources.datas.attributes.AttributePool;
+import net.sevenstars.middleearth.resources.datas.attributes.AttributeRoll;
 import net.sevenstars.middleearth.resources.datas.common.EntityCategories;
 
 import java.util.*;
@@ -23,98 +21,52 @@ public class Race {
     private static final String COMMAND_LEAVE_FIELD = "command_leave";
 
     public static final Codec<Race> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Codec.STRING.fieldOf(ID_FIELD).forGetter(Race::getIdValue),
-            Codec.STRING.fieldOf(TYPE_FIELD).forGetter(Race::getRaceTypeValue),
-            NbtCompound.CODEC.fieldOf(BASE_ATTRIBUTE_FIELD).forGetter(Race::getBaseAttributePoolNbt),
-            NbtCompound.CODEC.fieldOf(CATEGORY_BASED_ATTRIBUTE_FIELD).forGetter(Race::getCategoryBasedAttributePool),
-            Codec.list(Codec.STRING, 0, 5).optionalFieldOf(COMMAND_JOIN_FIELD).forGetter(Race::getJoinCommands),
-            Codec.list(Codec.STRING, 0, 5).optionalFieldOf(COMMAND_LEAVE_FIELD).forGetter(Race::getLeaveCommands)
+            Identifier.CODEC.fieldOf(ID_FIELD).forGetter(Race::getId),
+            Codec.STRING.xmap(name -> RaceType.valueOf(name.toUpperCase()), raceType -> raceType.name()).fieldOf(TYPE_FIELD).forGetter(Race::getRaceType),
+            AttributeRoll.CODEC.listOf().fieldOf(BASE_ATTRIBUTE_FIELD).forGetter(Race::getBaseAttributes),
+            Codec.unboundedMap(EntityCategories.CODEC, AttributeRoll.CODEC.listOf()).fieldOf(CATEGORY_BASED_ATTRIBUTE_FIELD).forGetter(Race::getCategoryAttributes),
+            Codec.list(Codec.STRING, 0, 5).optionalFieldOf(COMMAND_JOIN_FIELD, List.of()).forGetter(Race::getJoinCommands),
+            Codec.list(Codec.STRING, 0, 5).optionalFieldOf(COMMAND_LEAVE_FIELD, List.of()).forGetter(Race::getLeaveCommands)
     ).apply(instance, Race::new));
 
     private final Identifier id;
     private final RaceType raceType;
     private final String translatableKey;
-    private final AttributePool baseAttributePool;
-    private final HashMap<EntityCategories, AttributePool> categoryBasedAttributePool;
+    private final List<AttributeRoll> baseAttributes;
+    private final Map<EntityCategories, List<AttributeRoll>> categoryAttributes;
     private final List<String> joinCommands;
     private final List<String> leaveCommands;
 
-
-    public Race(String id, String raceTypeValue, NbtCompound baseAttributes, NbtCompound categoryBasedAttributes, Optional<List<String>> joinCommands, Optional<List<String>> leaveCommands){
-        // Create id
-        this.id = MiddleEarth.ofId(id);
-        this.translatableKey = "race.".concat(this.id.toTranslationKey());
-        // Create model
-        this.raceType = RaceType.valueOf(raceTypeValue.toUpperCase());
-        // Attribute Datas
-        this.baseAttributePool = new AttributePool(baseAttributes);
-        this.categoryBasedAttributePool = new HashMap<>();
-        // new AttributePool(categoryBasedAttributes);
-        for(var category : EntityCategories.values()){
-            if(categoryBasedAttributes.contains(category.name())){
-                this.categoryBasedAttributePool.put(category, new AttributePool(categoryBasedAttributes.getCompound(category.name()).get()));
-            }
-        }
-
-        // Join commands
-        this.joinCommands = new ArrayList<>();
-        joinCommands.ifPresent(this.joinCommands::addAll);
-        // Leave commands
-        this.leaveCommands = new ArrayList<>();
-        leaveCommands.ifPresent(this.leaveCommands::addAll);
-    }
-
-    public Race(Identifier id, RaceType raceType, AttributePool baseAttributePool, HashMap<EntityCategories, AttributePool> categoryBasedAttributePool, List<String> joinCommands, List<String> leaveCommands) {
+    public Race(Identifier id, RaceType raceType, List<AttributeRoll> baseAttributes, Map<EntityCategories, List<AttributeRoll>> categoryAttributes, List<String> joinCommands, List<String> leaveCommands) {
         this.id = id;
         this.raceType = raceType;
         this.translatableKey = "race.".concat(this.id.toTranslationKey());
-        this.baseAttributePool = baseAttributePool;
-        this.categoryBasedAttributePool = categoryBasedAttributePool;
-        this.joinCommands = joinCommands;
-        this.leaveCommands = leaveCommands;
+        this.baseAttributes = List.copyOf(baseAttributes);
+        // Keeps the categories in a fixed order for datagen
+        this.categoryAttributes = new EnumMap<>(EntityCategories.class);
+        this.categoryAttributes.putAll(categoryAttributes);
+        this.joinCommands = List.copyOf(joinCommands);
+        this.leaveCommands = List.copyOf(leaveCommands);
     }
 
     public Identifier getId() {
         return id;
     }
 
-    private String getIdValue() {
-        return this.id.toString();
+    public List<AttributeRoll> getBaseAttributes() {
+        return baseAttributes;
     }
 
-    private String getRaceTypeValue() {
-        return raceType.toString().toUpperCase();
+    public Map<EntityCategories, List<AttributeRoll>> getCategoryAttributes() {
+        return categoryAttributes;
     }
 
-    private NbtCompound getBaseAttributePoolNbt() {
-        if(baseAttributePool == null)
-            return null;
-        return baseAttributePool.getNbt();
-    }
-    public AttributePool getBaseAttributePool() {
-        return baseAttributePool;
+    public List<String> getJoinCommands() {
+        return joinCommands;
     }
 
-    private NbtCompound getCategoryBasedAttributePool() {
-        if(categoryBasedAttributePool == null)
-            return null;
-        var nbt = new NbtCompound();
-        for(var category : categoryBasedAttributePool.keySet()){
-            nbt.put(category.name(), categoryBasedAttributePool.get(category).getNbt());
-        }
-        return nbt;
-    }
-
-    public Optional<List<String>> getJoinCommands() {
-        if(this.joinCommands == null)
-            return Optional.empty();
-        return Optional.of(this.joinCommands);
-    }
-    
-    public Optional<List<String>> getLeaveCommands() {
-        if(this.leaveCommands == null)
-            return Optional.empty();
-        return Optional.of(this.leaveCommands);
+    public List<String> getLeaveCommands() {
+        return leaveCommands;
     }
 
     public MutableText getFullName() {
@@ -122,11 +74,11 @@ public class Race {
     }
 
     public void applyPlayerAttributes(PlayerEntity playerEntity){
-        baseAttributePool.apply(playerEntity);
+        AttributeRoll.apply(baseAttributes, playerEntity);
     }
 
     public void reverseAttributes(PlayerEntity playerEntity){
-        AttributePool.reverse(playerEntity);
+        AttributeRoll.reverse(playerEntity);
     }
 
     public String getTranslatableKey() {

@@ -35,7 +35,7 @@ public class TranslationEntries {
     };
     public static List<String> factionEntries = new ArrayList<>() {
     };
-    // TODO hand: NPC class and structure manager data lang entries
+    // TODO hand: structure manager data lang entries
     public static List<String> spawnEntries = new ArrayList<>() {
     };
 

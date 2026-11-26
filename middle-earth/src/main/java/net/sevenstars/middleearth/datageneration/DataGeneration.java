@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
 import net.minecraft.registry.RegistryBuilder;
 import net.minecraft.registry.RegistryKeys;
 import net.sevenstars.middleearth.datageneration.providers.BlockLootTableProvider;
+import net.sevenstars.middleearth.datageneration.providers.ForageLootTableProvider;
 import net.sevenstars.middleearth.datageneration.providers.DataWorldGenerator;
 import net.sevenstars.middleearth.datageneration.providers.EnchantmentProvider;
 import net.sevenstars.middleearth.datageneration.providers.LanguageProvider;
@@ -62,6 +63,7 @@ public class DataGeneration implements DataGeneratorEntrypoint {
         pack.addProvider(InscriptionRecipeProvider::new);
         pack.addProvider(BlockTagProvider::new);
         pack.addProvider(BlockLootTableProvider::new);
+        pack.addProvider(ForageLootTableProvider::new);
         pack.addProvider(ItemTagProvider::new);
         pack.addProvider(BiomeTagProvider::new);
         pack.addProvider(BlockModelProvider::new);

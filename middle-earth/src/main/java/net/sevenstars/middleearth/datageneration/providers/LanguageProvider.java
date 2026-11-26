@@ -8,6 +8,7 @@ import net.minecraft.registry.RegistryWrapper;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.common.metal.MetalTypes;
 import net.sevenstars.middleearth.datageneration.content.TranslationEntries;
+import net.sevenstars.middleearth.features.npcs.classes.NpcRegistry;
 import net.sevenstars.middleearth.item.utils.armor.backAttachments.BackAttachmentsME;
 import net.sevenstars.middleearth.item.utils.armor.helmetAttachments.HelmetAttachmentsME;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
@@ -99,6 +100,10 @@ public class LanguageProvider extends FabricLanguageProvider {
 
         TranslationEntries.factionEntries.forEach(faction -> {
             createTranslation(translationBuilder, "faction", faction);
+        });
+
+        NpcRegistry.CLASSES.keySet().forEach(npcClass -> {
+            createNpcDataTranslation(translationBuilder, "npc_type", npcClass.getValue().getPath());
         });
 
         TranslationEntries.raceEntries.forEach(race -> {
