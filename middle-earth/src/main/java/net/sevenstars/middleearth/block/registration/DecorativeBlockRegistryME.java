@@ -103,7 +103,6 @@ public class DecorativeBlockRegistryME {
     public static final Block SPIDER_VAULT = registerBlock("spider_vault",
             VaultBlock::new, AbstractBlock.Settings.copy(Blocks.VAULT).nonOpaque());
 
-
     public static final Block OLD_SKULL = registerBlockWithItem("old_skull",
             OldSkullBlock::new, AbstractBlock.Settings.copy(Blocks.SKELETON_SKULL).nonOpaque().sounds(BlockSoundGroup.BONE));
     public static final Block SKELETON = registerBlockWithItem("skeleton",

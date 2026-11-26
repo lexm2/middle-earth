@@ -73,8 +73,6 @@ public class DecorativeItemsME {
     public static final Item SPIDER_VAULT = registerItem("spider_vault",
             (settings) -> new BlockItem(DecorativeBlockRegistryME.SPIDER_VAULT, settings), new Item.Settings());
 
-    // A full sack can't go in a bundle or another container, like a shulker box
-
 
     public static final Item BASALT_STATUE = registerItem("basalt_statue",
             (settings) -> new BlockItem(DecorativeBlockRegistryME.BASALT_STATUE, settings), new Item.Settings()
