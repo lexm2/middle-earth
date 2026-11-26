@@ -30,6 +30,8 @@ public record NpcClass(
         // Dropped on death
         IntProvider experience,
         RoutineData routine,
+        // Goes outdoors only after dark. Under a roof it keeps its hours
+        boolean shunsSun,
         // No tool until its household assigns a trade
         boolean civilian
 ) {
@@ -53,9 +55,10 @@ public record NpcClass(
             Mount.CODEC.optionalFieldOf("mount").forGetter(npcClass -> npcClass.mount()),
             IntProvider.NON_NEGATIVE_CODEC.optionalFieldOf("experience", ConstantIntProvider.ZERO).forGetter(npcClass -> npcClass.experience()),
             RoutineData.CODEC.optionalFieldOf("routine", RoutineData.NONE).forGetter(npcClass -> npcClass.routine()),
+            Codec.BOOL.optionalFieldOf("shuns_sun", false).forGetter(npcClass -> npcClass.shunsSun()),
             Codec.BOOL.optionalFieldOf("civilian", false).forGetter(npcClass -> npcClass.civilian())
-    ).apply(instance, (race, faction, texture, gear, attributes, mount, experience, routine, civilian) ->
-            new NpcClass(race, faction, texture, gear, attributes, mount, experience, routine, civilian)));
+    ).apply(instance, (race, faction, texture, gear, attributes, mount, experience, routine, shunsSun, civilian) ->
+            new NpcClass(race, faction, texture, gear, attributes, mount, experience, routine, shunsSun, civilian)));
 
     public NpcClass {
         attributes = List.copyOf(attributes);
@@ -74,6 +77,7 @@ public record NpcClass(
         private Optional<Mount> mount = Optional.empty();
         private IntProvider experience = ConstantIntProvider.ZERO;
         private RoutineData routine;
+        private boolean shunsSun;
         private boolean civilian;
 
         private Builder(RegistryKey<Race> race, RegistryKey<TexturePresetDataPool> texture) {
@@ -115,10 +119,9 @@ public record NpcClass(
             return this;
         }
 
-        // For a pool whose whole faction stays out of the sun
-        void shunSun() {
-            if(routine != null)
-                routine = routine.shunningSun();
+        public Builder shunningSun() {
+            this.shunsSun = true;
+            return this;
         }
 
         NpcClass build(RegistryKey<NpcClass> key, RegistryKey<Faction> faction) {
@@ -127,7 +130,7 @@ public record NpcClass(
                 throw new IllegalStateException("NPC class " + key.getValue() + " has no gear");
             if(routine == null)
                 throw new IllegalStateException("NPC class " + key.getValue() + " has no routine");
-            return new NpcClass(race, faction, texture, outfits, attributes, mount, experience, routine, civilian);
+            return new NpcClass(race, faction, texture, outfits, attributes, mount, experience, routine, shunsSun, civilian);
         }
     }
 }

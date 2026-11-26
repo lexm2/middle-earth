@@ -9,6 +9,7 @@ import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.common.metal.MetalTypes;
 import net.sevenstars.middleearth.datageneration.content.TranslationEntries;
 import net.sevenstars.middleearth.features.npcs.classes.NpcRegistry;
+import net.sevenstars.middleearth.features.npcs.jobs.NpcJobs;
 import net.sevenstars.middleearth.item.utils.armor.backAttachments.BackAttachmentsME;
 import net.sevenstars.middleearth.item.utils.armor.helmetAttachments.HelmetAttachmentsME;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
@@ -100,6 +101,12 @@ public class LanguageProvider extends FabricLanguageProvider {
 
         TranslationEntries.factionEntries.forEach(faction -> {
             createTranslation(translationBuilder, "faction", faction);
+        });
+
+        // The faction fills the %s
+        NpcJobs.all().forEach(job -> {
+            String path = job.getValue().getPath();
+            translationBuilder.add("npc_role." + MiddleEarth.MOD_ID + "." + path, "%s " + generateName(path));
         });
 
         NpcRegistry.CLASSES.keySet().forEach(npcClass -> {

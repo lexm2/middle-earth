@@ -31,7 +31,7 @@ public class NpcClassPool {
         if(classes.containsKey(key))
             throw new IllegalStateException("NPC class " + key.getValue() + " is defined twice");
         if(shunsSun)
-            builder.shunSun();
+            builder.shunningSun();
         classes.put(key, builder.build(key, faction));
         return key;
     }

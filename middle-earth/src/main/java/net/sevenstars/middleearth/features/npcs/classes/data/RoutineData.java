@@ -13,16 +13,15 @@ import java.util.List;
 import java.util.Optional;
 
 // When an npc is out and what it goes out to do, picked by weight
-public record RoutineData(Period period, List<Entry> activities, Optional<RegistryKey<LootTable>> forage, boolean timid, boolean shunsSun, boolean keepsBounds, List<StationKind> stations) {
+public record RoutineData(Period period, List<Entry> activities, Optional<RegistryKey<LootTable>> forage, boolean timid, boolean keepsBounds, List<StationKind> stations) {
     public static final Codec<RoutineData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Period.CODEC.fieldOf("period").forGetter(routineData -> routineData.period()),
             Entry.CODEC.listOf().optionalFieldOf("activities", List.of()).forGetter(routineData -> routineData.activities()),
             RegistryKey.createCodec(RegistryKeys.LOOT_TABLE).optionalFieldOf("forage").forGetter(routineData -> routineData.forage()),
             Codec.BOOL.optionalFieldOf("timid", false).forGetter(routineData -> routineData.timid()),
-            Codec.BOOL.optionalFieldOf("shuns_sun", false).forGetter(routineData -> routineData.shunsSun()),
             Codec.BOOL.optionalFieldOf("bounds", false).forGetter(routineData -> routineData.keepsBounds()),
             StationKind.CODEC.listOf().optionalFieldOf("stations", List.of()).forGetter(routineData -> routineData.stations())
-    ).apply(instance, (period, activities, forage, timid, shunsSun, keepsBounds, stations) -> new RoutineData(period, activities, forage, timid, shunsSun, keepsBounds, stations)));
+    ).apply(instance, (period, activities, forage, timid, keepsBounds, stations) -> new RoutineData(period, activities, forage, timid, keepsBounds, stations)));
 
     // Picks by the biome foraged in. Used unless a routine names its own table
     public static final RegistryKey<LootTable> FORAGE = RegistryKey.of(RegistryKeys.LOOT_TABLE, MiddleEarth.id("forage"));
@@ -37,11 +36,6 @@ public record RoutineData(Period period, List<Entry> activities, Optional<Regist
 
     public static Builder builder(Period period) {
         return new Builder(period);
-    }
-
-    // Goes outdoors only after dark. Under a roof it keeps its hours
-    public RoutineData shunningSun() {
-        return new RoutineData(period, activities, forage, timid, true, keepsBounds, stations);
     }
 
     public enum Activity implements StringIdentifiable {
@@ -137,7 +131,7 @@ public record RoutineData(Period period, List<Entry> activities, Optional<Regist
         }
 
         public RoutineData build() {
-            return new RoutineData(period, activities, forage, timid, false, keepsBounds, stations);
+            return new RoutineData(period, activities, forage, timid, keepsBounds, stations);
         }
     }
 }

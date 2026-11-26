@@ -58,7 +58,8 @@ public class IsengardNpcClassPool {
                     .add(WeaponItemsME.MORDOR_WOODEN_SHIELD)
                     .none(3)))
             .experience(NpcClass.CIVILIAN_XP)
-            .routine(NpcRoutines.WORKER.shunningSun())
+            .routine(NpcRoutines.WORKER)
+            .shunningSun()
             .civilian());
 
     public static final RegistryKey<NpcClass> WARRIOR = POOL.define("warrior", NpcClass.builder(RaceRegistry.ORC, TexturePresetsRegistry.ISENGARD_ORC)
@@ -99,7 +100,8 @@ public class IsengardNpcClassPool {
                     .add(WeaponItemsME.ROUND_SHIELD)
                     .none(3)))
             .experience(NpcClass.MILITIA_XP)
-            .routine(NpcRoutines.HUNTING_WATCH.shunningSun()));
+            .routine(NpcRoutines.HUNTING_WATCH)
+            .shunningSun());
 
     public static final RegistryKey<NpcClass> URUK_HAI_SOLDIER = POOL.define("soldier", NpcClass.builder(RaceRegistry.URUK, TexturePresetsRegistry.ISENGARD_URUK_HAI)
             .gear(Gear.builder()

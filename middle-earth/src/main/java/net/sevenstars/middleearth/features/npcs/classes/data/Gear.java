@@ -17,6 +17,9 @@ public record Gear(Map<EquipmentSlot, WeightedPool<ItemStack>> slots) {
     public static final Codec<Gear> CODEC = Codec.unboundedMap(EquipmentSlot.CODEC, WeightedPool.createNonEmptyCodec(ItemStack.OPTIONAL_CODEC))
             .<Gear>xmap(slots -> new Gear(slots), gear -> gear.slots());
 
+    // No slots
+    public static final Gear EMPTY = new Gear(Map.of());
+
     public Gear {
         slots = Collections.unmodifiableMap(new LinkedHashMap<>(slots));
     }
