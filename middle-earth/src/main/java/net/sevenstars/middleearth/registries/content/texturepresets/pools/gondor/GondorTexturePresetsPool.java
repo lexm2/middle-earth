@@ -208,7 +208,7 @@ public class GondorTexturePresetsPool {
         }});
 
         LORD = TexturePresetDataPool.build(List.of(BASE_PRESET), new HashMap<>(){{
-            put(EntityCategories.MALE, List.of(new Weighted<>(MALE_PRESET, 1)));
+            put(EntityCategories.MALE, List.of(new Weighted<>(LORD_PRESET, 1)));
         }});
     }
     // endregion

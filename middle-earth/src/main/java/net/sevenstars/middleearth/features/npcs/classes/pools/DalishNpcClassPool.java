@@ -65,7 +65,7 @@ public class DalishNpcClassPool {
             .experience(NpcClass.MILITIA_XP)
             .routine(NpcRoutines.WATCH));
 
-    public static final RegistryKey<NpcClass> SOLDIER = POOL.define("soldier", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.DALE_PEASANT)
+    public static final RegistryKey<NpcClass> SOLDIER = POOL.define("soldier", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.DALE_SOLDIER)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .add(EquipmentItemsME.KETTLE_HAT)
@@ -91,7 +91,7 @@ public class DalishNpcClassPool {
             .experience(NpcClass.SOLDIER_XP)
             .routine(NpcRoutines.WATCH));
 
-    public static final RegistryKey<NpcClass> ARCHER = POOL.define("archer", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.DALE_PEASANT)
+    public static final RegistryKey<NpcClass> ARCHER = POOL.define("archer", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.DALE_SOLDIER)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .add(EquipmentItemsME.DALISH_HELMET)
@@ -114,7 +114,7 @@ public class DalishNpcClassPool {
             .experience(NpcClass.SOLDIER_XP)
             .routine(NpcRoutines.HUNTING_WATCH));
 
-    public static final RegistryKey<NpcClass> KNIGHT = POOL.define("knight", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.DALE_PEASANT)
+    public static final RegistryKey<NpcClass> KNIGHT = POOL.define("knight", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.DALE_SOLDIER)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .add(EquipmentItemsME.KETTLE_HAT_WITH_CLOSED_COIF)
@@ -144,7 +144,7 @@ public class DalishNpcClassPool {
             .experience(NpcClass.KNIGHT_XP)
             .routine(NpcRoutines.WATCH));
 
-    public static final RegistryKey<NpcClass> ELITE_ARCHER = POOL.define("elite_archer", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.DALE_PEASANT)
+    public static final RegistryKey<NpcClass> ELITE_ARCHER = POOL.define("elite_archer", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.DALE_SOLDIER)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .add(EquipmentItemsME.DALISH_HELMET_BROWN_FUR)

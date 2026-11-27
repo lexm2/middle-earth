@@ -157,7 +157,6 @@ public class IsengardTexturePresetsPool {
     static {
         HUMAN  = TexturePresetDataPool.build(List.of(BLACK_NUMENOREAN_PRESET), new HashMap<>(){{
             put(EntityCategories.MALE, List.of(new Weighted<>(BLACK_NUMENOREAN_PRESET, 1)));
-            put(EntityCategories.FEMALE, List.of(new Weighted<>(BLACK_NUMENOREAN_PRESET, 1)));
         }});
 
         ORC = TexturePresetDataPool.build(List.of(BASE_PRESET), new HashMap<>(){{

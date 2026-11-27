@@ -178,14 +178,14 @@ public class DaleTexturePresetsPool {
 
         SOLDIER = TexturePresetDataPool.build(List.of(BASE_PRESET), new HashMap<>(){{
             put(EntityCategories.MALE, List.of(
-                    new Weighted<>(BASE_PRESET.copy(), 18),
-                    new Weighted<>(BASE_PRESET.copy()
+                    new Weighted<>(MALE_PRESET.copy(), 38),
+                    new Weighted<>(MALE_PRESET.copy()
                             .clearPatterns(CharacterPatternTypes.EYE)
                             .withPatterns(CharacterPatternTypes.EYE, List.of(
                                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Eyes.Eye.BLIND_LEFT)))
                             .withPatterns(CharacterPatternTypes.SCAR, List.of(
                                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Scar.EYE_LEFT))), 1),
-                    new Weighted<>(BASE_PRESET.copy()
+                    new Weighted<>(MALE_PRESET.copy()
                             .clearPatterns(CharacterPatternTypes.EYE)
                             .withPatterns(CharacterPatternTypes.EYE, List.of(
                                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Eyes.Eye.BLIND_RIGHT)))
@@ -195,7 +195,7 @@ public class DaleTexturePresetsPool {
         }});
 
         LORD = TexturePresetDataPool.build(List.of(BASE_PRESET), new HashMap<>(){{
-            put(EntityCategories.MALE, List.of(new Weighted<>(MALE_PRESET, 1)));
+            put(EntityCategories.MALE, List.of(new Weighted<>(LORD_PRESET, 1)));
         }});
     }
     // endregion
