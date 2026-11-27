@@ -9,6 +9,11 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
+import net.minecraft.entity.ai.goal.EscapeDangerGoal;
+import net.minecraft.entity.ai.goal.LookAroundGoal;
+import net.minecraft.entity.ai.goal.LookAtEntityGoal;
+import net.minecraft.entity.ai.goal.SwimGoal;
+import net.minecraft.entity.ai.goal.WanderAroundFarGoal;
 import net.minecraft.entity.ai.pathing.EntityNavigation;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
@@ -76,6 +81,16 @@ public class NpcEntity extends PathAwareEntity {
     @Override
     protected EntityNavigation createNavigation(World world) {
         return new NpcNavigation(this, world);
+    }
+
+    @Override
+    protected void initGoals() {
+        // Villager's set and priorities, speeds scaled up for the lower speed attribute
+        goalSelector.add(0, new SwimGoal(this));
+        goalSelector.add(1, new EscapeDangerGoal(this, 1.25));
+        goalSelector.add(2, new WanderAroundFarGoal(this, 0.6));
+        goalSelector.add(3, new LookAtEntityGoal(this, PlayerEntity.class, 8.0f));
+        goalSelector.add(4, new LookAroundGoal(this));
     }
 
     public static DefaultAttributeContainer.Builder setAttributes() {
