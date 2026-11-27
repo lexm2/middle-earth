@@ -1,72 +1,37 @@
 package net.sevenstars.middleearth.resources.datas.texture_presets;
 
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.util.Identifier;
-import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.features.npcs.NpcRenderedPart;
 
+import java.util.EnumMap;
+import java.util.Map;
+
+// Build-time form: the simplified parts of a look
 public class SimplifiedTexturePreset {
-    public Identifier base;
-    public Identifier hair;
-    public Identifier feet;
-    public Identifier nose;
-    public Identifier ear;
+    final Map<NpcRenderedPart, Identifier> parts = new EnumMap<>(NpcRenderedPart.class);
 
-    public SimplifiedTexturePreset() {
+    public static SimplifiedTexturePreset create(Identifier skin) {
+        return new SimplifiedTexturePreset().with(NpcRenderedPart.SIMPLIFIED_SKIN, skin);
     }
 
-    public SimplifiedTexturePreset(NbtCompound source) {
-        source.getString("base").ifPresent(value -> this.base = MiddleEarth.ofId(value));
-        source.getString("hair").ifPresent(value -> this.hair = MiddleEarth.ofId(value));
-        source.getString("feet").ifPresent(value -> this.feet = MiddleEarth.ofId(value));
-        source.getString("nose").ifPresent(value -> this.nose = MiddleEarth.ofId(value));
-        source.getString("ear").ifPresent(value -> this.ear = MiddleEarth.ofId(value));
+    public SimplifiedTexturePreset withHair(Identifier hair) {
+        return with(NpcRenderedPart.SIMPLIFIED_HAIR, hair);
     }
 
-
-    public static SimplifiedTexturePreset create(Identifier base) {
-        SimplifiedTexturePreset texturePreset = new SimplifiedTexturePreset();
-        texturePreset.base = base;
-        return texturePreset;
+    public SimplifiedTexturePreset withFeet(Identifier feet) {
+        return with(NpcRenderedPart.SIMPLIFIED_FEET, feet);
     }
 
-    public SimplifiedTexturePreset withHair(Identifier hair){
-        this.hair = hair;
+    public SimplifiedTexturePreset withNose(Identifier nose) {
+        return with(NpcRenderedPart.SIMPLIFIED_NOSE, nose);
+    }
+
+    public SimplifiedTexturePreset withEar(Identifier ear) {
+        return with(NpcRenderedPart.SIMPLIFIED_EAR, ear);
+    }
+
+    private SimplifiedTexturePreset with(NpcRenderedPart part, Identifier id) {
+        parts.put(part, id);
         return this;
-    }
-
-    public SimplifiedTexturePreset withFeet(Identifier feet){
-        this.feet = feet;
-        return this;
-    }
-
-    public SimplifiedTexturePreset withNose(Identifier nose){
-        this.nose = nose;
-        return this;
-    }
-
-    public SimplifiedTexturePreset withEar(Identifier ear){
-        this.ear = ear;
-        return this;
-    }
-
-
-    public NbtElement getNbt(NbtElement newNbt) {
-        if(base != null){
-            newNbt.asCompound().get().putString("base", this.base.toString());
-        }
-        if(hair != null){
-            newNbt.asCompound().get().putString("hair", this.hair.toString());
-        }
-        if(feet != null){
-            newNbt.asCompound().get().putString("feet", this.feet.toString());
-        }
-        if(nose != null){
-            newNbt.asCompound().get().putString("nose", this.nose.toString());
-        }
-        if(ear != null){
-            newNbt.asCompound().get().putString("ear", this.ear.toString());
-        }
-        return newNbt;
     }
 }

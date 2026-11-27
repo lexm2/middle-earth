@@ -3,10 +3,20 @@ package net.sevenstars.middleearth.features.npcs.classes.data;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.passive.AbstractHorseEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
+import net.minecraft.server.world.ServerWorld;
+import net.sevenstars.middleearth.entity.beasts.AbstractBeastEntity;
+import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 
@@ -38,6 +48,30 @@ public record Mount(EntityType<?> type, Optional<ItemStack> armor, List<Passenge
         List<Passenger> all = new ArrayList<>(passengers);
         all.add(new Passenger(npcClass, chance));
         return new Mount(type, armor, all);
+    }
+
+    public void spawn(ServerWorld world, LivingEntity rider) {
+        MobEntity mount = (MobEntity) type.create(world, null, rider.getBlockPos(), SpawnReason.JOCKEY, true, false);
+        mount.equipStack(EquipmentSlot.SADDLE, new ItemStack(Items.SADDLE));
+        mount.setEquipmentDropChance(EquipmentSlot.SADDLE, 0f);
+        armor.ifPresent(stack -> {
+            mount.equipStack(EquipmentSlot.BODY, stack.copy());
+            mount.setEquipmentDropChance(EquipmentSlot.BODY, 0f);
+        });
+        if(mount instanceof AbstractHorseEntity horse) {
+            horse.setTame(true);
+            horse.setOwner(rider);
+        }
+        if(mount instanceof AbstractBeastEntity beast)
+            beast.tameBeast(rider);
+        rider.startRiding(mount, true, true);
+        world.spawnEntity(mount);
+
+        Registry<NpcClass> classes = world.getRegistryManager().getOrThrow(DynamicRegistriesME.NPC_CLASS);
+        for(Passenger passenger : passengers) {
+            if(world.random.nextFloat() < passenger.chance())
+                NpcEntity.spawn(world, classes.getOrThrow(passenger.npcClass()), mount.getBlockPos()).startRiding(mount, true, true);
+        }
     }
 
     // Rides along with the chance, otherwise the seat stays empty

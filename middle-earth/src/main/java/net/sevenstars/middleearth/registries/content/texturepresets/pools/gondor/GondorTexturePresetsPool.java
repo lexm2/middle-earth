@@ -1,6 +1,6 @@
 package net.sevenstars.middleearth.registries.content.texturepresets.pools.gondor;
 
-import net.sevenstars.api.dtos.WeightedPool;
+import net.minecraft.util.collection.Weighted;
 import net.sevenstars.middleearth.registries.CharacterClothesRegistryME;
 import net.sevenstars.middleearth.registries.SimplifiedTexturesME;
 import net.sevenstars.middleearth.registries.content.texturepresets.TexturePresetsRegistry;
@@ -16,10 +16,10 @@ import java.util.HashMap;
 import java.util.List;
 
 public class GondorTexturePresetsPool {
-    private final static WeightedTexturePresetHolder BASE_PRESET;
-    private final static WeightedTexturePresetHolder MALE_PRESET;
-    private final static WeightedTexturePresetHolder FEMALE_PRESET;
-    private final static WeightedTexturePresetHolder LORD_PRESET;
+    private final static TexturePreset.Builder BASE_PRESET;
+    private final static TexturePreset.Builder MALE_PRESET;
+    private final static TexturePreset.Builder FEMALE_PRESET;
+    private final static TexturePreset.Builder LORD_PRESET;
 
     public final static TexturePresetDataPool COMMON;
     public final static TexturePresetDataPool SOLDIER;
@@ -34,7 +34,7 @@ public class GondorTexturePresetsPool {
     }
     // region [PRESETS]
     static {
-        BASE_PRESET = new WeightedTexturePresetHolder()
+        BASE_PRESET = TexturePreset.builder()
                 .withMaterials(CharacterMaterialTypes.SKIN, List.of(
                     WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Skin.PALE),
                     WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Skin.BEIGE),
@@ -67,8 +67,8 @@ public class GondorTexturePresetsPool {
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Eyebrow.BASIC)
                 ))
                 .withClothes(List.of(
-                    new WeightedClothingPresetHolder[]{
-                        new WeightedClothingPresetHolder(
+                    
+                        new Weighted<>(ClothingPreset.of(
                                 List.of(
                                         WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Base.PANTS_DARK_BROWN),
                                         WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Base.PANTS_BROWN)
@@ -86,11 +86,11 @@ public class GondorTexturePresetsPool {
                                         WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Extra.GONDORIAN_TABBARD_OPEN),
                                         WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Extra.EMPTY).withWeight(1)
                                 )
-                        )
-                    }
+                        ), 1)
+                    
                 ));
 
-        MALE_PRESET = new WeightedTexturePresetHolder()
+        MALE_PRESET = TexturePreset.builder()
                 .withPatterns(CharacterPatternTypes.HEAD, List.of(
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Head.MALE)
                 ))
@@ -105,7 +105,7 @@ public class GondorTexturePresetsPool {
                    WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Eyebrow.THICK)
                 ))
                 .withPatterns(CharacterPatternTypes.HAIR, List.of(
-                    TexturePreset.EMPTY_VALUE_KEY,
+                    TexturePreset.empty(),
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.SHORT),
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.SHARP),
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.BOWL),
@@ -114,19 +114,17 @@ public class GondorTexturePresetsPool {
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.FLAT_LONG)
                 ))
                 .withPatterns(CharacterPatternTypes.BEARD, List.of(
-                    TexturePreset.EMPTY_VALUE_KEY.withWeight(7),
+                    TexturePreset.empty().withWeight(7),
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Beard.SHORT)
                 ))
                 .withSimplifiedTextures(List.of(
-                        new WeightedSimplifiedTexturePresetHolder(
-                                SimplifiedTexturePreset.create(SimplifiedTexturesME.Gondor.MALE_A)
-                        ),
-                        new WeightedSimplifiedTexturePresetHolder(
-                                SimplifiedTexturePreset.create(SimplifiedTexturesME.Gondor.MALE_B)
-                        )
+                        
+                                new Weighted<>(SimplifiedTexturePreset.create(SimplifiedTexturesME.Gondor.MALE_A), 1),
+                        
+                                new Weighted<>(SimplifiedTexturePreset.create(SimplifiedTexturesME.Gondor.MALE_B), 1)
                 ));
 
-        FEMALE_PRESET = new WeightedTexturePresetHolder()
+        FEMALE_PRESET = TexturePreset.builder()
                 .withPatterns(CharacterPatternTypes.HEAD, List.of(
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Head.FEMALE)
                 ))
@@ -140,18 +138,16 @@ public class GondorTexturePresetsPool {
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.SEMI_LONG)
                 ))
                 .withSimplifiedTextures(List.of(
-                        new WeightedSimplifiedTexturePresetHolder(
-                                SimplifiedTexturePreset.create(SimplifiedTexturesME.Gondor.FEMALE_A)
-                                        .withHair(SimplifiedTexturesME.Gondor.FEMALE_A_HAIR)
-                        ),
-                        new WeightedSimplifiedTexturePresetHolder(
-                                SimplifiedTexturePreset.create(SimplifiedTexturesME.Gondor.FEMALE_B)
-                                        .withHair(SimplifiedTexturesME.Gondor.FEMALE_B_HAIR)
-                        )
+                        
+                                new Weighted<>(SimplifiedTexturePreset.create(SimplifiedTexturesME.Gondor.FEMALE_A)
+                                        .withHair(SimplifiedTexturesME.Gondor.FEMALE_A_HAIR), 1),
+                        
+                                new Weighted<>(SimplifiedTexturePreset.create(SimplifiedTexturesME.Gondor.FEMALE_B)
+                                        .withHair(SimplifiedTexturesME.Gondor.FEMALE_B_HAIR), 1)
                 ))
                 .withClothes(List.of(
-                        new WeightedClothingPresetHolder[]{
-                                new WeightedClothingPresetHolder(
+                        
+                                new Weighted<>(ClothingPreset.of(
                                         List.of(
                                                 WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Base.PANTS_BEIGE),
                                                 WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Base.PANTS_BROWN)
@@ -161,9 +157,9 @@ public class GondorTexturePresetsPool {
                                                 WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Over.SHORT_CHEMISE_BEIGE),
                                                 WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Over.SHORT_CHEMISE_RED),
                                                 WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Over.DRESS_BURGUNDY_AND_WHITE)
-                                        )
-                                )
-                        }
+                                        ), List.of()
+                                ), 1)
+                        
                 ))
         ;
 
@@ -184,7 +180,7 @@ public class GondorTexturePresetsPool {
                 ))
                 .clearPatterns(CharacterPatternTypes.HAIR)
                 .withPatterns(CharacterPatternTypes.HAIR, List.of(
-                    TexturePreset.EMPTY_VALUE_KEY.withWeight(5),
+                    TexturePreset.empty().withWeight(5),
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.SHORT),
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.SHARP),
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.SEMI_LONG),
@@ -192,7 +188,7 @@ public class GondorTexturePresetsPool {
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.SIDE_BALDING)
                 ))
                 .withPatterns(CharacterPatternTypes.SCAR, List.of(
-                    TexturePreset.EMPTY_VALUE_KEY.withWeight(18),
+                    TexturePreset.empty().withWeight(18),
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Scar.EYE_LEFT),
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Scar.EYE_RIGHT)
                 ));
@@ -202,20 +198,17 @@ public class GondorTexturePresetsPool {
 
     // region [DATAS]
     static {
-        COMMON = new TexturePresetDataPool(new HashMap<>(){{
-            put(EntityCategories.SHARED, new WeightedPool<>(BASE_PRESET));
-            put(EntityCategories.MALE, new WeightedPool<>(MALE_PRESET));
-            put(EntityCategories.FEMALE, new WeightedPool<>(FEMALE_PRESET));
+        COMMON = TexturePresetDataPool.build(List.of(BASE_PRESET), new HashMap<>(){{
+            put(EntityCategories.MALE, List.of(new Weighted<>(MALE_PRESET, 1)));
+            put(EntityCategories.FEMALE, List.of(new Weighted<>(FEMALE_PRESET, 1)));
         }});
 
-        SOLDIER = new TexturePresetDataPool(new HashMap<>(){{
-            put(EntityCategories.SHARED, new WeightedPool<>(BASE_PRESET));
-            put(EntityCategories.MALE, new WeightedPool<>(MALE_PRESET));
+        SOLDIER = TexturePresetDataPool.build(List.of(BASE_PRESET), new HashMap<>(){{
+            put(EntityCategories.MALE, List.of(new Weighted<>(MALE_PRESET, 1)));
         }});
 
-        LORD = new TexturePresetDataPool(new HashMap<>(){{
-            put(EntityCategories.SHARED, new WeightedPool<>(BASE_PRESET));
-            put(EntityCategories.MALE, new WeightedPool<>(MALE_PRESET));
+        LORD = TexturePresetDataPool.build(List.of(BASE_PRESET), new HashMap<>(){{
+            put(EntityCategories.MALE, List.of(new Weighted<>(MALE_PRESET, 1)));
         }});
     }
     // endregion

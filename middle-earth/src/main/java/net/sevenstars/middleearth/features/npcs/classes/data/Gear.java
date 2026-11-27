@@ -2,9 +2,11 @@ package net.sevenstars.middleearth.features.npcs.classes.data;
 
 import com.mojang.serialization.Codec;
 import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemConvertible;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.collection.WeightedPool;
+import net.sevenstars.middleearth.item.utils.TwoHandedItems;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -22,6 +24,17 @@ public record Gear(Map<EquipmentSlot, WeightedPool<ItemStack>> slots) {
 
     public Gear {
         slots = Collections.unmodifiableMap(new LinkedHashMap<>(slots));
+    }
+
+    // The off hand stays empty next to a two-handed weapon
+    public void equip(LivingEntity entity) {
+        slots.forEach((slot, pool) -> {
+            if(slot != EquipmentSlot.OFFHAND)
+                entity.equipStack(slot, pool.get(entity.getRandom()).copy());
+        });
+        WeightedPool<ItemStack> offHand = slots.get(EquipmentSlot.OFFHAND);
+        if(offHand != null && !TwoHandedItems.isTwoHanded(entity.getMainHandStack()))
+            entity.equipStack(EquipmentSlot.OFFHAND, offHand.get(entity.getRandom()).copy());
     }
 
     public static Builder builder() {

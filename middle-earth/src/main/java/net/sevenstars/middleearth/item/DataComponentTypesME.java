@@ -8,7 +8,10 @@ import net.sevenstars.middleearth.item.dataComponents.*;
 import net.minecraft.component.ComponentType;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.util.Identifier;
+import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
+import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.registries.RegistryAliasesME;
 
 import java.util.function.UnaryOperator;
@@ -77,6 +80,10 @@ public class DataComponentTypesME {
     public static final ComponentType<BroadhoofGoatColor> GOAT_VARIANT = register(
             "broadhoof_goat/variant", builder -> builder.codec(BroadhoofGoatColor.CODEC).packetCodec(BroadhoofGoatColor.PACKET_CODEC)
     );
+
+    public static final ComponentType<RegistryKey<NpcClass>> NPC_CLASS = register("npc_class", builder -> {
+        return builder.codec(RegistryKey.createCodec(DynamicRegistriesME.NPC_CLASS)).packetCodec(RegistryKey.createPacketCodec(DynamicRegistriesME.NPC_CLASS));
+    });
 
     private static <T> ComponentType<T> register(String id, UnaryOperator<ComponentType.Builder<T>> builderOperator) {
         RegistryAliasesME.aliases.add(new RegistryAliasesME.Alias(Registries.DATA_COMPONENT_TYPE, id));

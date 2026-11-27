@@ -7,15 +7,12 @@ import net.minecraft.registry.RegistryKey;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.registries.content.factions.FactionRegistry;
-import net.sevenstars.middleearth.registries.content.texturepresets.pools.GenericTexturePresetsPool;
 import net.sevenstars.middleearth.registries.content.texturepresets.pools.brigand.BrigandTexturePresetsPool;
 import net.sevenstars.middleearth.registries.content.texturepresets.pools.dale.DaleTexturePresetsPool;
 import net.sevenstars.middleearth.registries.content.texturepresets.pools.goblintown.GoblinTownTexturePresetsPool;
 import net.sevenstars.middleearth.registries.content.texturepresets.pools.gondor.GondorTexturePresetsPool;
 import net.sevenstars.middleearth.registries.content.texturepresets.pools.hobgoblintribes.GundabadTexturePresetsPool.GundabadTexturePresetsPool;
-import net.sevenstars.middleearth.registries.content.texturepresets.pools.hobgoblintribes.HobgoblinTribesTexturePresetsPool;
 import net.sevenstars.middleearth.registries.content.texturepresets.pools.isengard.IsengardTexturePresetsPool;
-import net.sevenstars.middleearth.registries.content.texturepresets.pools.longbeards.LongbeardsTexturePresetsPool;
 import net.sevenstars.middleearth.registries.content.texturepresets.pools.longbeards.erebor.EreborTexturePresetsPool;
 import net.sevenstars.middleearth.registries.content.texturepresets.pools.lothlorien.LothlorienTexturePresetsPool;
 import net.sevenstars.middleearth.registries.content.texturepresets.pools.mordor.MordorTexturePresetsPool;
@@ -33,9 +30,6 @@ import java.util.List;
 
 public class TexturePresetsRegistry {
     private static final RegistryKey<Registry<TexturePresetDataPool>> NPC_TEXTURE_DATA_KEY = DynamicRegistriesME.TEXTURE_PRESETS;
-
-    /* [GENERIC] */
-    public final static RegistryKey<TexturePresetDataPool> GENERIC_HUMAN       = of("generic_human");
 
     /* [BRIGAND] */
     public final static RegistryKey<TexturePresetDataPool> BRIGAND_THUG        = of(FactionRegistry.BRIGAND, "thug");
@@ -110,10 +104,8 @@ public class TexturePresetsRegistry {
         RegistryEntryLookup<TexturePresetDataPool> registryEntryLookup = context.getRegistryLookup(NPC_TEXTURE_DATA_KEY);
 
         /* [ADD ALL POOLS BELOW] */
-        registerAll(context, registryEntryLookup, GenericTexturePresetsPool.fetchAll());
         registerAll(context, registryEntryLookup, BrigandTexturePresetsPool.fetchAll());
         registerAll(context, registryEntryLookup, WildGoblinTexturePresetsPool.fetchAll());
-        registerAll(context, registryEntryLookup, LongbeardsTexturePresetsPool.fetchAll());
         registerAll(context, registryEntryLookup, EreborTexturePresetsPool.fetchAll());
         registerAll(context, registryEntryLookup, DaleTexturePresetsPool.fetchAll());
         registerAll(context, registryEntryLookup, GondorTexturePresetsPool.fetchAll());
@@ -123,7 +115,6 @@ public class TexturePresetsRegistry {
         registerAll(context, registryEntryLookup, WoodlandRealmTexturePresetsPool.fetchAll());
 
         registerAll(context, registryEntryLookup, MordorTexturePresetsPool.fetchAll());
-        registerAll(context, registryEntryLookup, HobgoblinTribesTexturePresetsPool.fetchAll());
         registerAll(context, registryEntryLookup, GundabadTexturePresetsPool.fetchAll());
         registerAll(context, registryEntryLookup, GoblinTownTexturePresetsPool.fetchAll());
         registerAll(context, registryEntryLookup, MoriaTexturePresetsPool.fetchAll());
@@ -140,10 +131,6 @@ public class TexturePresetsRegistry {
         DynamicRegistriesME.register(context, registryEntryLookup, registryKey, element);
         // [LANG datagen]
         // N/A
-    }
-
-    private static RegistryKey<TexturePresetDataPool> of(String... names) {
-        return RegistryKey.of(DynamicRegistriesME.TEXTURE_PRESETS, MiddleEarth.idAggregate(names));
     }
 
     private static RegistryKey<TexturePresetDataPool> of(RegistryKey<Faction> base, String... names) {

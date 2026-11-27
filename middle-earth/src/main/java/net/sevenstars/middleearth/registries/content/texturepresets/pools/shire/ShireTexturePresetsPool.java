@@ -1,6 +1,6 @@
 package net.sevenstars.middleearth.registries.content.texturepresets.pools.shire;
 
-import net.sevenstars.api.dtos.WeightedPool;
+import net.minecraft.util.collection.Weighted;
 import net.sevenstars.middleearth.registries.SimplifiedTexturesME;
 import net.sevenstars.middleearth.registries.content.texturepresets.TexturePresetsRegistry;
 import net.sevenstars.middleearth.registries.CharacterClothesRegistryME;
@@ -16,10 +16,10 @@ import java.util.HashMap;
 import java.util.List;
 
 public class ShireTexturePresetsPool {
-    private final static WeightedTexturePresetHolder BASE_PRESET;
-    private final static WeightedTexturePresetHolder MALE_PRESET;
-    private final static WeightedTexturePresetHolder FEMALE_PRESET;
-    private final static WeightedTexturePresetHolder SHIRRIFF_PRESET;
+    private final static TexturePreset.Builder BASE_PRESET;
+    private final static TexturePreset.Builder MALE_PRESET;
+    private final static TexturePreset.Builder FEMALE_PRESET;
+    private final static TexturePreset.Builder SHIRRIFF_PRESET;
 
     public final static TexturePresetDataPool COMMON;
     public final static TexturePresetDataPool SOLDIER;
@@ -35,7 +35,7 @@ public class ShireTexturePresetsPool {
 
     //region [PRESETS]
     static {
-        BASE_PRESET = new WeightedTexturePresetHolder()
+        BASE_PRESET = TexturePreset.builder()
             .withMaterials(CharacterMaterialTypes.SKIN, List.of(
                 WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Skin.PALE),
                 WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Skin.BEIGE),
@@ -72,7 +72,7 @@ public class ShireTexturePresetsPool {
                 WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Eyebrow.BASIC)
             ));
 
-        MALE_PRESET = new WeightedTexturePresetHolder()
+        MALE_PRESET = TexturePreset.builder()
             .withPatterns(CharacterPatternTypes.HEAD, List.of(
                 WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Head.MALE)
             ))
@@ -95,7 +95,7 @@ public class ShireTexturePresetsPool {
                 WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.SHIRE_SHAG).withWeight(3)
             ))
             .withClothes(List.of(
-                new WeightedClothingPresetHolder(
+                new Weighted<>(ClothingPreset.of(
                         List.of(
                                 WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Base.SHORT_PANTS_BROWN),
                                 WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Base.SHORT_PANTS_TAN)
@@ -113,25 +113,20 @@ public class ShireTexturePresetsPool {
                                 WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Extra.YELLOW_TOWNSMAN_SHIRT_SHORT),
                                 WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Over.SHIRT_BEIGE).withWeight(3),
                                 WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Extra.EMPTY)
-                        ),
-                        1
-                )
+                        )), 1)
             ))
             .withSimplifiedTextures(List.of(
-                    new WeightedSimplifiedTexturePresetHolder(
-                            SimplifiedTexturePreset.create(SimplifiedTexturesME.Shire.MALE_A)
+                    
+                            new Weighted<>(SimplifiedTexturePreset.create(SimplifiedTexturesME.Shire.MALE_A)
                                     .withEar(SimplifiedTexturesME.Shire.MALE_A_EAR)
-                                    .withFeet(SimplifiedTexturesME.Shire.MALE_A_FEET),
-                            2
-                    ),
-                    new WeightedSimplifiedTexturePresetHolder(
-                            SimplifiedTexturePreset.create(SimplifiedTexturesME.Shire.MALE_B)
+                                    .withFeet(SimplifiedTexturesME.Shire.MALE_A_FEET), 2),
+                    
+                            new Weighted<>(SimplifiedTexturePreset.create(SimplifiedTexturesME.Shire.MALE_B)
                                     .withEar(SimplifiedTexturesME.Shire.MALE_B_EAR)
-                                    .withFeet(SimplifiedTexturesME.Shire.MALE_B_FEET)
-                    )
+                                    .withFeet(SimplifiedTexturesME.Shire.MALE_B_FEET), 1)
             ));
 
-        FEMALE_PRESET = new WeightedTexturePresetHolder()
+        FEMALE_PRESET = TexturePreset.builder()
                 .withPatterns(CharacterPatternTypes.HEAD, List.of(
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Head.FEMALE)
                 ))
@@ -146,7 +141,7 @@ public class ShireTexturePresetsPool {
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.SEMI_LONG)
                 ))
                 .withClothes(List.of(
-                    new WeightedClothingPresetHolder(
+                    new Weighted<>(ClothingPreset.of(
                             List.of(
                                     WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Base.SHORT_PANTS_BROWN),
                                     WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Base.SHORT_PANTS_TAN)
@@ -164,30 +159,25 @@ public class ShireTexturePresetsPool {
                                     WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Extra.YELLOW_TOWNSMAN_SHIRT_SHORT),
                                     WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Over.SHIRT_BEIGE).withWeight(3),
                                     WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Extra.EMPTY)
-                            ),
-                            1
-                    )
+                            )), 1)
                 ))
                 .withSimplifiedTextures(List.of(
-                        new WeightedSimplifiedTexturePresetHolder(
-                                SimplifiedTexturePreset.create(SimplifiedTexturesME.Shire.FEMALE_A)
+                        
+                                new Weighted<>(SimplifiedTexturePreset.create(SimplifiedTexturesME.Shire.FEMALE_A)
                                         .withEar(SimplifiedTexturesME.Shire.FEMALE_A_EAR)
                                         .withFeet(SimplifiedTexturesME.Shire.FEMALE_A_FEET)
-                                        .withHair(SimplifiedTexturesME.Shire.FEMALE_A_HAIR)
-                                ),
-                        new WeightedSimplifiedTexturePresetHolder(
-                                SimplifiedTexturePreset.create(SimplifiedTexturesME.Shire.FEMALE_B)
+                                        .withHair(SimplifiedTexturesME.Shire.FEMALE_A_HAIR), 1),
+                        
+                                new Weighted<>(SimplifiedTexturePreset.create(SimplifiedTexturesME.Shire.FEMALE_B)
                                         .withEar(SimplifiedTexturesME.Shire.FEMALE_B_EAR)
                                         .withFeet(SimplifiedTexturesME.Shire.FEMALE_B_FEET)
-                                        .withHair(SimplifiedTexturesME.Shire.FEMALE_B_HAIR),
-                                2
-                        )
+                                        .withHair(SimplifiedTexturesME.Shire.FEMALE_B_HAIR), 2)
                 ));
 
         SHIRRIFF_PRESET = MALE_PRESET.copy()
             .clearClothes()
             .withClothes(List.of(
-                    new WeightedClothingPresetHolder(
+                    new Weighted<>(ClothingPreset.of(
                             List.of(
                                     WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Base.SHORT_PANTS_BROWN),
                                     WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Base.SHORT_PANTS_TAN)
@@ -200,9 +190,7 @@ public class ShireTexturePresetsPool {
                                     WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Extra.BROWN_TOWNSMAN_SHIRT_SHORT),
                                     WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Extra.GREEN_TOWNSMAN_SHIRT_SHORT),
                                     WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Extra.YELLOW_TOWNSMAN_SHIRT_SHORT)
-                            ),
-                            1
-                    )
+                            )), 1)
             ))
             .clearPatterns(CharacterPatternTypes.BODY)
             .withPatterns(CharacterPatternTypes.BODY, List.of(
@@ -213,20 +201,17 @@ public class ShireTexturePresetsPool {
 
     // region [DATAS]
     static {
-        COMMON = new TexturePresetDataPool(new HashMap<>(){{
-            put(EntityCategories.SHARED, new WeightedPool<>(BASE_PRESET));
-            put(EntityCategories.MALE, new WeightedPool<>(MALE_PRESET));
-            put(EntityCategories.FEMALE, new WeightedPool<>(FEMALE_PRESET));
+        COMMON = TexturePresetDataPool.build(List.of(BASE_PRESET), new HashMap<>(){{
+            put(EntityCategories.MALE, List.of(new Weighted<>(MALE_PRESET, 1)));
+            put(EntityCategories.FEMALE, List.of(new Weighted<>(FEMALE_PRESET, 1)));
         }});
 
-        SOLDIER = new TexturePresetDataPool(new HashMap<>(){{
-            put(EntityCategories.SHARED, new WeightedPool<>(BASE_PRESET));
-            put(EntityCategories.MALE, new WeightedPool<>(MALE_PRESET));
+        SOLDIER = TexturePresetDataPool.build(List.of(BASE_PRESET), new HashMap<>(){{
+            put(EntityCategories.MALE, List.of(new Weighted<>(MALE_PRESET, 1)));
         }});
 
-        SHIRRIFF = new TexturePresetDataPool(new HashMap<>(){{
-            put(EntityCategories.SHARED, new WeightedPool<>(BASE_PRESET));
-            put(EntityCategories.MALE, new WeightedPool<>(SHIRRIFF_PRESET));
+        SHIRRIFF = TexturePresetDataPool.build(List.of(BASE_PRESET), new HashMap<>(){{
+            put(EntityCategories.MALE, List.of(new Weighted<>(SHIRRIFF_PRESET, 1)));
         }});
     }
     // endregion

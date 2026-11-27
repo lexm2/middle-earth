@@ -1,6 +1,6 @@
 package net.sevenstars.middleearth.registries.content.texturepresets.pools.mordor;
 
-import net.sevenstars.api.dtos.WeightedPool;
+import net.minecraft.util.collection.Weighted;
 import net.sevenstars.middleearth.registries.content.texturepresets.TexturePresetsRegistry;
 import net.sevenstars.middleearth.registries.CharacterMaterialsRegistryME;
 import net.sevenstars.middleearth.registries.CharacterPatternsRegistryME;
@@ -10,16 +10,15 @@ import net.sevenstars.middleearth.resources.datas.texture_presets.TexturePreset;
 import net.sevenstars.middleearth.resources.datas.texture_presets.TexturePresetDataPool;
 import net.sevenstars.middleearth.resources.datas.common.EntityCategories;
 import net.sevenstars.api.dtos.WeightedIdentifier;
-import net.sevenstars.middleearth.resources.datas.texture_presets.WeightedTexturePresetHolder;
 
 import java.util.HashMap;
 import java.util.List;
 
 public class MordorTexturePresetsPool {
-    private final static WeightedTexturePresetHolder BASE_PRESET;
-    private final static WeightedTexturePresetHolder BLACK_NUMENOREAN_PRESET;
-    private final static WeightedTexturePresetHolder ORC_PRESET;
-    private final static WeightedTexturePresetHolder BLACK_URUK_PRESET;
+    private final static TexturePreset.Builder BASE_PRESET;
+    private final static TexturePreset.Builder BLACK_NUMENOREAN_PRESET;
+    private final static TexturePreset.Builder ORC_PRESET;
+    private final static TexturePreset.Builder BLACK_URUK_PRESET;
 
     public final static TexturePresetDataPool BLACK_NUMENOREAN;
     public final static TexturePresetDataPool ORC;
@@ -36,7 +35,7 @@ public class MordorTexturePresetsPool {
 
     //region [PRESETS]
     static {
-        BASE_PRESET = new WeightedTexturePresetHolder()
+        BASE_PRESET = TexturePreset.builder()
             .withMaterials(CharacterMaterialTypes.SKIN, List.of(
                 WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Skin.BROWN),
                 WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Skin.GREY),
@@ -58,7 +57,7 @@ public class MordorTexturePresetsPool {
                 WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Hair.BLACK_ALMANDINE)
             ));
 
-        BLACK_NUMENOREAN_PRESET = new WeightedTexturePresetHolder()
+        BLACK_NUMENOREAN_PRESET = TexturePreset.builder()
             .withMaterials(CharacterMaterialTypes.EYE, List.of(
                 WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Eye.BROWN)
             ))
@@ -84,7 +83,7 @@ public class MordorTexturePresetsPool {
                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Hair.BLACK_GOLD)
             ))
             .withPatterns(CharacterPatternTypes.HAIR, List.of(
-                TexturePreset.EMPTY_VALUE_KEY.withWeight(2),
+                TexturePreset.empty().withWeight(2),
                 WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.SHARP),
                 WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.BOWL),
                 WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.LONG),
@@ -95,17 +94,17 @@ public class MordorTexturePresetsPool {
                 WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Eyebrow.SHORT)
             ))
             .withPatterns(CharacterPatternTypes.BEARD, List.of(
-                TexturePreset.EMPTY_VALUE_KEY.withWeight(2),
+                TexturePreset.empty().withWeight(2),
                 WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Beard.SHORT)
             ));
 
 
-        ORC_PRESET = new WeightedTexturePresetHolder()
+        ORC_PRESET = TexturePreset.builder()
             .withPatterns(CharacterPatternTypes.BODY, List.of(
                 WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Body.SLIM)
             ))
             .withPatterns(CharacterPatternTypes.HAIR, List.of(
-                TexturePreset.EMPTY_VALUE_KEY.withWeight(2),
+                TexturePreset.empty().withWeight(2),
                 WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.PONYTAIL_SHORT_ORNAMENTED),
                 WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.BALD_DREADLOCKS_ORNAMENTED),
                 WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.BALD_SMALL_DREADLOCKS)
@@ -129,15 +128,13 @@ public class MordorTexturePresetsPool {
 
     // region [DATAS]
     static {
-        BLACK_NUMENOREAN  = new TexturePresetDataPool(new HashMap<>(){{
-            put(EntityCategories.SHARED, new WeightedPool<>(BLACK_NUMENOREAN_PRESET));
-            put(EntityCategories.MALE, new WeightedPool<>(BLACK_NUMENOREAN_PRESET));
+        BLACK_NUMENOREAN  = TexturePresetDataPool.build(List.of(BLACK_NUMENOREAN_PRESET), new HashMap<>(){{
+            put(EntityCategories.MALE, List.of(new Weighted<>(BLACK_NUMENOREAN_PRESET, 1)));
         }});
 
-        ORC = new TexturePresetDataPool(new HashMap<>(){{
-            put(EntityCategories.SHARED, new WeightedPool<>(BASE_PRESET));
-            put(EntityCategories.MALE, new WeightedPool<>(List.of(
-            ORC_PRESET.copy()
+        ORC = TexturePresetDataPool.build(List.of(BASE_PRESET), new HashMap<>(){{
+            put(EntityCategories.MALE, List.of(
+            new Weighted<>(ORC_PRESET.copy()
                 .clearPatterns(CharacterPatternTypes.EYE)
                 .clearPatterns(CharacterPatternTypes.HEAD)
                 .withPatterns(CharacterPatternTypes.HEAD, List.of(
@@ -147,8 +144,8 @@ public class MordorTexturePresetsPool {
                 .withPatterns(CharacterPatternTypes.EYE, List.of(
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Eyes.Eye.SMALL_WIDE),
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Eyes.Eye.COMMON)
-                )),
-            ORC_PRESET.copy()
+                )), 1),
+            new Weighted<>(ORC_PRESET.copy()
                 .clearPatterns(CharacterPatternTypes.EYE)
                 .clearPatterns(CharacterPatternTypes.HEAD)
                 .withPatterns(CharacterPatternTypes.HEAD, List.of(
@@ -156,8 +153,8 @@ public class MordorTexturePresetsPool {
                 ))
                 .withPatterns(CharacterPatternTypes.EYE, List.of(
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Eyes.Eye.SMALL)
-                )),
-            ORC_PRESET.copy()
+                )), 1),
+            new Weighted<>(ORC_PRESET.copy()
                 .clearPatterns(CharacterPatternTypes.EYE)
                 .clearPatterns(CharacterPatternTypes.HEAD)
                 .withPatterns(CharacterPatternTypes.HEAD, List.of(
@@ -165,14 +162,13 @@ public class MordorTexturePresetsPool {
                 ))
                 .withPatterns(CharacterPatternTypes.EYE, List.of(
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Eyes.Eye.SMALL_WIDE)
-                ))
-            )));
+                )), 1)
+            ));
         }});
 
-        BLACK_URUK = new TexturePresetDataPool(new HashMap<>(){{
-            put(EntityCategories.SHARED, new WeightedPool<>(BASE_PRESET));
-            put(EntityCategories.MALE, new WeightedPool<>(List.of(
-            BLACK_URUK_PRESET.copy()
+        BLACK_URUK = TexturePresetDataPool.build(List.of(BASE_PRESET), new HashMap<>(){{
+            put(EntityCategories.MALE, List.of(
+            new Weighted<>(BLACK_URUK_PRESET.copy()
                 .clearPatterns(CharacterPatternTypes.EYE)
                 .clearPatterns(CharacterPatternTypes.HEAD)
                 .withPatterns(CharacterPatternTypes.HEAD, List.of(
@@ -180,8 +176,8 @@ public class MordorTexturePresetsPool {
                 ))
                 .withPatterns(CharacterPatternTypes.EYE, List.of(
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Eyes.Eye.SMALL_VERY_HIGH_WIDE)
-                )),
-            BLACK_URUK_PRESET.copy()
+                )), 1),
+            new Weighted<>(BLACK_URUK_PRESET.copy()
                 .clearPatterns(CharacterPatternTypes.EYE)
                 .clearPatterns(CharacterPatternTypes.HEAD)
                 .withPatterns(CharacterPatternTypes.HEAD, List.of(
@@ -190,8 +186,8 @@ public class MordorTexturePresetsPool {
                 .withPatterns(CharacterPatternTypes.EYE, List.of(
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Eyes.Eye.SMALL_HIGH_WIDE),
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Eyes.Eye.COMMON_HIGH)
-                ))
-            )));
+                )), 1)
+            ));
         }});
     }
     // endregion

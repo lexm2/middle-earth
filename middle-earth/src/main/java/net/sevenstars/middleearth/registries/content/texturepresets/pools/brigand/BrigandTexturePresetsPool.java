@@ -1,6 +1,6 @@
 package net.sevenstars.middleearth.registries.content.texturepresets.pools.brigand;
 
-import net.sevenstars.api.dtos.WeightedPool;
+import net.minecraft.util.collection.Weighted;
 import net.sevenstars.middleearth.registries.CharacterClothesRegistryME;
 import net.sevenstars.middleearth.registries.content.texturepresets.TexturePresetsRegistry;
 import net.sevenstars.middleearth.registries.CharacterMaterialsRegistryME;
@@ -8,20 +8,19 @@ import net.sevenstars.middleearth.registries.CharacterPatternsRegistryME;
 import net.sevenstars.middleearth.resources.datas.common.CharacterMaterialTypes;
 import net.sevenstars.middleearth.resources.datas.common.CharacterPatternTypes;
 import net.sevenstars.middleearth.resources.datas.texture_presets.TexturePreset;
+import net.sevenstars.middleearth.resources.datas.texture_presets.ClothingPreset;
 import net.sevenstars.middleearth.resources.datas.texture_presets.TexturePresetDataPool;
 import net.sevenstars.middleearth.resources.datas.common.EntityCategories;
 import net.sevenstars.api.dtos.WeightedIdentifier;
-import net.sevenstars.middleearth.resources.datas.texture_presets.WeightedClothingPresetHolder;
-import net.sevenstars.middleearth.resources.datas.texture_presets.WeightedTexturePresetHolder;
 
 import java.util.HashMap;
 import java.util.List;
 
 public class BrigandTexturePresetsPool {
-    private final static WeightedTexturePresetHolder BASE_PRESET;
-    private final static WeightedTexturePresetHolder MALE_PRESET;
-    private final static WeightedTexturePresetHolder FEMALE_PRESET;
-    private final static WeightedTexturePresetHolder CHIEF_PRESET;
+    private final static TexturePreset.Builder BASE_PRESET;
+    private final static TexturePreset.Builder MALE_PRESET;
+    private final static TexturePreset.Builder FEMALE_PRESET;
+    private final static TexturePreset.Builder CHIEF_PRESET;
 
     public final static TexturePresetDataPool THUG;
     public final static TexturePresetDataPool MERCENARY;
@@ -37,7 +36,7 @@ public class BrigandTexturePresetsPool {
 
     //region [PRESETS]
     static {
-        BASE_PRESET = new WeightedTexturePresetHolder()
+        BASE_PRESET = TexturePreset.builder()
                 .withMaterials(CharacterMaterialTypes.SKIN, List.of(
                     WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Skin.PALE),
                     WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Skin.BEIGE),
@@ -71,8 +70,8 @@ public class BrigandTexturePresetsPool {
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Eyebrow.BASIC)
                 ))
                 .withClothes(List.of(
-                        new WeightedClothingPresetHolder[]{
-                                new WeightedClothingPresetHolder(
+                        
+                                new Weighted<>(ClothingPreset.of(
                                         List.of(
                                                 WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Base.PANTS_DARK_BROWN),
                                                 WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Base.PANTS_BROWN),
@@ -86,11 +85,11 @@ public class BrigandTexturePresetsPool {
                                                 WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Extra.SCARF_DARK_BROWN),
                                                 WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Extra.SCARF_BROWN)
                                         )
-                                )
-                        }
+                                ), 1)
+                        
                 ));
 
-        MALE_PRESET = new WeightedTexturePresetHolder()
+        MALE_PRESET = TexturePreset.builder()
                 .withPatterns(CharacterPatternTypes.HEAD, List.of(
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Head.MALE)
                 ))
@@ -105,7 +104,7 @@ public class BrigandTexturePresetsPool {
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Eyebrow.THICK)
                 ))
                 .withPatterns(CharacterPatternTypes.HAIR, List.of(
-                    TexturePreset.EMPTY_VALUE_KEY,
+                    TexturePreset.empty(),
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.SHORT),
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.BALD_SIDES),
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.TOP_BALDING),
@@ -113,11 +112,11 @@ public class BrigandTexturePresetsPool {
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.BOWL)
                 ))
                 .withPatterns(CharacterPatternTypes.BEARD, List.of(
-                        TexturePreset.EMPTY_VALUE_KEY.withWeight(3),
+                        TexturePreset.empty().withWeight(3),
                         WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Beard.SHORT)
                 ));
 
-        FEMALE_PRESET = new WeightedTexturePresetHolder()
+        FEMALE_PRESET = TexturePreset.builder()
                 .withPatterns(CharacterPatternTypes.HEAD, List.of(
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Head.FEMALE)
                 ))
@@ -153,14 +152,14 @@ public class BrigandTexturePresetsPool {
                 ))
                 .clearPatterns(CharacterPatternTypes.HAIR)
                 .withPatterns(CharacterPatternTypes.HAIR, List.of(
-                    TexturePreset.EMPTY_VALUE_KEY.withWeight(5),
+                    TexturePreset.empty().withWeight(5),
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.SHORT),
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.BALD_SIDES),
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.TOP_BALDING),
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.SIDE_BALDING)
                 ))
                 .withPatterns(CharacterPatternTypes.SCAR, List.of(
-                    TexturePreset.EMPTY_VALUE_KEY.withWeight(2),
+                    TexturePreset.empty().withWeight(2),
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Scar.EYE_LEFT),
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Scar.EYE_RIGHT)
                 ));
@@ -169,35 +168,32 @@ public class BrigandTexturePresetsPool {
 
     // region [DATAS]
     static {
-        THUG = new TexturePresetDataPool(new HashMap<>(){{
-            put(EntityCategories.SHARED,new WeightedPool<>(BASE_PRESET));
-            put(EntityCategories.MALE, new WeightedPool<>(MALE_PRESET));
-            put(EntityCategories.FEMALE, new WeightedPool<>(FEMALE_PRESET));
+        THUG = TexturePresetDataPool.build(List.of(BASE_PRESET), new HashMap<>(){{
+            put(EntityCategories.MALE, List.of(new Weighted<>(MALE_PRESET, 1)));
+            put(EntityCategories.FEMALE, List.of(new Weighted<>(FEMALE_PRESET, 1)));
         }});
 
-        MERCENARY = new TexturePresetDataPool(new HashMap<>(){{
-            put(EntityCategories.SHARED,new WeightedPool<>(BASE_PRESET));
-            put(EntityCategories.MALE, new WeightedPool<>(MALE_PRESET));
-            put(EntityCategories.FEMALE, new WeightedPool<>(FEMALE_PRESET));
+        MERCENARY = TexturePresetDataPool.build(List.of(BASE_PRESET), new HashMap<>(){{
+            put(EntityCategories.MALE, List.of(new Weighted<>(MALE_PRESET, 1)));
+            put(EntityCategories.FEMALE, List.of(new Weighted<>(FEMALE_PRESET, 1)));
         }});
 
-        CHIEF = new TexturePresetDataPool(new HashMap<>(){{
-            put(EntityCategories.SHARED,new WeightedPool<>(BASE_PRESET));
-            put(EntityCategories.MALE, new WeightedPool<>(List.of(
-                    CHIEF_PRESET.copy(),
-                    CHIEF_PRESET.copy()
+        CHIEF = TexturePresetDataPool.build(List.of(BASE_PRESET), new HashMap<>(){{
+            put(EntityCategories.MALE, List.of(
+                    new Weighted<>(CHIEF_PRESET.copy(), 1),
+                    new Weighted<>(CHIEF_PRESET.copy()
                             .clearPatterns(CharacterPatternTypes.EYE)
                             .withPatterns(CharacterPatternTypes.EYE, List.of(
                                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Eyes.Eye.BLIND_LEFT)))
                             .withPatterns(CharacterPatternTypes.SCAR, List.of(
-                                    WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Scar.EYE_LEFT))),
-                    CHIEF_PRESET.copy()
+                                    WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Scar.EYE_LEFT))), 1),
+                    new Weighted<>(CHIEF_PRESET.copy()
                             .clearPatterns(CharacterPatternTypes.EYE)
                             .withPatterns(CharacterPatternTypes.EYE, List.of(
                                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Eyes.Eye.BLIND_RIGHT)))
                             .withPatterns(CharacterPatternTypes.SCAR, List.of(
-                                    WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Scar.EYE_RIGHT)))
-            )));
+                                    WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Scar.EYE_RIGHT))), 1)
+            ));
         }});
     }
     // endregion

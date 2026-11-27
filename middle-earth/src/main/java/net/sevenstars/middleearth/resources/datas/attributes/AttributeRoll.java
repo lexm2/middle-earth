@@ -52,16 +52,22 @@ public record AttributeRoll(RegistryEntry<EntityAttribute> attribute, FloatProvi
         return attribute.getKey().orElseThrow().getValue();
     }
 
-    // Modifiers already on a rolled attribute are dropped
+    // Modifiers already on a rolled attribute are dropped once, then the rolls apply in order:
+    // a later base wins and a modifier replaces one with the same id
     public static void apply(List<AttributeRoll> rolls, LivingEntity entity) {
+        for(AttributeRoll roll : rolls) {
+            EntityAttributeInstance instance = entity.getAttributeInstance(roll.attribute());
+            if(instance != null)
+                instance.clearModifiers();
+        }
         for(AttributeRoll roll : rolls) {
             EntityAttributeInstance instance = entity.getAttributeInstance(roll.attribute());
             if(instance == null)
                 continue;
-            instance.clearModifiers();
             instance.setBaseValue(roll.base().get(entity.getRandom()));
-            for(EntityAttributeModifier modifier : roll.modifiers())
-                instance.addPersistentModifier(modifier);
+            for(EntityAttributeModifier modifier : roll.modifiers()) {
+                instance.overwritePersistentModifier(modifier);
+            }
         }
     }
 

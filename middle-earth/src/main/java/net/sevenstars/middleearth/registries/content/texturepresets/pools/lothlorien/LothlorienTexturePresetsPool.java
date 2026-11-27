@@ -1,6 +1,6 @@
 package net.sevenstars.middleearth.registries.content.texturepresets.pools.lothlorien;
 
-import net.sevenstars.api.dtos.WeightedPool;
+import net.minecraft.util.collection.Weighted;
 import net.sevenstars.middleearth.registries.CharacterClothesRegistryME;
 import net.sevenstars.middleearth.registries.content.texturepresets.TexturePresetsRegistry;
 import net.sevenstars.middleearth.registries.CharacterMaterialsRegistryME;
@@ -8,20 +8,19 @@ import net.sevenstars.middleearth.registries.CharacterPatternsRegistryME;
 import net.sevenstars.middleearth.resources.datas.common.CharacterMaterialTypes;
 import net.sevenstars.middleearth.resources.datas.common.CharacterPatternTypes;
 import net.sevenstars.middleearth.resources.datas.texture_presets.TexturePreset;
+import net.sevenstars.middleearth.resources.datas.texture_presets.ClothingPreset;
 import net.sevenstars.middleearth.resources.datas.texture_presets.TexturePresetDataPool;
 import net.sevenstars.middleearth.resources.datas.common.EntityCategories;
 import net.sevenstars.api.dtos.WeightedIdentifier;
-import net.sevenstars.middleearth.resources.datas.texture_presets.WeightedClothingPresetHolder;
-import net.sevenstars.middleearth.resources.datas.texture_presets.WeightedTexturePresetHolder;
 
 import java.util.HashMap;
 import java.util.List;
 
 public class LothlorienTexturePresetsPool {
-    private final static WeightedTexturePresetHolder BASE_PRESET;
-    private final static WeightedTexturePresetHolder MALE_PRESET;
-    private final static WeightedTexturePresetHolder FEMALE_PRESET;
-    private final static WeightedTexturePresetHolder LORD_PRESET;
+    private final static TexturePreset.Builder BASE_PRESET;
+    private final static TexturePreset.Builder MALE_PRESET;
+    private final static TexturePreset.Builder FEMALE_PRESET;
+    private final static TexturePreset.Builder LORD_PRESET;
 
     public final static TexturePresetDataPool COMMON;
     public final static TexturePresetDataPool LORD;
@@ -35,7 +34,7 @@ public class LothlorienTexturePresetsPool {
 
     //region [PRESETS]
     static {
-        BASE_PRESET = new WeightedTexturePresetHolder()
+        BASE_PRESET = TexturePreset.builder()
             .withMaterials(CharacterMaterialTypes.SKIN, List.of(
                 WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Skin.PALE),
                 WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Skin.BEIGE)
@@ -62,8 +61,8 @@ public class LothlorienTexturePresetsPool {
                 WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Eyebrow.BASIC)
             ))
             .withClothes(List.of(
-                    new WeightedClothingPresetHolder[]{
-                            new WeightedClothingPresetHolder(
+                    
+                            new Weighted<>(ClothingPreset.of(
                                     List.of(
                                             WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Base.PANTS_BEIGE),
                                             WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Base.PANTS_BROWN)
@@ -76,11 +75,11 @@ public class LothlorienTexturePresetsPool {
                                             WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Extra.RED_HOUPPELANDE),
                                             WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Extra.EMPTY).withWeight(1)
                                     )
-                            )
-                    }
+                            ), 1)
+                    
             ));
 
-        MALE_PRESET = new WeightedTexturePresetHolder()
+        MALE_PRESET = TexturePreset.builder()
             .withPatterns(CharacterPatternTypes.HEAD, List.of(
                 WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Head.MALE)
             ))
@@ -93,7 +92,7 @@ public class LothlorienTexturePresetsPool {
                 WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.SEMI_LONG)
             ));
 
-        FEMALE_PRESET = new WeightedTexturePresetHolder()
+        FEMALE_PRESET = TexturePreset.builder()
             .withPatterns(CharacterPatternTypes.HEAD, List.of(
                 WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Head.FEMALE)
             ))
@@ -126,24 +125,20 @@ public class LothlorienTexturePresetsPool {
 
     // region [DATAS]
     static {
-        COMMON = new TexturePresetDataPool(new HashMap<>(){{
-            put(EntityCategories.SHARED, new WeightedPool<>(BASE_PRESET));
-            put(EntityCategories.MALE, new WeightedPool<>(MALE_PRESET));
-            put(EntityCategories.FEMALE, new WeightedPool<>(FEMALE_PRESET));
+        COMMON = TexturePresetDataPool.build(List.of(BASE_PRESET), new HashMap<>(){{
+            put(EntityCategories.MALE, List.of(new Weighted<>(MALE_PRESET, 1)));
+            put(EntityCategories.FEMALE, List.of(new Weighted<>(FEMALE_PRESET, 1)));
         }});
 
-        LORD = new TexturePresetDataPool(new HashMap<>(){{
-            put(EntityCategories.SHARED, new WeightedPool<>(
-                    BASE_PRESET.copy()
-                               .clearMaterials(CharacterMaterialTypes.HAIR)
-            ));
-            put(EntityCategories.MALE, new WeightedPool<>(List.of(
-                    LORD_PRESET.copy().withPatterns(CharacterPatternTypes.SCAR, List.of(
-                            TexturePreset.EMPTY_VALUE_KEY.withWeight(30),
+        LORD = TexturePresetDataPool.build(List.of(BASE_PRESET.copy()
+                               .clearMaterials(CharacterMaterialTypes.HAIR)), new HashMap<>(){{
+            put(EntityCategories.MALE, List.of(
+                    new Weighted<>(LORD_PRESET.copy().withPatterns(CharacterPatternTypes.SCAR, List.of(
+                            TexturePreset.empty().withWeight(30),
                             WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Scar.EYE_LEFT),
                             WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Scar.EYE_RIGHT)
-                    ))
-            )));
+                    )), 1)
+            ));
         }});
     }
     // endregion

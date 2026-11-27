@@ -36,6 +36,4 @@ public abstract class AbstractHorseEntityMixin {
     private boolean receiveFoodHorseFeed(ItemStack instance, Item item, Operation<Boolean> original) {
         return original.call(instance, item) || instance.isOf(FoodItemsME.SACK_OF_HORSEFEED);
     }
-
-    // TODO hand: clear the horse inventory on drop when an NPC rides it
 }

@@ -1,7 +1,7 @@
 package net.sevenstars.middleearth.registries.content.texturepresets.pools.moria;
 
+import net.minecraft.util.collection.Weighted;
 import net.sevenstars.api.dtos.WeightedIdentifier;
-import net.sevenstars.api.dtos.WeightedPool;
 import net.sevenstars.middleearth.registries.CharacterMaterialsRegistryME;
 import net.sevenstars.middleearth.registries.CharacterPatternsRegistryME;
 import net.sevenstars.middleearth.registries.content.texturepresets.TexturePresetsRegistry;
@@ -10,14 +10,13 @@ import net.sevenstars.middleearth.resources.datas.common.CharacterPatternTypes;
 import net.sevenstars.middleearth.resources.datas.common.EntityCategories;
 import net.sevenstars.middleearth.resources.datas.texture_presets.TexturePreset;
 import net.sevenstars.middleearth.resources.datas.texture_presets.TexturePresetDataPool;
-import net.sevenstars.middleearth.resources.datas.texture_presets.WeightedTexturePresetHolder;
 
 import java.util.HashMap;
 import java.util.List;
 
 public class MoriaTexturePresetsPool {
-    private final static WeightedTexturePresetHolder BASE_PRESET;
-    private final static WeightedTexturePresetHolder GOBLIN_PRESET;
+    private final static TexturePreset.Builder BASE_PRESET;
+    private final static TexturePreset.Builder GOBLIN_PRESET;
 
     public final static TexturePresetDataPool GOBLIN;
 
@@ -30,7 +29,7 @@ public class MoriaTexturePresetsPool {
 
     //region [PRESETS]
     static {
-        BASE_PRESET = new WeightedTexturePresetHolder()
+        BASE_PRESET = TexturePreset.builder()
                 .withMaterials(CharacterMaterialTypes.SKIN, List.of(
                     WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Skin.SWAMPY_GREEN),
                     WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Skin.PALE_GREEN),
@@ -54,12 +53,12 @@ public class MoriaTexturePresetsPool {
                     WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Hair.BLACK_ALMANDINE)
                 ));
 
-        GOBLIN_PRESET = new WeightedTexturePresetHolder()
+        GOBLIN_PRESET = TexturePreset.builder()
                 .withPatterns(CharacterPatternTypes.BODY, List.of(
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Body.SLIM)
                 ))
                 .withPatterns(CharacterPatternTypes.HAIR, List.of(
-                    TexturePreset.EMPTY_VALUE_KEY.withWeight(3),
+                    TexturePreset.empty().withWeight(3),
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.PONYTAIL_SHORT_ORNAMENTED),
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.BALD_DREADLOCKS_ORNAMENTED),
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.BALD_SMALL_DREADLOCKS)
@@ -69,10 +68,9 @@ public class MoriaTexturePresetsPool {
 
     // region [DATAS]
     static {
-        GOBLIN = new TexturePresetDataPool(new HashMap<>(){{
-            put(EntityCategories.SHARED, new WeightedPool<>(BASE_PRESET));
-            put(EntityCategories.MALE,  new WeightedPool<>(List.of(
-                    GOBLIN_PRESET.copy()
+        GOBLIN = TexturePresetDataPool.build(List.of(BASE_PRESET), new HashMap<>(){{
+            put(EntityCategories.MALE,  List.of(
+                    new Weighted<>(GOBLIN_PRESET.copy()
                             .clearPatterns(CharacterPatternTypes.EYE)
                             .clearPatterns(CharacterPatternTypes.HEAD)
                             .withPatterns(CharacterPatternTypes.HEAD, List.of(
@@ -82,8 +80,8 @@ public class MoriaTexturePresetsPool {
                             .withPatterns(CharacterPatternTypes.EYE, List.of(
                                 WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Eyes.Eye.SMALL_WIDE),
                                 WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Eyes.Eye.COMMON)
-                            )),
-                    GOBLIN_PRESET.copy()
+                            )), 1),
+                    new Weighted<>(GOBLIN_PRESET.copy()
                             .clearPatterns(CharacterPatternTypes.EYE)
                             .clearPatterns(CharacterPatternTypes.HEAD)
                             .withPatterns(CharacterPatternTypes.HEAD, List.of(
@@ -91,8 +89,8 @@ public class MoriaTexturePresetsPool {
                             ))
                             .withPatterns(CharacterPatternTypes.EYE, List.of(
                                 WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Eyes.Eye.SMALL)
-                            )),
-                    GOBLIN_PRESET.copy()
+                            )), 1),
+                    new Weighted<>(GOBLIN_PRESET.copy()
                             .clearPatterns(CharacterPatternTypes.EYE)
                             .clearPatterns(CharacterPatternTypes.HEAD)
                             .withPatterns(CharacterPatternTypes.HEAD, List.of(
@@ -100,8 +98,8 @@ public class MoriaTexturePresetsPool {
                             ))
                             .withPatterns(CharacterPatternTypes.EYE, List.of(
                                 WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Eyes.Eye.SMALL_WIDE)
-                            ))
-            )));
+                            )), 1)
+            ));
         }});
     }
     // endregion

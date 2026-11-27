@@ -1,6 +1,6 @@
 package net.sevenstars.middleearth.registries.content.texturepresets.pools.hobgoblintribes.GundabadTexturePresetsPool;
 
-import net.sevenstars.api.dtos.WeightedPool;
+import net.minecraft.util.collection.Weighted;
 import net.sevenstars.middleearth.registries.content.texturepresets.TexturePresetsRegistry;
 import net.sevenstars.middleearth.registries.CharacterMaterialsRegistryME;
 import net.sevenstars.middleearth.registries.CharacterPatternsRegistryME;
@@ -10,15 +10,14 @@ import net.sevenstars.middleearth.resources.datas.texture_presets.TexturePreset;
 import net.sevenstars.middleearth.resources.datas.texture_presets.TexturePresetDataPool;
 import net.sevenstars.middleearth.resources.datas.common.EntityCategories;
 import net.sevenstars.api.dtos.WeightedIdentifier;
-import net.sevenstars.middleearth.resources.datas.texture_presets.WeightedTexturePresetHolder;
 
 import java.util.HashMap;
 import java.util.List;
 
 public class GundabadTexturePresetsPool {
-    private final static WeightedTexturePresetHolder BASE_PRESET;
-    private final static WeightedTexturePresetHolder GOBLIN_PRESET;
-    private final static WeightedTexturePresetHolder HOBGOBLIN_PRESET;
+    private final static TexturePreset.Builder BASE_PRESET;
+    private final static TexturePreset.Builder GOBLIN_PRESET;
+    private final static TexturePreset.Builder HOBGOBLIN_PRESET;
 
     public final static TexturePresetDataPool GOBLIN;
     public final static TexturePresetDataPool HOBGOBLIN;
@@ -33,7 +32,7 @@ public class GundabadTexturePresetsPool {
 
     //region [PRESETS]
     static {
-        BASE_PRESET = new WeightedTexturePresetHolder()
+        BASE_PRESET = TexturePreset.builder()
                 .withMaterials(CharacterMaterialTypes.SKIN, List.of(
                     WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Skin.PALE_WHITE),
                     WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Skin.LIGHT_GREY)
@@ -53,12 +52,12 @@ public class GundabadTexturePresetsPool {
                     WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Hair.GRAY_COPPER)
                 ));
 
-        GOBLIN_PRESET = new WeightedTexturePresetHolder()
+        GOBLIN_PRESET = TexturePreset.builder()
                 .withPatterns(CharacterPatternTypes.BODY, List.of(
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Body.SLIM)
                 ))
                 .withPatterns(CharacterPatternTypes.HAIR, List.of(
-                    TexturePreset.EMPTY_VALUE_KEY.withWeight(3),
+                    TexturePreset.empty().withWeight(3),
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.PONYTAIL_SHORT_ORNAMENTED),
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.BALD_DREADLOCKS_ORNAMENTED),
                     WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.BALD_SMALL_DREADLOCKS)
@@ -77,10 +76,9 @@ public class GundabadTexturePresetsPool {
 
     // region [DATAS]
     static {
-        GOBLIN = new TexturePresetDataPool(new HashMap<>(){{
-            put(EntityCategories.SHARED, new WeightedPool<>(BASE_PRESET));
-            put(EntityCategories.MALE,  new WeightedPool<>(List.of(
-                    GOBLIN_PRESET.copy()
+        GOBLIN = TexturePresetDataPool.build(List.of(BASE_PRESET), new HashMap<>(){{
+            put(EntityCategories.MALE,  List.of(
+                    new Weighted<>(GOBLIN_PRESET.copy()
                             .clearPatterns(CharacterPatternTypes.EYE)
                             .clearPatterns(CharacterPatternTypes.HEAD)
                             .withPatterns(CharacterPatternTypes.HEAD, List.of(
@@ -90,8 +88,8 @@ public class GundabadTexturePresetsPool {
                             .withPatterns(CharacterPatternTypes.EYE, List.of(
                                 WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Eyes.Eye.SMALL_WIDE),
                                 WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Eyes.Eye.COMMON)
-                            )),
-                    GOBLIN_PRESET.copy()
+                            )), 1),
+                    new Weighted<>(GOBLIN_PRESET.copy()
                             .clearPatterns(CharacterPatternTypes.EYE)
                             .clearPatterns(CharacterPatternTypes.HEAD)
                             .withPatterns(CharacterPatternTypes.HEAD, List.of(
@@ -99,8 +97,8 @@ public class GundabadTexturePresetsPool {
                             ))
                             .withPatterns(CharacterPatternTypes.EYE, List.of(
                                 WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Eyes.Eye.SMALL)
-                            )),
-                    GOBLIN_PRESET.copy()
+                            )), 1),
+                    new Weighted<>(GOBLIN_PRESET.copy()
                             .clearPatterns(CharacterPatternTypes.EYE)
                             .clearPatterns(CharacterPatternTypes.HEAD)
                             .withPatterns(CharacterPatternTypes.HEAD, List.of(
@@ -108,14 +106,13 @@ public class GundabadTexturePresetsPool {
                             ))
                             .withPatterns(CharacterPatternTypes.EYE, List.of(
                                 WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Eyes.Eye.SMALL_WIDE)
-                            ))
-            )));
+                            )), 1)
+            ));
         }});
 
-        HOBGOBLIN = new TexturePresetDataPool(new HashMap<>(){{
-            put(EntityCategories.SHARED, new WeightedPool<>(BASE_PRESET));
-            put(EntityCategories.MALE,  new WeightedPool<>(List.of(
-                    HOBGOBLIN_PRESET.copy()
+        HOBGOBLIN = TexturePresetDataPool.build(List.of(BASE_PRESET), new HashMap<>(){{
+            put(EntityCategories.MALE,  List.of(
+                    new Weighted<>(HOBGOBLIN_PRESET.copy()
                             .clearPatterns(CharacterPatternTypes.EYE)
                             .clearPatterns(CharacterPatternTypes.HEAD)
                             .withPatterns(CharacterPatternTypes.HEAD, List.of(
@@ -123,8 +120,8 @@ public class GundabadTexturePresetsPool {
                             ))
                             .withPatterns(CharacterPatternTypes.EYE, List.of(
                                 WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Eyes.Eye.SMALL_VERY_HIGH_WIDE)
-                            )),
-                    HOBGOBLIN_PRESET.copy()
+                            )), 1),
+                    new Weighted<>(HOBGOBLIN_PRESET.copy()
                             .clearPatterns(CharacterPatternTypes.EYE)
                             .clearPatterns(CharacterPatternTypes.HEAD)
                             .withPatterns(CharacterPatternTypes.HEAD, List.of(
@@ -133,8 +130,8 @@ public class GundabadTexturePresetsPool {
                             .withPatterns(CharacterPatternTypes.EYE, List.of(
                                 WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Eyes.Eye.SMALL_HIGH_WIDE),
                                 WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Eyes.Eye.COMMON_HIGH)
-                            ))
-            )));
+                            )), 1)
+            ));
         }});
     }
     // endregion

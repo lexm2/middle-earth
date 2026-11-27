@@ -1,28 +1,27 @@
 package net.sevenstars.middleearth.registries.content.texturepresets.pools.longbeards.erebor;
 
-import net.sevenstars.api.dtos.WeightedPool;
+import net.minecraft.util.collection.Weighted;
 import net.sevenstars.middleearth.registries.content.texturepresets.TexturePresetsRegistry;
 import net.sevenstars.middleearth.registries.CharacterClothesRegistryME;
 import net.sevenstars.middleearth.registries.CharacterMaterialsRegistryME;
 import net.sevenstars.middleearth.registries.CharacterPatternsRegistryME;
 import net.sevenstars.middleearth.resources.datas.common.CharacterMaterialTypes;
 import net.sevenstars.middleearth.resources.datas.common.CharacterPatternTypes;
-import net.sevenstars.middleearth.resources.datas.texture_presets.WeightedClothingPresetHolder;
 import net.sevenstars.middleearth.resources.datas.texture_presets.TexturePreset;
+import net.sevenstars.middleearth.resources.datas.texture_presets.ClothingPreset;
 import net.sevenstars.middleearth.resources.datas.texture_presets.TexturePresetDataPool;
 import net.sevenstars.middleearth.resources.datas.common.EntityCategories;
 import net.sevenstars.api.dtos.WeightedIdentifier;
-import net.sevenstars.middleearth.resources.datas.texture_presets.WeightedTexturePresetHolder;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.stream.Stream;
 
 public class EreborTexturePresetsPool {
-    private final static WeightedTexturePresetHolder BASE_PRESET;
-    private final static WeightedTexturePresetHolder MALE_PRESET;
-    private final static WeightedTexturePresetHolder FEMALE_PRESET;
-    private final static WeightedTexturePresetHolder MIGHTY_PRESET;
+    private final static TexturePreset.Builder BASE_PRESET;
+    private final static TexturePreset.Builder MALE_PRESET;
+    private final static TexturePreset.Builder FEMALE_PRESET;
+    private final static TexturePreset.Builder MIGHTY_PRESET;
 
     public final static TexturePresetDataPool COMMON;
     public final static TexturePresetDataPool SOLDIER;
@@ -38,7 +37,7 @@ public class EreborTexturePresetsPool {
 
     //region [PRESETS]
     static {
-        BASE_PRESET = new WeightedTexturePresetHolder()
+        BASE_PRESET = TexturePreset.builder()
             .withMaterials(CharacterMaterialTypes.SKIN, List.of(
                 WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Skin.PALE),
                 WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Skin.BEIGE)
@@ -87,8 +86,8 @@ public class EreborTexturePresetsPool {
                 WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Beard.LONG_SINGLE_ORNAMENTED)
             ))
             .withClothes(List.of(
-                    new WeightedClothingPresetHolder[]{
-                            new WeightedClothingPresetHolder(
+                    
+                            new Weighted<>(ClothingPreset.of(
                                     List.of(
                                             WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Base.PANTS_DARK_BROWN),
                                             WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Base.PANTS_BROWN)
@@ -98,12 +97,12 @@ public class EreborTexturePresetsPool {
                                             WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Over.PALE_BLUE_TUNIC).withWeight(2),
                                             WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Over.SHORT_CHEMISE_RED),
                                             WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Over.SHIRT_BURGUNDY)
-                                    )
-                            )
-                    }
+                                    ), List.of()
+                            ), 1)
+                    
             ));
 
-        MALE_PRESET = new WeightedTexturePresetHolder()
+        MALE_PRESET = TexturePreset.builder()
             .withPatterns(CharacterPatternTypes.HEAD, List.of(
                 WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Head.MALE)
             ))
@@ -115,7 +114,7 @@ public class EreborTexturePresetsPool {
                 WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Eyebrow.UNI)
             ))
             .withPatterns(CharacterPatternTypes.HAIR, List.of(
-                TexturePreset.EMPTY_VALUE_KEY.withWeight(2),
+                TexturePreset.empty().withWeight(2),
                 WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.SHORT),
                 WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.BALD_SIDES),
                 WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.TOP_BALDING),
@@ -128,7 +127,7 @@ public class EreborTexturePresetsPool {
                 WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Beard.VERY_LONG)
             ));
 
-        FEMALE_PRESET = new WeightedTexturePresetHolder()
+        FEMALE_PRESET = TexturePreset.builder()
             .withPatterns(CharacterPatternTypes.HEAD, List.of(
                 WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Head.FEMALE)
             ))
@@ -167,7 +166,7 @@ public class EreborTexturePresetsPool {
                 WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Beard.CHUNKY_BRAIDS)
             ))
             .withClothes(List.of(
-                new WeightedClothingPresetHolder(
+                new Weighted<>(ClothingPreset.of(
                     List.of(
                         WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Base.PANTS_BROWN),
                         WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Base.PANTS_DARK_BROWN)
@@ -175,37 +174,30 @@ public class EreborTexturePresetsPool {
                     List.of(
                         WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Over.SHIRT_BEIGE),
                         WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Over.SHIRT_BURGUNDY)
-                    ),
-                    3
-                ),
-                new WeightedClothingPresetHolder(
+                    ), List.of()), 3),
+                new Weighted<>(ClothingPreset.of(
                     List.of(
                         WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Base.PANTS_BROWN),
                         WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Base.PANTS_DARK_BROWN)
-                    )
-                )
+                    ), List.of(), List.of()
+                ), 1)
             ));
     }
     // endregion
 
     // region [DATAS]
     static {
-        COMMON = new TexturePresetDataPool(new HashMap<>(){{
-            put(EntityCategories.SHARED, new WeightedPool<>(BASE_PRESET));
-            put(EntityCategories.MALE, new WeightedPool<>(MALE_PRESET));
-            put(EntityCategories.FEMALE, new WeightedPool<>(FEMALE_PRESET));
+        COMMON = TexturePresetDataPool.build(List.of(BASE_PRESET), new HashMap<>(){{
+            put(EntityCategories.MALE, List.of(new Weighted<>(MALE_PRESET, 1)));
+            put(EntityCategories.FEMALE, List.of(new Weighted<>(FEMALE_PRESET, 1)));
         }});
 
-        SOLDIER = new TexturePresetDataPool(new HashMap<>(){{
-            put(EntityCategories.SHARED, new WeightedPool<>(BASE_PRESET));
-            put(EntityCategories.MALE, new WeightedPool<>(MALE_PRESET));
+        SOLDIER = TexturePresetDataPool.build(List.of(BASE_PRESET), new HashMap<>(){{
+            put(EntityCategories.MALE, List.of(new Weighted<>(MALE_PRESET, 1)));
         }});
 
-        MIGHTY = new TexturePresetDataPool(new HashMap<>(){{
-            put(EntityCategories.SHARED, new WeightedPool<>(
-                    BASE_PRESET.copy().clearMaterials(CharacterMaterialTypes.HAIR)
-            ));
-            put(EntityCategories.MALE, new WeightedPool<>(MIGHTY_PRESET));
+        MIGHTY = TexturePresetDataPool.build(List.of(BASE_PRESET.copy().clearMaterials(CharacterMaterialTypes.HAIR)), new HashMap<>(){{
+            put(EntityCategories.MALE, List.of(new Weighted<>(MIGHTY_PRESET, 1)));
         }});
     }
     // endregion

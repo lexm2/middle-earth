@@ -9,6 +9,7 @@ import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.common.metal.MetalTypes;
 import net.sevenstars.middleearth.datageneration.content.TranslationEntries;
 import net.sevenstars.middleearth.features.npcs.classes.NpcRegistry;
+import net.sevenstars.middleearth.item.EggItemsME;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJobs;
 import net.sevenstars.middleearth.item.utils.armor.backAttachments.BackAttachmentsME;
 import net.sevenstars.middleearth.item.utils.armor.helmetAttachments.HelmetAttachmentsME;
@@ -111,7 +112,9 @@ public class LanguageProvider extends FabricLanguageProvider {
 
         NpcRegistry.CLASSES.keySet().forEach(npcClass -> {
             createNpcDataTranslation(translationBuilder, "npc_type", npcClass.getValue().getPath());
+            translationBuilder.add(npcClass.getValue().withSuffixedPath("_spawn_egg").toTranslationKey("item"), generateName(npcClass.getValue().getPath() + "_spawn_egg"));
         });
+        translationBuilder.add(MiddleEarth.id(EggItemsME.RANDOM_NPC_EGG).toTranslationKey("item"), generateName(EggItemsME.RANDOM_NPC_EGG));
 
         TranslationEntries.raceEntries.forEach(race -> {
             createTranslation(translationBuilder, "race", race);

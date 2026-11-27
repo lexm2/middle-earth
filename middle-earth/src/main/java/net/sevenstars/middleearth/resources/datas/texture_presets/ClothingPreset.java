@@ -1,74 +1,23 @@
 package net.sevenstars.middleearth.resources.datas.texture_presets;
 
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtList;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.collection.WeightedPool;
 import net.sevenstars.api.dtos.WeightedIdentifier;
-import net.sevenstars.api.dtos.WeightedPool;
 
-public class ClothingPreset {
-    public WeightedPool<WeightedIdentifier> bases;
-    public WeightedPool<WeightedIdentifier> overs;
-    public WeightedPool<WeightedIdentifier> extras;
+import java.util.List;
 
-    public ClothingPreset(WeightedPool<WeightedIdentifier> bases, WeightedPool<WeightedIdentifier> overs, WeightedPool<WeightedIdentifier> extras) {
-        this.bases = bases;
-        this.overs = overs;
-        this.extras = extras;
-    }
+public record ClothingPreset(WeightedPool<Identifier> bases, WeightedPool<Identifier> overs, WeightedPool<Identifier> extras) {
+    private static final Codec<WeightedPool<Identifier>> POOL_CODEC = WeightedPool.createCodec(Identifier.CODEC);
 
-    public ClothingPreset(NbtCompound source) {
-        bases = new WeightedPool<>();
-        overs = new WeightedPool<>();
-        extras = new WeightedPool<>();
+    public static final Codec<ClothingPreset> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            POOL_CODEC.fieldOf("bases").forGetter(ClothingPreset::bases),
+            POOL_CODEC.fieldOf("overs").forGetter(ClothingPreset::overs),
+            POOL_CODEC.fieldOf("extras").forGetter(ClothingPreset::extras)
+    ).apply(instance, ClothingPreset::new));
 
-        if(source.getList("bases").isPresent()){
-            NbtList baseList = source.getList("bases").get();
-            baseList.forEach( x -> {
-                bases.add(new WeightedIdentifier(x));
-            });
-        }
-
-        if(source.getList("overs").isPresent()){
-            NbtList overList = source.getList("overs").get();
-            overList.forEach( x -> {
-                overs.add(new WeightedIdentifier(x));
-            });
-        }
-
-        if(source.getList("extras").isPresent()){
-            NbtList extraList = source.getList("extras").get();
-            extraList.forEach( x -> {
-                extras.add(new WeightedIdentifier(x));
-            });
-        }
-    }
-
-    public NbtElement getNbt(NbtElement newNbt) {
-        if(bases != null){
-            var baseList = new NbtList();
-            for(int i = 0; i < bases.size(); i++){
-                NbtElement element = bases.get(i).getNbt();
-                baseList.add(i, element);
-            }
-            newNbt.asCompound().get().put("bases", baseList);
-        }
-        if(overs != null){
-            var overList = new NbtList();
-            for(int i = 0; i < overs.size(); i++){
-                NbtElement element = overs.get(i).getNbt();
-                overList.add(i, element);
-            }
-            newNbt.asCompound().get().put("overs", overList);
-        }
-        if(extras != null){
-            var extraList = new NbtList();
-            for(int i = 0; i < extras.size(); i++){
-                NbtElement element = extras.get(i).getNbt();
-                extraList.add(i, element);
-            }
-            newNbt.asCompound().get().put("extras", extraList);
-        }
-        return newNbt;
+    public static ClothingPreset of(List<WeightedIdentifier> bases, List<WeightedIdentifier> overs, List<WeightedIdentifier> extras) {
+        return new ClothingPreset(TexturePreset.pool(bases), TexturePreset.pool(overs), TexturePreset.pool(extras));
     }
 }

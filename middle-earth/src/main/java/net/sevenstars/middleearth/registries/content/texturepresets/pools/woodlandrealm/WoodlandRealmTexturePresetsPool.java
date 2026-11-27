@@ -1,7 +1,7 @@
 package net.sevenstars.middleearth.registries.content.texturepresets.pools.woodlandrealm;
 
+import net.minecraft.util.collection.Weighted;
 import net.sevenstars.api.dtos.WeightedIdentifier;
-import net.sevenstars.api.dtos.WeightedPool;
 import net.sevenstars.middleearth.registries.CharacterClothesRegistryME;
 import net.sevenstars.middleearth.registries.CharacterMaterialsRegistryME;
 import net.sevenstars.middleearth.registries.CharacterPatternsRegistryME;
@@ -10,18 +10,17 @@ import net.sevenstars.middleearth.resources.datas.common.CharacterMaterialTypes;
 import net.sevenstars.middleearth.resources.datas.common.CharacterPatternTypes;
 import net.sevenstars.middleearth.resources.datas.common.EntityCategories;
 import net.sevenstars.middleearth.resources.datas.texture_presets.TexturePreset;
+import net.sevenstars.middleearth.resources.datas.texture_presets.ClothingPreset;
 import net.sevenstars.middleearth.resources.datas.texture_presets.TexturePresetDataPool;
-import net.sevenstars.middleearth.resources.datas.texture_presets.WeightedClothingPresetHolder;
-import net.sevenstars.middleearth.resources.datas.texture_presets.WeightedTexturePresetHolder;
 
 import java.util.HashMap;
 import java.util.List;
 
 public class WoodlandRealmTexturePresetsPool {
-    private final static WeightedTexturePresetHolder BASE_PRESET;
-    private final static WeightedTexturePresetHolder MALE_PRESET;
-    private final static WeightedTexturePresetHolder FEMALE_PRESET;
-    private final static WeightedTexturePresetHolder ELITE_PRESET;
+    private final static TexturePreset.Builder BASE_PRESET;
+    private final static TexturePreset.Builder MALE_PRESET;
+    private final static TexturePreset.Builder FEMALE_PRESET;
+    private final static TexturePreset.Builder ELITE_PRESET;
 
     public final static TexturePresetDataPool COMMON;
     public final static TexturePresetDataPool SENTINEL;
@@ -41,7 +40,7 @@ public class WoodlandRealmTexturePresetsPool {
 
     //region [PRESETS]
     static {
-        BASE_PRESET = new WeightedTexturePresetHolder()
+        BASE_PRESET = TexturePreset.builder()
                 .withMaterials(CharacterMaterialTypes.SKIN, List.of(
                         WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Skin.PALE),
                         WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Skin.BEIGE)
@@ -66,7 +65,7 @@ public class WoodlandRealmTexturePresetsPool {
                         WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Eyebrow.SHORT)
                 ));
 
-        MALE_PRESET = new WeightedTexturePresetHolder()
+        MALE_PRESET = TexturePreset.builder()
                 .withPatterns(CharacterPatternTypes.HEAD, List.of(
                         WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Head.MALE)
                 ))
@@ -79,8 +78,8 @@ public class WoodlandRealmTexturePresetsPool {
                         WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.SEMI_LONG)
                 ))
                 .withClothes(List.of(
-                        new WeightedClothingPresetHolder[]{
-                                new WeightedClothingPresetHolder(
+                        
+                                new Weighted<>(ClothingPreset.of(
                                         List.of(
                                                 WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Base.PANTS_DARK_BROWN),
                                                 WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Base.PANTS_BROWN)
@@ -90,12 +89,12 @@ public class WoodlandRealmTexturePresetsPool {
                                                 WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Over.SILVER_TUNIC),
                                                 WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Over.TAN_TUNIC),
                                                 WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Over.SHIRT_BURGUNDY)
-                                        )
-                                )
-                        }
+                                        ), List.of()
+                                ), 1)
+                        
                 ));
 
-        FEMALE_PRESET = new WeightedTexturePresetHolder()
+        FEMALE_PRESET = TexturePreset.builder()
                 .withPatterns(CharacterPatternTypes.HEAD, List.of(
                         WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Head.FEMALE)
                 ))
@@ -109,8 +108,8 @@ public class WoodlandRealmTexturePresetsPool {
                         WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.VERY_LONG)
                 ))
                 .withClothes(List.of(
-                        new WeightedClothingPresetHolder[]{
-                                new WeightedClothingPresetHolder(
+                        
+                                new Weighted<>(ClothingPreset.of(
                                         List.of(
                                                 WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Base.PANTS_DARK_BROWN),
                                                 WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Base.PANTS_BROWN)
@@ -118,9 +117,9 @@ public class WoodlandRealmTexturePresetsPool {
                                         List.of(
                                                 WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Over.SHIRT_BEIGE),
                                                 WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Over.SHIRT_BURGUNDY)
-                                        )
-                                )
-                        }
+                                        ), List.of()
+                                ), 1)
+                        
                 ));
 
         ELITE_PRESET = MALE_PRESET.copy()
@@ -141,16 +140,14 @@ public class WoodlandRealmTexturePresetsPool {
 
     // region [DATAS]
     static {
-        COMMON = new TexturePresetDataPool(new HashMap<>(){{
-            put(EntityCategories.SHARED, new WeightedPool<>(BASE_PRESET));
-            put(EntityCategories.MALE, new WeightedPool<>(MALE_PRESET));
-            put(EntityCategories.FEMALE, new WeightedPool<>(FEMALE_PRESET));
+        COMMON = TexturePresetDataPool.build(List.of(BASE_PRESET), new HashMap<>(){{
+            put(EntityCategories.MALE, List.of(new Weighted<>(MALE_PRESET, 1)));
+            put(EntityCategories.FEMALE, List.of(new Weighted<>(FEMALE_PRESET, 1)));
         }});
 
-        SENTINEL = new TexturePresetDataPool(new HashMap<>(){{
-            put(EntityCategories.SHARED, new WeightedPool<>(BASE_PRESET.copy().clearClothes().withClothes(List.of(
-                    new WeightedClothingPresetHolder[]{
-                            new WeightedClothingPresetHolder(
+        SENTINEL = TexturePresetDataPool.build(List.of(BASE_PRESET.copy().clearClothes().withClothes(List.of(
+                    
+                            new Weighted<>(ClothingPreset.of(
                                     List.of(
                                         WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Base.PANTS_DARK_BROWN),
                                         WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Base.PANTS_BROWN)
@@ -162,16 +159,15 @@ public class WoodlandRealmTexturePresetsPool {
                                             WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Extra.SCARF_DARK_BROWN),
                                             WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Extra.SCARF_BROWN)
                                     )
-                            )
-                    }))));
-            put(EntityCategories.MALE, new WeightedPool<>(MALE_PRESET.copy().clearClothes()));
-            put(EntityCategories.FEMALE, new WeightedPool<>(FEMALE_PRESET.copy().clearClothes()));
+                            ), 1)
+                    ))), new HashMap<>(){{
+            put(EntityCategories.MALE, List.of(new Weighted<>(MALE_PRESET.copy().clearClothes(), 1)));
+            put(EntityCategories.FEMALE, List.of(new Weighted<>(FEMALE_PRESET.copy().clearClothes(), 1)));
         }});
 
-        NIGHTSHADE = new TexturePresetDataPool(new HashMap<>(){{
-            put(EntityCategories.SHARED, new WeightedPool<>(BASE_PRESET.copy().clearClothes().withClothes(List.of(
-                    new WeightedClothingPresetHolder[]{
-                            new WeightedClothingPresetHolder(
+        NIGHTSHADE = TexturePresetDataPool.build(List.of(BASE_PRESET.copy().clearClothes().withClothes(List.of(
+                    
+                            new Weighted<>(ClothingPreset.of(
                                     List.of(
                                             WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Base.PANTS_NIGHTSHADE)
                                     ),
@@ -179,42 +175,36 @@ public class WoodlandRealmTexturePresetsPool {
                                             WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Over.SHIRT_NIGHTSHADE)
                                     ),
                                     List.of(
-                                            TexturePreset.EMPTY_VALUE_KEY.withWeight(2),
+                                            TexturePreset.empty().withWeight(2),
                                             WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Extra.SCARF_NIGHTSHADE).withWeight(2),
                                             WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Extra.SCARF_TEAL),
                                             WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Extra.SCARF_RED)
                                     )
-                            )
-                    }))));
-            put(EntityCategories.MALE, new WeightedPool<>(MALE_PRESET.copy().clearClothes()));
-            put(EntityCategories.FEMALE, new WeightedPool<>(FEMALE_PRESET.copy().clearClothes()));
+                            ), 1)
+                    ))), new HashMap<>(){{
+            put(EntityCategories.MALE, List.of(new Weighted<>(MALE_PRESET.copy().clearClothes(), 1)));
+            put(EntityCategories.FEMALE, List.of(new Weighted<>(FEMALE_PRESET.copy().clearClothes(), 1)));
         }});
 
-        COMMANDER = new TexturePresetDataPool(new HashMap<>(){{
-            put(EntityCategories.SHARED, new WeightedPool<>(
-                    BASE_PRESET.copy()
-                               .clearMaterials(CharacterMaterialTypes.HAIR)
-            ));
-            put(EntityCategories.MALE, new WeightedPool<>(List.of(
-                    ELITE_PRESET.copy().withPatterns(CharacterPatternTypes.SCAR, List.of(
-                            TexturePreset.EMPTY_VALUE_KEY.withWeight(30),
+        COMMANDER = TexturePresetDataPool.build(List.of(BASE_PRESET.copy()
+                               .clearMaterials(CharacterMaterialTypes.HAIR)), new HashMap<>(){{
+            put(EntityCategories.MALE, List.of(
+                    new Weighted<>(ELITE_PRESET.copy().withPatterns(CharacterPatternTypes.SCAR, List.of(
+                            TexturePreset.empty().withWeight(30),
                             WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Scar.EYE_LEFT),
                             WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Scar.EYE_RIGHT)
-                    ))
-            )));
+                    )), 1)
+            ));
         }});
 
-        WARDEN_OF_THE_GLADE = new TexturePresetDataPool(new HashMap<>(){{
-            put(EntityCategories.SHARED, new WeightedPool<>(
-                    BASE_PRESET.copy().clearMaterials(CharacterMaterialTypes.HAIR)
-            ));
-            put(EntityCategories.MALE, new WeightedPool<>(List.of(
-                    ELITE_PRESET.copy().withPatterns(CharacterPatternTypes.SCAR, List.of(
-                            TexturePreset.EMPTY_VALUE_KEY.withWeight(30),
+        WARDEN_OF_THE_GLADE = TexturePresetDataPool.build(List.of(BASE_PRESET.copy().clearMaterials(CharacterMaterialTypes.HAIR)), new HashMap<>(){{
+            put(EntityCategories.MALE, List.of(
+                    new Weighted<>(ELITE_PRESET.copy().withPatterns(CharacterPatternTypes.SCAR, List.of(
+                            TexturePreset.empty().withWeight(30),
                             WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Scar.EYE_LEFT),
                             WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Scar.EYE_RIGHT)
-                    ))
-            )));
+                    )), 1)
+            ));
         }});
     }
     // endregion

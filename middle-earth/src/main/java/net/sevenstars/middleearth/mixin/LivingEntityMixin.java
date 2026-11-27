@@ -118,7 +118,7 @@ public abstract class LivingEntityMixin extends Entity {
         return level;
     }
 
-    // TODO hand: clear equipment on drop and mounted movement speed when an NPC rides
+    // TODO hand: mounted movement speed when an NPC rides
     @WrapOperation(method = "applyClimbingSpeed", at = @At(value = "INVOKE", target = "Lnet/minecraft/block/BlockState;isOf(Lnet/minecraft/block/Block;)Z", ordinal = 0))
     private boolean ScaffoldingDescendLogic(BlockState state, Block block, Operation<Boolean> original) {
         return original.call(state, block)

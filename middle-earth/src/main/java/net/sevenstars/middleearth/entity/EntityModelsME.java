@@ -16,6 +16,7 @@ import net.sevenstars.middleearth.entity.spider.scuttler.ShelobiteScuttlerModel;
 import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.sevenstars.middleearth.entity.spider.spawn.SpawnOfShelobModel;
+import net.sevenstars.middleearth.features.npcs.renderer.NpcPartModels;
 
 import java.util.Map;
 
@@ -24,7 +25,10 @@ public class EntityModelsME {
     public static Map<EntityModelLayer, TexturedModelData> getModels() {
         ImmutableMap.Builder<EntityModelLayer, TexturedModelData> builder = ImmutableMap.builder();
 
-        // TODO hand: NPC model layers
+        builder.put(EntityModelLayersME.NPC_HAIR, NpcPartModels.hair());
+        builder.put(EntityModelLayersME.NPC_EAR, NpcPartModels.ear());
+        builder.put(EntityModelLayersME.NPC_NOSE, NpcPartModels.nose());
+        builder.put(EntityModelLayersME.NPC_FEET, NpcPartModels.feet());
         builder.put(EntityModelLayersME.SNOW_TROLL, SnowTrollModel.getTexturedModelData());
         builder.put(EntityModelLayersME.SHELOBITE_LARVA, ShelobiteLarvaModel.getTexturedModelData());
         builder.put(EntityModelLayersME.SHELOBITE_SCUTTLER, ShelobiteScuttlerModel.getTexturedModelData());

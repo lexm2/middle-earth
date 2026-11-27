@@ -1,0 +1,205 @@
+package net.sevenstars.middleearth.features.npcs;
+
+import net.minecraft.component.ComponentsAccess;
+import net.minecraft.entity.EntityDimensions;
+import net.minecraft.entity.EntityPose;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.attribute.DefaultAttributeContainer;
+import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.DataTracker;
+import net.minecraft.entity.data.TrackedData;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.mob.PathAwareEntity;
+import net.minecraft.entity.passive.AbstractHorseEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.registry.DynamicRegistryManager;
+import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
+import net.minecraft.text.Text;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
+import net.sevenstars.middleearth.entity.EntitiesME;
+import net.sevenstars.middleearth.entity.TrackedDataHandlerRegistryME;
+import net.sevenstars.middleearth.entity.beasts.AbstractBeastEntity;
+import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
+import net.sevenstars.middleearth.item.DataComponentTypesME;
+import net.sevenstars.middleearth.item.EggItemsME;
+import net.sevenstars.middleearth.registries.DynamicRegistriesME;
+import net.sevenstars.middleearth.resources.datas.attributes.AttributeRoll;
+import net.sevenstars.middleearth.resources.datas.common.EntityCategories;
+import net.sevenstars.middleearth.resources.datas.texture_presets.TexturePresetDataPool;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+public class NpcEntity extends PathAwareEntity {
+    private static final TrackedData<Optional<NpcIdentity>> IDENTITY = DataTracker.registerData(NpcEntity.class, TrackedDataHandlerRegistryME.NPC_IDENTITY);
+    private static final TrackedData<Optional<NpcTextureData>> TEXTURES = DataTracker.registerData(NpcEntity.class, TrackedDataHandlerRegistryME.NPC_TEXTURE_DATA);
+    private static final String IDENTITY_KEY = "Identity";
+    private static final String TEXTURES_KEY = "Textures";
+
+    // Tall races stay narrow enough for ladders and doors
+    private static final float MAXIMUM_WIDTH = 0.8f;
+    // Seat offset behind the mount's saddle point
+    private static final float PASSENGER_OFFSET_Y = -0.3f;
+    private static final float PASSENGER_OFFSET_Z = -0.25f;
+
+    public NpcEntity(EntityType<NpcEntity> type, World world) {
+        super(type, world);
+    }
+
+    public static DefaultAttributeContainer.Builder setAttributes() {
+        return MobEntity.createMobAttributes()
+                .add(EntityAttributes.FOLLOW_RANGE, 32.0)
+                .add(EntityAttributes.ATTACK_DAMAGE, 1.0)
+                .add(EntityAttributes.ENTITY_INTERACTION_RANGE, 1.75);
+    }
+
+    public static NpcEntity spawn(ServerWorld world, RegistryEntry<NpcClass> npcClass, BlockPos pos) {
+        return EntitiesME.NPC.spawn(world, npc -> npc.setUp(npcClass), pos, SpawnReason.EVENT, true, false);
+    }
+
+    public Optional<NpcIdentity> getIdentity() {
+        return dataTracker.get(IDENTITY);
+    }
+
+    public Optional<NpcTextureData> getTextures() {
+        return dataTracker.get(TEXTURES);
+    }
+
+    public void setUp(RegistryEntry<NpcClass> entry) {
+        ServerWorld world = (ServerWorld) getEntityWorld();
+        DynamicRegistryManager registries = world.getRegistryManager();
+        NpcClass npcClass = entry.value();
+        TexturePresetDataPool textures = registries.getOrThrow(DynamicRegistriesME.TEXTURE_PRESETS).getOrThrow(npcClass.texture()).value();
+        EntityCategories category = textures.randomCategory(random);
+        dataTracker.set(IDENTITY, Optional.of(new NpcIdentity(entry, category)));
+        dataTracker.set(TEXTURES, Optional.of(NpcTextureData.roll(textures.roll(category, random), registries, random)));
+
+        List<AttributeRoll> rolls = new ArrayList<>(registries.getOrThrow(DynamicRegistriesME.RACE).getOrThrow(npcClass.race()).value().npcAttributes(category));
+        rolls.addAll(npcClass.attributes());
+        AttributeRoll.apply(rolls, this);
+
+        npcClass.gear().get(random).equip(this);
+        setHealth(getMaxHealth());
+        npcClass.mount().ifPresent(mount -> mount.spawn(world, this));
+    }
+
+    private RegistryEntry<NpcClass> randomClass() {
+        return getRegistryManager().getOrThrow(DynamicRegistriesME.NPC_CLASS).getRandom(random).orElseThrow();
+    }
+
+    @Override
+    protected void initDataTracker(DataTracker.Builder builder) {
+        super.initDataTracker(builder);
+        builder.add(IDENTITY, Optional.empty());
+        builder.add(TEXTURES, Optional.empty());
+    }
+
+    @Override
+    protected void writeCustomData(WriteView view) {
+        super.writeCustomData(view);
+        getIdentity().ifPresent(identity -> view.put(IDENTITY_KEY, NpcIdentity.CODEC, identity));
+        getTextures().ifPresent(textures -> view.put(TEXTURES_KEY, NpcTextureData.CODEC, textures));
+    }
+
+    @Override
+    protected void readCustomData(ReadView view) {
+        super.readCustomData(view);
+        view.read(IDENTITY_KEY, NpcIdentity.CODEC).ifPresent(identity -> dataTracker.set(IDENTITY, Optional.of(identity)));
+        view.read(TEXTURES_KEY, NpcTextureData.CODEC).ifPresent(textures -> dataTracker.set(TEXTURES, Optional.of(textures)));
+    }
+
+    // Vanilla calls this for every egg use, after initialize and before the NPC enters the world
+    @Override
+    protected void copyComponentsFrom(ComponentsAccess from) {
+        super.copyComponentsFrom(from);
+        var key = from.get(DataComponentTypesME.NPC_CLASS);
+        setUp(key == null ? randomClass() : getRegistryManager().getOrThrow(DynamicRegistriesME.NPC_CLASS).getOrThrow(key));
+    }
+
+    // A bare summon has no class yet
+    @Override
+    public void tick() {
+        super.tick();
+        if(getIdentity().isEmpty() && getEntityWorld() instanceof ServerWorld)
+            setUp(randomClass());
+    }
+
+    @Override
+    protected EntityDimensions getBaseDimensions(EntityPose pose) {
+        EntityDimensions base = super.getBaseDimensions(pose);
+        float width = base.width() * getScale();
+        return width > MAXIMUM_WIDTH ? base.scaled(MAXIMUM_WIDTH / width, 1) : base;
+    }
+
+    @Override
+    protected Text getDefaultName() {
+        return getIdentity()
+                .<Text>map(identity -> Text.translatable(identity.npcClass().getKey().orElseThrow().getValue().toTranslationKey("npc_type")))
+                .orElseGet(super::getDefaultName);
+    }
+
+    @Override
+    public ItemStack getPickBlockStack() {
+        return getIdentity().map(identity -> EggItemsME.npcEgg(identity.npcClass())).orElse(ItemStack.EMPTY);
+    }
+
+    @Override
+    protected int getExperienceToDrop(ServerWorld world) {
+        return getIdentity().map(identity -> identity.npcClass().value().experience().get(random)).orElse(0);
+    }
+
+    // Worn gear never drops
+    @Override
+    protected void dropEquipment(ServerWorld world, DamageSource source, boolean causedByPlayer) {
+    }
+
+    @Override
+    public void onDeath(DamageSource source) {
+        if(getVehicle() instanceof LivingEntity mount && mount.getControllingPassenger() == this) {
+            mount.equipStack(EquipmentSlot.SADDLE, ItemStack.EMPTY);
+            mount.equipStack(EquipmentSlot.BODY, ItemStack.EMPTY);
+            if(mount instanceof AbstractHorseEntity horse) {
+                horse.setTame(false);
+                horse.setOwner(null);
+            }
+            if(mount instanceof AbstractBeastEntity beast)
+                beast.resetTameness();
+        }
+        super.onDeath(source);
+    }
+
+    @Override
+    public void tickRiding() {
+        super.tickRiding();
+        if(getControllingVehicle() instanceof PathAwareEntity mount)
+            bodyYaw = mount.bodyYaw;
+    }
+
+    @Override
+    protected Vec3d getPassengerAttachmentPos(Entity passenger, EntityDimensions dimensions, float scaleFactor) {
+        Vec3d offset = new Vec3d(0, PASSENGER_OFFSET_Y * scaleFactor, PASSENGER_OFFSET_Z * scaleFactor);
+        return super.getPassengerAttachmentPos(passenger, dimensions, scaleFactor).add(offset.rotateY(-getYaw() * MathHelper.RADIANS_PER_DEGREE));
+    }
+
+    @Override
+    public boolean shouldControlVehicles() {
+        return true;
+    }
+
+    @Override
+    protected boolean couldAcceptPassenger() {
+        return !hasVehicle();
+    }
+}

@@ -1,386 +1,147 @@
 package net.sevenstars.middleearth.resources.datas.texture_presets;
 
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtList;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.collection.Weighted;
+import net.minecraft.util.collection.WeightedPool;
+import net.minecraft.util.math.random.Random;
 import net.sevenstars.api.dtos.WeightedIdentifier;
-import net.sevenstars.api.dtos.WeightedPool;
+import net.sevenstars.middleearth.features.npcs.NpcRenderedPart;
+import net.sevenstars.middleearth.features.npcs.NpcTextureData;
 import net.sevenstars.middleearth.resources.datas.common.CharacterMaterialTypes;
 import net.sevenstars.middleearth.resources.datas.common.CharacterPatternTypes;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
-public class TexturePreset {
-    public final static WeightedIdentifier EMPTY_VALUE_KEY = new WeightedIdentifier(Identifier.of("empty"));
+// A type missing from a map is left to the shared presets, a type with an empty pool is cleared
+public record TexturePreset(
+        Map<CharacterPatternTypes, WeightedPool<Identifier>> patterns,
+        Map<CharacterMaterialTypes, WeightedPool<Identifier>> materials,
+        WeightedPool<ClothingPreset> clothes,
+        WeightedPool<Map<NpcRenderedPart, Identifier>> simplified,
+        boolean emissiveEyes) {
+    // Picked as "none"
+    public static final Identifier EMPTY = Identifier.of("empty");
 
-    public final static String PATTERNS = "patterns";
-    public final static String MATERIALS = "materials";
-    public final static String IS_EMISSIVE = "is_emissive";
-    public final static String CLOTHES = "clothes";
-    public final static String SIMPLIFIED = "simplified";
-
-    public WeightedPool<WeightedIdentifier> bodyPatterns;
-    public WeightedPool<WeightedIdentifier> headPatterns;
-    public WeightedPool<WeightedIdentifier> feetPatterns;
-    public WeightedPool<WeightedIdentifier> scarPatterns;
-    public WeightedPool<WeightedIdentifier> earPatterns;
-    public WeightedPool<WeightedIdentifier> nosePatterns;
-    public WeightedPool<WeightedIdentifier> eyePatterns;
-    public WeightedPool<WeightedIdentifier> hairPatterns;
-    public WeightedPool<WeightedIdentifier> eyebrowPatterns;
-    public WeightedPool<WeightedIdentifier> beardPatterns;
-    public WeightedPool<WeightedIdentifier> skinMaterials;
-    public WeightedPool<WeightedIdentifier> eyeMaterials;
-    public WeightedPool<WeightedIdentifier> hairMaterials;
-    public WeightedPool<WeightedSimplifiedTexturePresetHolder> simplifiedTextures;
-
-    public WeightedPool<WeightedClothingPresetHolder> characterClothePresets;
-
-    public boolean haveEmissiveEyes;
-
-    public TexturePreset(){
-        bodyPatterns = new WeightedPool<>();
-        headPatterns = new WeightedPool<>();
-        scarPatterns = new WeightedPool<>();
-        earPatterns = new WeightedPool<>();
-        nosePatterns = new WeightedPool<>();
-        feetPatterns = new WeightedPool<>();
-        skinMaterials = new WeightedPool<>();
-
-        eyePatterns = new WeightedPool<>();
-        eyeMaterials = new WeightedPool<>();
-
-        hairPatterns = new WeightedPool<>();
-        eyebrowPatterns = new WeightedPool<>();
-        beardPatterns = new WeightedPool<>();
-        hairMaterials = new WeightedPool<>();
-
-        characterClothePresets = new WeightedPool<>();
-
-        simplifiedTextures = new WeightedPool<>();
+    public static Optional<Identifier> pick(WeightedPool<Identifier> pool, Random random) {
+        return pool.getOrEmpty(random).filter(id -> !id.equals(EMPTY));
     }
 
-    public TexturePreset(NbtCompound compound){
-        this();
+    private static final Codec<WeightedPool<Identifier>> POOL_CODEC = WeightedPool.createCodec(Identifier.CODEC);
 
-        characterClothePresets = new WeightedPool<>();
+    public static final Codec<TexturePreset> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            Codec.unboundedMap(CharacterPatternTypes.CODEC, POOL_CODEC).fieldOf("patterns").forGetter(TexturePreset::patterns),
+            Codec.unboundedMap(CharacterMaterialTypes.CODEC, POOL_CODEC).fieldOf("materials").forGetter(TexturePreset::materials),
+            WeightedPool.createCodec(ClothingPreset.CODEC).fieldOf("clothes").forGetter(TexturePreset::clothes),
+            WeightedPool.createCodec(NpcTextureData.PARTS_CODEC).fieldOf("simplified").forGetter(TexturePreset::simplified),
+            Codec.BOOL.fieldOf("emissive_eyes").forGetter(TexturePreset::emissiveEyes)
+    ).apply(instance, TexturePreset::new));
 
-        fetchMaterials(compound, CharacterMaterialTypes.SKIN);
-        fetchMaterials(compound, CharacterMaterialTypes.EYE);
-        fetchMaterials(compound, CharacterMaterialTypes.HAIR);
-
-        fetchPatterns(compound, CharacterPatternTypes.FEET);
-        fetchPatterns(compound, CharacterPatternTypes.BODY);
-        fetchPatterns(compound, CharacterPatternTypes.HEAD);
-        fetchPatterns(compound, CharacterPatternTypes.SCAR);
-        fetchPatterns(compound, CharacterPatternTypes.EAR);
-        fetchPatterns(compound, CharacterPatternTypes.NOSE);
-
-        fetchPatterns(compound, CharacterPatternTypes.EYE);
-
-        fetchPatterns(compound, CharacterPatternTypes.HAIR);
-        fetchPatterns(compound, CharacterPatternTypes.EYEBROW);
-        fetchPatterns(compound, CharacterPatternTypes.BEARD);
-
-        fetchClothes(compound);
-        fetchSimplifiedTextures(compound);
+    public static WeightedIdentifier empty() {
+        return new WeightedIdentifier(EMPTY);
     }
 
-
-    public NbtCompound getNbt(NbtCompound nbt) {
-
-        if(skinMaterials.isFilled()){
-            NbtCompound compound = new NbtCompound();
-            compound.put(MATERIALS, createTextureElementList(skinMaterials));
-            nbt.put(CharacterMaterialTypes.SKIN.name(), compound);
-        }
-        if(bodyPatterns.isFilled()){
-            NbtCompound compound = new NbtCompound();
-            compound.put(PATTERNS, createTextureElementList(bodyPatterns));
-            nbt.put(CharacterPatternTypes.BODY.name(), compound);
-        }
-        if(feetPatterns.isFilled()){
-            NbtCompound compound = new NbtCompound();
-            compound.put(PATTERNS, createTextureElementList(feetPatterns));
-            nbt.put(CharacterPatternTypes.FEET.name(), compound);
-        }
-        if(headPatterns.isFilled()){
-            NbtCompound compound = new NbtCompound();
-            compound.put(PATTERNS, createTextureElementList(headPatterns));
-            nbt.put(CharacterPatternTypes.HEAD.name(), compound);
-        }
-        if(scarPatterns.isFilled()){
-            NbtCompound compound = new NbtCompound();
-            compound.put(PATTERNS, createTextureElementList(scarPatterns));
-            nbt.put(CharacterPatternTypes.SCAR.name(), compound);
-        }
-        if(earPatterns.isFilled()){
-            NbtCompound compound = new NbtCompound();
-            compound.put(PATTERNS, createTextureElementList(earPatterns));
-            nbt.put(CharacterPatternTypes.EAR.name(), compound);
-        }
-        if(nosePatterns.isFilled()){
-            NbtCompound compound = new NbtCompound();
-            compound.put(PATTERNS, createTextureElementList(nosePatterns));
-            nbt.put(CharacterPatternTypes.NOSE.name(), compound);
-        }
-        if(eyePatterns.isFilled() || eyeMaterials.isFilled()){
-            NbtCompound compound = new NbtCompound();
-
-            compound.put(PATTERNS, createTextureElementList(eyePatterns));
-            compound.put(MATERIALS, createTextureElementList(eyeMaterials));
-
-            if(haveEmissiveEyes)
-                compound.putBoolean(IS_EMISSIVE, true);
-
-            nbt.put(CharacterPatternTypes.EYE.name(), compound);
-        }
-        if(hairPatterns.isFilled() || hairMaterials.isFilled()){
-            NbtCompound compound = new NbtCompound();
-
-            compound.put(PATTERNS, createTextureElementList(hairPatterns));
-            compound.put(MATERIALS, createTextureElementList(hairMaterials));
-
-            nbt.put(CharacterMaterialTypes.HAIR.name(), compound);
-        }
-        if(eyebrowPatterns.isFilled()){
-            NbtCompound compound = new NbtCompound();
-            compound.put(PATTERNS, createTextureElementList(eyebrowPatterns));
-            nbt.put(CharacterPatternTypes.EYEBROW.name(), compound);
-        }
-        if(beardPatterns.isFilled()){
-            NbtCompound compound = new NbtCompound();
-            compound.put(PATTERNS, createTextureElementList(beardPatterns));
-            nbt.put(CharacterPatternTypes.BEARD.name(), compound);
-        }
-        if(characterClothePresets.isFilled()){
-            nbt.put(CLOTHES, characterClothePresets.getNbt());
-        }
-        if(simplifiedTextures.isFilled()){
-            nbt.put(SIMPLIFIED, simplifiedTextures.getNbt());
-        }
-        return nbt;
+    static WeightedPool<Identifier> pool(List<WeightedIdentifier> entries) {
+        WeightedPool.Builder<Identifier> pool = WeightedPool.builder();
+        entries.forEach(entry -> pool.add(entry.getItem(), entry.getWeight()));
+        return pool.build();
     }
 
-
-    private NbtList createTextureElementList(WeightedPool<WeightedIdentifier> values){
-        return values.getNbt();
+    public Optional<Identifier> pattern(CharacterPatternTypes type, Random random) {
+        return pick(patterns.getOrDefault(type, WeightedPool.empty()), random);
     }
 
-    private void fetchMaterials(NbtCompound compound, CharacterMaterialTypes type){
-        if(compound.contains(type.name())){
-            NbtCompound value = compound.getCompound(type.name()).get();
+    public Optional<Identifier> material(CharacterMaterialTypes type, Random random) {
+        return pick(materials.getOrDefault(type, WeightedPool.empty()), random);
+    }
 
-            if(value.contains(MATERIALS)){
-                var materials = value.get(MATERIALS);
-                if(materials != null){
-                    NbtList nbtList = materials.asNbtList().get();
+    public static Builder builder() {
+        return new Builder();
+    }
 
-                    List<NbtElement> fetchedValues = nbtList.stream().toList();
-                    List<WeightedIdentifier> weightedList = new ArrayList<>();
+    // Build-time form with the fluent verbs the pool files use
+    public static class Builder {
+        private final Map<CharacterPatternTypes, List<WeightedIdentifier>> patterns = new EnumMap<>(CharacterPatternTypes.class);
+        private final Map<CharacterMaterialTypes, List<WeightedIdentifier>> materials = new EnumMap<>(CharacterMaterialTypes.class);
+        private final List<Weighted<ClothingPreset>> clothes = new ArrayList<>();
+        private final List<Weighted<SimplifiedTexturePreset>> simplified = new ArrayList<>();
+        private boolean emissiveEyes;
 
-                    for(var fetchedValue : fetchedValues){
-                        weightedList.add(new WeightedIdentifier(fetchedValue));
-                    }
+        public Builder withPatterns(CharacterPatternTypes type, List<WeightedIdentifier> entries) {
+            List<WeightedIdentifier> list = patterns.computeIfAbsent(type, key -> new ArrayList<>());
+            // null stands for none
+            entries.forEach(entry -> list.add(entry == null ? empty() : entry));
+            return this;
+        }
 
-                    switch (type){
-                        case SKIN -> skinMaterials.addAll(weightedList);
-                        case EYE -> eyeMaterials.addAll(weightedList);
-                        case HAIR -> hairMaterials.addAll(weightedList);
-                    }
-                }
+        public Builder clearPatterns(CharacterPatternTypes type) {
+            patterns.put(type, new ArrayList<>());
+            return this;
+        }
+
+        public Builder withMaterials(CharacterMaterialTypes type, List<WeightedIdentifier> entries) {
+            materials.computeIfAbsent(type, key -> new ArrayList<>()).addAll(entries);
+            return this;
+        }
+
+        public Builder clearMaterials(CharacterMaterialTypes type) {
+            materials.put(type, new ArrayList<>());
+            return this;
+        }
+
+        public Builder withClothes(List<Weighted<ClothingPreset>> entries) {
+            clothes.addAll(entries);
+            return this;
+        }
+
+        public Builder clearClothes() {
+            clothes.clear();
+            return this;
+        }
+
+        public Builder withSimplifiedTextures(List<Weighted<SimplifiedTexturePreset>> entries) {
+            simplified.addAll(entries);
+            return this;
+        }
+
+        public Builder withEmissiveEyes(boolean emissiveEyes) {
+            this.emissiveEyes = emissiveEyes;
+            return this;
+        }
+
+        public Builder copy() {
+            Builder copy = new Builder();
+            patterns.forEach((type, entries) -> copy.patterns.put(type, new ArrayList<>(entries)));
+            materials.forEach((type, entries) -> copy.materials.put(type, new ArrayList<>(entries)));
+            copy.clothes.addAll(clothes);
+            copy.simplified.addAll(simplified);
+            copy.emissiveEyes = emissiveEyes;
+            return copy;
+        }
+
+        // Shared presets only fill what this one leaves out
+        public TexturePreset build(List<Builder> shared) {
+            Builder merged = copy();
+            for(Builder other : shared) {
+                other.patterns.forEach(merged.patterns::putIfAbsent);
+                other.materials.forEach(merged.materials::putIfAbsent);
+                if(merged.clothes.isEmpty())
+                    merged.clothes.addAll(other.clothes);
+                if(merged.simplified.isEmpty())
+                    merged.simplified.addAll(other.simplified);
+                merged.emissiveEyes |= other.emissiveEyes;
             }
+            Map<CharacterPatternTypes, WeightedPool<Identifier>> patternPools = new EnumMap<>(CharacterPatternTypes.class);
+            merged.patterns.forEach((type, entries) -> patternPools.put(type, pool(entries)));
+            Map<CharacterMaterialTypes, WeightedPool<Identifier>> materialPools = new EnumMap<>(CharacterMaterialTypes.class);
+            merged.materials.forEach((type, entries) -> materialPools.put(type, pool(entries)));
+            WeightedPool<Map<NpcRenderedPart, Identifier>> simplifiedPool = WeightedPool.of(merged.simplified.stream().map(look -> look.transform(preset -> preset.parts)).toList());
+            return new TexturePreset(patternPools, materialPools, WeightedPool.of(merged.clothes), simplifiedPool, merged.emissiveEyes);
         }
     }
-
-
-    private void fetchPatterns(NbtCompound compound, CharacterPatternTypes type){
-        if(compound.contains(type.name())){
-            NbtCompound value = compound.getCompound(type.name()).get();
-            if(value.contains(PATTERNS)){
-                var patterns = value.get(PATTERNS);
-                if(patterns != null){
-                    NbtList nbtList = patterns.asNbtList().get();
-
-                    List<NbtElement> fetchedValues = nbtList.stream().toList();
-                    List<WeightedIdentifier> weightedIdentifiers = new ArrayList<>();
-
-                    for(var fetchedValue : fetchedValues){
-                        weightedIdentifiers.add(new WeightedIdentifier(fetchedValue));
-                    }
-
-                    switch (type){
-                        case BODY       -> bodyPatterns     .addAll(weightedIdentifiers);
-                        case HEAD       -> headPatterns     .addAll(weightedIdentifiers);
-                        case FEET       -> feetPatterns     .addAll(weightedIdentifiers);
-                        case SCAR       -> scarPatterns     .addAll(weightedIdentifiers);
-                        case EAR        -> earPatterns      .addAll(weightedIdentifiers);
-                        case NOSE       -> nosePatterns     .addAll(weightedIdentifiers);
-                        case EYE        -> eyePatterns      .addAll(weightedIdentifiers);
-                        case HAIR       -> hairPatterns     .addAll(weightedIdentifiers);
-                        case EYEBROW    -> eyebrowPatterns  .addAll(weightedIdentifiers);
-                        case BEARD      -> beardPatterns    .addAll(weightedIdentifiers);
-                    }
-                }
-            }
-
-            if(type == CharacterPatternTypes.EYE && value.contains(IS_EMISSIVE)){
-                this.haveEmissiveEyes = value.getBoolean(IS_EMISSIVE).get();
-            }
-        }
-    }
-
-    private void fetchClothes(NbtCompound compound){
-        if(compound.contains(CLOTHES)){
-            if(compound.getList(CLOTHES).isPresent()){
-                NbtList listClothePresets = compound.getList(CLOTHES).get();
-
-                listClothePresets.forEach(x -> {
-                    if(x.asCompound().isPresent()){
-                        this.characterClothePresets.add(new WeightedClothingPresetHolder(x.asCompound().get()));
-                    }
-                });
-            }
-        }
-    }
-
-
-    private void fetchSimplifiedTextures(NbtCompound compound) {
-        if(compound.contains(SIMPLIFIED)){
-            var simplifiedList = compound.getList(SIMPLIFIED);
-            simplifiedList.ifPresent(listSimplifiedTextures -> listSimplifiedTextures.forEach(x -> {
-                if (x.asCompound().isPresent()) {
-                    this.simplifiedTextures.add(new WeightedSimplifiedTexturePresetHolder(x.asCompound().get()));
-                }
-            }));
-        }
-    }
-
-    public void withEmissiveEyes(boolean value){
-        this.haveEmissiveEyes = value;
-    }
-
-    public void withClothes(List<WeightedClothingPresetHolder> characterClothePresets){
-        if(characterClothePresets != null){
-            this.characterClothePresets.addAll(characterClothePresets);
-        }
-    }
-
-    public void clearClothes(){
-        this.characterClothePresets.clear();
-    }
-
-    public void withSimplifiedTextures(List<WeightedSimplifiedTexturePresetHolder> simplifiedTextures){
-        if(simplifiedTextures != null){
-            this.simplifiedTextures.addAll(simplifiedTextures);
-        }
-    }
-
-    public void clearSimplifiedTextures(){
-        this.simplifiedTextures.clear();
-    }
-
-    public void withPatterns(CharacterPatternTypes type, List<WeightedIdentifier> patterns){
-        if(patterns != null)
-            patterns.forEach(x -> {
-                if(x == null){
-                    addToPattern(type, EMPTY_VALUE_KEY);
-                } else {
-                    addToPattern(type, x);
-                }
-            });
-    }
-
-    public void withPatterns(CharacterPatternTypes type, WeightedPool<WeightedIdentifier> patterns){
-        withPatterns(type, patterns.elements);
-    }
-
-    public void clearPatterns(CharacterPatternTypes type) {
-        clearAllPatterns(type);
-    }
-    public void withMaterials(CharacterMaterialTypes type, List<WeightedIdentifier> materials){
-        materials.forEach(x -> addToMaterial(type, x));
-    }
-    public void withMaterials(CharacterMaterialTypes type, WeightedPool<WeightedIdentifier> materials){
-        this.withMaterials(type, materials.elements);
-    }
-
-    public void clearMaterials(CharacterMaterialTypes type) {
-        clearAllMaterials(type);
-    }
-
-    public void addToPattern(CharacterPatternTypes patternType, WeightedIdentifier value) {
-        switch (patternType){
-            case BODY       -> bodyPatterns     .add(value);
-            case HEAD       -> headPatterns     .add(value);
-            case FEET       -> feetPatterns     .add(value);
-            case SCAR       -> scarPatterns     .add(value);
-            case EAR        -> earPatterns      .add(value);
-            case NOSE       -> nosePatterns     .add(value);
-            case EYE        -> eyePatterns      .add(value);
-            case HAIR       -> hairPatterns     .add(value);
-            case EYEBROW    -> eyebrowPatterns  .add(value);
-            case BEARD      -> beardPatterns    .add(value);
-        };
-    }
-    private void clearAllPatterns(CharacterPatternTypes patternType) {
-        switch (patternType){
-            case BODY       -> bodyPatterns     .clear();
-            case HEAD       -> headPatterns     .clear();
-            case FEET       -> feetPatterns     .clear();
-            case SCAR       -> scarPatterns     .clear();
-            case EAR        -> earPatterns      .clear();
-            case NOSE       -> nosePatterns     .clear();
-            case EYE        -> eyePatterns      .clear();
-            case HAIR       -> hairPatterns     .clear();
-            case EYEBROW    -> eyebrowPatterns  .clear();
-            case BEARD      -> beardPatterns    .clear();
-        };
-    }
-
-    public void addToMaterial(CharacterMaterialTypes materialType, WeightedIdentifier value) {
-        switch (materialType){
-            case SKIN -> skinMaterials.add(value);
-            case EYE -> eyeMaterials.add(value);
-            case HAIR -> hairMaterials.add(value);
-        };
-    }
-    private void clearAllMaterials(CharacterMaterialTypes materialType) {
-        switch (materialType){
-            case SKIN -> skinMaterials.clear();
-            case EYE -> eyeMaterials.clear();
-            case HAIR -> hairMaterials.clear();
-        };
-    }
-
-    public WeightedPool<WeightedIdentifier> getPatterns(CharacterPatternTypes patternTypes) {
-        return switch (patternTypes){
-            case BODY       -> bodyPatterns;
-            case HEAD       -> headPatterns;
-            case FEET       -> feetPatterns;
-            case SCAR       -> scarPatterns;
-            case EAR        -> earPatterns;
-            case NOSE       -> nosePatterns;
-            case EYE        -> eyePatterns;
-            case HAIR       -> hairPatterns;
-            case EYEBROW    -> eyebrowPatterns;
-            case BEARD      -> beardPatterns;
-        };
-    }
-    public WeightedPool<WeightedIdentifier> getMaterials(CharacterMaterialTypes materialType) {
-        return switch (materialType) {
-            case SKIN -> skinMaterials;
-            case EYE -> eyeMaterials;
-            case HAIR -> hairMaterials;
-        };
-    }
-
-    public Boolean haveEmissiveEyes() {
-        return haveEmissiveEyes;
-    }
-
-
-
 }

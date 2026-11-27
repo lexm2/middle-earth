@@ -89,5 +89,11 @@ public class Race {
         return raceType;
     }
 
-    // TODO hand: apply race attributes to an NPC (base + shared + category pools)
+    // Base, then the shared pool, then the npc's own category
+    public List<AttributeRoll> npcAttributes(EntityCategories category) {
+        List<AttributeRoll> all = new ArrayList<>(baseAttributes);
+        all.addAll(categoryAttributes.getOrDefault(EntityCategories.SHARED, List.of()));
+        all.addAll(categoryAttributes.getOrDefault(category, List.of()));
+        return all;
+    }
 }
