@@ -1,5 +1,7 @@
 package net.sevenstars.middleearth.features.npcs;
 
+import net.sevenstars.middleearth.features.npcs.pathing.NpcNavigation;
+import net.minecraft.entity.ai.pathing.EntityNavigation;
 import net.minecraft.component.ComponentsAccess;
 import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityPose;
@@ -62,6 +64,11 @@ public class NpcEntity extends PathAwareEntity {
 
     public NpcEntity(EntityType<NpcEntity> type, World world) {
         super(type, world);
+    }
+
+    @Override
+    protected EntityNavigation createNavigation(World world) {
+        return new NpcNavigation(this, world);
     }
 
     public static DefaultAttributeContainer.Builder setAttributes() {
