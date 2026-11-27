@@ -97,7 +97,9 @@ public class NpcEntity extends PathAwareEntity {
         return MobEntity.createMobAttributes()
                 .add(EntityAttributes.FOLLOW_RANGE, 32.0)
                 .add(EntityAttributes.ATTACK_DAMAGE, 1.0)
-                .add(EntityAttributes.ENTITY_INTERACTION_RANGE, 1.75);
+                .add(EntityAttributes.ENTITY_INTERACTION_RANGE, 1.75)
+                // Lifts the swim push over vanilla's 0.003 velocity floor, to a villager's swim speed
+                .add(EntityAttributes.WATER_MOVEMENT_EFFICIENCY, 0.25);
     }
 
     public static @Nullable NpcEntity spawn(ServerWorld world, RegistryEntry<NpcClass> npcClass, BlockPos pos) {
