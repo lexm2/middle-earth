@@ -47,12 +47,18 @@ public class NpcEntity extends PathAwareEntity {
     private static final TrackedData<Optional<NpcTextureData>> TEXTURES = DataTracker.registerData(NpcEntity.class, TrackedDataHandlerRegistryME.NPC_TEXTURE_DATA);
     private static final String IDENTITY_KEY = "Identity";
     private static final String TEXTURES_KEY = "Textures";
+    private static final String HOUSEHOLD_KEY = "Household";
 
     // Tall races stay narrow enough for ladders and doors
     private static final float MAXIMUM_WIDTH = 0.8f;
     // Seat offset behind the mount's saddle point
     private static final float PASSENGER_OFFSET_Y = -0.3f;
     private static final float PASSENGER_OFFSET_Z = -0.25f;
+
+    private final NpcPrison prison = new NpcPrison();
+    private final NpcAlarm alarm = new NpcAlarm();
+    private final NpcParty party = new NpcParty();
+    private NpcHousehold household = NpcHousehold.EMPTY;
 
     public NpcEntity(EntityType<NpcEntity> type, World world) {
         super(type, world);
@@ -67,6 +73,26 @@ public class NpcEntity extends PathAwareEntity {
 
     public static NpcEntity spawn(ServerWorld world, RegistryEntry<NpcClass> npcClass, BlockPos pos) {
         return EntitiesME.NPC.spawn(world, npc -> npc.setUp(npcClass), pos, SpawnReason.EVENT, true, false);
+    }
+
+    public NpcPrison prison() {
+        return prison;
+    }
+
+    public NpcAlarm alarm() {
+        return alarm;
+    }
+
+    public NpcParty party() {
+        return party;
+    }
+
+    public NpcHousehold household() {
+        return household;
+    }
+
+    public void setHousehold(NpcHousehold household) {
+        this.household = household;
     }
 
     public Optional<NpcIdentity> getIdentity() {
@@ -111,6 +137,9 @@ public class NpcEntity extends PathAwareEntity {
         super.writeCustomData(view);
         getIdentity().ifPresent(identity -> view.put(IDENTITY_KEY, NpcIdentity.CODEC, identity));
         getTextures().ifPresent(textures -> view.put(TEXTURES_KEY, NpcTextureData.CODEC, textures));
+        view.put(HOUSEHOLD_KEY, NpcHousehold.CODEC, household);
+        prison.write(view);
+        party.write(view);
     }
 
     @Override
@@ -118,6 +147,9 @@ public class NpcEntity extends PathAwareEntity {
         super.readCustomData(view);
         view.read(IDENTITY_KEY, NpcIdentity.CODEC).ifPresent(identity -> dataTracker.set(IDENTITY, Optional.of(identity)));
         view.read(TEXTURES_KEY, NpcTextureData.CODEC).ifPresent(textures -> dataTracker.set(TEXTURES, Optional.of(textures)));
+        household = view.read(HOUSEHOLD_KEY, NpcHousehold.CODEC).orElse(NpcHousehold.EMPTY);
+        prison.read(view);
+        party.read(view);
     }
 
     // Vanilla calls this for every egg use, after initialize and before the NPC enters the world
