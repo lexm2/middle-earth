@@ -41,6 +41,7 @@ import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJobs;
 import net.sevenstars.middleearth.features.npcs.pathing.NpcNavigation;
+import net.sevenstars.middleearth.features.npcs.settlement.Residents;
 import net.sevenstars.middleearth.item.DataComponentTypesME;
 import net.sevenstars.middleearth.item.EggItemsME;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
@@ -284,6 +285,14 @@ public class NpcEntity extends PathAwareEntity {
                 beast.resetTameness();
         }
         super.onDeath(source);
+    }
+
+    // Killed or discarded, not unloaded
+    @Override
+    public void remove(RemovalReason reason) {
+        if(reason.shouldDestroy() && getEntityWorld() instanceof ServerWorld world)
+            household.bed().ifPresent(bed -> Residents.died(world, this, bed));
+        super.remove(reason);
     }
 
     @Override

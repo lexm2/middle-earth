@@ -28,7 +28,7 @@ public class NestCheck {
             for(Path file : files.filter(path -> path.toString().endsWith(".nbt")).toList()) {
                 String name = root.relativize(file).toString();
                 NbtCompound template = NbtIo.readCompressed(file, NbtSizeTracker.ofUnlimitedBytes());
-                template.getListOrEmpty("blocks").streamCompounds().forEach(block -> block.getCompoundOrEmpty("nbt").getCompound("MiddleEarthBedTag").ifPresent(tag -> {
+                template.getListOrEmpty("blocks").streamCompounds().forEach(block -> block.getCompoundOrEmpty("nbt").getCompoundOrEmpty("fabric:attachments").getCompound("middle-earth:bed_tag").ifPresent(tag -> {
                     BedTag bed = BedTag.CODEC.parse(NbtOps.INSTANCE, tag).getOrThrow(message -> new IllegalStateException(name + ": " + message));
                     Place place = PlaceRegistry.PLACES.get(bed.place());
                     if(place == null || !place.nests().containsKey(bed.word()))

@@ -3,6 +3,7 @@ package net.sevenstars.middleearth;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.sevenstars.middleearth.common.feature.Feature;
 import net.sevenstars.middleearth.features.Features;
+import net.sevenstars.middleearth.features.npcs.settlement.Residents;
 import net.sevenstars.middleearth.features.building.GenericBlockSetRegistryME;
 import net.sevenstars.middleearth.features.building.StoneBlockSetRegistryME;
 import net.sevenstars.middleearth.features.building.WoodBlockSetRegistryME;
@@ -127,6 +128,7 @@ public class MiddleEarth implements ModInitializer {
 
 
 		EntitiesME.registerModEntities();
+		Residents.register();
 		// TODO hand: NpcSensors.register()
 
 		// Entity AI
