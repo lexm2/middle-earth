@@ -51,7 +51,8 @@ public record Mount(EntityType<?> type, Optional<ItemStack> armor, List<Passenge
     }
 
     public void spawn(ServerWorld world, LivingEntity rider) {
-        MobEntity mount = (MobEntity) type.create(world, null, rider.getBlockPos(), SpawnReason.JOCKEY, true, false);
+        if(!(type.create(world, null, rider.getBlockPos(), SpawnReason.JOCKEY, true, false) instanceof MobEntity mount))
+            return;
         mount.equipStack(EquipmentSlot.SADDLE, new ItemStack(Items.SADDLE));
         mount.setEquipmentDropChance(EquipmentSlot.SADDLE, 0f);
         armor.ifPresent(stack -> {
@@ -69,8 +70,11 @@ public record Mount(EntityType<?> type, Optional<ItemStack> armor, List<Passenge
 
         Registry<NpcClass> classes = world.getRegistryManager().getOrThrow(DynamicRegistriesME.NPC_CLASS);
         for(Passenger passenger : passengers) {
-            if(world.random.nextFloat() < passenger.chance())
-                NpcEntity.spawn(world, classes.getOrThrow(passenger.npcClass()), mount.getBlockPos()).startRiding(mount, true, true);
+            if(world.random.nextFloat() >= passenger.chance())
+                continue;
+            NpcEntity npc = NpcEntity.spawn(world, classes.getOrThrow(passenger.npcClass()), mount.getBlockPos());
+            if(npc != null)
+                npc.startRiding(mount, true, true);
         }
     }
 

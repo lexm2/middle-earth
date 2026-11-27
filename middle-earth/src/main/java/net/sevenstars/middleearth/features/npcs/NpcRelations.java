@@ -48,8 +48,7 @@ public final class NpcRelations {
 
     // A player with no faction rewards a kill, so does an enemy of the npc's faction
     public static boolean rewards(NpcEntity npc, PlayerEntity player) {
-        Faction own = npc.getFaction().orElseThrow();
-        return playerFaction(player).map(faction -> ofFaction(own, faction) == AffinityLevel.HOSTILE).orElse(true);
+        return npc.getFaction().map(own -> playerFaction(player).map(faction -> ofFaction(own, faction) == AffinityLevel.HOSTILE).orElse(true)).orElse(false);
     }
 
     private static Optional<Identifier> playerFaction(PlayerEntity player) {

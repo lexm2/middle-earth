@@ -100,7 +100,7 @@ public class NpcEntity extends PathAwareEntity {
                 .add(EntityAttributes.ENTITY_INTERACTION_RANGE, 1.75);
     }
 
-    public static NpcEntity spawn(ServerWorld world, RegistryEntry<NpcClass> npcClass, BlockPos pos) {
+    public static @Nullable NpcEntity spawn(ServerWorld world, RegistryEntry<NpcClass> npcClass, BlockPos pos) {
         return EntitiesME.NPC.spawn(world, npc -> npc.setUp(npcClass), pos, SpawnReason.EVENT, true, false);
     }
 
