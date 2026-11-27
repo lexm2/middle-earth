@@ -43,6 +43,10 @@ public class Residents {
     // First guess
     private static final int HOME_RADIUS = 32;
 
+    // On the bed's head half, vanilla and mod beds alike. Here so that register() creates it before any chunk or template is read:
+    // an attachment of an unknown type is dropped from the block entity for good
+    public static final AttachmentType<BedTag> BED_TAG = AttachmentRegistry.createPersistent(MiddleEarth.id("bed_tag"), BedTag.CODEC);
+
     private record Row(BlockPos bed, Either<UUID, Long> entry) {
         static final Codec<Row> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 BlockPos.CODEC.fieldOf("bed").forGetter(Row::bed),
@@ -118,7 +122,7 @@ public class Residents {
             pending.queued.remove(bed);
             Either<UUID, Long> entry = record(world).get(bed);
             BlockEntity blockEntity = world.getBlockEntity(bed);
-            BedTag tag = blockEntity == null ? null : blockEntity.getAttached(BedTag.TYPE);
+            BedTag tag = blockEntity == null ? null : blockEntity.getAttached(BED_TAG);
             if(tag != null && (entry == null || entry.right().filter(due -> due <= now).isPresent()))
                 settle(world, bed, tag);
             else if(tag == null && entry != null)

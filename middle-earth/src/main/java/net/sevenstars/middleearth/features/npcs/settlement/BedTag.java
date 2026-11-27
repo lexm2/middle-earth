@@ -2,13 +2,10 @@ package net.sevenstars.middleearth.features.npcs.settlement;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
@@ -28,8 +25,6 @@ public record BedTag(RegistryKey<Place> place, String word, Optional<RegistryKey
             BlockPos.CODEC.optionalFieldOf("store").forGetter(BedTag::store),
             BlockPos.CODEC.listOf().optionalFieldOf("links", List.of()).forGetter(BedTag::links)
     ).apply(instance, BedTag::new));
-    // On the bed's head half, vanilla and mod beds alike
-    public static final AttachmentType<BedTag> TYPE = AttachmentRegistry.createPersistent(MiddleEarth.id("bed_tag"), CODEC);
 
     // Where a store or link offset lands for a bed whose head points this way
     public static BlockPos resolve(BlockPos bed, Direction facing, BlockPos offset) {
