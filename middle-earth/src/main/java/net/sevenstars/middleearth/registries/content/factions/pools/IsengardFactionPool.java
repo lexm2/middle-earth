@@ -3,6 +3,7 @@ package net.sevenstars.middleearth.registries.content.factions.pools;
 import net.minecraft.block.entity.BannerPatterns;
 import net.minecraft.util.DyeColor;
 import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.entity.EntityTypeTagsME;
 import net.sevenstars.middleearth.item.utils.BannerPatternsME;
 import net.sevenstars.middleearth.registries.content.factions.FactionRegistry;
 import net.sevenstars.middleearth.resources.datas.common.AffinityLevel;
@@ -49,7 +50,7 @@ public class IsengardFactionPool {
                         new InitialDiplomacy(FactionRegistry.WILD_GOBLINS, AffinityLevel.FRIENDLY),
                         new InitialDiplomacy(FactionRegistry.BRIGAND, AffinityLevel.HOSTILE)
                 )
-        );
+        ).withFriendlyCreatures(EntityTypeTagsME.SHADOW_BEASTS);
     }
 
 }

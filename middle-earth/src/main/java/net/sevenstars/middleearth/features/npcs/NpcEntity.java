@@ -1,7 +1,5 @@
 package net.sevenstars.middleearth.features.npcs;
 
-import net.sevenstars.middleearth.features.npcs.pathing.NpcNavigation;
-import net.minecraft.entity.ai.pathing.EntityNavigation;
 import net.minecraft.component.ComponentsAccess;
 import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityPose;
@@ -11,6 +9,7 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
+import net.minecraft.entity.ai.pathing.EntityNavigation;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
@@ -18,6 +17,7 @@ import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.entity.passive.AbstractHorseEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -33,12 +33,19 @@ import net.sevenstars.middleearth.entity.EntitiesME;
 import net.sevenstars.middleearth.entity.TrackedDataHandlerRegistryME;
 import net.sevenstars.middleearth.entity.beasts.AbstractBeastEntity;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
+import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
+import net.sevenstars.middleearth.features.npcs.jobs.NpcJobs;
+import net.sevenstars.middleearth.features.npcs.pathing.NpcNavigation;
 import net.sevenstars.middleearth.item.DataComponentTypesME;
 import net.sevenstars.middleearth.item.EggItemsME;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.resources.datas.attributes.AttributeRoll;
+import net.sevenstars.middleearth.resources.datas.common.AffinityLevel;
 import net.sevenstars.middleearth.resources.datas.common.EntityCategories;
+import net.sevenstars.middleearth.resources.datas.factions.Faction;
 import net.sevenstars.middleearth.resources.datas.texture_presets.TexturePresetDataPool;
+
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -116,7 +123,7 @@ public class NpcEntity extends PathAwareEntity {
         NpcClass npcClass = entry.value();
         TexturePresetDataPool textures = registries.getOrThrow(DynamicRegistriesME.TEXTURE_PRESETS).getOrThrow(npcClass.texture()).value();
         EntityCategories category = textures.randomCategory(random);
-        dataTracker.set(IDENTITY, Optional.of(new NpcIdentity(entry, category)));
+        dataTracker.set(IDENTITY, Optional.of(new NpcIdentity(entry, category, Optional.empty())));
         dataTracker.set(TEXTURES, Optional.of(NpcTextureData.roll(textures.roll(category, random), registries, random)));
 
         List<AttributeRoll> rolls = new ArrayList<>(registries.getOrThrow(DynamicRegistriesME.RACE).getOrThrow(npcClass.race()).value().npcAttributes(category));
@@ -126,6 +133,19 @@ public class NpcEntity extends PathAwareEntity {
         npcClass.gear().get(random).equip(this);
         setHealth(getMaxHealth());
         npcClass.mount().ifPresent(mount -> mount.spawn(world, this));
+    }
+
+    public void takeJob(RegistryEntry<NpcJob> job) {
+        dataTracker.set(IDENTITY, Optional.of(getIdentity().orElseThrow().withJob(job)));
+        job.value().gear().equip(this);
+    }
+
+    public boolean isPrisoner() {
+        return getIdentity().flatMap(NpcIdentity::job).filter(job -> job.matchesKey(NpcJobs.PRISONER)).isPresent();
+    }
+
+    public Optional<Faction> getFaction() {
+        return getIdentity().map(identity -> getRegistryManager().getOrThrow(DynamicRegistriesME.FACTION).getOrThrow(identity.npcClass().value().faction()).value());
     }
 
     private RegistryEntry<NpcClass> randomClass() {
@@ -184,9 +204,32 @@ public class NpcEntity extends PathAwareEntity {
 
     @Override
     protected Text getDefaultName() {
-        return getIdentity()
-                .<Text>map(identity -> Text.translatable(identity.npcClass().getKey().orElseThrow().getValue().toTranslationKey("npc_type")))
-                .orElseGet(super::getDefaultName);
+        return getIdentity().<Text>map(identity -> {
+            // A trade replaces the class name and takes the faction's
+            Optional<RegistryEntry<NpcJob>> trade = identity.job().filter(job -> job.value().category() == NpcJob.Category.TRADE);
+            if(trade.isPresent())
+                return Text.translatable(trade.get().getKey().orElseThrow().getValue().toTranslationKey("npc_role"),
+                        Text.translatable(identity.npcClass().value().faction().getValue().toTranslationKey("faction")));
+            return Text.translatable(identity.npcClass().getKey().orElseThrow().getValue().toTranslationKey("npc_type"));
+        }).orElseGet(super::getDefaultName);
+    }
+
+    @Override
+    public boolean canTarget(LivingEntity target) {
+        return NpcRelations.regards(this, target) == AffinityLevel.HOSTILE && super.canTarget(target);
+    }
+
+    @Override
+    protected boolean isInSameTeam(Entity other) {
+        return NpcRelations.regards(this, other).isFriendly();
+    }
+
+    // Vanilla forgets the attacker after 5 seconds, a grudge lasts longer. Friends are forgiven
+    @Override
+    public void setAttacker(@Nullable LivingEntity attacker) {
+        super.setAttacker(attacker);
+        if(attacker != null && getEntityWorld() instanceof ServerWorld world && !NpcRelations.regards(this, attacker).isFriendly())
+            alarm.bearGrudge(attacker, world.getTime());
     }
 
     @Override
@@ -197,6 +240,13 @@ public class NpcEntity extends PathAwareEntity {
     @Override
     protected int getExperienceToDrop(ServerWorld world) {
         return getIdentity().map(identity -> identity.npcClass().value().experience().get(random)).orElse(0);
+    }
+
+    // Only a player who is an enemy or has no faction is paid for the kill
+    @Override
+    protected void drop(ServerWorld world, DamageSource source) {
+        if(source.getAttacker() instanceof PlayerEntity player && NpcRelations.rewards(this, player))
+            super.drop(world, source);
     }
 
     // Worn gear never drops
