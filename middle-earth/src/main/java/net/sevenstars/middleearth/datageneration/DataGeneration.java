@@ -53,6 +53,7 @@ public class DataGeneration implements DataGeneratorEntrypoint {
         isDataGen = true;
 
         HelpingGenerator.generateFiles();
+        NestCheck.run();
 
         var pack = fabricDataGenerator.createPack();
         // Atlases

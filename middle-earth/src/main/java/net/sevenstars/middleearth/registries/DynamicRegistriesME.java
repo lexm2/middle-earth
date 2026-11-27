@@ -14,6 +14,8 @@ import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.classes.NpcRegistry;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJobs;
+import net.sevenstars.middleearth.features.npcs.settlement.Place;
+import net.sevenstars.middleearth.features.npcs.settlement.PlaceRegistry;
 import net.sevenstars.middleearth.registries.content.biomevents.BiomeEventRegistry;
 import net.sevenstars.middleearth.registries.content.greathornvariants.GreatHornVariantRegistry;
 import net.sevenstars.middleearth.registries.content.texturepresets.TexturePresetsRegistry;
@@ -32,7 +34,7 @@ public class DynamicRegistriesME extends DynamicRegistriesAPI {
     public static final RegistryKey<Registry<Faction>> FACTION = RegistryKey.ofRegistry(MiddleEarth.id("faction"));
     public static final RegistryKey<Registry<NpcClass>> NPC_CLASS = RegistryKey.ofRegistry(MiddleEarth.id("npc_type"));
     public static final RegistryKey<Registry<NpcJob>> NPC_JOB = RegistryKey.ofRegistry(MiddleEarth.id("npc_role"));
-    // TODO hand: structure manager data registry goes here
+    public static final RegistryKey<Registry<Place>> PLACE = RegistryKey.ofRegistry(MiddleEarth.id("place"));
     public static final RegistryKey<Registry<BiomeEventData>> BIOME_EVENT = RegistryKey.ofRegistry(MiddleEarth.id("biome_event"));
     public static final RegistryKey<Registry<BiomeEventData>> STRUCTURE_EVENT = RegistryKey.ofRegistry(MiddleEarth.id("structure_event"));
 
@@ -55,6 +57,7 @@ public class DynamicRegistriesME extends DynamicRegistriesAPI {
         DynamicRegistries.registerSynced(FACTION, Faction.CODEC);
         DynamicRegistries.registerSynced(NPC_CLASS, NpcClass.CODEC);
         DynamicRegistries.registerSynced(NPC_JOB, NpcJob.CODEC);
+        DynamicRegistries.registerSynced(PLACE, Place.CODEC);
         DynamicRegistries.registerSynced(BIOME_EVENT, BiomeEventData.CODEC);
         DynamicRegistries.registerSynced(STRUCTURE_EVENT, BiomeEventData.CODEC);
         DynamicRegistries.registerSynced(TEXTURE_PRESETS, TexturePresetDataPool.CODEC);
@@ -76,6 +79,7 @@ public class DynamicRegistriesME extends DynamicRegistriesAPI {
         registryBuilder.addRegistry(FACTION, FactionRegistry::bootstrap);
         registryBuilder.addRegistry(NPC_CLASS, NpcRegistry::bootstrap);
         registryBuilder.addRegistry(NPC_JOB, NpcJobs::bootstrap);
+        registryBuilder.addRegistry(PLACE, PlaceRegistry::bootstrap);
         registryBuilder.addRegistry(BIOME_EVENT, BiomeEventRegistry::bootstrap);
         registryBuilder.addRegistry(STRUCTURE_EVENT, BiomeEventRegistry::bootstrapStructureEvents);
         registryBuilder.addRegistry(TEXTURE_PRESETS, TexturePresetsRegistry::bootstrap);
@@ -91,6 +95,7 @@ public class DynamicRegistriesME extends DynamicRegistriesAPI {
         pack.addProvider(RegistryProvider.of(FACTION));
         pack.addProvider(RegistryProvider.of(NPC_CLASS));
         pack.addProvider(RegistryProvider.of(NPC_JOB));
+        pack.addProvider(RegistryProvider.of(PLACE));
         pack.addProvider(RegistryProvider.of(BIOME_EVENT));
         pack.addProvider(RegistryProvider.of(STRUCTURE_EVENT));
         pack.addProvider(RegistryProvider.of(GREAT_HORN_VARIANTS));
