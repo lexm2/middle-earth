@@ -5,7 +5,7 @@ import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.util.math.MathHelper;
 
-// Vanilla hops whenever the feet are in a block with a shape above them
+// Vanilla hops whenever the feet are in a block with a shape above them, which on a ladder is a climb up even when the way is down or aside
 public class NpcMoveControl extends MoveControl {
     // Half speed stepping off a ledge, or it carries on past the ladder it steps onto
     private static final double SLOW = 0.5;
@@ -16,11 +16,11 @@ public class NpcMoveControl extends MoveControl {
 
     @Override
     public void tick() {
-        if(state != State.MOVE_TO || targetY > entity.getY()) {
+        // On a ladder, or stepping well down, the walk goes without the hop
+        if(state != State.MOVE_TO || !(entity.isClimbing() ? targetY <= entity.getY() : targetY < entity.getY() - 0.5)) {
             super.tick();
             return;
         }
-        // The same walk toward a target no higher than the feet, without the hop
         state = State.WAIT;
         double dx = targetX - entity.getX();
         double dz = targetZ - entity.getZ();
