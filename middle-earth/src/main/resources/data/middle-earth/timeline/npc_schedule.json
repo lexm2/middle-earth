@@ -1,0 +1,25 @@
+{
+  "period_ticks": 24000,
+  "tracks": {
+    "middle-earth:gameplay/npc_day": {
+      "keyframes": [
+        {"ticks": 10, "value": "minecraft:idle"},
+        {"ticks": 2000, "value": "minecraft:work"},
+        {"ticks": 9000, "value": "minecraft:idle"},
+        {"ticks": 12000, "value": "minecraft:rest"}
+      ]
+    },
+    "middle-earth:gameplay/npc_first_watch": {
+      "keyframes": [
+        {"ticks": 0, "value": "minecraft:work"},
+        {"ticks": 12000, "value": "minecraft:rest"}
+      ]
+    },
+    "middle-earth:gameplay/npc_second_watch": {
+      "keyframes": [
+        {"ticks": 0, "value": "minecraft:rest"},
+        {"ticks": 12000, "value": "minecraft:work"}
+      ]
+    }
+  }
+}

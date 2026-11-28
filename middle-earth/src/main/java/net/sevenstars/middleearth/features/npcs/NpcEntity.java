@@ -1,5 +1,7 @@
 package net.sevenstars.middleearth.features.npcs;
 
+import net.minecraft.block.BlockState;
+import net.minecraft.block.TrapdoorBlock;
 import net.minecraft.component.ComponentsAccess;
 import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityPose;
@@ -37,12 +39,15 @@ import net.minecraft.world.World;
 import net.sevenstars.middleearth.entity.EntitiesME;
 import net.sevenstars.middleearth.entity.TrackedDataHandlerRegistryME;
 import net.sevenstars.middleearth.entity.beasts.AbstractBeastEntity;
+import net.sevenstars.middleearth.features.npcs.ai.GoHomeGoal;
 import net.sevenstars.middleearth.features.npcs.ai.OpenGoal;
+import net.sevenstars.middleearth.features.npcs.ai.RestGoal;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJobs;
 import net.sevenstars.middleearth.features.npcs.pathing.NpcMoveControl;
 import net.sevenstars.middleearth.features.npcs.pathing.NpcNavigation;
+import net.sevenstars.middleearth.features.npcs.pathing.NpcPathNodeMaker;
 import net.sevenstars.middleearth.features.npcs.settlement.Residents;
 import net.sevenstars.middleearth.item.DataComponentTypesME;
 import net.sevenstars.middleearth.item.EggItemsME;
@@ -95,6 +100,8 @@ public class NpcEntity extends PathAwareEntity {
         goalSelector.add(0, new SwimGoal(this));
         goalSelector.add(1, new EscapeDangerGoal(this, 1.25));
         goalSelector.add(1, new OpenGoal(this));
+        goalSelector.add(1, new RestGoal(this));
+        goalSelector.add(2, new GoHomeGoal(this));
         goalSelector.add(2, new WanderAroundFarGoal(this, 0.6));
         goalSelector.add(3, new LookAtEntityGoal(this, PlayerEntity.class, 8.0f));
         goalSelector.add(4, new LookAroundGoal(this));
@@ -211,6 +218,21 @@ public class NpcEntity extends PathAwareEntity {
         setUp(key == null ? randomClass() : getRegistryManager().getOrThrow(DynamicRegistriesME.NPC_CLASS).getOrThrow(key));
     }
 
+    @Override
+    protected void mobTick(ServerWorld world) {
+        super.mobTick(world);
+        // Once a second, staggered
+        if((age + getId()) % 20 == 0)
+            NpcSchedule.setHome(this);
+    }
+
+    // Vanilla lets an open trapdoor over a vanilla ladder be climbed; this also takes the mod's ladders
+    @Override
+    public boolean isClimbing() {
+        BlockState state = getBlockStateAtPos();
+        return super.isClimbing() || NpcPathNodeMaker.isHatch(state, getEntityWorld().getBlockState(getBlockPos().down())) && state.get(TrapdoorBlock.OPEN);
+    }
+
     // A bare summon has no class yet
     @Override
     public void tick() {
@@ -296,8 +318,12 @@ public class NpcEntity extends PathAwareEntity {
     // Killed or discarded, not unloaded
     @Override
     public void remove(RemovalReason reason) {
-        if(reason.shouldDestroy() && getEntityWorld() instanceof ServerWorld world)
+        if(reason.shouldDestroy() && getEntityWorld() instanceof ServerWorld world) {
+            // A discard does not wake a sleeper, and the bed would stay taken
+            if(isSleeping())
+                wakeUp();
             household.bed().ifPresent(bed -> Residents.died(world, this, bed));
+        }
         super.remove(reason);
     }
 

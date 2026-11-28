@@ -1,10 +1,8 @@
 package net.sevenstars.middleearth.features.npcs.pathing;
 
 import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.FarmlandBlock;
 import net.minecraft.block.FenceGateBlock;
-import net.minecraft.block.LadderBlock;
 import net.minecraft.block.TrapdoorBlock;
 import net.minecraft.entity.ai.pathing.LandPathNodeMaker;
 import net.minecraft.entity.ai.pathing.PathContext;
@@ -12,6 +10,7 @@ import net.minecraft.entity.ai.pathing.PathNode;
 import net.minecraft.entity.ai.pathing.PathNodeType;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.registry.tag.BlockTags;
+import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.sevenstars.middleearth.block.special.LargeDoorBlock;
@@ -128,7 +127,7 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
     // A wooden trapdoor right above a ladder it lines up with is a climb, as the ladder goes on through it when it is open
     public static boolean isHatch(BlockState state, BlockState below) {
         return state.getBlock() instanceof TrapdoorBlock trapdoor && trapdoor.getBlockSetType().canOpenByHand()
-                && below.isOf(Blocks.LADDER) && below.get(LadderBlock.FACING) == state.get(TrapdoorBlock.FACING);
+                && below.isIn(BlockTags.CLIMBABLE) && below.contains(Properties.HORIZONTAL_FACING) && below.get(Properties.HORIZONTAL_FACING) == state.get(TrapdoorBlock.FACING);
     }
 
     // Above the top needs a floor to step off onto, unlike a one-block garden fence

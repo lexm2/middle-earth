@@ -1,0 +1,72 @@
+package net.sevenstars.middleearth.features.npcs;
+
+import net.minecraft.entity.ai.brain.Activity;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.world.attribute.EnvironmentAttribute;
+import net.minecraft.world.attribute.EnvironmentAttributeTypes;
+import net.minecraft.util.math.BlockPos;
+import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.features.npcs.classes.data.RoutineData.Period;
+import net.sevenstars.middleearth.features.npcs.settlement.Residents;
+
+import java.util.List;
+import java.util.Optional;
+
+// The NPC day as tracks of vanilla's timeline: idle, work or rest. The times are data, in timeline/npc_schedule.json
+public class NpcSchedule {
+    // Blocks round a link that count as being at it
+    private static final int STATION_RADIUS = 3;
+    // Blocks round the bed that count as being at it when resting
+    private static final int BED_RADIUS = 2;
+    // Ticks at one link before the next
+    private static final int WORK_SPELL = 600;
+
+    public static final EnvironmentAttribute<Activity> DAY = track("npc_day");
+    public static final EnvironmentAttribute<Activity> FIRST_WATCH = track("npc_first_watch");
+    public static final EnvironmentAttribute<Activity> SECOND_WATCH = track("npc_second_watch");
+
+    private static EnvironmentAttribute<Activity> track(String name) {
+        return Registry.register(Registries.ENVIRONMENTAL_ATTRIBUTE, MiddleEarth.id("gameplay/" + name),
+                EnvironmentAttribute.builder(EnvironmentAttributeTypes.ACTIVITY).defaultValue(Activity.IDLE).build());
+    }
+
+    // Called at mod init: the tracks must exist before the server reads the timeline
+    public static void register() {
+    }
+
+    // What the npc's track says at its bed, empty when it has none: no bed or no period
+    public static Optional<Activity> activity(NpcEntity npc) {
+        Optional<BlockPos> bed = npc.household().bed();
+        if(bed.isEmpty() || npc.getIdentity().isEmpty())
+            return Optional.empty();
+        NpcIdentity identity = npc.getIdentity().get();
+        Period period = identity.job().flatMap(job -> job.value().routine()).orElse(identity.npcClass().value().routine()).period();
+        if(period == Period.ALWAYS)
+            return Optional.empty();
+        BlockPos head = bed.get();
+        // The parity of the bed head picks the watch
+        EnvironmentAttribute<Activity> track = period == Period.DAY ? DAY : (head.getX() + head.getY() + head.getZ() & 1) == 0 ? FIRST_WATCH : SECOND_WATCH;
+        return Optional.of(npc.getEntityWorld().getEnvironmentAttributes().getAttributeValue(track, head));
+    }
+
+    // Work is at a link, the links in turn; anything else is at the bed
+    public static void setHome(NpcEntity npc) {
+        Optional<Activity> activity = activity(npc);
+        if(activity.isEmpty())
+            return;
+        List<BlockPos> links = npc.household().links();
+        BlockPos home = npc.household().bed().get();
+        int radius = Residents.HOME_RADIUS;
+        if(activity.get() == Activity.WORK && !links.isEmpty()) {
+            home = links.get((int) (npc.getEntityWorld().getTime() / WORK_SPELL % links.size()));
+            radius = STATION_RADIUS;
+        } else if(activity.get() == Activity.REST)
+            radius = BED_RADIUS;
+        if(!home.equals(npc.getPositionTarget()) || radius != npc.getPositionTargetRange()) {
+            npc.setPositionTarget(home, radius);
+            // A walk begun under the old home point goes on to its end otherwise
+            npc.getNavigation().stop();
+        }
+    }
+}

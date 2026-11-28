@@ -16,8 +16,8 @@ public class NpcMoveControl extends MoveControl {
 
     @Override
     public void tick() {
-        // On a ladder, or stepping well down, the walk goes without the hop
-        if(state != State.MOVE_TO || !(entity.isClimbing() ? targetY <= entity.getY() : targetY < entity.getY() - 0.5)) {
+        // On a ladder, or stepping down more than a step (a 9/16 bed is a step), the walk goes without the hop
+        if(state != State.MOVE_TO || !(entity.isClimbing() ? targetY <= entity.getY() : targetY < entity.getY() - entity.getStepHeight())) {
             super.tick();
             return;
         }
@@ -29,6 +29,6 @@ public class NpcMoveControl extends MoveControl {
             return;
         }
         entity.setYaw(wrapDegrees(entity.getYaw(), (float) (MathHelper.atan2(dz, dx) * 180 / Math.PI) - 90, 90));
-        entity.setMovementSpeed((float) (speed * (entity.isOnGround() && targetY < entity.getY() - 0.5 && dx * dx + dz * dz < 1 ? SLOW : 1) * entity.getAttributeValue(EntityAttributes.MOVEMENT_SPEED)));
+        entity.setMovementSpeed((float) (speed * (entity.isOnGround() && targetY < entity.getY() - entity.getStepHeight() && dx * dx + dz * dz < 1 ? SLOW : 1) * entity.getAttributeValue(EntityAttributes.MOVEMENT_SPEED)));
     }
 }

@@ -41,7 +41,7 @@ import java.util.stream.Collectors;
 public class Residents {
     private static final Logger LOG = LoggerFactory.getLogger("Residents");
     // First guess
-    private static final int HOME_RADIUS = 32;
+    public static final int HOME_RADIUS = 32;
 
     // On the bed's head half, vanilla and mod beds alike. Here so that register() creates it before any chunk or template is read:
     // an attachment of an unknown type is dropped from the block entity for good
