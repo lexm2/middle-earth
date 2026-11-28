@@ -327,6 +327,13 @@ public class NpcEntity extends PathAwareEntity {
         super.remove(reason);
     }
 
+    // To the spot beside the bed picked at settling, not vanilla's pick of a crate top
+    @Override
+    public void wakeUp() {
+        super.wakeUp();
+        household.bedStand().ifPresent(stand -> setPosition(Vec3d.ofBottomCenter(stand)));
+    }
+
     @Override
     public void tickRiding() {
         super.tickRiding();

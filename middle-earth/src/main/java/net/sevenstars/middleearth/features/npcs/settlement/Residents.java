@@ -150,7 +150,8 @@ public class Residents {
         }
         // Beside the bed, as a waking sleeper: half the shipped beds have no headroom above them
         Direction facing = world.getBlockState(bed).get(BedBlock.FACING);
-        BlockPos stand = BedBlock.findWakeUpPosition(EntitiesME.NPC, world, bed, facing, 0).map(BlockPos::ofFloored).orElse(bed.up());
+        Optional<BlockPos> floor = standBeside(world, bed, facing);
+        BlockPos stand = floor.orElseGet(() -> BedBlock.findWakeUpPosition(EntitiesME.NPC, world, bed, facing, 0).map(BlockPos::ofFloored).orElse(bed.up()));
         NpcEntity npc = NpcEntity.spawn(world, npcClass.get(), stand);
         if(npc == null)
             return;
@@ -162,9 +163,22 @@ public class Residents {
         StructureStart start = world.getStructureAccessor().getStructureContaining(bed, entry -> true);
         Optional<NpcHousehold.Site> site = !start.hasChildren() ? Optional.empty()
                 : registries.getOrThrow(RegistryKeys.STRUCTURE).getKey(start.getStructure()).map(key -> new NpcHousehold.Site(key, start.getPos()));
-        npc.setHousehold(new NpcHousehold(Optional.of(bed), Optional.empty(), tag.store().map(offset -> BedTag.resolve(bed, facing, offset)),
+        npc.setHousehold(new NpcHousehold(Optional.of(bed), floor, tag.store().map(offset -> BedTag.resolve(bed, facing, offset)),
                 tag.links().stream().map(offset -> BedTag.resolve(bed, facing, offset)).toList(), site, nest.respawnDelay()));
         LOG.debug("Resident {} at bed {}, site {}", npcClass.get().registryKey().getValue(), bed.toShortString(), site);
         set(world, bed, Either.left(npc.getUuid()));
+    }
+
+    // Vanilla takes the top of a crate or a coffer beside the bed for a floor to wake on: the first free cell round either half with a full block under it
+    private static Optional<BlockPos> standBeside(ServerWorld world, BlockPos bed, Direction facing) {
+        for(BlockPos half : new BlockPos[]{bed, bed.offset(facing.getOpposite())}) {
+            for(Direction side : Direction.Type.HORIZONTAL) {
+                BlockPos pos = half.offset(side);
+                if(world.getBlockState(pos).getCollisionShape(world, pos).isEmpty() && world.getBlockState(pos.up()).getCollisionShape(world, pos.up()).isEmpty()
+                        && world.getBlockState(pos.down()).isSideSolidFullSquare(world, pos.down(), Direction.UP))
+                    return Optional.of(pos);
+            }
+        }
+        return Optional.empty();
     }
 }

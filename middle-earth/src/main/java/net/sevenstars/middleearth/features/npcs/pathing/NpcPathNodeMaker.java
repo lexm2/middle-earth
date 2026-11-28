@@ -143,7 +143,21 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
         if(type == PathNodeType.WALKABLE_DOOR && context.getBlockState(probe.set(x, y, z)).getBlock() instanceof LargeDoorBlock
                 && context.getBlockState(probe.set(x, y - 1, z)).getBlock() instanceof LargeDoorBlock)
             return PathNodeType.BLOCKED;
-        return type;
+        return type == PathNodeType.WALKABLE && !headFits(context, x, y, z, mob) ? PathNodeType.BLOCKED : type;
+    }
+
+    // Vanilla looks at whole cells above the walker; standing on a crate or a bench its head reaches further, up to what hangs in the third cell
+    private boolean headFits(PathContext context, int x, int y, int z, MobEntity mob) {
+        VoxelShape own = context.getBlockState(probe.set(x, y, z)).getCollisionShape(context.getWorld(), probe);
+        double head = (own.isEmpty() || own.getMax(Direction.Axis.Y) > mob.getStepHeight() ? 0 : own.getMax(Direction.Axis.Y)) + mob.getHeight();
+        for(int up = 1; up < head; up++) {
+            VoxelShape shape = context.getBlockState(probe.set(x, y + up, z)).getCollisionShape(context.getWorld(), probe);
+            double half = mob.getWidth() / 2;
+            if(!shape.isEmpty() && up + shape.getMin(Direction.Axis.Y) < head && shape.getMin(Direction.Axis.X) < 0.5 + half && shape.getMax(Direction.Axis.X) > 0.5 - half
+                    && shape.getMin(Direction.Axis.Z) < 0.5 + half && shape.getMax(Direction.Axis.Z) > 0.5 - half)
+                return false;
+        }
+        return true;
     }
 
     private static boolean isShutGate(BlockState state) {
