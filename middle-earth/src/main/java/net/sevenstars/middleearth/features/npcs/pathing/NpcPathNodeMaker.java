@@ -4,6 +4,8 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.FarmlandBlock;
 import net.minecraft.block.FenceGateBlock;
 import net.minecraft.block.TrapdoorBlock;
+import net.minecraft.block.WallMountedBlock;
+import net.minecraft.block.enums.BlockFace;
 import net.minecraft.entity.ai.pathing.LandPathNodeMaker;
 import net.minecraft.entity.ai.pathing.PathContext;
 import net.minecraft.entity.ai.pathing.PathNode;
@@ -50,7 +52,11 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
                 BlockState above = stateAt(x, node.y, z);
                 if(down == 1 && isHatch(above, stateAt(x, y, z)) && !above.get(TrapdoorBlock.OPEN))
                     continue;
-                if(isLadderCell(x, y, z))
+                // Not through the backing plate of a wall ladder, which is on the face opposite its facing
+                BlockState rung = stateAt(x, y, z);
+                boolean plate = rung.isIn(BlockTags.CLIMBABLE) && rung.contains(Properties.HORIZONTAL_FACING) && rung.get(Properties.HORIZONTAL_FACING) == side
+                        && (!rung.contains(WallMountedBlock.FACE) || rung.get(WallMountedBlock.FACE) == BlockFace.WALL);
+                if(!plate && isLadderCell(x, y, z))
                     count = addStep(successors, count, x, y, z);
             }
         }
@@ -99,9 +105,12 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
     @Override
     public PathNodeType getDefaultNodeType(PathContext context, int x, int y, int z) {
         PathNodeType type = super.getDefaultNodeType(context, x, y, z);
+        BlockState state = context.getBlockState(probe.set(x, y, z));
+        // Vanilla takes any block that is not a full cube for open, a table included; one taller than a step is in the way
+        if((type == PathNodeType.OPEN || type == PathNodeType.WALKABLE) && !state.isIn(BlockTags.CLIMBABLE) && state.getCollisionShape(context.getWorld(), probe).getMax(Direction.Axis.Y) > entity.getStepHeight())
+            return PathNodeType.BLOCKED;
         if(type != PathNodeType.FENCE && type != PathNodeType.BLOCKED)
             return type;
-        BlockState state = context.getBlockState(probe.set(x, y, z));
         if(!isShutGate(state) && !(state.getBlock() instanceof LargeDoorBlock && !state.get(LargeDoorBlock.OPEN)))
             return type;
         BlockState below = context.getBlockState(probe.set(x, y - 1, z));

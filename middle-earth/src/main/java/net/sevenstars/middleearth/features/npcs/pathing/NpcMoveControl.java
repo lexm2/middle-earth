@@ -17,11 +17,14 @@ public class NpcMoveControl extends MoveControl {
     @Override
     public void tick() {
         // On a ladder, or stepping down more than a step (a 9/16 bed is a step), the walk goes without the hop
-        if(state != State.MOVE_TO || !(entity.isClimbing() ? targetY <= entity.getY() : targetY < entity.getY() - entity.getStepHeight())) {
+        if(state != State.MOVE_TO || !(entity.isClimbing() || targetY < entity.getY() - entity.getStepHeight())) {
             super.tick();
             return;
         }
         state = State.WAIT;
+        // Up a ladder it climbs by jumping, and steers to the middle of the shaft meanwhile: off to one side its head catches on the floor beside the hole
+        if(entity.isClimbing() && targetY > entity.getY())
+            entity.getJumpControl().setActive();
         double dx = targetX - entity.getX();
         double dz = targetZ - entity.getZ();
         if(dx * dx + dz * dz < 2.5E-7) {

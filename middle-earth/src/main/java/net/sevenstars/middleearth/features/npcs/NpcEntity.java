@@ -102,7 +102,7 @@ public class NpcEntity extends PathAwareEntity {
         goalSelector.add(1, new OpenGoal(this));
         goalSelector.add(1, new RestGoal(this));
         goalSelector.add(2, new GoHomeGoal(this));
-        goalSelector.add(2, new WanderAroundFarGoal(this, 0.6));
+        goalSelector.add(3, new WanderAroundFarGoal(this, 0.6));
         goalSelector.add(3, new LookAtEntityGoal(this, PlayerEntity.class, 8.0f));
         goalSelector.add(4, new LookAroundGoal(this));
     }

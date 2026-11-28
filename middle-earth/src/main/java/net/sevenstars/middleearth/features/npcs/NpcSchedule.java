@@ -63,10 +63,7 @@ public class NpcSchedule {
             radius = STATION_RADIUS;
         } else if(activity.get() == Activity.REST)
             radius = BED_RADIUS;
-        if(!home.equals(npc.getPositionTarget()) || radius != npc.getPositionTargetRange()) {
+        if(!home.equals(npc.getPositionTarget()) || radius != npc.getPositionTargetRange())
             npc.setPositionTarget(home, radius);
-            // A walk begun under the old home point goes on to its end otherwise
-            npc.getNavigation().stop();
-        }
     }
 }
