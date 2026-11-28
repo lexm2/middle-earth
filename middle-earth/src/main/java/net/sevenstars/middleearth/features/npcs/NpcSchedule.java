@@ -63,7 +63,6 @@ public class NpcSchedule {
             radius = STATION_RADIUS;
         } else if(activity.get() == Activity.REST)
             radius = BED_RADIUS;
-        if(!home.equals(npc.getPositionTarget()) || radius != npc.getPositionTargetRange())
-            npc.setPositionTarget(home, radius);
+        npc.setPositionTarget(home, radius);
     }
 }

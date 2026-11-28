@@ -5,7 +5,7 @@ import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.util.math.MathHelper;
 
-// Vanilla hops whenever the feet are in a block with a shape above them, which on a ladder is a climb up even when the way is down or aside
+// Vanilla hops whenever the feet are in a block with a shape above them, which on a ladder is a climb up even when the way is down or aside; this one climbs by its own jump
 public class NpcMoveControl extends MoveControl {
     // Half speed stepping off a ledge, or it carries on past the ladder it steps onto
     private static final double SLOW = 0.5;
@@ -17,13 +17,15 @@ public class NpcMoveControl extends MoveControl {
     @Override
     public void tick() {
         // On a ladder, or stepping down more than a step (a 9/16 bed is a step), the walk goes without the hop
-        if(state != State.MOVE_TO || !(entity.isClimbing() || targetY < entity.getY() - entity.getStepHeight())) {
+        boolean climbing = entity.isClimbing();
+        boolean dropping = targetY < entity.getY() - entity.getStepHeight();
+        if(state != State.MOVE_TO || !(climbing || dropping)) {
             super.tick();
             return;
         }
         state = State.WAIT;
         // Up a ladder it climbs by jumping, and steers to the middle of the shaft meanwhile: off to one side its head catches on the floor beside the hole
-        if(entity.isClimbing() && targetY > entity.getY())
+        if(climbing && targetY > entity.getY())
             entity.getJumpControl().setActive();
         double dx = targetX - entity.getX();
         double dz = targetZ - entity.getZ();
@@ -32,6 +34,6 @@ public class NpcMoveControl extends MoveControl {
             return;
         }
         entity.setYaw(wrapDegrees(entity.getYaw(), (float) (MathHelper.atan2(dz, dx) * 180 / Math.PI) - 90, 90));
-        entity.setMovementSpeed((float) (speed * (entity.isOnGround() && targetY < entity.getY() - entity.getStepHeight() && dx * dx + dz * dz < 1 ? SLOW : 1) * entity.getAttributeValue(EntityAttributes.MOVEMENT_SPEED)));
+        entity.setMovementSpeed((float) (speed * (entity.isOnGround() && dropping && dx * dx + dz * dz < 1 ? SLOW : 1) * entity.getAttributeValue(EntityAttributes.MOVEMENT_SPEED)));
     }
 }
