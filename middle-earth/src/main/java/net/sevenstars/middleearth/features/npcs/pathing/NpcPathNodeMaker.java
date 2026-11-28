@@ -58,6 +58,13 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
         return count;
     }
 
+    // Vanilla rounds a mob standing above half a block into the cell above it, which a low ceiling blocks
+    @Override
+    public PathNode getStart() {
+        PathNode start = super.getStart();
+        return start.penalty >= 0 ? start : getStart(entity.getBlockPos());
+    }
+
     private int addStep(PathNode[] successors, int count, int x, int y, int z) {
         if(count >= successors.length)
             return count;
