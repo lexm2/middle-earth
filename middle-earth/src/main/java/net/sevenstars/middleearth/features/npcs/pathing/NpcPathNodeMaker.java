@@ -143,21 +143,31 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
         if(type == PathNodeType.WALKABLE_DOOR && context.getBlockState(probe.set(x, y, z)).getBlock() instanceof LargeDoorBlock
                 && context.getBlockState(probe.set(x, y - 1, z)).getBlock() instanceof LargeDoorBlock)
             return PathNodeType.BLOCKED;
+        // Vanilla takes a trapdoor for a floor open or shut; an open one is a leaf at the side, and without a floor under the middle of the cell there is nothing to stand on
+        if(type == PathNodeType.DANGER_TRAPDOOR && !coversMiddle(context.getBlockState(probe.set(x, y, z)).getCollisionShape(context.getWorld(), probe), 0)
+                && !coversMiddle(context.getBlockState(probe.set(x, y - 1, z)).getCollisionShape(context.getWorld(), probe), 0))
+            return PathNodeType.OPEN;
         return type == PathNodeType.WALKABLE && !headFits(context, x, y, z, mob) ? PathNodeType.BLOCKED : type;
     }
 
-    // Vanilla looks at whole cells above the walker; standing on a crate or a bench its head reaches further, up to what hangs in the third cell
+    // Vanilla looks at whole cells above the walker; its head reaches further standing on a crate, or on a gate's top 1.5 up from the cell below, up to what hangs in the third cell
     private boolean headFits(PathContext context, int x, int y, int z, MobEntity mob) {
         VoxelShape own = context.getBlockState(probe.set(x, y, z)).getCollisionShape(context.getWorld(), probe);
-        double head = (own.isEmpty() || own.getMax(Direction.Axis.Y) > mob.getStepHeight() ? 0 : own.getMax(Direction.Axis.Y)) + mob.getHeight();
+        VoxelShape below = context.getBlockState(probe.set(x, y - 1, z)).getCollisionShape(context.getWorld(), probe);
+        double raise = Math.max(own.isEmpty() || own.getMax(Direction.Axis.Y) > mob.getStepHeight() ? 0 : own.getMax(Direction.Axis.Y), below.isEmpty() ? 0 : below.getMax(Direction.Axis.Y) - 1);
+        double head = raise + mob.getHeight();
         for(int up = 1; up < head; up++) {
             VoxelShape shape = context.getBlockState(probe.set(x, y + up, z)).getCollisionShape(context.getWorld(), probe);
-            double half = mob.getWidth() / 2;
-            if(!shape.isEmpty() && up + shape.getMin(Direction.Axis.Y) < head && shape.getMin(Direction.Axis.X) < 0.5 + half && shape.getMax(Direction.Axis.X) > 0.5 - half
-                    && shape.getMin(Direction.Axis.Z) < 0.5 + half && shape.getMax(Direction.Axis.Z) > 0.5 - half)
+            if(!shape.isEmpty() && up + shape.getMin(Direction.Axis.Y) < head && coversMiddle(shape, mob.getWidth()))
                 return false;
         }
         return true;
+    }
+
+    // Whether a shape stands in the way of a walker down the middle of its cell
+    private static boolean coversMiddle(VoxelShape shape, double width) {
+        return shape.getMin(Direction.Axis.X) < 0.5 + width / 2 && shape.getMax(Direction.Axis.X) > 0.5 - width / 2
+                && shape.getMin(Direction.Axis.Z) < 0.5 + width / 2 && shape.getMax(Direction.Axis.Z) > 0.5 - width / 2;
     }
 
     private static boolean isShutGate(BlockState state) {
