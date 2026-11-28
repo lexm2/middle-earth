@@ -3,6 +3,7 @@ package net.sevenstars.middleearth.features.npcs.pathing;
 import net.minecraft.entity.ai.control.MoveControl;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 
 // Vanilla hops whenever the feet are in a block with a shape above them, which on a ladder is a climb up even when the way is down or aside; this one climbs by its own jump
@@ -16,6 +17,10 @@ public class NpcMoveControl extends MoveControl {
 
     @Override
     public void tick() {
+        // Vanilla measures the rise against the node's whole-number y, which a layer on a block hides
+        if(state == State.MOVE_TO && entity.isOnGround() && !entity.isClimbing() && NpcPathNodeMaker.floorY(entity.getEntityWorld(), BlockPos.ofFloored(targetX, targetY, targetZ), entity.getStepHeight()) - entity.getY() > entity.getStepHeight()
+                && Math.pow(targetX - entity.getX(), 2) + Math.pow(targetZ - entity.getZ(), 2) < Math.max(1, entity.getWidth()))
+            entity.getJumpControl().setActive();
         // On a ladder, or stepping down more than a step (a 9/16 bed is a step), the walk goes without the hop
         boolean climbing = entity.isClimbing();
         boolean dropping = targetY < entity.getY() - entity.getStepHeight();

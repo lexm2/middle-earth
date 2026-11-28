@@ -14,6 +14,7 @@ import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.shape.VoxelShape;
+import net.minecraft.world.BlockView;
 import net.sevenstars.middleearth.block.special.LargeDoorBlock;
 import net.sevenstars.middleearth.utils.BlockTagsME;
 
@@ -58,7 +59,7 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
         // Not through a face a block stands across, out of its cell or into it: a ladder's panel, an open trapdoor's leaf, a table
         int kept = 0;
         for(int i = 0; i < count; i++)
-            if(!crossesFace(node, successors[i]))
+            if(!crossesFace(node, successors[i]) && clears(node, successors[i]))
                 successors[kept++] = successors[i];
         count = kept;
         return count;
@@ -87,6 +88,20 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
             node.penalty = Math.max(node.penalty, OPENABLE_PENALTY);
         successors[count] = node;
         return count + 1;
+    }
+
+    // Between floors at different heights the body is at the higher one over both cells, so the lower cell needs the headroom for that
+    private boolean clears(PathNode from, PathNode to) {
+        double fromFloor = floorY(context.getWorld(), probe.set(from.x, from.y, from.z), entity.getStepHeight());
+        double toFloor = floorY(context.getWorld(), probe.set(to.x, to.y, to.z), entity.getStepHeight());
+        PathNode low = fromFloor < toFloor ? from : to;
+        return fromFloor == toFloor || from.x == to.x && from.z == to.z || headFits(context, low.x, low.y, low.z, entity, Math.max(fromFloor, toFloor));
+    }
+
+    // Where feet stand in a cell: the floor under it, and what lies in it up to a step
+    public static double floorY(BlockView world, BlockPos cell, double step) {
+        VoxelShape own = world.getBlockState(cell).getCollisionShape(world, cell);
+        return getFeetY(world, cell) + (own.isEmpty() || own.getMax(Direction.Axis.Y) > step ? 0 : own.getMax(Direction.Axis.Y));
     }
 
     private boolean crossesFace(PathNode from, PathNode to) {
@@ -156,15 +171,12 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
         if(type == PathNodeType.DANGER_TRAPDOOR && !coversMiddle(context.getBlockState(probe.set(x, y, z)).getCollisionShape(context.getWorld(), probe), 0)
                 && !coversMiddle(context.getBlockState(probe.set(x, y - 1, z)).getCollisionShape(context.getWorld(), probe), 0))
             return PathNodeType.OPEN;
-        return type == PathNodeType.WALKABLE && !headFits(context, x, y, z, mob) ? PathNodeType.BLOCKED : type;
+        return type == PathNodeType.WALKABLE && !headFits(context, x, y, z, mob, floorY(context.getWorld(), probe.set(x, y, z), mob.getStepHeight())) ? PathNodeType.BLOCKED : type;
     }
 
     // Vanilla looks at whole cells above the walker; its head reaches further standing on a crate, or on a gate's top 1.5 up from the cell below, up to what hangs in the third cell
-    private boolean headFits(PathContext context, int x, int y, int z, MobEntity mob) {
-        VoxelShape own = context.getBlockState(probe.set(x, y, z)).getCollisionShape(context.getWorld(), probe);
-        VoxelShape below = context.getBlockState(probe.set(x, y - 1, z)).getCollisionShape(context.getWorld(), probe);
-        double raise = Math.max(own.isEmpty() || own.getMax(Direction.Axis.Y) > mob.getStepHeight() ? 0 : own.getMax(Direction.Axis.Y), below.isEmpty() ? 0 : below.getMax(Direction.Axis.Y) - 1);
-        double head = raise + mob.getHeight();
+    private boolean headFits(PathContext context, int x, int y, int z, MobEntity mob, double feet) {
+        double head = feet - y + mob.getHeight();
         for(int up = 1; up < head; up++) {
             VoxelShape shape = context.getBlockState(probe.set(x, y + up, z)).getCollisionShape(context.getWorld(), probe);
             if(!shape.isEmpty() && up + shape.getMin(Direction.Axis.Y) < head && coversMiddle(shape, mob.getWidth()))
