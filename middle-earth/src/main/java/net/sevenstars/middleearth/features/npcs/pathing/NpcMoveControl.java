@@ -1,0 +1,34 @@
+package net.sevenstars.middleearth.features.npcs.pathing;
+
+import net.minecraft.entity.ai.control.MoveControl;
+import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.util.math.MathHelper;
+
+// Vanilla hops whenever the feet are in a block with a shape above them
+public class NpcMoveControl extends MoveControl {
+    // Half speed stepping off a ledge, or it carries on past the ladder it steps onto
+    private static final double SLOW = 0.5;
+
+    public NpcMoveControl(MobEntity entity) {
+        super(entity);
+    }
+
+    @Override
+    public void tick() {
+        if(state != State.MOVE_TO || targetY > entity.getY()) {
+            super.tick();
+            return;
+        }
+        // The same walk toward a target no higher than the feet, without the hop
+        state = State.WAIT;
+        double dx = targetX - entity.getX();
+        double dz = targetZ - entity.getZ();
+        if(dx * dx + dz * dz < 2.5E-7) {
+            entity.setForwardSpeed(0);
+            return;
+        }
+        entity.setYaw(wrapDegrees(entity.getYaw(), (float) (MathHelper.atan2(dz, dx) * 180 / Math.PI) - 90, 90));
+        entity.setMovementSpeed((float) (speed * (entity.isOnGround() && targetY < entity.getY() - 0.5 && dx * dx + dz * dz < 1 ? SLOW : 1) * entity.getAttributeValue(EntityAttributes.MOVEMENT_SPEED)));
+    }
+}

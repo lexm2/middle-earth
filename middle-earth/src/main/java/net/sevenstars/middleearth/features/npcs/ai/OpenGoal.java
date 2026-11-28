@@ -51,7 +51,9 @@ public class OpenGoal extends Goal {
         next = path.getNodePos(index);
         World world = npc.getEntityWorld();
         BlockState state = world.getBlockState(next);
-        hatch = index > 0 && path.getNodePos(index - 1).equals(next.down()) && NpcPathNodeMaker.isHatch(state, world.getBlockState(next.down()));
+        // A hatch is opened to climb up through it or to step down onto the ladder under it, not to walk across
+        hatch = NpcPathNodeMaker.isHatch(state, world.getBlockState(next.down()))
+                && (index > 0 && path.getNodePos(index - 1).equals(next.down()) || index + 1 < path.getLength() && path.getNodePos(index + 1).equals(next.down()));
         if(!hatch && !(state.getBlock() instanceof DoorBlock && DoorBlock.canOpenByHand(state) || state.getBlock() instanceof FenceGateBlock || state.getBlock() instanceof LargeDoorBlock))
             return false;
         return !state.get(Properties.OPEN);

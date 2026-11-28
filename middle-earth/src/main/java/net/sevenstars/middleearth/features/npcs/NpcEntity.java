@@ -41,6 +41,7 @@ import net.sevenstars.middleearth.features.npcs.ai.OpenGoal;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJobs;
+import net.sevenstars.middleearth.features.npcs.pathing.NpcMoveControl;
 import net.sevenstars.middleearth.features.npcs.pathing.NpcNavigation;
 import net.sevenstars.middleearth.features.npcs.settlement.Residents;
 import net.sevenstars.middleearth.item.DataComponentTypesME;
@@ -80,6 +81,7 @@ public class NpcEntity extends PathAwareEntity {
         super(type, world);
         // A scale of exactly 1.0 never changes, so the width cap is not applied by itself
         calculateDimensions();
+        moveControl = new NpcMoveControl(this);
     }
 
     @Override

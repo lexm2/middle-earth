@@ -35,12 +35,30 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
             if(isShutGate(stateAt(next.x, next.y, next.z)))
                 next.penalty = Math.max(next.penalty, OPENABLE_PENALTY);
         }
-        if(isLadderCell(node.x, node.y, node.z) && isLadderCell(node.x, node.y + 1, node.z))
-            count = addClimb(successors, count, node.x, node.y + 1, node.z);
+        if(isLadderCell(node.x, node.y, node.z)) {
+            if(isLadderCell(node.x, node.y + 1, node.z) && hasTop(node.x, node.y + 1, node.z))
+                count = addStep(successors, count, node.x, node.y + 1, node.z);
+            if(isLadderCell(node.x, node.y - 1, node.z))
+                count = addStep(successors, count, node.x, node.y - 1, node.z);
+        }
+        // Onto a ladder from the side, from a floor beside its top or through the hole above it, which vanilla takes for a fall
+        for(Direction side : Direction.Type.HORIZONTAL) {
+            for(int down = 0; down <= 1; down++) {
+                int x = node.x + side.getOffsetX();
+                int y = node.y - down;
+                int z = node.z + side.getOffsetZ();
+                // Not under a shut hatch beside the walker, which is stepped through so that it gets opened
+                BlockState above = stateAt(x, node.y, z);
+                if(down == 1 && isHatch(above, stateAt(x, y, z)) && !above.get(TrapdoorBlock.OPEN))
+                    continue;
+                if(isLadderCell(x, y, z))
+                    count = addStep(successors, count, x, y, z);
+            }
+        }
         return count;
     }
 
-    private int addClimb(PathNode[] successors, int count, int x, int y, int z) {
+    private int addStep(PathNode[] successors, int count, int x, int y, int z) {
         if(count >= successors.length)
             return count;
         PathNode node = getNode(x, y, z);
@@ -111,6 +129,13 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
         if(!isPassable(x, y, z) || !isPassable(x, y + 1, z))
             return false;
         return isClimbable(x, y, z) || isClimbable(x, y - 1, z) && hasLanding(x, y, z);
+    }
+
+    // A ladder is only climbed to somewhere to stand at its top, or a walker left there climbs off the end of it
+    private boolean hasTop(int x, int y, int z) {
+        while(isClimbable(x, y, z))
+            y++;
+        return isLadderCell(x, y, z);
     }
 
     private boolean hasLanding(int x, int y, int z) {
