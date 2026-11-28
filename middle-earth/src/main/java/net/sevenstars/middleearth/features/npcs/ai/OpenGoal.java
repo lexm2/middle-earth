@@ -97,21 +97,32 @@ public class OpenGoal extends Goal {
             shut(true);
     }
 
-    // Waits while the npc is in the opening, unless the goal is over; leaves it open when someone else is in it
+    // Shuts it unless that would hit someone; waits while the npc itself is in the doorway or in the way, unless the goal is over
     private void shut(boolean ending) {
         World world = npc.getEntityWorld();
         BlockState state = world.getBlockState(opened);
         if(state.getBlock() == block && state.get(Properties.OPEN)) {
-            Box opening = state.getBlock() instanceof LargeDoorBlock large ? large.getShutBox(opened, state)
+            Box area = state.getBlock() instanceof LargeDoorBlock large ? large.getShutBox(opened, state)
                     : new Box(opened).stretch(0, state.getBlock() instanceof DoorBlock ? 1 : 0, 0);
-            if(!ending && npc.getBoundingBox().intersects(opening))
+            if(!ending && (npc.getBlockPos().equals(entered) || hits(world, state, area, npc.getBoundingBox())))
                 return;
-            if(world.getEntitiesByClass(LivingEntity.class, opening, other -> true).isEmpty())
+            if(world.getEntitiesByClass(LivingEntity.class, area, other -> hits(world, state, area, other.getBoundingBox())).isEmpty())
                 set(world, state, opened, false);
             else
-                LOG.debug("left {} open at {}, someone is in it", block, opened);
+                LOG.debug("left {} open at {}, someone is in the way", block, opened);
         }
         opened = null;
+    }
+
+    // Whether the thing, shut, would overlap the box; a large door fills the cells of its leaves
+    private boolean hits(World world, BlockState state, Box area, Box other) {
+        if(state.getBlock() instanceof LargeDoorBlock)
+            return area.intersects(other);
+        for(BlockPos cell : BlockPos.iterate(BlockPos.ofFloored(area.minX, area.minY, area.minZ), BlockPos.ofFloored(area.maxX - 1e-6, area.maxY - 1e-6, area.maxZ - 1e-6)))
+            for(Box part : world.getBlockState(cell).with(Properties.OPEN, false).getCollisionShape(world, cell).offset(cell.getX(), cell.getY(), cell.getZ()).getBoundingBoxes())
+                if(part.intersects(other))
+                    return true;
+        return false;
     }
 
     private boolean set(World world, BlockState state, BlockPos pos, boolean open) {
