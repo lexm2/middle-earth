@@ -97,17 +97,18 @@ public class OpenGoal extends Goal {
             shut(true);
     }
 
-    // Shuts it unless that would hit someone; waits while the npc itself is in the doorway or in the way, unless the goal is over
+    // Shuts it unless someone is in the way, the npc included: standing in the doorway cell, or where the shut leaf would be.
+    // Waits for them to move while the npc is near, leaves it open once the npc is gone or the goal is over
     private void shut(boolean ending) {
         World world = npc.getEntityWorld();
         BlockState state = world.getBlockState(opened);
         if(state.getBlock() == block && state.get(Properties.OPEN)) {
             Box area = state.getBlock() instanceof LargeDoorBlock large ? large.getShutBox(opened, state)
                     : new Box(opened).stretch(0, state.getBlock() instanceof DoorBlock ? 1 : 0, 0);
-            if(!ending && (npc.getBlockPos().equals(entered) || hits(world, state, area, npc.getBoundingBox())))
-                return;
-            if(world.getEntitiesByClass(LivingEntity.class, area, other -> hits(world, state, area, other.getBoundingBox())).isEmpty())
+            if(world.getEntitiesByClass(LivingEntity.class, area, other -> area.contains(other.getEntityPos()) || hits(world, state, area, other.getBoundingBox())).isEmpty())
                 set(world, state, opened, false);
+            else if(!ending && npc.getEntityPos().squaredDistanceTo(entered.getX() + 0.5, entered.getY() + 0.5, entered.getZ() + 0.5) <= GONE_DISTANCE * GONE_DISTANCE)
+                return;
             else
                 LOG.debug("left {} open at {}, someone is in the way", block, opened);
         }
