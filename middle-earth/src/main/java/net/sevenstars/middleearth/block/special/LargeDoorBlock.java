@@ -23,6 +23,7 @@ import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.shape.VoxelShape;
@@ -79,7 +80,7 @@ public class LargeDoorBlock extends Block {
     }
 
     //Get the origin of the door based on the state and pos
-    private BlockPos getOrigin(BlockPos pos, BlockState state){
+    public BlockPos getOrigin(BlockPos pos, BlockState state){
         BlockPos blockPos;
         int part = state.get(getPart());
 
@@ -253,10 +254,19 @@ public class LargeDoorBlock extends Block {
 
     //Door opening
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
+        if(!setOpen(player, world, state, pos, !state.get(OPEN))) {
+            player.sendMessage(Text.translatable("alert.%s.large_door.blocked".formatted(MiddleEarth.MOD_ID)), true);
+        }
+
+        return ActionResult.SUCCESS;
+    }
+
+    // False when it is already so, or when there is no room for the leaves to swing
+    public boolean setOpen(@Nullable Entity entity, World world, BlockState state, BlockPos pos, boolean open) {
         BlockPos blockPos = getOrigin(pos, state);
         BlockPos blockPos1 = blockPos;
 
-        if(canToggle(blockPos,state,world)){
+        if(state.get(OPEN) != open && canToggle(blockPos,state,world)){
             //Remove blocks
             for (int j = 0; j < doorWidth; j++){
                 for (int k = 0; k < doorHeight; k++) {
@@ -300,13 +310,19 @@ public class LargeDoorBlock extends Block {
                     }
                 }
             }
-            this.playOpenCloseSound(player, world, pos, (Boolean)state.get(OPEN));
-            world.emitGameEvent(player, this.isOpen(state) ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
-        } else {
-            player.sendMessage(Text.translatable("alert.%s.large_door.blocked".formatted(MiddleEarth.MOD_ID)), true);
+            this.playOpenCloseSound(entity, world, pos, (Boolean)state.get(OPEN));
+            world.emitGameEvent(entity, this.isOpen(state) ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
+            return true;
         }
 
-        return ActionResult.SUCCESS;
+        return false;
+    }
+
+    // The cells the leaves fill when shut
+    public Box getShutBox(BlockPos origin, BlockState state) {
+        Direction facing = state.get(HORIZONTAL_FACING);
+        Direction along = state.get(HINGE) == DoorHinge.LEFT ? facing.rotateYClockwise() : facing.rotateYCounterclockwise();
+        return new Box(origin).union(new Box(origin.offset(along, doorWidth - 1).up(doorHeight - 1)));
     }
 
     private void playOpenCloseSound(@Nullable Entity entity, World world, BlockPos pos, boolean open) {

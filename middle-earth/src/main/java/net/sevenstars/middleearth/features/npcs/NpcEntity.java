@@ -37,6 +37,7 @@ import net.minecraft.world.World;
 import net.sevenstars.middleearth.entity.EntitiesME;
 import net.sevenstars.middleearth.entity.TrackedDataHandlerRegistryME;
 import net.sevenstars.middleearth.entity.beasts.AbstractBeastEntity;
+import net.sevenstars.middleearth.features.npcs.ai.OpenGoal;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJobs;
@@ -65,7 +66,7 @@ public class NpcEntity extends PathAwareEntity {
     private static final String HOUSEHOLD_KEY = "Household";
 
     // Tall races stay narrow enough for ladders and doors
-    private static final float MAXIMUM_WIDTH = 0.8f;
+    private static final float MAXIMUM_WIDTH = 0.6f;
     // Seat offset behind the mount's saddle point
     private static final float PASSENGER_OFFSET_Y = -0.3f;
     private static final float PASSENGER_OFFSET_Z = -0.25f;
@@ -77,6 +78,8 @@ public class NpcEntity extends PathAwareEntity {
 
     public NpcEntity(EntityType<NpcEntity> type, World world) {
         super(type, world);
+        // A scale of exactly 1.0 never changes, so the width cap is not applied by itself
+        calculateDimensions();
     }
 
     @Override
@@ -89,6 +92,7 @@ public class NpcEntity extends PathAwareEntity {
         // Villager's set and priorities, speeds scaled up for the lower speed attribute
         goalSelector.add(0, new SwimGoal(this));
         goalSelector.add(1, new EscapeDangerGoal(this, 1.25));
+        goalSelector.add(1, new OpenGoal(this));
         goalSelector.add(2, new WanderAroundFarGoal(this, 0.6));
         goalSelector.add(3, new LookAtEntityGoal(this, PlayerEntity.class, 8.0f));
         goalSelector.add(4, new LookAroundGoal(this));

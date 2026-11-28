@@ -15,6 +15,7 @@ public class NpcNavigation extends MobNavigation {
         super(mob, world);
         setMaxFollowRange(FOLLOW_RANGE);
         setRangeMultiplier(RANGE_MULTIPLIER);
+        setCanOpenDoors(true);
     }
 
     @Override
