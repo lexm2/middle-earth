@@ -52,7 +52,7 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
                 BlockState above = stateAt(x, node.y, z);
                 if(down == 1 && isHatch(above, stateAt(x, y, z)) && !above.get(TrapdoorBlock.OPEN))
                     continue;
-                if(isLadderCell(x, y, z))
+                if(isLadderCell(x, y, z) && reachesFloor(x, y, z))
                     count = addStep(successors, count, x, y, z);
             }
         }
@@ -70,6 +70,15 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
     public PathNode getStart() {
         PathNode start = super.getStart();
         return start.penalty >= 0 ? start : getStart(entity.getBlockPos());
+    }
+
+    // A ladder hung in the air is no way up or down: the column has to end on a floor
+    private boolean reachesFloor(int x, int y, int z) {
+        if(!isClimbable(x, y, z))
+            y--;
+        while(isClimbable(x, y, z))
+            y--;
+        return coversMiddle(stateAt(x, y, z).getCollisionShape(context.getWorld(), probe), 0);
     }
 
     private int addStep(PathNode[] successors, int count, int x, int y, int z) {
