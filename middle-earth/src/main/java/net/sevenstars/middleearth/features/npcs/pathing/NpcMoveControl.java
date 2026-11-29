@@ -4,7 +4,9 @@ import net.minecraft.entity.ai.control.MoveControl;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.shape.VoxelShape;
 
 // Vanilla hops whenever the feet are in a block with a shape above them, which on a ladder is a climb up even when the way is down or aside; this one climbs by its own jump
 public class NpcMoveControl extends MoveControl {
@@ -15,8 +17,33 @@ public class NpcMoveControl extends MoveControl {
         super(entity);
     }
 
+    // The navigation sets the target again each tick, so the aim is only borrowed for this one
     @Override
     public void tick() {
+        double x = targetX;
+        double z = targetZ;
+        if(state == State.MOVE_TO) {
+            BlockPos cell = BlockPos.ofFloored(x, targetY, z);
+            VoxelShape shape = entity.getEntityWorld().getBlockState(cell).getCollisionShape(entity.getEntityWorld(), cell);
+            if(!shape.isEmpty()) {
+                targetX = roomMiddle(x, shape.getMin(Direction.Axis.X), shape.getMax(Direction.Axis.X));
+                targetZ = roomMiddle(z, shape.getMin(Direction.Axis.Z), shape.getMax(Direction.Axis.Z));
+            }
+        }
+        steer();
+        targetX = x;
+        targetZ = z;
+    }
+
+    // The middle of the room a block leaves in its cell when it lies against one side, not the middle of the cell: a body 0.6 wide fits beside a thin panel with 0.0125 to spare
+    private static double roomMiddle(double target, double min, double max) {
+        double cell = Math.floor(target);
+        if(min > 0.5)
+            return cell + min / 2;
+        return max < 0.5 ? cell + (max + 1) / 2 : target;
+    }
+
+    private void steer() {
         // Vanilla measures the rise against the node's whole-number y, which a layer on a block hides
         if(state == State.MOVE_TO && entity.isOnGround() && !entity.isClimbing() && NpcPathNodeMaker.floorY(entity.getEntityWorld(), BlockPos.ofFloored(targetX, targetY, targetZ), entity.getStepHeight()) - entity.getY() > entity.getStepHeight()
                 && Math.pow(targetX - entity.getX(), 2) + Math.pow(targetZ - entity.getZ(), 2) < Math.max(1, entity.getWidth()))
