@@ -12,6 +12,8 @@ import net.minecraft.util.shape.VoxelShape;
 public class NpcMoveControl extends MoveControl {
     // Half speed stepping off a ledge, or it carries on past the ladder it steps onto
     private static final double SLOW = 0.5;
+    // Off the ground a walk counts for a fiftieth, and vanilla stops any speed under 0.003 a tick: a slow walker would never drift off a ladder's top
+    private static final float DRIFT = 0.2f;
 
     public NpcMoveControl(MobEntity entity) {
         super(entity);
@@ -67,5 +69,7 @@ public class NpcMoveControl extends MoveControl {
         }
         entity.setYaw(wrapDegrees(entity.getYaw(), (float) (MathHelper.atan2(dz, dx) * 180 / Math.PI) - 90, 90));
         entity.setMovementSpeed((float) (speed * (entity.isOnGround() && dropping && dx * dx + dz * dz < 1 ? SLOW : 1) * entity.getAttributeValue(EntityAttributes.MOVEMENT_SPEED)));
+        if(!entity.isOnGround())
+            entity.setForwardSpeed(Math.max(entity.forwardSpeed, DRIFT));
     }
 }

@@ -1,9 +1,11 @@
 package net.sevenstars.middleearth.features.npcs.pathing;
 
 import net.minecraft.block.BlockState;
+import net.minecraft.block.DoorBlock;
 import net.minecraft.block.FarmlandBlock;
 import net.minecraft.block.FenceGateBlock;
 import net.minecraft.block.TrapdoorBlock;
+import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.entity.ai.pathing.LandPathNodeMaker;
 import net.minecraft.entity.ai.pathing.PathContext;
 import net.minecraft.entity.ai.pathing.PathNode;
@@ -65,11 +67,12 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
         return count;
     }
 
-    // Vanilla rounds a mob standing above half a block into the cell above it, which a low ceiling blocks
+    // Vanilla rounds a mob standing above half a block into the cell above it, which a low ceiling blocks; on a ladder the start is the ladder's own cell, not a floor beside it
     @Override
     public PathNode getStart() {
         PathNode start = super.getStart();
-        return start.penalty >= 0 ? start : getStart(entity.getBlockPos());
+        BlockPos feet = entity.getBlockPos();
+        return start.penalty >= 0 && !isLadderCell(feet.getX(), feet.getY(), feet.getZ()) ? start : getStart(feet);
     }
 
     // A ladder hung in the air is no way up or down: the column has to end on a floor
@@ -143,6 +146,9 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
             BlockState state = stateAt(node.x, node.y + up, node.z);
             if(isHatch(state, stateAt(node.x, node.y + up - 1, node.z)) && !state.get(TrapdoorBlock.OPEN))
                 continue;
+            // A door's upper half turns after its lower one, and the path is planned again in between
+            if(state.getBlock() instanceof DoorBlock && state.get(DoorBlock.HALF) == DoubleBlockHalf.UPPER)
+                state = stateAt(node.x, node.y + up - 1, node.z);
             VoxelShape side = state.getCollisionShape(context.getWorld(), probe).getFace(face);
             if(side.getMin(Direction.Axis.Y) + up < entity.getHeight() && side.getMax(Direction.Axis.Y) + up > entity.getStepHeight() && side.getMax(across) - side.getMin(across) > 1 - entity.getWidth())
                 return true;
@@ -185,8 +191,8 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
         if(type == PathNodeType.WALKABLE_DOOR && context.getBlockState(probe.set(x, y, z)).getBlock() instanceof LargeDoorBlock
                 && context.getBlockState(probe.set(x, y - 1, z)).getBlock() instanceof LargeDoorBlock)
             return PathNodeType.BLOCKED;
-        // Vanilla takes a trapdoor for a floor open or shut; an open one is a leaf at the side, and without a floor under the middle of the cell there is nothing to stand on
-        if(type == PathNodeType.DANGER_TRAPDOOR && !coversMiddle(context.getBlockState(probe.set(x, y, z)).getCollisionShape(context.getWorld(), probe), 0)
+        // Vanilla takes a trapdoor for a floor open or shut, and the top of a ladder's panel for one; an open leaf or a panel is at the side, and without a floor under the middle of the cell there is nothing to stand on
+        if((type == PathNodeType.DANGER_TRAPDOOR || type == PathNodeType.WALKABLE) && !coversMiddle(context.getBlockState(probe.set(x, y, z)).getCollisionShape(context.getWorld(), probe), 0)
                 && !coversMiddle(context.getBlockState(probe.set(x, y - 1, z)).getCollisionShape(context.getWorld(), probe), 0))
             return PathNodeType.OPEN;
         return type == PathNodeType.WALKABLE && !headFits(context, x, y, z, mob, floorY(context.getWorld(), probe.set(x, y, z), mob.getStepHeight())) ? PathNodeType.BLOCKED : type;
