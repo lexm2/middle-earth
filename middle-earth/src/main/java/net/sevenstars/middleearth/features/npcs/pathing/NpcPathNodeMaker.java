@@ -72,7 +72,21 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
     public PathNode getStart() {
         PathNode start = super.getStart();
         BlockPos feet = entity.getBlockPos();
-        return start.penalty >= 0 && !isLadderCell(feet.getX(), feet.getY(), feet.getZ()) ? start : getStart(feet);
+        if(isLadderCell(feet.getX(), feet.getY(), feet.getZ()))
+            return getStart(feet);
+        if(start.penalty >= 0)
+            return start;
+        start = getStart(feet);
+        // Pushed on to a sill into a window pane's cell, the search has a blocked cell to start from and finds nothing; the way out starts on a floor beside it, or one down
+        for(Direction side : Direction.Type.HORIZONTAL) {
+            BlockPos level = feet.offset(side);
+            for(int down = 0; down <= 1; down++) {
+                PathNode beside = getStart(level.down(down));
+                if(start.penalty < 0 && beside.type == PathNodeType.WALKABLE && !crossesFace(start, getNode(level)))
+                    return beside;
+            }
+        }
+        return start;
     }
 
     // A ladder hung in the air is no way up or down: the column has to end on a floor
