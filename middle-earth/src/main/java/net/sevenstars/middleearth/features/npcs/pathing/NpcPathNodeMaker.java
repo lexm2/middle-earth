@@ -116,18 +116,23 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
         return getFeetY(world, cell) + (own.isEmpty() || own.getMax(Direction.Axis.Y) > step ? 0 : own.getMax(Direction.Axis.Y));
     }
 
-    // A diagonal step cuts across the two cells beside it, so the walk through one of them has to be open; and neither may be a drop, which vanilla allows: off a ladder or up a stair the body hangs over it
+    // A diagonal step cuts across the two cells beside it, so the walk through one of them has to be open
     private boolean cutsCorner(PathNode from, PathNode to) {
         if(from.x == to.x || from.z == to.z)
             return true;
         PathNode east = getNode(to.x, from.y, from.z);
         PathNode south = getNode(from.x, from.y, to.z);
-        int low = Math.min(from.y, to.y);
-        return hasFloor(to.x, low, from.z) && hasFloor(from.x, low, to.z) && (!crossesFace(from, east) && !crossesFace(east, to) || !crossesFace(from, south) && !crossesFace(south, to));
+        return isLevel(from, to) && (!crossesFace(from, east) && !crossesFace(east, to) || !crossesFace(from, south) && !crossesFace(south, to));
     }
 
-    private boolean hasFloor(int x, int y, int z) {
-        return floorY(context.getWorld(), probe.set(x, y, z), entity.getStepHeight()) > y - 1;
+    // The body passes over both corners of a diagonal step, so it is taken on level ground only. Over a drop, which vanilla allows, it hangs in the air off a ladder or up a stair; over a stool it is lifted into a beam the two ends clear
+    private boolean isLevel(PathNode from, PathNode to) {
+        double floor = floorAt(from.x, from.y, from.z);
+        return floorAt(to.x, to.y, to.z) == floor && floorAt(to.x, from.y, from.z) == floor && floorAt(from.x, from.y, to.z) == floor;
+    }
+
+    private double floorAt(int x, int y, int z) {
+        return floorY(context.getWorld(), probe.set(x, y, z), entity.getStepHeight());
     }
 
     private boolean crossesFace(PathNode from, PathNode to) {
