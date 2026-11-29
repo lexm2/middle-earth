@@ -79,7 +79,7 @@ public class OpenGoal extends Goal {
         been = false;
     }
 
-    // Shuts it once the npc has been in the opening and is out of it again, or its walk is over or it has gone off elsewhere
+    // Shuts it once the npc has been in the opening and is out of it again, or its walk is over or it has gone off elsewhere, or the walk now waits at another shut one, as at the other leaf of a pair
     @Override
     public void tick() {
         if(opened == null)
@@ -91,7 +91,7 @@ public class OpenGoal extends Goal {
         }
         boolean inside = area.contains(npc.getEntityPos());
         been |= inside;
-        if(!inside && (been || npc.getNavigation().isIdle() || isGone()))
+        if(!inside && (been || npc.getNavigation().isIdle() || isGone() || canStart() && !next.equals(entered)))
             shut(area, false);
     }
 

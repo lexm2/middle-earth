@@ -59,7 +59,7 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
         // Not through a face a block stands across, out of its cell or into it: a ladder's panel, an open trapdoor's leaf, a table
         int kept = 0;
         for(int i = 0; i < count; i++)
-            if(!crossesFace(node, successors[i]) && clears(node, successors[i]))
+            if(!crossesFace(node, successors[i]) && clears(node, successors[i]) && cutsCorner(node, successors[i]))
                 successors[kept++] = successors[i];
         count = kept;
         return count;
@@ -102,6 +102,15 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
     public static double floorY(BlockView world, BlockPos cell, double step) {
         VoxelShape own = world.getBlockState(cell).getCollisionShape(world, cell);
         return getFeetY(world, cell) + (own.isEmpty() || own.getMax(Direction.Axis.Y) > step ? 0 : own.getMax(Direction.Axis.Y));
+    }
+
+    // A diagonal step cuts across the two cells beside it, so the walk through one of them has to be open
+    private boolean cutsCorner(PathNode from, PathNode to) {
+        if(from.x == to.x || from.z == to.z)
+            return true;
+        PathNode east = getNode(to.x, from.y, from.z);
+        PathNode south = getNode(from.x, from.y, to.z);
+        return !crossesFace(from, east) && !crossesFace(east, to) || !crossesFace(from, south) && !crossesFace(south, to);
     }
 
     private boolean crossesFace(PathNode from, PathNode to) {
