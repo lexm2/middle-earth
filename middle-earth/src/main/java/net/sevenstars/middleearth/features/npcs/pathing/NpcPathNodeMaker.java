@@ -116,13 +116,18 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
         return getFeetY(world, cell) + (own.isEmpty() || own.getMax(Direction.Axis.Y) > step ? 0 : own.getMax(Direction.Axis.Y));
     }
 
-    // A diagonal step cuts across the two cells beside it, so the walk through one of them has to be open
+    // A diagonal step cuts across the two cells beside it, so the walk through one of them has to be open; and neither may be a drop, which vanilla allows: off a ladder or up a stair the body hangs over it
     private boolean cutsCorner(PathNode from, PathNode to) {
         if(from.x == to.x || from.z == to.z)
             return true;
         PathNode east = getNode(to.x, from.y, from.z);
         PathNode south = getNode(from.x, from.y, to.z);
-        return !crossesFace(from, east) && !crossesFace(east, to) || !crossesFace(from, south) && !crossesFace(south, to);
+        int low = Math.min(from.y, to.y);
+        return hasFloor(to.x, low, from.z) && hasFloor(from.x, low, to.z) && (!crossesFace(from, east) && !crossesFace(east, to) || !crossesFace(from, south) && !crossesFace(south, to));
+    }
+
+    private boolean hasFloor(int x, int y, int z) {
+        return floorY(context.getWorld(), probe.set(x, y, z), entity.getStepHeight()) > y - 1;
     }
 
     private boolean crossesFace(PathNode from, PathNode to) {
