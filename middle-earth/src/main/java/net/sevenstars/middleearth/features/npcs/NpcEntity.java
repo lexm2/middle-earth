@@ -23,6 +23,7 @@ import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundFarGoal;
 import net.minecraft.entity.ai.pathing.EntityNavigation;
+import net.minecraft.entity.ai.pathing.PathNodeType;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
@@ -63,6 +64,7 @@ import net.sevenstars.middleearth.resources.datas.attributes.AttributeRoll;
 import net.sevenstars.middleearth.resources.datas.common.AffinityLevel;
 import net.sevenstars.middleearth.resources.datas.common.EntityCategories;
 import net.sevenstars.middleearth.resources.datas.factions.Faction;
+import net.sevenstars.middleearth.resources.datas.races.Race;
 import net.sevenstars.middleearth.resources.datas.texture_presets.TexturePresetDataPool;
 
 import org.jetbrains.annotations.Nullable;
@@ -130,11 +132,12 @@ public class NpcEntity extends PathAwareEntity {
             }
         });
         targetSelector.add(2, new ActiveTargetGoal<>(this, LivingEntity.class, true) {
-            // Kept when something else clears it, as vanilla's revenge goal does
+            // Kept when something else clears it, and for as long out of sight, as vanilla's revenge goal does: the safe way round can hide the enemy
             @Override
             public void start() {
                 super.start();
                 target = targetEntity;
+                maxTimeWithoutVisibility = 300;
             }
         });
     }
@@ -189,7 +192,7 @@ public class NpcEntity extends PathAwareEntity {
         dataTracker.set(IDENTITY, Optional.of(new NpcIdentity(entry, category, Optional.empty())));
         dataTracker.set(TEXTURES, Optional.of(NpcTextureData.roll(textures.roll(category, random), registries, random)));
 
-        List<AttributeRoll> rolls = new ArrayList<>(registries.getOrThrow(DynamicRegistriesME.RACE).getOrThrow(npcClass.race()).value().npcAttributes(category));
+        List<AttributeRoll> rolls = new ArrayList<>(getRace().orElseThrow().npcAttributes(category));
         rolls.addAll(npcClass.attributes());
         AttributeRoll.apply(rolls, this);
 
@@ -205,6 +208,10 @@ public class NpcEntity extends PathAwareEntity {
 
     public boolean isPrisoner() {
         return getIdentity().flatMap(NpcIdentity::job).filter(job -> job.matchesKey(NpcJobs.PRISONER)).isPresent();
+    }
+
+    public Optional<Race> getRace() {
+        return getIdentity().map(identity -> getRegistryManager().getOrThrow(DynamicRegistriesME.RACE).getOrThrow(identity.npcClass().value().race()).value());
     }
 
     public Optional<Faction> getFaction() {
@@ -300,6 +307,29 @@ public class NpcEntity extends PathAwareEntity {
     @Override
     public boolean canTarget(LivingEntity target) {
         return isFighter() && NpcRelations.regards(this, target) == AffinityLevel.HOSTILE && super.canTarget(target);
+    }
+
+    // What it will walk into for its target. With no target, or no class yet, it is reckless and will walk into anything
+    private Race.Intelligence intelligence() {
+        return getTarget() == null ? Race.Intelligence.RASH : getRace().map(Race::getIntelligence).orElse(Race.Intelligence.RASH);
+    }
+
+    @Override
+    public int getSafeFallDistance() {
+        return switch(intelligence()) {
+            case RECKLESS -> getEntityWorld().getHeight();
+            case RASH -> super.getSafeFallDistance();
+            case CAREFUL -> getSafeFallDistance(0);
+        };
+    }
+
+    @Override
+    public float getPathfindingPenalty(PathNodeType type) {
+        return switch(intelligence()) {
+            case RECKLESS -> type == PathNodeType.LAVA ? 0 : super.getPathfindingPenalty(type);
+            case RASH -> super.getPathfindingPenalty(type);
+            case CAREFUL -> type == PathNodeType.DAMAGE_FIRE ? -1 : super.getPathfindingPenalty(type);
+        };
     }
 
     // A weapon's minimum reach, a spear's, is for a player's jab: a mob walks right up to its enemy and could never strike

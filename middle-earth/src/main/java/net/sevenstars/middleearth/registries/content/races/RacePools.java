@@ -47,7 +47,7 @@ public class RacePools {
                     AttributeRoll.between(EntityAttributes.SCALE, 0.73, 0.79),
                     AttributeRoll.between(EntityAttributesME.WIDTH_SCALE, 1, 1.03))
             ),
-            List.of(), List.of());
+            List.of(), List.of(), Race.Intelligence.CAREFUL);
 
         ELF = new Race(MiddleEarth.id("elf"), RaceType.ELF,
             List.of(
@@ -70,7 +70,7 @@ public class RacePools {
                     AttributeRoll.between(EntityAttributes.SCALE, 1.00, 1.03),
                     AttributeRoll.between(EntityAttributesME.WIDTH_SCALE, 0.91, 0.94))
             ),
-            List.of(), List.of());
+            List.of(), List.of(), Race.Intelligence.CAREFUL);
 
         HOBBIT = new Race(MiddleEarth.id("hobbit"), RaceType.HOBBIT,
             List.of(
@@ -93,7 +93,7 @@ public class RacePools {
                     AttributeRoll.between(EntityAttributes.SCALE, 0.62, 0.66),
                     AttributeRoll.between(EntityAttributesME.WIDTH_SCALE, 0.94, 1))
             ),
-            List.of(), List.of());
+            List.of(), List.of(), Race.Intelligence.CAREFUL);
 
         HUMAN = new Race(MiddleEarth.id("human"), RaceType.HUMAN,
             List.of(),
@@ -108,7 +108,7 @@ public class RacePools {
                     AttributeRoll.between(EntityAttributes.SCALE, 0.97, 1.01),
                     AttributeRoll.between(EntityAttributesME.WIDTH_SCALE, 0.96, 1))
             ),
-            List.of(), List.of());
+            List.of(), List.of(), Race.Intelligence.CAREFUL);
 
         ORC = new Race(MiddleEarth.id("orc"), RaceType.ORC,
             List.of(
@@ -126,7 +126,7 @@ public class RacePools {
                         AttributeRoll.between(EntityAttributes.SCALE, 0.75, 0.8),
                         AttributeRoll.between(EntityAttributesME.WIDTH_SCALE, 0.95, 1.02))
             ),
-            List.of(), List.of());
+            List.of(), List.of(), Race.Intelligence.RASH);
 
         URUK = new Race(MiddleEarth.id("uruk"), RaceType.URUK,
             List.of(
@@ -145,7 +145,7 @@ public class RacePools {
                 EntityCategories.MALE, List.of(
                         AttributeRoll.between(EntityAttributesME.WIDTH_SCALE, 0.95, 1.01))
             ),
-            List.of(), List.of());
+            List.of(), List.of(), Race.Intelligence.RASH);
 
 
         GOBLIN = new Race(MiddleEarth.id("goblin"), RaceType.GOBLIN,
@@ -167,7 +167,7 @@ public class RacePools {
                             AttributeRoll.between(EntityAttributes.SCALE, 0.72, 0.76),
                             AttributeRoll.between(EntityAttributesME.WIDTH_SCALE, 0.96, 1.02))
                 ),
-                List.of(), List.of());
+                List.of(), List.of(), Race.Intelligence.RECKLESS);
 
         SNAGA = new Race(MiddleEarth.id("snaga"), RaceType.SNAGA,
                 List.of(
@@ -185,6 +185,6 @@ public class RacePools {
                             AttributeRoll.between(EntityAttributes.SCALE, 0.68, 0.72),
                             AttributeRoll.between(EntityAttributesME.WIDTH_SCALE, 0.96, 1.01))
                 ),
-                List.of(), List.of());
+                List.of(), List.of(), Race.Intelligence.RECKLESS);
     }
 }

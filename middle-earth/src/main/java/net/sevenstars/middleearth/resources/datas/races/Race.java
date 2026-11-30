@@ -6,6 +6,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.StringIdentifiable;
 import net.sevenstars.middleearth.resources.datas.common.RaceType;
 import net.sevenstars.middleearth.resources.datas.attributes.AttributeRoll;
 import net.sevenstars.middleearth.resources.datas.common.EntityCategories;
@@ -19,6 +20,19 @@ public class Race {
     private static final String CATEGORY_BASED_ATTRIBUTE_FIELD = "category_based_attributes";
     private static final String COMMAND_JOIN_FIELD = "command_join";
     private static final String COMMAND_LEAVE_FIELD = "command_leave";
+    private static final String INTELLIGENCE_FIELD = "intelligence";
+
+    // How much harm an npc of the race walks into to reach its target
+    public enum Intelligence implements StringIdentifiable {
+        RECKLESS, RASH, CAREFUL;
+
+        public static final Codec<Intelligence> CODEC = StringIdentifiable.createCodec(Intelligence::values);
+
+        @Override
+        public String asString() {
+            return name().toLowerCase(Locale.ROOT);
+        }
+    }
 
     public static final Codec<Race> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Identifier.CODEC.fieldOf(ID_FIELD).forGetter(Race::getId),
@@ -26,7 +40,8 @@ public class Race {
             AttributeRoll.CODEC.listOf().fieldOf(BASE_ATTRIBUTE_FIELD).forGetter(Race::getBaseAttributes),
             Codec.unboundedMap(EntityCategories.CODEC, AttributeRoll.CODEC.listOf()).fieldOf(CATEGORY_BASED_ATTRIBUTE_FIELD).forGetter(Race::getCategoryAttributes),
             Codec.list(Codec.STRING, 0, 5).optionalFieldOf(COMMAND_JOIN_FIELD, List.of()).forGetter(Race::getJoinCommands),
-            Codec.list(Codec.STRING, 0, 5).optionalFieldOf(COMMAND_LEAVE_FIELD, List.of()).forGetter(Race::getLeaveCommands)
+            Codec.list(Codec.STRING, 0, 5).optionalFieldOf(COMMAND_LEAVE_FIELD, List.of()).forGetter(Race::getLeaveCommands),
+            Intelligence.CODEC.fieldOf(INTELLIGENCE_FIELD).forGetter(Race::getIntelligence)
     ).apply(instance, Race::new));
 
     private final Identifier id;
@@ -36,8 +51,9 @@ public class Race {
     private final Map<EntityCategories, List<AttributeRoll>> categoryAttributes;
     private final List<String> joinCommands;
     private final List<String> leaveCommands;
+    private final Intelligence intelligence;
 
-    public Race(Identifier id, RaceType raceType, List<AttributeRoll> baseAttributes, Map<EntityCategories, List<AttributeRoll>> categoryAttributes, List<String> joinCommands, List<String> leaveCommands) {
+    public Race(Identifier id, RaceType raceType, List<AttributeRoll> baseAttributes, Map<EntityCategories, List<AttributeRoll>> categoryAttributes, List<String> joinCommands, List<String> leaveCommands, Intelligence intelligence) {
         this.id = id;
         this.raceType = raceType;
         this.translatableKey = "race.".concat(this.id.toTranslationKey());
@@ -47,6 +63,7 @@ public class Race {
         this.categoryAttributes.putAll(categoryAttributes);
         this.joinCommands = List.copyOf(joinCommands);
         this.leaveCommands = List.copyOf(leaveCommands);
+        this.intelligence = intelligence;
     }
 
     public Identifier getId() {
@@ -67,6 +84,10 @@ public class Race {
 
     public List<String> getLeaveCommands() {
         return leaveCommands;
+    }
+
+    public Intelligence getIntelligence() {
+        return intelligence;
     }
 
     public MutableText getFullName() {
