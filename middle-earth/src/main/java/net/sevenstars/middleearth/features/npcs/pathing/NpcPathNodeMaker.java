@@ -70,19 +70,25 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
     // Vanilla rounds a mob standing above half a block into the cell above it, which a low ceiling blocks; on a ladder the start is the ladder's own cell, not a floor beside it
     @Override
     public PathNode getStart() {
-        PathNode start = super.getStart();
         BlockPos feet = entity.getBlockPos();
         if(isLadderCell(feet.getX(), feet.getY(), feet.getZ()))
             return getStart(feet);
+        PathNode start = super.getStart();
         if(start.penalty >= 0)
             return start;
         start = getStart(feet);
+        if(start.penalty >= 0)
+            return start;
+        // On a flower pot the walker is in the pot's cell, and the floor it stands on is the one of the cell above
+        PathNode above = getStart(feet.up());
+        if(above.penalty >= 0 && Math.abs(floorAt(feet.getX(), feet.getY() + 1, feet.getZ()) - entity.getY()) < 0.01)
+            return above;
         // Pushed on to a sill into a window pane's cell, the search has a blocked cell to start from and finds nothing; the way out starts on a floor beside it, or one down
         for(Direction side : Direction.Type.HORIZONTAL) {
             BlockPos level = feet.offset(side);
             for(int down = 0; down <= 1; down++) {
                 PathNode beside = getStart(level.down(down));
-                if(start.penalty < 0 && beside.type == PathNodeType.WALKABLE && !crossesFace(start, getNode(level)))
+                if(beside.type == PathNodeType.WALKABLE && !crossesFace(start, getNode(level)))
                     return beside;
             }
         }
