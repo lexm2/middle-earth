@@ -8,6 +8,7 @@ import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.entry.RegistryFixedCodec;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
+import net.sevenstars.middleearth.features.npcs.classes.data.RoutineData;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.resources.datas.common.EntityCategories;
@@ -22,6 +23,11 @@ public record NpcIdentity(RegistryEntry<NpcClass> npcClass, EntityCategories cat
     ).apply(instance, NpcIdentity::new));
 
     public static final PacketCodec<RegistryByteBuf, NpcIdentity> PACKET_CODEC = PacketCodecs.registryCodec(CODEC);
+
+    // The job's if it has one, else the class's
+    public RoutineData routine() {
+        return job.flatMap(taken -> taken.value().routine()).orElse(npcClass.value().routine());
+    }
 
     public NpcIdentity withJob(RegistryEntry<NpcJob> job) {
         return new NpcIdentity(npcClass, category, Optional.of(job));

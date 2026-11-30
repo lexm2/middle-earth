@@ -24,8 +24,9 @@ public class RestGoal extends Goal {
         setControls(EnumSet.of(Control.MOVE, Control.LOOK, Control.JUMP));
     }
 
+    // Not while it has someone to fight
     private boolean resting() {
-        return NpcSchedule.activity(npc).equals(Optional.of(Activity.REST));
+        return npc.getTarget() == null && NpcSchedule.activity(npc).equals(Optional.of(Activity.REST));
     }
 
     private boolean near(BlockPos bed) {
@@ -67,6 +68,13 @@ public class RestGoal extends Goal {
     @Override
     public void tick() {
         if(!resting())
+            npc.wakeUp();
+    }
+
+    // A fight can push this goal aside before it has woken the sleeper
+    @Override
+    public void stop() {
+        if(npc.isSleeping())
             npc.wakeUp();
     }
 }

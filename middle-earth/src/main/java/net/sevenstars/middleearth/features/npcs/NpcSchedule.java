@@ -40,8 +40,7 @@ public class NpcSchedule {
         Optional<BlockPos> bed = npc.household().bed();
         if(bed.isEmpty() || npc.getIdentity().isEmpty())
             return Optional.empty();
-        NpcIdentity identity = npc.getIdentity().get();
-        Period period = identity.job().flatMap(job -> job.value().routine()).orElse(identity.npcClass().value().routine()).period();
+        Period period = npc.getIdentity().get().routine().period();
         if(period == Period.ALWAYS)
             return Optional.empty();
         BlockPos head = bed.get();

@@ -11,9 +11,13 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
+import net.minecraft.entity.ai.TargetPredicate;
+import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.EscapeDangerGoal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
+import net.minecraft.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundFarGoal;
 import net.minecraft.entity.ai.pathing.EntityNavigation;
@@ -28,6 +32,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
@@ -96,13 +101,16 @@ public class NpcEntity extends PathAwareEntity {
 
     @Override
     protected void initGoals() {
-        // Villager's set and priorities, speeds scaled up for the lower speed attribute
+        // Villager's set and order with a fight put before the day, speeds scaled up for the lower speed attribute
         goalSelector.add(0, new SwimGoal(this));
-        goalSelector.add(1, new EscapeDangerGoal(this, 1.25));
-        goalSelector.add(1, new OpenGoal(this));
-        goalSelector.add(1, new RestGoal(this));
-        goalSelector.add(2, new GoHomeGoal(this));
-        goalSelector.add(3, new WanderAroundFarGoal(this, 0.6) {
+        // Out of fire and the like. Nobody runs from a blow by this goal
+        goalSelector.add(1, new EscapeDangerGoal(this, 1.25, DamageTypeTags.PANIC_ENVIRONMENTAL_CAUSES));
+        // Not pausing when idle: that setting ends a fight with an enemy outside the home radius
+        goalSelector.add(2, new MeleeAttackGoal(this, 1.0, false));
+        goalSelector.add(2, new OpenGoal(this));
+        goalSelector.add(3, new RestGoal(this));
+        goalSelector.add(4, new GoHomeGoal(this));
+        goalSelector.add(5, new WanderAroundFarGoal(this, 0.6) {
             // Vanilla checks the range and then lifts a spot inside a wall to the top of it, onto the floor above
             @Override
             protected Vec3d getWanderTarget() {
@@ -110,8 +118,23 @@ public class NpcEntity extends PathAwareEntity {
                 return target == null || isInPositionTargetRange(BlockPos.ofFloored(target)) ? target : null;
             }
         });
-        goalSelector.add(3, new LookAtEntityGoal(this, PlayerEntity.class, 8.0f));
-        goalSelector.add(4, new LookAroundGoal(this));
+        goalSelector.add(5, new LookAtEntityGoal(this, PlayerEntity.class, 8.0f));
+        goalSelector.add(6, new LookAroundGoal(this));
+        targetSelector.add(1, new RevengeGoal(this) {
+            // Vanilla also wants the attacker inside the home radius, which would tie a fighter to its post
+            @Override
+            protected boolean canTrack(@Nullable LivingEntity target, TargetPredicate predicate) {
+                return target != null && predicate.test(getServerWorld(mob), mob, target);
+            }
+        });
+        targetSelector.add(2, new ActiveTargetGoal<>(this, LivingEntity.class, true) {
+            // Kept when something else clears it, as vanilla's revenge goal does
+            @Override
+            public void start() {
+                super.start();
+                target = targetEntity;
+            }
+        });
     }
 
     public static DefaultAttributeContainer.Builder setAttributes() {
@@ -267,9 +290,14 @@ public class NpcEntity extends PathAwareEntity {
         }).orElseGet(super::getDefaultName);
     }
 
+    // A commoner, whose routine is timid, attacks nobody
+    private boolean isFighter() {
+        return getIdentity().filter(identity -> !identity.routine().timid()).isPresent();
+    }
+
     @Override
     public boolean canTarget(LivingEntity target) {
-        return NpcRelations.regards(this, target) == AffinityLevel.HOSTILE && super.canTarget(target);
+        return isFighter() && NpcRelations.regards(this, target) == AffinityLevel.HOSTILE && super.canTarget(target);
     }
 
     @Override
