@@ -48,9 +48,12 @@ import net.sevenstars.middleearth.entity.EntitiesME;
 import net.sevenstars.middleearth.entity.TrackedDataHandlerRegistryME;
 import net.sevenstars.middleearth.entity.beasts.AbstractBeastEntity;
 import net.sevenstars.middleearth.features.npcs.ai.BowGoal;
+import net.sevenstars.middleearth.features.npcs.ai.FleeGoal;
 import net.sevenstars.middleearth.features.npcs.ai.GoHomeGoal;
 import net.sevenstars.middleearth.features.npcs.ai.OpenGoal;
 import net.sevenstars.middleearth.features.npcs.ai.RestGoal;
+import net.sevenstars.middleearth.features.npcs.ai.StandGoal;
+import net.sevenstars.middleearth.features.npcs.ai.ThreatGoal;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJobs;
@@ -110,14 +113,21 @@ public class NpcEntity extends PathAwareEntity {
         goalSelector.add(0, new SwimGoal(this));
         // Out of fire and the like. Nobody runs from a blow by this goal
         goalSelector.add(1, new EscapeDangerGoal(this, 1.25, DamageTypeTags.PANIC_ENVIRONMENTAL_CAUSES));
-        // Above the melee goal: an archer never strikes with its bow
-        goalSelector.add(2, new BowGoal(this));
+        // A commoner runs before it fights; an archer never strikes with its bow; a commoner that cannot run stands its ground
+        goalSelector.add(2, new FleeGoal(this));
+        goalSelector.add(3, new BowGoal(this));
         // At its own movement speed. Not pausing when idle: that setting ends a fight with an enemy outside the home radius
-        goalSelector.add(3, new MeleeAttackGoal(this, 1.0, false));
-        goalSelector.add(3, new OpenGoal(this));
-        goalSelector.add(4, new RestGoal(this));
-        goalSelector.add(5, new GoHomeGoal(this));
-        goalSelector.add(6, new WanderAroundFarGoal(this, 0.6) {
+        goalSelector.add(4, new MeleeAttackGoal(this, 1.0, false) {
+            @Override
+            public boolean canStart() {
+                return isFighter() && super.canStart();
+            }
+        });
+        goalSelector.add(4, new StandGoal(this));
+        goalSelector.add(4, new OpenGoal(this));
+        goalSelector.add(5, new RestGoal(this));
+        goalSelector.add(6, new GoHomeGoal(this));
+        goalSelector.add(7, new WanderAroundFarGoal(this, 0.6) {
             // Vanilla checks the range and then lifts a spot inside a wall to the top of it, onto the floor above
             @Override
             protected Vec3d getWanderTarget() {
@@ -125,8 +135,8 @@ public class NpcEntity extends PathAwareEntity {
                 return target == null || isInPositionTargetRange(BlockPos.ofFloored(target)) ? target : null;
             }
         });
-        goalSelector.add(6, new LookAtEntityGoal(this, PlayerEntity.class, 8.0f));
-        goalSelector.add(7, new LookAroundGoal(this));
+        goalSelector.add(7, new LookAtEntityGoal(this, PlayerEntity.class, 8.0f));
+        goalSelector.add(8, new LookAroundGoal(this));
         targetSelector.add(1, new RevengeGoal(this) {
             // Vanilla also wants the attacker inside the home radius, which would tie a fighter to its post
             @Override
@@ -134,7 +144,13 @@ public class NpcEntity extends PathAwareEntity {
                 return target != null && predicate.test(getServerWorld(mob), mob, target);
             }
         });
+        targetSelector.add(2, new ThreatGoal(this));
         targetSelector.add(2, new ActiveTargetGoal<>(this, LivingEntity.class, true) {
+            @Override
+            public boolean canStart() {
+                return isFighter() && super.canStart();
+            }
+
             // Kept when something else clears it, and for as long out of sight, as vanilla's revenge goal does: the safe way round can hide the enemy
             @Override
             public void start() {
@@ -302,14 +318,14 @@ public class NpcEntity extends PathAwareEntity {
         }).orElseGet(super::getDefaultName);
     }
 
-    // A commoner, whose routine is timid, attacks nobody
-    private boolean isFighter() {
+    // A commoner, whose routine is timid, runs from its enemy where a fighter goes for it
+    public boolean isFighter() {
         return getIdentity().filter(identity -> !identity.routine().timid()).isPresent();
     }
 
     @Override
     public boolean canTarget(LivingEntity target) {
-        return isFighter() && NpcRelations.regards(this, target) == AffinityLevel.HOSTILE && super.canTarget(target);
+        return NpcRelations.regards(this, target) == AffinityLevel.HOSTILE && super.canTarget(target);
     }
 
     // What it will walk into for its target. With no target, or no class yet, it is reckless and will walk into anything

@@ -54,7 +54,7 @@ public class BowGoal extends Goal {
 
     @Override
     public boolean canStart() {
-        return npc.getTarget() != null && holdsBow();
+        return npc.getTarget() != null && holdsBow() && npc.isFighter();
     }
 
     @Override
