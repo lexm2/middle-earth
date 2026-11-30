@@ -3,6 +3,8 @@ package net.sevenstars.middleearth.features.npcs;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.TrapdoorBlock;
 import net.minecraft.component.ComponentsAccess;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.AttackRangeComponent;
 import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityType;
@@ -105,7 +107,7 @@ public class NpcEntity extends PathAwareEntity {
         goalSelector.add(0, new SwimGoal(this));
         // Out of fire and the like. Nobody runs from a blow by this goal
         goalSelector.add(1, new EscapeDangerGoal(this, 1.25, DamageTypeTags.PANIC_ENVIRONMENTAL_CAUSES));
-        // Not pausing when idle: that setting ends a fight with an enemy outside the home radius
+        // At its own movement speed. Not pausing when idle: that setting ends a fight with an enemy outside the home radius
         goalSelector.add(2, new MeleeAttackGoal(this, 1.0, false));
         goalSelector.add(2, new OpenGoal(this));
         goalSelector.add(3, new RestGoal(this));
@@ -298,6 +300,13 @@ public class NpcEntity extends PathAwareEntity {
     @Override
     public boolean canTarget(LivingEntity target) {
         return isFighter() && NpcRelations.regards(this, target) == AffinityLevel.HOSTILE && super.canTarget(target);
+    }
+
+    // A spear's minimum reach is for a player's jab: a mob walks right up to its enemy and could never strike
+    @Override
+    public boolean isInAttackRange(LivingEntity entity) {
+        AttackRangeComponent range = getActiveOrMainHandStack().get(DataComponentTypes.ATTACK_RANGE);
+        return range == null ? super.isInAttackRange(entity) : getAttackBox(range.getEffectiveMaxRange(this)).intersects(entity.getBoundingBox());
     }
 
     @Override
