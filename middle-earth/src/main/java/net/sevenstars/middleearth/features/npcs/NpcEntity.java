@@ -302,7 +302,7 @@ public class NpcEntity extends PathAwareEntity {
         return isFighter() && NpcRelations.regards(this, target) == AffinityLevel.HOSTILE && super.canTarget(target);
     }
 
-    // A spear's minimum reach is for a player's jab: a mob walks right up to its enemy and could never strike
+    // A weapon's minimum reach, a spear's, is for a player's jab: a mob walks right up to its enemy and could never strike
     @Override
     public boolean isInAttackRange(LivingEntity entity) {
         AttackRangeComponent range = getActiveOrMainHandStack().get(DataComponentTypes.ATTACK_RANGE);
@@ -320,6 +320,23 @@ public class NpcEntity extends PathAwareEntity {
         super.setAttacker(attacker);
         if(attacker != null && getEntityWorld() instanceof ServerWorld world && !NpcRelations.regards(this, attacker).isFriendly())
             alarm.bearGrudge(attacker, world.getTime());
+    }
+
+    // A blow calls the site's fighters: each is told the attacker struck it, and its own revenge goal does the rest
+    @Override
+    public boolean damage(ServerWorld world, DamageSource source, float amount) {
+        boolean hurt = super.damage(world, source, amount);
+        if(hurt && source.getAttacker() instanceof LivingEntity attacker && !isTeammate(attacker) && household.site().isPresent()) {
+            double range = getAttributeValue(EntityAttributes.FOLLOW_RANGE);
+            for(NpcEntity helper : world.getEntitiesByClass(NpcEntity.class, getBoundingBox().expand(range), this::calls))
+                helper.setAttacker(attacker);
+        }
+        return hurt;
+    }
+
+    // A friend of the same site, free to fight. One in a fight of its own is left to it
+    private boolean calls(NpcEntity other) {
+        return other.isFighter() && other.getTarget() == null && other.household.site().equals(household.site()) && other.isTeammate(this);
     }
 
     @Override
