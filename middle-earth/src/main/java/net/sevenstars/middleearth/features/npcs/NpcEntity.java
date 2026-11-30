@@ -47,6 +47,7 @@ import net.minecraft.world.World;
 import net.sevenstars.middleearth.entity.EntitiesME;
 import net.sevenstars.middleearth.entity.TrackedDataHandlerRegistryME;
 import net.sevenstars.middleearth.entity.beasts.AbstractBeastEntity;
+import net.sevenstars.middleearth.features.npcs.ai.BowGoal;
 import net.sevenstars.middleearth.features.npcs.ai.GoHomeGoal;
 import net.sevenstars.middleearth.features.npcs.ai.OpenGoal;
 import net.sevenstars.middleearth.features.npcs.ai.RestGoal;
@@ -109,12 +110,14 @@ public class NpcEntity extends PathAwareEntity {
         goalSelector.add(0, new SwimGoal(this));
         // Out of fire and the like. Nobody runs from a blow by this goal
         goalSelector.add(1, new EscapeDangerGoal(this, 1.25, DamageTypeTags.PANIC_ENVIRONMENTAL_CAUSES));
+        // Above the melee goal: an archer never strikes with its bow
+        goalSelector.add(2, new BowGoal(this));
         // At its own movement speed. Not pausing when idle: that setting ends a fight with an enemy outside the home radius
-        goalSelector.add(2, new MeleeAttackGoal(this, 1.0, false));
-        goalSelector.add(2, new OpenGoal(this));
-        goalSelector.add(3, new RestGoal(this));
-        goalSelector.add(4, new GoHomeGoal(this));
-        goalSelector.add(5, new WanderAroundFarGoal(this, 0.6) {
+        goalSelector.add(3, new MeleeAttackGoal(this, 1.0, false));
+        goalSelector.add(3, new OpenGoal(this));
+        goalSelector.add(4, new RestGoal(this));
+        goalSelector.add(5, new GoHomeGoal(this));
+        goalSelector.add(6, new WanderAroundFarGoal(this, 0.6) {
             // Vanilla checks the range and then lifts a spot inside a wall to the top of it, onto the floor above
             @Override
             protected Vec3d getWanderTarget() {
@@ -122,8 +125,8 @@ public class NpcEntity extends PathAwareEntity {
                 return target == null || isInPositionTargetRange(BlockPos.ofFloored(target)) ? target : null;
             }
         });
-        goalSelector.add(5, new LookAtEntityGoal(this, PlayerEntity.class, 8.0f));
-        goalSelector.add(6, new LookAroundGoal(this));
+        goalSelector.add(6, new LookAtEntityGoal(this, PlayerEntity.class, 8.0f));
+        goalSelector.add(7, new LookAroundGoal(this));
         targetSelector.add(1, new RevengeGoal(this) {
             // Vanilla also wants the attacker inside the home radius, which would tie a fighter to its post
             @Override
