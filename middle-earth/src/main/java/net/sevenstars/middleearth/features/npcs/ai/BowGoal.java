@@ -2,6 +2,7 @@ package net.sevenstars.middleearth.features.npcs.ai;
 
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.Goal;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.entity.projectile.ProjectileUtil;
@@ -112,6 +113,9 @@ public class BowGoal extends Goal {
             else if(squaredDistance < SQUARED_RANGE * 0.25f)
                 backward = true;
             npc.getMoveControl().strafeTo(backward ? -0.5f : 0.5f, movingToLeft ? 0.5f : -0.5f);
+            // The strafe is steered by the mount's heading, not the rider's
+            if(npc.getControllingVehicle() instanceof MobEntity mount)
+                mount.lookAtEntity(target, 30, 30);
             npc.lookAtEntity(target, 30, 30);
         } else
             npc.getLookControl().lookAt(target, 30, 30);
