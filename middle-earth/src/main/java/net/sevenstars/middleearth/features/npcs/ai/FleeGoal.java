@@ -25,7 +25,7 @@ public class FleeGoal extends Goal {
     private static final int PATH_INTERVAL = 20;
 
     private final NpcEntity npc;
-    // The threat it has decided to stand against: it does not turn and run when a way opens
+    // The threat it has decided to stand against, which ends a run: it does not turn and run when a way opens
     private LivingEntity stoodAgainst;
     private Path way;
     private int ticks;
@@ -44,6 +44,10 @@ public class FleeGoal extends Goal {
         return npc.isOnGround() || npc.isTouchingWater() || npc.isClimbing();
     }
 
+    private boolean findsWayHome() {
+        return farBed().filter(this::findsWay).isPresent();
+    }
+
     private boolean findsWay(BlockPos bed) {
         way = npc.getNavigation().findPathTo(bed, 1);
         return way != null && way.getEnd() != null && (way.reachesTarget() || Math.sqrt(way.getEnd().getBlockPos().getSquaredDistance(bed)) + GAIN < Math.sqrt(npc.getBlockPos().getSquaredDistance(bed)));
@@ -56,7 +60,7 @@ public class FleeGoal extends Goal {
             stoodAgainst = null;
         if(threat == null || threat == stoodAgainst || npc.isFighter() || !footed() || npc.squaredDistanceTo(threat) >= NEAR * NEAR)
             return false;
-        if(farBed().filter(this::findsWay).isPresent())
+        if(findsWayHome())
             return true;
         stoodAgainst = threat;
         return false;
@@ -65,7 +69,7 @@ public class FleeGoal extends Goal {
     @Override
     public boolean shouldContinue() {
         LivingEntity threat = npc.getTarget();
-        return threat != null && threat.isAlive() && ticks < LIMIT && farBed().isPresent() && npc.squaredDistanceTo(threat) < CLEAR * CLEAR;
+        return threat != null && threat.isAlive() && threat != stoodAgainst && farBed().isPresent() && npc.squaredDistanceTo(threat) < CLEAR * CLEAR;
     }
 
     @Override
@@ -81,19 +85,19 @@ public class FleeGoal extends Goal {
 
     @Override
     public void tick() {
-        // No way on from here is nowhere to run
-        if((++ticks % PATH_INTERVAL == 0 || npc.getNavigation().isIdle()) && footed()) {
-            if(farBed().filter(this::findsWay).isPresent())
+        // Out of time, or no way on from here, is nowhere to run
+        if(++ticks >= LIMIT)
+            stoodAgainst = npc.getTarget();
+        else if((ticks % PATH_INTERVAL == 0 || npc.getNavigation().isIdle()) && footed()) {
+            if(findsWayHome())
                 npc.getNavigation().startMovingAlong(way, SPEED);
             else
-                ticks = LIMIT;
+                stoodAgainst = npc.getTarget();
         }
     }
 
     @Override
     public void stop() {
         npc.getNavigation().stop();
-        if(ticks >= LIMIT)
-            stoodAgainst = npc.getTarget();
     }
 }
