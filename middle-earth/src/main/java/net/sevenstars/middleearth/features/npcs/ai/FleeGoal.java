@@ -13,12 +13,12 @@ import java.util.Optional;
 // A commoner runs home from its threat, or with no way home is left to stand its ground: vanilla flees the nearest of a class, not a given entity
 public class FleeGoal extends Goal {
     private static final double SPEED = 1.0;
-    // Blocks from its bed that count as home
-    private static final double HOME = 5;
+    // Blocks from its bed that count as home: its bedside
+    private static final double HOME = 2;
     // Blocks from the threat at which it is clear, and the nearer distance at which it sets off again
     private static final double CLEAR = 24;
     private static final double NEAR = 20;
-    // Blocks nearer home a path must end to be a way home: vanilla hands back a path to the nearest point it can reach
+    // Blocks nearer home a path that stops short must end to be a way home: vanilla hands back a path to the nearest point it can reach
     private static final double GAIN = 3;
     // Ticks of running without getting home that count as nowhere to run
     private static final int LIMIT = 20 * 15;
@@ -46,7 +46,7 @@ public class FleeGoal extends Goal {
 
     private boolean findsWay(BlockPos bed) {
         way = npc.getNavigation().findPathTo(bed, 1);
-        return way != null && way.getEnd() != null && Math.sqrt(way.getEnd().getBlockPos().getSquaredDistance(bed)) + GAIN < Math.sqrt(npc.getBlockPos().getSquaredDistance(bed));
+        return way != null && way.getEnd() != null && (way.reachesTarget() || Math.sqrt(way.getEnd().getBlockPos().getSquaredDistance(bed)) + GAIN < Math.sqrt(npc.getBlockPos().getSquaredDistance(bed)));
     }
 
     @Override
