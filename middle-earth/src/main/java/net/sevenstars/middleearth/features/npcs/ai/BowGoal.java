@@ -12,10 +12,13 @@ import net.minecraft.item.Items;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Hand;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Difficulty;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.item.items.weapons.ranged.CustomLongbowWeaponItem;
+
+import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
 
@@ -35,6 +38,10 @@ public class BowGoal extends Goal {
     // Ticks between shots, as a skeleton's
     private static final int INTERVAL = 40;
     private static final int INTERVAL_HARD = 20;
+    // Blocks past a friend's side that still count as in the line: vanilla's 0.3 for any arrow hit, then 0.5 for the spread
+    private static final double PADDING = 0.8;
+    // Ticks between looks along the line while a friend is in it
+    private static final int HOLD_INTERVAL = 5;
 
     private final NpcEntity npc;
     private int cooldown = -1;
@@ -42,6 +49,9 @@ public class BowGoal extends Goal {
     private boolean movingToLeft;
     private boolean backward;
     private int combatTicks = -1;
+    // A friend was in the line at the last look; held counts down to the next
+    private boolean blocked;
+    private int held;
 
     public BowGoal(NpcEntity npc) {
         this.npc = npc;
@@ -72,6 +82,8 @@ public class BowGoal extends Goal {
         npc.setAttacking(false);
         targetSeeingTicker = 0;
         cooldown = -1;
+        blocked = false;
+        held = 0;
         npc.clearActiveItem();
     }
 
@@ -101,7 +113,8 @@ public class BowGoal extends Goal {
             combatTicks = -1;
         }
         if(combatTicks >= 20) {
-            if(npc.getRandom().nextFloat() < 0.3)
+            // Held for a friend, it keeps circling one way to find a clear line
+            if(!blocked && npc.getRandom().nextFloat() < 0.3)
                 movingToLeft = !movingToLeft;
             if(npc.getRandom().nextFloat() < 0.3)
                 backward = !backward;
@@ -121,14 +134,46 @@ public class BowGoal extends Goal {
             npc.getLookControl().lookAt(target, 30, 30);
         if(npc.isUsingItem()) {
             boolean longbow = npc.getMainHandStack().getItem() instanceof CustomLongbowWeaponItem;
-            if(!canSee && targetSeeingTicker < -60)
+            if(!canSee && targetSeeingTicker < -60) {
                 npc.clearActiveItem();
-            else if(canSee && npc.getItemUseTime() >= (longbow ? LONGBOW_DRAW_TICKS : BOW_DRAW_TICKS)) {
-                npc.clearActiveItem();
-                shoot(target, longbow ? LONGBOW_POWER : BOW_POWER);
+                blocked = false;
+                held = 0;
+            }
+            else if(canSee && npc.getItemUseTime() >= (longbow ? LONGBOW_DRAW_TICKS : BOW_DRAW_TICKS) && --held <= 0) {
+                Vec3d from = npc.getEyePos();
+                Vec3d ahead = target.getBoundingBox().getCenter().subtract(from);
+                LivingEntity friend = friendInTheWay(from, ahead, target);
+                if(friend != null) {
+                    // Left of a heading (x, z) is (z, -x)
+                    boolean friendOnLeft = (friend.getX() - from.x) * ahead.z - (friend.getZ() - from.z) * ahead.x > 0;
+                    movingToLeft = !friendOnLeft;
+                    blocked = true;
+                    held = HOLD_INTERVAL;
+                } else {
+                    blocked = false;
+                    npc.clearActiveItem();
+                    shoot(target, longbow ? LONGBOW_POWER : BOW_POWER);
+                }
             }
         } else if(--cooldown <= 0 && targetSeeingTicker >= -60)
             npc.setCurrentHand(Hand.MAIN_HAND);
+    }
+
+    // Near the straight line to the target's middle, the arc not followed. Its own mount or rider is never in the way
+    private @Nullable LivingEntity friendInTheWay(Vec3d from, Vec3d ahead, LivingEntity target) {
+        Box line = new Box(from, from.add(ahead)).expand(PADDING);
+        for(LivingEntity other : getServerWorld(npc).getEntitiesByClass(LivingEntity.class, line, other -> other != npc && other != target
+                && other.isAlive() && !other.isSpectator() && !npc.isConnectedThroughVehicle(other))) {
+            if(inTheLine(other, from, ahead) && npc.isTeammate(other))
+                return other;
+        }
+        return null;
+    }
+
+    // The point of the line nearest its middle, inside its padded box. Its whole box is not cast against: one beside the target would take in the line's end
+    private static boolean inTheLine(LivingEntity other, Vec3d from, Vec3d ahead) {
+        double along = other.getBoundingBox().getCenter().subtract(from).dotProduct(ahead) / ahead.lengthSquared();
+        return along > 0 && along < 1 && other.getBoundingBox().expand(PADDING).contains(from.add(ahead.multiply(along)));
     }
 
     // A skeleton's spread on easy and normal, none on hard
