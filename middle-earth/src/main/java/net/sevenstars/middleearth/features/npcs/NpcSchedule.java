@@ -51,6 +51,11 @@ public class NpcSchedule {
 
     // Work is at a link, the links in turn; anything else is at the bed
     public static void setHome(NpcEntity npc) {
+        // The fight comes before the day, and vanilla's pickers keep to the home point
+        if(npc.getTarget() != null) {
+            npc.clearPositionTarget();
+            return;
+        }
         Optional<Activity> activity = activity(npc);
         if(activity.isEmpty())
             return;

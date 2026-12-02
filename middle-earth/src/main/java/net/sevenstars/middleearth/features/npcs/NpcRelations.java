@@ -17,18 +17,32 @@ import java.util.Optional;
 public final class NpcRelations {
     // How the npc regards the other. A grudge makes an enemy, standing decides the rest
     public static AffinityLevel regards(NpcEntity npc, Entity other) {
-        // A mount is judged by its rider
-        Entity rider = other.getControllingPassenger();
-        Entity judged = rider != null && rider != other ? rider : other;
+        Entity judged = judged(other);
         if(judged == npc)
             return AffinityLevel.ALLY;
-        if(standsApart(npc) || judged instanceof NpcEntity otherNpc && standsApart(otherNpc))
+        if(!takeSides(npc, judged))
             return AffinityLevel.NEUTRAL;
         // The blow may have come from the mount
         long now = npc.getEntityWorld().getTime();
         if(npc.alarm().hasGrudgeAgainst(judged, now) || npc.alarm().hasGrudgeAgainst(other, now))
             return AffinityLevel.HOSTILE;
         return standing(npc, judged);
+    }
+
+    // Hostile by faction or kind, not only by a grudge
+    public static boolean isEnemy(NpcEntity npc, Entity other) {
+        Entity judged = judged(other);
+        return judged != npc && takeSides(npc, judged) && standing(npc, judged) == AffinityLevel.HOSTILE;
+    }
+
+    private static boolean takeSides(NpcEntity npc, Entity judged) {
+        return !standsApart(npc) && !(judged instanceof NpcEntity otherNpc && standsApart(otherNpc));
+    }
+
+    // A mount is judged by its rider
+    private static Entity judged(Entity other) {
+        Entity rider = other.getControllingPassenger();
+        return rider != null && rider != other ? rider : other;
     }
 
     // A prisoner takes no side, nor does an npc that has no class yet (a bare summon's first tick)

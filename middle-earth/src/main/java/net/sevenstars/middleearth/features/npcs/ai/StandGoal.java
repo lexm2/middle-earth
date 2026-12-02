@@ -7,7 +7,7 @@ import net.sevenstars.middleearth.features.npcs.NpcEntity;
 
 import java.util.EnumSet;
 
-// A commoner that cannot run stands its ground: it faces a threat that is close and strikes one within reach, and never walks at it. Vanilla's melee goal chases
+// A cornered commoner stands its ground: it faces an enemy that is close and strikes one within reach, and never walks at it. Vanilla's melee goal chases
 public class StandGoal extends Goal {
     // Blocks within which the threat holds it where it stands; further off it goes about its day
     private static final double CLOSE = 8;
@@ -25,7 +25,7 @@ public class StandGoal extends Goal {
     @Override
     public boolean canStart() {
         LivingEntity threat = npc.getTarget();
-        return threat != null && threat.isAlive() && !npc.isFighter() && npc.squaredDistanceTo(threat) < CLOSE * CLOSE;
+        return threat != null && threat.isAlive() && npc.stance() == NpcEntity.Stance.STAND && npc.squaredDistanceTo(threat) < CLOSE * CLOSE;
     }
 
     @Override

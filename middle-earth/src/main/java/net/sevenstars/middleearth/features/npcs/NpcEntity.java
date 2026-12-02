@@ -94,6 +94,12 @@ public class NpcEntity extends PathAwareEntity {
     private final NpcAlarm alarm = new NpcAlarm();
     private final NpcParty party = new NpcParty();
     private NpcHousehold household = NpcHousehold.EMPTY;
+    // Looked up once, when first needed; not saved
+    private @Nullable Optional<Refuge> refuge;
+    // Stood against from then on
+    private @Nullable LivingEntity cornered;
+
+    public enum Stance { FIGHT, FLEE, STAND }
 
     public NpcEntity(EntityType<NpcEntity> type, World world) {
         super(type, world);
@@ -113,14 +119,14 @@ public class NpcEntity extends PathAwareEntity {
         goalSelector.add(0, new SwimGoal(this));
         // Out of fire and the like. Nobody runs from a blow by this goal
         goalSelector.add(1, new EscapeDangerGoal(this, 1.25, DamageTypeTags.PANIC_ENVIRONMENTAL_CAUSES));
-        // A commoner runs before it fights; an archer never strikes with its bow; a commoner that cannot run stands its ground
+        // A commoner flees an enemy; an archer never strikes with its bow; a cornered commoner stands its ground
         goalSelector.add(2, new FleeGoal(this));
         goalSelector.add(3, new BowGoal(this));
         // At its own movement speed. Not pausing when idle: that setting ends a fight with an enemy outside the home radius
         goalSelector.add(4, new MeleeAttackGoal(this, 1.0, false) {
             @Override
             public boolean canStart() {
-                return isFighter() && super.canStart();
+                return stance() == Stance.FIGHT && super.canStart();
             }
         });
         goalSelector.add(4, new StandGoal(this));
@@ -192,6 +198,13 @@ public class NpcEntity extends PathAwareEntity {
 
     public void setHousehold(NpcHousehold household) {
         this.household = household;
+        refuge = null;
+    }
+
+    public Optional<Refuge> refuge() {
+        if(refuge == null && getEntityWorld() instanceof ServerWorld world)
+            refuge = household.site().flatMap(site -> Refuge.of(world, site));
+        return refuge == null ? Optional.empty() : refuge;
     }
 
     public Optional<NpcIdentity> getIdentity() {
@@ -323,6 +336,26 @@ public class NpcEntity extends PathAwareEntity {
         return getIdentity().filter(identity -> !identity.routine().timid()).isPresent();
     }
 
+    // A commoner fights only a neutral that struck it
+    public Stance stance() {
+        LivingEntity target = getTarget();
+        if(isFighter() || target != null && !NpcRelations.isEnemy(this, target))
+            return Stance.FIGHT;
+        return target != null && target == cornered ? Stance.STAND : Stance.FLEE;
+    }
+
+    public void corner() {
+        cornered = getTarget();
+    }
+
+    // Whichever goal takes an enemy, the site's fighters are called
+    @Override
+    public void setTarget(@Nullable LivingEntity target) {
+        super.setTarget(target);
+        if(target != null && getEntityWorld() instanceof ServerWorld world)
+            alarm.call(world, this, target);
+    }
+
     @Override
     public boolean canTarget(LivingEntity target) {
         return NpcRelations.regards(this, target) == AffinityLevel.HOSTILE && super.canTarget(target);
@@ -369,23 +402,6 @@ public class NpcEntity extends PathAwareEntity {
         super.setAttacker(attacker);
         if(attacker != null && getEntityWorld() instanceof ServerWorld world && !NpcRelations.regards(this, attacker).isFriendly())
             alarm.bearGrudge(attacker, world.getTime());
-    }
-
-    // A blow calls the site's fighters: each is told the attacker struck it, and its own revenge goal does the rest
-    @Override
-    public boolean damage(ServerWorld world, DamageSource source, float amount) {
-        boolean hurt = super.damage(world, source, amount);
-        if(hurt && source.getAttacker() instanceof LivingEntity attacker && !isTeammate(attacker) && household.site().isPresent()) {
-            double range = getAttributeValue(EntityAttributes.FOLLOW_RANGE);
-            for(NpcEntity helper : world.getEntitiesByClass(NpcEntity.class, getBoundingBox().expand(range), this::calls))
-                helper.setAttacker(attacker);
-        }
-        return hurt;
-    }
-
-    // A friend of the same site, free to fight. One in a fight of its own is left to it
-    private boolean calls(NpcEntity other) {
-        return other.isFighter() && other.getTarget() == null && other.household.site().equals(household.site()) && other.isTeammate(this);
     }
 
     @Override
