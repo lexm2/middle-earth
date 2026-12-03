@@ -74,6 +74,12 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
         if(isLadderCell(feet.getX(), feet.getY(), feet.getZ()))
             return getStart(feet);
         PathNode start = super.getStart();
+        // Over open air vanilla starts under a corner of the body. Half on a bed in Gondor, the way from there led the head into a lantern and a wall's post; from under its middle it steps off the bed first
+        if(start.penalty >= 0 && (start.x != feet.getX() || start.z != feet.getZ())) {
+            PathNode middle = getStart(feet);
+            if(middle.type != PathNodeType.OPEN && middle.penalty >= 0)
+                return middle;
+        }
         if(start.penalty >= 0)
             return start;
         start = getStart(feet);
