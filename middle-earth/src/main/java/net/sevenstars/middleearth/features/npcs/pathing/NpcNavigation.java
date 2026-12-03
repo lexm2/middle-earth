@@ -27,11 +27,10 @@ public class NpcNavigation extends MobNavigation {
         return new PathNodeNavigator(nodeMaker, range);
     }
 
-    // Vanilla aims at the floor under the next node; a vine has no shape, so the aim fell a block short and the climb never started
+    // Vanilla aims at the top of what is under the next node, a block low over a vine, which has no shape
     @Override
     protected double adjustTargetY(Vec3d pos) {
-        BlockPos below = BlockPos.ofFloored(pos).down();
-        return world.getBlockState(below).isIn(BlockTags.CLIMBABLE) && world.getBlockState(below).getCollisionShape(world, below).isEmpty() ? pos.y : super.adjustTargetY(pos);
+        return world.getBlockState(BlockPos.ofFloored(pos).down()).isIn(BlockTags.CLIMBABLE) ? pos.y : super.adjustTargetY(pos);
     }
 
     @Override

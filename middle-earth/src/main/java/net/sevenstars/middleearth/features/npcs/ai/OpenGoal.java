@@ -28,7 +28,7 @@ public class OpenGoal extends Goal {
     private static final double GONE_DISTANCE = 2.5;
 
     private final NpcEntity npc;
-    // The next step's cell, found by canStart
+    // The shut thing's cell, found by canStart
     private BlockPos next;
     // What this goal opened, a large door by its origin, with the cell the path entered and whether the npc has been in it
     private BlockPos opened;
@@ -45,12 +45,16 @@ public class OpenGoal extends Goal {
         Path path = npc.getNavigation().getCurrentPath();
         if(path == null || path.isFinished())
             return false;
+        next = shutAhead(path);
+        return next != null;
+    }
+
+    // The next node's, or the one the npc stands in: started in a doorway, the walk is past the door's node with the leaf shut on the far side
+    private BlockPos shutAhead(Path path) {
         int index = path.getCurrentNodeIndex();
-        // Started in a doorway, the walk is past the door's node with the leaf still shut on the far side
-        if(index > 0 && !isShut(path, index) && npc.getBlockPos().equals(path.getNodePos(index - 1)))
-            index--;
-        next = path.getNodePos(index);
-        return isShut(path, index);
+        if(isShut(path, index))
+            return path.getNodePos(index);
+        return index > 0 && npc.getBlockPos().equals(path.getNodePos(index - 1)) && isShut(path, index - 1) ? path.getNodePos(index - 1) : null;
     }
 
     private boolean isShut(Path path, int index) {
