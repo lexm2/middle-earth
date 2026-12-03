@@ -228,7 +228,15 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
         if((type == PathNodeType.DANGER_TRAPDOOR || type == PathNodeType.WALKABLE) && !coversMiddle(context.getBlockState(probe.set(x, y, z)).getCollisionShape(context.getWorld(), probe), 0)
                 && !coversMiddle(context.getBlockState(probe.set(x, y - 1, z)).getCollisionShape(context.getWorld(), probe), 0))
             return PathNodeType.OPEN;
+        if(type == PathNodeType.WALKABLE && fillsMiddle(context, x, y, z, mob))
+            return PathNodeType.BLOCKED;
         return type == PathNodeType.WALKABLE && !headFits(context, x, y, z, mob, floorY(context.getWorld(), probe.set(x, y, z), mob.getStepHeight())) ? PathNodeType.BLOCKED : type;
+    }
+
+    // Vanilla walks through any block that is not a whole cube unless the block says otherwise, and most furniture does not: a thin barrel or a table up to the cell's top
+    private boolean fillsMiddle(PathContext context, int x, int y, int z, MobEntity mob) {
+        VoxelShape shape = context.getBlockState(probe.set(x, y, z)).getCollisionShape(context.getWorld(), probe);
+        return !shape.isEmpty() && shape.getMax(Direction.Axis.Y) >= 1 && coversMiddle(shape, mob.getWidth());
     }
 
     // Vanilla looks at whole cells above the walker; its head reaches further standing on a crate, or on a gate's top 1.5 up from the cell below, up to what hangs in the third cell
