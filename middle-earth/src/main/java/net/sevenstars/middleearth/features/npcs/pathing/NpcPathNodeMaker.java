@@ -249,7 +249,7 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
     // Whether the block's top is under the walker's body: a composter's rim is not, it is 2 pixels thick round a hollow
     private static boolean topUnder(VoxelShape shape, double width) {
         double top = shape.isEmpty() ? 0 : shape.getMax(Direction.Axis.Y);
-        return shape.getBoundingBoxes().stream().anyMatch(box -> box.maxY >= top - 1.0E-6 && boxCoversMiddle(box, width));
+        return coversMiddle(shape, 0) && shape.getBoundingBoxes().stream().anyMatch(box -> box.maxY >= top - 1.0E-6 && boxCoversMiddle(box, width));
     }
 
     private static boolean boxCoversMiddle(Box box, double width) {
