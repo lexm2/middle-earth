@@ -14,6 +14,7 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
@@ -232,17 +233,27 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
             return PathNodeType.BLOCKED;
         // Vanilla takes a trapdoor for a floor open or shut, and the top of a ladder's panel for one; an open leaf or a panel is at the side, and without a floor under the middle of the cell there is nothing to stand on
         if((type == PathNodeType.DANGER_TRAPDOOR || type == PathNodeType.WALKABLE) && !coversMiddle(context.getBlockState(probe.set(x, y, z)).getCollisionShape(context.getWorld(), probe), 0)
-                && !coversMiddle(context.getBlockState(probe.set(x, y - 1, z)).getCollisionShape(context.getWorld(), probe), 0))
+                && !topUnder(context.getBlockState(probe.set(x, y - 1, z)).getCollisionShape(context.getWorld(), probe), mob.getWidth()))
             return PathNodeType.OPEN;
         if(type == PathNodeType.WALKABLE && fillsMiddle(context, x, y, z, mob))
             return PathNodeType.BLOCKED;
         return type == PathNodeType.WALKABLE && !headFits(context, x, y, z, mob, floorY(context.getWorld(), probe.set(x, y, z), mob.getStepHeight())) ? PathNodeType.BLOCKED : type;
     }
 
-    // Vanilla walks through any block that is not a whole cube unless the block says otherwise, and most furniture does not: a thin barrel or a table up to the cell's top
+    // Vanilla walks through any block that is not a whole cube unless the block says otherwise, and most furniture does not: a thin barrel or a table up to the cell's top; a composter's thin walls leave its middle free
     private boolean fillsMiddle(PathContext context, int x, int y, int z, MobEntity mob) {
         VoxelShape shape = context.getBlockState(probe.set(x, y, z)).getCollisionShape(context.getWorld(), probe);
-        return !shape.isEmpty() && shape.getMax(Direction.Axis.Y) >= 1 && coversMiddle(shape, mob.getWidth());
+        return shape.getBoundingBoxes().stream().anyMatch(box -> box.maxY >= 1 && boxCoversMiddle(box, mob.getWidth()));
+    }
+
+    // Whether the block's top is under the walker's body: a composter's rim is not, it is 2 pixels thick round a hollow
+    private static boolean topUnder(VoxelShape shape, double width) {
+        double top = shape.isEmpty() ? 0 : shape.getMax(Direction.Axis.Y);
+        return shape.getBoundingBoxes().stream().anyMatch(box -> box.maxY >= top - 1.0E-6 && boxCoversMiddle(box, width));
+    }
+
+    private static boolean boxCoversMiddle(Box box, double width) {
+        return box.minX < 0.5 + width / 2 && box.maxX > 0.5 - width / 2 && box.minZ < 0.5 + width / 2 && box.maxZ > 0.5 - width / 2;
     }
 
     // Vanilla looks at whole cells above the walker; its head reaches further standing on a crate, or on a gate's top 1.5 up from the cell below, up to what hangs in the third cell
