@@ -67,6 +67,15 @@ public class NpcSchedule {
             radius = STATION_RADIUS;
         } else if(activity.get() == Activity.REST)
             radius = BED_RADIUS;
+        // A watch with no post keeps by its bed
+        else if(onWatch(npc))
+            radius = STATION_RADIUS;
         npc.setPositionTarget(home, radius);
+    }
+
+    // A soldier of either watch while it works: it stays at its post
+    public static boolean onWatch(NpcEntity npc) {
+        return npc.getIdentity().filter(identity -> identity.routine().period() == Period.SHIFTS).isPresent()
+                && activity(npc).filter(activity -> activity == Activity.WORK).isPresent();
     }
 }
