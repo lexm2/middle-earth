@@ -169,11 +169,13 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
     }
 
     // Whether a block's own shape stands across that side of its cell anywhere up the walker's height, from a step up, leaving no room to walk past; a shut door or hatch is walked through to open it
+    // Measured from the feet: on a bed the node is the cell above, and from its bottom a tall man met a hatch he clears
     private boolean covers(PathNode node, Direction face) {
         if(node.type == PathNodeType.WALKABLE_DOOR)
             return false;
         Direction.Axis across = face.rotateYClockwise().getAxis();
-        for(int up = 0; up < entity.getHeight(); up++) {
+        double feet = floorAt(node.x, node.y, node.z) - node.y;
+        for(int up = 0; up < feet + entity.getHeight(); up++) {
             BlockState state = stateAt(node.x, node.y + up, node.z);
             if(isHatch(state, stateAt(node.x, node.y + up - 1, node.z)) && !state.get(TrapdoorBlock.OPEN))
                 continue;
@@ -181,7 +183,7 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
             if(state.getBlock() instanceof DoorBlock && state.get(DoorBlock.HALF) == DoubleBlockHalf.UPPER)
                 state = stateAt(node.x, node.y + up - 1, node.z);
             VoxelShape side = state.getCollisionShape(context.getWorld(), probe).getFace(face);
-            if(side.getMin(Direction.Axis.Y) + up < entity.getHeight() && side.getMax(Direction.Axis.Y) + up > entity.getStepHeight() && side.getMax(across) - side.getMin(across) > 1 - entity.getWidth())
+            if(side.getMin(Direction.Axis.Y) + up < feet + entity.getHeight() && side.getMax(Direction.Axis.Y) + up > feet + entity.getStepHeight() && side.getMax(across) - side.getMin(across) > 1 - entity.getWidth())
                 return true;
         }
         return false;
