@@ -46,12 +46,20 @@ public class OpenGoal extends Goal {
         if(path == null || path.isFinished())
             return false;
         int index = path.getCurrentNodeIndex();
+        // Started in a doorway, the walk is past the door's node with the leaf still shut on the far side
+        if(index > 0 && !isShut(path, index) && npc.getBlockPos().equals(path.getNodePos(index - 1)))
+            index--;
         next = path.getNodePos(index);
+        return isShut(path, index);
+    }
+
+    private boolean isShut(Path path, int index) {
+        BlockPos at = path.getNodePos(index);
         World world = npc.getEntityWorld();
-        BlockState state = world.getBlockState(next);
+        BlockState state = world.getBlockState(at);
         // A hatch is opened to climb up through it or to step down onto the ladder under it, not to walk across
-        boolean hatch = NpcPathNodeMaker.isHatch(state, world.getBlockState(next.down()))
-                && (index > 0 && path.getNodePos(index - 1).equals(next.down()) || index + 1 < path.getLength() && path.getNodePos(index + 1).equals(next.down()));
+        boolean hatch = NpcPathNodeMaker.isHatch(state, world.getBlockState(at.down()))
+                && (index > 0 && path.getNodePos(index - 1).equals(at.down()) || index + 1 < path.getLength() && path.getNodePos(index + 1).equals(at.down()));
         if(!hatch && !(state.getBlock() instanceof DoorBlock && DoorBlock.canOpenByHand(state) || state.getBlock() instanceof FenceGateBlock || state.getBlock() instanceof LargeDoorBlock))
             return false;
         return !state.get(Properties.OPEN);
