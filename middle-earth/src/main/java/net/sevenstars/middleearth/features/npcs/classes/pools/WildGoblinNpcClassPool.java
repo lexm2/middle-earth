@@ -27,7 +27,7 @@ import static net.sevenstars.middleearth.features.npcs.classes.data.GearLook.*;
 
 
 public class WildGoblinNpcClassPool {
-    public static final NpcClassPool POOL = new NpcClassPool(FactionRegistry.WILD_GOBLINS).shunningSun();
+    public static final NpcClassPool POOL = new NpcClassPool(FactionRegistry.WILD_GOBLINS);
 
     private static final int DARK_BROWN_GOBLIN = 0x4a3c34;
 
@@ -55,7 +55,8 @@ public class WildGoblinNpcClassPool {
                     .add(WeaponItemsME.ORC_KNIFE, 2)))
             .experience(NpcClass.CIVILIAN_XP)
             .routine(NpcRoutines.OUTLAW)
-            .civilian());
+            .civilian()
+            .shunningSun());
 
     public static final RegistryKey<NpcClass> SCOUT = POOL.define("scout", NpcClass.builder(RaceRegistry.GOBLIN, TexturePresetsRegistry.WILD_GOBLIN_WEAK)
             .gear(Gear.builder()
@@ -84,7 +85,8 @@ public class WildGoblinNpcClassPool {
                     .add(WeaponItemsME.ORCISH_BOW, 4)
                     .add(WeaponItemsME.GUNDABAD_BOW)))
             .experience(NpcClass.MILITIA_XP)
-            .routine(NpcRoutines.SCOUT));
+            .routine(NpcRoutines.SCOUT)
+            .shunningSun());
 
     public static final RegistryKey<NpcClass> RIDER = POOL.define("rider", NpcClass.builder(RaceRegistry.ORC, TexturePresetsRegistry.WILD_GOBLIN_WARRIOR)
             .gear(Gear.builder()
@@ -117,7 +119,8 @@ public class WildGoblinNpcClassPool {
                     .passenger(SCOUT, 0.75f)
                     .passenger(SCOUT, 0.75f))
             .experience(NpcClass.KNIGHT_XP)
-            .routine(NpcRoutines.HUNTING_WATCH));
+            .routine(NpcRoutines.HUNTING_WATCH)
+            .shunningSun());
 
     public static final RegistryKey<NpcClass> WARRIOR = POOL.define("warrior", NpcClass.builder(RaceRegistry.ORC, TexturePresetsRegistry.WILD_GOBLIN_WARRIOR)
             .gear(Gear.builder()
@@ -156,7 +159,8 @@ public class WildGoblinNpcClassPool {
                     .add(WeaponItemsME.ORC_KNIFE)
                     .none(3)))
             .experience(NpcClass.SOLDIER_XP)
-            .routine(NpcRoutines.HUNTING_WATCH));
+            .routine(NpcRoutines.HUNTING_WATCH)
+            .shunningSun());
 
     public static final RegistryKey<NpcClass> BRUTE = POOL.define("brute", NpcClass.builder(RaceRegistry.URUK, TexturePresetsRegistry.WILD_GOBLIN_BRUTE)
             .gear(Gear.builder()
@@ -181,5 +185,6 @@ public class WildGoblinNpcClassPool {
                     AttributeRoll.of(EntityAttributes.ATTACK_DAMAGE, 2).modifier(MiddleEarth.id("brute_attack_damage_buff"), 1.35, EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
             )
             .experience(NpcClass.VETERAN_XP)
-            .routine(NpcRoutines.WATCH));
+            .routine(NpcRoutines.WATCH)
+            .shunningSun());
 }

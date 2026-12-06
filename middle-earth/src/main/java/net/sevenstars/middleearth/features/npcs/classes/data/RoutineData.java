@@ -3,25 +3,22 @@ package net.sevenstars.middleearth.features.npcs.classes.data;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.util.StringIdentifiable;
+import net.minecraft.util.collection.WeightedPool;
 
 import java.util.ArrayList;
 import java.util.List;
 
 // When an npc is out and what it goes out to do, picked by weight
-public record RoutineData(Period period, List<Entry> activities, boolean timid, boolean keepsBounds, List<StationKind> stations) {
+public record RoutineData(Period period, WeightedPool<Outing> outings, boolean timid, boolean keepsBounds, List<StationKind> stations) {
     public static final Codec<RoutineData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Period.CODEC.fieldOf("period").forGetter(routineData -> routineData.period()),
-            Entry.CODEC.listOf().optionalFieldOf("activities", List.of()).forGetter(routineData -> routineData.activities()),
+            WeightedPool.createCodec(Outing.CODEC).optionalFieldOf("outings", WeightedPool.empty()).forGetter(routineData -> routineData.outings()),
             Codec.BOOL.optionalFieldOf("timid", false).forGetter(routineData -> routineData.timid()),
             Codec.BOOL.optionalFieldOf("bounds", false).forGetter(routineData -> routineData.keepsBounds()),
             StationKind.CODEC.listOf().optionalFieldOf("stations", List.of()).forGetter(routineData -> routineData.stations())
-    ).apply(instance, (period, activities, timid, keepsBounds, stations) -> new RoutineData(period, activities, timid, keepsBounds, stations)));
-
-    // Nothing to go out for and never rests
-    public static final RoutineData NONE = builder(Period.ALWAYS).build();
+    ).apply(instance, (period, outings, timid, keepsBounds, stations) -> new RoutineData(period, outings, timid, keepsBounds, stations)));
 
     public RoutineData {
-        activities = List.copyOf(activities);
         stations = List.copyOf(stations);
     }
 
@@ -29,7 +26,7 @@ public record RoutineData(Period period, List<Entry> activities, boolean timid, 
         return new Builder(period);
     }
 
-    public enum Activity implements StringIdentifiable {
+    public enum Outing implements StringIdentifiable {
         FISH("fish"),
         HUNT("hunt"),
         FORAGE("forage"),
@@ -43,10 +40,10 @@ public record RoutineData(Period period, List<Entry> activities, boolean timid, 
         CHOP("chop"),
         MINE("mine");
 
-        public static final Codec<Activity> CODEC = StringIdentifiable.<Activity>createCodec(Activity::values);
+        public static final Codec<Outing> CODEC = StringIdentifiable.<Outing>createCodec(Outing::values);
         private final String name;
 
-        Activity(String name) {
+        Outing(String name) {
             this.name = name;
         }
 
@@ -74,16 +71,9 @@ public record RoutineData(Period period, List<Entry> activities, boolean timid, 
         }
     }
 
-    public record Entry(Activity activity, int weight) {
-        public static final Codec<Entry> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                Activity.CODEC.fieldOf("activity").forGetter(entry -> entry.activity()),
-                Codec.INT.fieldOf("weight").forGetter(entry -> entry.weight())
-        ).apply(instance, (activity, weight) -> new Entry(activity, weight)));
-    }
-
     public static class Builder {
         private final Period period;
-        private final List<Entry> activities = new ArrayList<>();
+        private final WeightedPool.Builder<Outing> outings = WeightedPool.builder();
         private final List<StationKind> stations = new ArrayList<>();
         private boolean timid;
         private boolean keepsBounds;
@@ -92,8 +82,8 @@ public record RoutineData(Period period, List<Entry> activities, boolean timid, 
             this.period = period;
         }
 
-        public Builder add(Activity activity, int weight) {
-            activities.add(new Entry(activity, weight));
+        public Builder add(Outing outing, int weight) {
+            outings.add(outing, weight);
             return this;
         }
 
@@ -115,7 +105,7 @@ public record RoutineData(Period period, List<Entry> activities, boolean timid, 
         }
 
         public RoutineData build() {
-            return new RoutineData(period, activities, timid, keepsBounds, stations);
+            return new RoutineData(period, outings.build(), timid, keepsBounds, stations);
         }
     }
 }

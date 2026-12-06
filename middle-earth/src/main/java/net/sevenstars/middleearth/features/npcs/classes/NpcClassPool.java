@@ -13,16 +13,9 @@ import java.util.Map;
 public class NpcClassPool {
     private final RegistryKey<Faction> faction;
     private final Map<RegistryKey<NpcClass>, NpcClass> classes = new LinkedHashMap<>();
-    private boolean shunsSun;
 
     public NpcClassPool(RegistryKey<Faction> faction) {
         this.faction = faction;
-    }
-
-    // Every class defined after this stays out of the sun
-    public NpcClassPool shunningSun() {
-        shunsSun = true;
-        return this;
     }
 
     // Id is "<faction>.<name>"
@@ -30,8 +23,6 @@ public class NpcClassPool {
         RegistryKey<NpcClass> key = RegistryKey.of(DynamicRegistriesME.NPC_CLASS, MiddleEarth.idAggregate(faction.getValue().getPath(), name));
         if(classes.containsKey(key))
             throw new IllegalStateException("NPC class " + key.getValue() + " is defined twice");
-        if(shunsSun)
-            builder.shunningSun();
         classes.put(key, builder.build(key, faction));
         return key;
     }
