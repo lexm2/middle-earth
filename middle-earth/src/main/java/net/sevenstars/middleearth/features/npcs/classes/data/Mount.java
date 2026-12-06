@@ -78,6 +78,18 @@ public record Mount(EntityType<?> type, Optional<ItemStack> armor, List<Passenge
         }
     }
 
+    // Undoes what spawn gave the mount, once its rider is dead
+    public static void release(LivingEntity mount) {
+        mount.equipStack(EquipmentSlot.SADDLE, ItemStack.EMPTY);
+        mount.equipStack(EquipmentSlot.BODY, ItemStack.EMPTY);
+        if(mount instanceof AbstractHorseEntity horse) {
+            horse.setTame(false);
+            horse.setOwner(null);
+        }
+        if(mount instanceof AbstractBeastEntity beast)
+            beast.resetTameness();
+    }
+
     // Rides along with the chance, otherwise the seat stays empty
     public record Passenger(RegistryKey<NpcClass> npcClass, float chance) {
         public static final Codec<Passenger> CODEC = RecordCodecBuilder.create(instance -> instance.group(

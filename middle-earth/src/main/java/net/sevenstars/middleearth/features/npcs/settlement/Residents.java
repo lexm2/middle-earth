@@ -18,6 +18,7 @@ import net.minecraft.structure.StructureStart;
 import net.minecraft.util.Uuids;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.World;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.entity.EntitiesME;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
@@ -149,12 +150,11 @@ public class Residents {
         }
         // Beside the bed, as a waking sleeper: half the shipped beds have no headroom above them
         Direction facing = world.getBlockState(bed).get(BedBlock.FACING);
-        Optional<BlockPos> floor = standBeside(world, bed, facing);
-        BlockPos stand = floor.orElseGet(() -> BedBlock.findWakeUpPosition(EntitiesME.NPC, world, bed, facing, 0).map(BlockPos::ofFloored).orElse(bed.up()));
+        BlockPos stand = standBeside(world, bed, facing).orElseGet(() -> BedBlock.findWakeUpPosition(EntitiesME.NPC, world, bed, facing, 0).map(BlockPos::ofFloored).orElse(bed.up()));
         // Asked of vanilla once, never per tick
         StructureStart start = world.getStructureAccessor().getStructureContaining(bed, entry -> true);
         Optional<Refuge> refuge = start.hasChildren() ? Optional.of(Refuge.of(start, registries.getOrThrow(RegistryKeys.STRUCTURE))) : Optional.empty();
-        NpcHousehold household = new NpcHousehold(Optional.of(bed), floor, tag.store().map(offset -> BedTag.resolve(bed, facing, offset)),
+        NpcHousehold household = new NpcHousehold(Optional.of(bed), tag.store().map(offset -> BedTag.resolve(bed, facing, offset)),
                 tag.links().stream().map(offset -> BedTag.resolve(bed, facing, offset)).toList(), refuge, nest.respawnDelay());
         // Persistent, so that a discard counts as a death
         NpcEntity npc = NpcEntity.spawn(world, npcClass.get(), job, Optional.of(household), stand);
@@ -165,7 +165,7 @@ public class Residents {
     }
 
     // Vanilla takes the top of a crate or a coffer beside the bed for a floor to wake on: the first free cell round either half with a full block under it
-    private static Optional<BlockPos> standBeside(ServerWorld world, BlockPos bed, Direction facing) {
+    public static Optional<BlockPos> standBeside(World world, BlockPos bed, Direction facing) {
         for(BlockPos half : new BlockPos[]{bed, bed.offset(facing.getOpposite())}) {
             for(Direction side : Direction.Type.HORIZONTAL) {
                 BlockPos pos = half.offset(side);

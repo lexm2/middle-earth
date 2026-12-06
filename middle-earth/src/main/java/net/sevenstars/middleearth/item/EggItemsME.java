@@ -67,7 +67,7 @@ public class EggItemsME {
         RegistryKey<NpcClass> key = entry.getKey().orElseThrow();
         NpcClass npcClass = entry.value();
         ItemStack egg = namedEgg(key.getValue().withSuffixedPath("_spawn_egg").toTranslationKey("item"), modelName(key));
-        egg.set(DataComponentTypesME.NPC_CLASS, key);
+        egg.set(DataComponentTypesME.NPC_CLASS, entry);
         egg.set(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(npcClass.faction()));
         egg.set(DataComponentTypesME.RACE_DATA, new RaceDataComponent(npcClass.race().getValue()));
         return egg;

@@ -30,7 +30,6 @@ import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.PathAwareEntity;
-import net.minecraft.entity.passive.AbstractHorseEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.DynamicRegistryManager;
@@ -42,11 +41,11 @@ import net.minecraft.storage.WriteView;
 import net.minecraft.text.Text;
 import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.entity.EntitiesME;
 import net.sevenstars.middleearth.entity.TrackedDataHandlerRegistryME;
-import net.sevenstars.middleearth.entity.beasts.AbstractBeastEntity;
 import net.sevenstars.middleearth.features.npcs.ai.BowGoal;
 import net.sevenstars.middleearth.features.npcs.ai.FleeGoal;
 import net.sevenstars.middleearth.features.npcs.ai.GoHomeGoal;
@@ -56,6 +55,7 @@ import net.sevenstars.middleearth.features.npcs.ai.StandGoal;
 import net.sevenstars.middleearth.features.npcs.ai.ThreatGoal;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.classes.data.Gear;
+import net.sevenstars.middleearth.features.npcs.classes.data.Mount;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJobs;
 import net.sevenstars.middleearth.features.npcs.pathing.NpcMoveControl;
@@ -169,7 +169,6 @@ public class NpcEntity extends PathAwareEntity {
         return MobEntity.createMobAttributes()
                 .add(EntityAttributes.FOLLOW_RANGE, 32.0)
                 .add(EntityAttributes.ATTACK_DAMAGE, 1.0)
-                .add(EntityAttributes.ENTITY_INTERACTION_RANGE, 1.75)
                 // Lifts the swim push over vanilla's 0.003 velocity floor, to a villager's swim speed
                 .add(EntityAttributes.WATER_MOVEMENT_EFFICIENCY, 0.25);
     }
@@ -286,8 +285,8 @@ public class NpcEntity extends PathAwareEntity {
     @Override
     protected void copyComponentsFrom(ComponentsAccess from) {
         super.copyComponentsFrom(from);
-        var key = from.get(DataComponentTypesME.NPC_CLASS);
-        setUp(key == null ? randomClass() : getRegistryManager().getOrThrow(DynamicRegistriesME.NPC_CLASS).getOrThrow(key), Optional.empty());
+        RegistryEntry<NpcClass> entry = from.get(DataComponentTypesME.NPC_CLASS);
+        setUp(entry == null ? randomClass() : entry, Optional.empty());
     }
 
     @Override
@@ -433,36 +432,29 @@ public class NpcEntity extends PathAwareEntity {
 
     @Override
     public void onDeath(DamageSource source) {
-        if(getVehicle() instanceof LivingEntity mount && mount.getControllingPassenger() == this) {
-            mount.equipStack(EquipmentSlot.SADDLE, ItemStack.EMPTY);
-            mount.equipStack(EquipmentSlot.BODY, ItemStack.EMPTY);
-            if(mount instanceof AbstractHorseEntity horse) {
-                horse.setTame(false);
-                horse.setOwner(null);
-            }
-            if(mount instanceof AbstractBeastEntity beast)
-                beast.resetTameness();
-        }
+        if(getVehicle() instanceof LivingEntity mount && mount.getControllingPassenger() == this)
+            Mount.release(mount);
         super.onDeath(source);
     }
 
     // Killed or discarded, not unloaded
     @Override
-    public void remove(RemovalReason reason) {
-        if(reason.shouldDestroy() && getEntityWorld() instanceof ServerWorld world) {
-            // A discard does not wake a sleeper, and the bed would stay taken
-            if(isSleeping())
-                wakeUp();
-            household.bed().ifPresent(bed -> Residents.died(world, this, bed));
-        }
-        super.remove(reason);
+    protected void onRemoval(ServerWorld world, RemovalReason reason) {
+        super.onRemoval(world, reason);
+        // A discard does not wake a sleeper, and the bed would stay taken
+        if(isSleeping())
+            wakeUp();
+        household.bed().ifPresent(bed -> Residents.died(world, this, bed));
     }
 
-    // To the spot beside the bed picked at settling, not vanilla's pick of a crate top
+    // Beside the bed where there is room now, not vanilla's pick of a crate top
     @Override
     public void wakeUp() {
+        BlockPos bed = getSleepingPosition().orElse(null);
+        Direction facing = getSleepingDirection();
         super.wakeUp();
-        household.bedStand().ifPresent(stand -> setPosition(Vec3d.ofBottomCenter(stand)));
+        if(bed != null && facing != null)
+            Residents.standBeside(getEntityWorld(), bed, facing).ifPresent(stand -> setPosition(Vec3d.ofBottomCenter(stand)));
     }
 
     @Override
