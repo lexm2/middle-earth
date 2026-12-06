@@ -3,9 +3,6 @@ package net.sevenstars.middleearth.features.npcs.pathing;
 import net.minecraft.entity.ai.pathing.MobNavigation;
 import net.minecraft.entity.ai.pathing.PathNodeNavigator;
 import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.registry.tag.BlockTags;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public class NpcNavigation extends MobNavigation {
@@ -25,12 +22,6 @@ public class NpcNavigation extends MobNavigation {
     protected PathNodeNavigator createPathNodeNavigator(int range) {
         nodeMaker = new NpcPathNodeMaker();
         return new PathNodeNavigator(nodeMaker, range);
-    }
-
-    // Vanilla aims at the top of what is under the next node, a block low over a vine, which has no shape
-    @Override
-    protected double adjustTargetY(Vec3d pos) {
-        return world.getBlockState(BlockPos.ofFloored(pos).down()).isIn(BlockTags.CLIMBABLE) ? pos.y : super.adjustTargetY(pos);
     }
 
     @Override

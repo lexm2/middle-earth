@@ -201,13 +201,15 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
         return context.getBlockState(probe.set(x, y, z));
     }
 
+    // The tag holds vines too; they have no shape and are no way up or down
     private boolean isClimbable(int x, int y, int z) {
-        return stateAt(x, y, z).isIn(BlockTags.CLIMBABLE);
+        BlockState state = stateAt(x, y, z);
+        return state.isIn(BlockTags.CLIMBABLE) && !state.getCollisionShape(context.getWorld(), probe).isEmpty();
     }
 
     private boolean isPassable(int x, int y, int z) {
         BlockState state = stateAt(x, y, z);
-        return state.isIn(BlockTags.CLIMBABLE) || state.getCollisionShape(context.getWorld(), probe).isEmpty() || isHatch(state, stateAt(x, y - 1, z));
+        return isClimbable(x, y, z) || state.getCollisionShape(context.getWorld(), probe).isEmpty() || isHatch(state, stateAt(x, y - 1, z));
     }
 
     // A gate or a large door is walkable where there is a floor under it, not a gate or fence; most gates in Dale hang in the air
