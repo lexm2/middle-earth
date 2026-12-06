@@ -3,7 +3,7 @@ package net.sevenstars.middleearth.registries;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
 
-/// Ids of the pattern sprites in the character atlas
+// Ids of the pattern sprites in the character atlas
 public class CharacterPatternsRegistryME {
     public record Skins() {
         public record Body(){

@@ -45,9 +45,9 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
         }
         if(isLadderCell(node.x, node.y, node.z)) {
             if(isLadderCell(node.x, node.y + 1, node.z) && hasTop(node.x, node.y + 1, node.z))
-                count = addStep(successors, count, node.x, node.y + 1, node.z);
+                count = addStep(node, successors, count, node.x, node.y + 1, node.z);
             if(isLadderCell(node.x, node.y - 1, node.z))
-                count = addStep(successors, count, node.x, node.y - 1, node.z);
+                count = addStep(node, successors, count, node.x, node.y - 1, node.z);
         }
         // Onto a ladder from the side, from a floor beside its top or through the hole above it, which vanilla takes for a fall
         for(Direction side : Direction.Type.HORIZONTAL) {
@@ -59,7 +59,7 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
                 if(down == 1 && isShutHatch(x, node.y, z))
                     continue;
                 if(isLadderCell(x, y, z) && reachesFloor(x, y, z))
-                    count = addStep(successors, count, x, y, z);
+                    count = addStep(node, successors, count, x, y, z);
             }
         }
         return count;
@@ -116,7 +116,7 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
         return coversMiddle(stateAt(x, y, z).getCollisionShape(context.getWorld(), probe), 0);
     }
 
-    private int addStep(PathNode[] successors, int count, int x, int y, int z) {
+    private int addStep(PathNode from, PathNode[] successors, int count, int x, int y, int z) {
         if(count >= successors.length)
             return count;
         PathNode node = getNode(x, y, z);
@@ -129,7 +129,7 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
         node.type = PathNodeType.WALKABLE;
         if(isShutHatch(x, y, z))
             node.penalty = Math.max(node.penalty, OPENABLE_PENALTY);
-        if(!canPassBetween(current, node))
+        if(!canPassBetween(from, node))
             return count;
         successors[count] = node;
         return count + 1;

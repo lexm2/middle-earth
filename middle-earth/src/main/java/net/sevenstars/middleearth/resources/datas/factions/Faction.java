@@ -346,10 +346,6 @@ public class Faction {
         return bannerData.getBannerPatternComponents(bannerPatternLookup);
     }
 
-    public Optional<TagKey<EntityType<?>>> getFriendlyCreatures() {
-        return friendlyCreatures;
-    }
-
     public boolean isFriendlyTo(EntityType<?> type) {
         return friendlyCreatures.map(type::isIn).orElse(false);
     }

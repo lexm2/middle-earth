@@ -344,8 +344,7 @@ public class NpcEntity extends PathAwareEntity {
         cornered = getTarget();
     }
 
-    // Whichever goal takes an enemy, the site's fighters are called. The home point goes with the first target and comes back with the last,
-    // so no goal reads a stale one
+    // Calls the site's fighters whichever goal took the enemy; the home point goes with the first target and comes back with the last
     @Override
     public void setTarget(@Nullable LivingEntity target) {
         boolean fighting = getTarget() != null;

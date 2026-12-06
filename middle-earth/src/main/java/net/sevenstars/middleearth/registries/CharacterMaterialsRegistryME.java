@@ -3,7 +3,7 @@ package net.sevenstars.middleearth.registries;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
 
-/// Palette names of the character atlas
+// Palette names of the character atlas
 public class CharacterMaterialsRegistryME {
     public record Skin(){
         public final static Identifier BEIGE = MiddleEarth.id("beige");

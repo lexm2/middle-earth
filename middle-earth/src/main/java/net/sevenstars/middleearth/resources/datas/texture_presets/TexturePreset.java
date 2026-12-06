@@ -3,7 +3,6 @@ package net.sevenstars.middleearth.resources.datas.texture_presets;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.collection.Weighted;
 import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.util.math.random.Random;
 import net.sevenstars.middleearth.features.npcs.NpcRenderedPart;
