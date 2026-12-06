@@ -36,31 +36,31 @@ public class GoblinTownTexturePresetsPool {
     static {
         BASE_PRESET = TexturePreset.builder()
             .withMaterials(CharacterMaterialTypes.SKIN, List.of(
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Skin.BEIGE),
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Skin.PALE),
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Skin.DARK_BEIGE),
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Skin.PINK),
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Skin.TAN),
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Skin.TAN_DESATURATED)
+                WeightedIdentifier.fromIdentifier(CharacterMaterialsRegistryME.Skin.BEIGE),
+                WeightedIdentifier.fromIdentifier(CharacterMaterialsRegistryME.Skin.PALE),
+                WeightedIdentifier.fromIdentifier(CharacterMaterialsRegistryME.Skin.DARK_BEIGE),
+                WeightedIdentifier.fromIdentifier(CharacterMaterialsRegistryME.Skin.PINK),
+                WeightedIdentifier.fromIdentifier(CharacterMaterialsRegistryME.Skin.TAN),
+                WeightedIdentifier.fromIdentifier(CharacterMaterialsRegistryME.Skin.TAN_DESATURATED)
             ))
             .withPatterns(CharacterPatternTypes.HEAD, List.of(
-                    WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Head.GOBLIN),
-                    WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL_WISE),
-                    WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL_VERY_WIDE)
+                    WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Skins.Head.GOBLIN),
+                    WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL_WISE),
+                    WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL_VERY_WIDE)
             ))
             .withPatterns(CharacterPatternTypes.EAR, List.of(
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Ear.LARGE_POINTY),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Ear.WIDE_POINTY),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Ear.SQUARE_POINTY)
+                WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Skins.Ear.LARGE_POINTY),
+                WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Skins.Ear.WIDE_POINTY),
+                WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Skins.Ear.SQUARE_POINTY)
             ))
             .withMaterials(CharacterMaterialTypes.EYE, List.of(
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Eye.YELLOW)
+                WeightedIdentifier.fromIdentifier(CharacterMaterialsRegistryME.Eye.YELLOW)
             ))
             .withEmissiveEyes(true)
             .withMaterials(CharacterMaterialTypes.HAIR, List.of(
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Hair.GREASY_COPPER),
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Hair.GRAY_COPPER),
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Hair.BLACK_COPPER)
+                WeightedIdentifier.fromIdentifier(CharacterMaterialsRegistryME.Hair.GREASY_COPPER),
+                WeightedIdentifier.fromIdentifier(CharacterMaterialsRegistryME.Hair.GRAY_COPPER),
+                WeightedIdentifier.fromIdentifier(CharacterMaterialsRegistryME.Hair.BLACK_COPPER)
             ))
             .withClothes(List.of(
                 new Weighted<>(ClothingPreset.of(List.of(
@@ -71,13 +71,13 @@ public class GoblinTownTexturePresetsPool {
 
         WEAK_PRESET = TexturePreset.builder()
             .withPatterns(CharacterPatternTypes.BODY, List.of(
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Body.SKIN_TO_BONE)
+                WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Skins.Body.SKIN_TO_BONE)
             ))
             .withPatterns(CharacterPatternTypes.HAIR, List.of(
                     TexturePreset.empty().withWeight(4),
-                    WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.PONYTAIL_SHORT_ORNAMENTED),
-                    WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.BALD_DREADLOCKS_ORNAMENTED),
-                    WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.BALD_SMALL_DREADLOCKS)
+                    WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Hairs.Hair.PONYTAIL_SHORT_ORNAMENTED),
+                    WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Hairs.Hair.BALD_DREADLOCKS_ORNAMENTED),
+                    WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Hairs.Hair.BALD_SMALL_DREADLOCKS)
             ))
             .withClothes(List.of(
                 new Weighted<>(ClothingPreset.of(List.of(
@@ -88,19 +88,19 @@ public class GoblinTownTexturePresetsPool {
 
         WARRIOR_PRESET = TexturePreset.builder()
             .withPatterns(CharacterPatternTypes.HEAD, List.of(
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Head.GOBLIN),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL_WISE),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL_VERY_WIDE),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL_THICK_BROW)
+                WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Skins.Head.GOBLIN),
+                WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL_WISE),
+                WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL_VERY_WIDE),
+                WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL_THICK_BROW)
             ))
             .withPatterns(CharacterPatternTypes.BODY, List.of(
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Body.SLIM)
+                WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Skins.Body.SLIM)
             ))
             .withPatterns(CharacterPatternTypes.HAIR, List.of(
                 TexturePreset.empty().withWeight(4),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.PONYTAIL_SHORT_ORNAMENTED),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.BALD_DREADLOCKS_ORNAMENTED),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.BALD_SMALL_DREADLOCKS)
+                WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Hairs.Hair.PONYTAIL_SHORT_ORNAMENTED),
+                WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Hairs.Hair.BALD_DREADLOCKS_ORNAMENTED),
+                WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Hairs.Hair.BALD_SMALL_DREADLOCKS)
             ))
             .withClothes(List.of(
                     new Weighted<>(ClothingPreset.of(List.of(
@@ -114,13 +114,13 @@ public class GoblinTownTexturePresetsPool {
             .clearPatterns(CharacterPatternTypes.HEAD)
             .clearPatterns(CharacterPatternTypes.EYE)
             .withPatterns(CharacterPatternTypes.BODY, List.of(
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Body.MUSCULAR),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Body.FAT)
+                WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Skins.Body.MUSCULAR),
+                WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Skins.Body.FAT)
             ))
             .withMaterials(CharacterMaterialTypes.HAIR, List.of(
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Hair.DIRTY_BROWN_GOLD),
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Hair.GREASY_GOLD),
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Hair.BLACK_GOLD)
+                WeightedIdentifier.fromIdentifier(CharacterMaterialsRegistryME.Hair.DIRTY_BROWN_GOLD),
+                WeightedIdentifier.fromIdentifier(CharacterMaterialsRegistryME.Hair.GREASY_GOLD),
+                WeightedIdentifier.fromIdentifier(CharacterMaterialsRegistryME.Hair.BLACK_GOLD)
             ));
     }
     // endregion
@@ -132,27 +132,27 @@ public class GoblinTownTexturePresetsPool {
                 new Weighted<>(WEAK_PRESET.copy()
                     .clearPatterns(CharacterPatternTypes.EYE)
                     .withPatterns(CharacterPatternTypes.EYE, List.of(
-                            WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Eyes.Eye.SMALL_WIDE),
-                            WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Eyes.Eye.SMALL),
-                            WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Eyes.Eye.COMMON)
+                            WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Eyes.Eye.SMALL_WIDE),
+                            WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Eyes.Eye.SMALL),
+                            WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Eyes.Eye.COMMON)
                     )), 1),
                 new Weighted<>(WEAK_PRESET.copy()
                     .clearPatterns(CharacterPatternTypes.EYE)
                     .clearPatterns(CharacterPatternTypes.HEAD)
                     .withPatterns(CharacterPatternTypes.HEAD, List.of(
-                        WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL)
+                        WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL)
                     ))
                     .withPatterns(CharacterPatternTypes.EYE, List.of(
-                        WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Eyes.Eye.SMALL)
+                        WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Eyes.Eye.SMALL)
                     )), 1),
                 new Weighted<>(WEAK_PRESET.copy()
                     .clearPatterns(CharacterPatternTypes.EYE)
                     .clearPatterns(CharacterPatternTypes.HEAD)
                     .withPatterns(CharacterPatternTypes.HEAD, List.of(
-                        WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL_VERY_WIDE)
+                        WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL_VERY_WIDE)
                     ))
                     .withPatterns(CharacterPatternTypes.EYE, List.of(
-                        WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Eyes.Eye.SMALL_WIDE)
+                        WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Eyes.Eye.SMALL_WIDE)
                     )), 1)
             ));
         }});
@@ -163,30 +163,30 @@ public class GoblinTownTexturePresetsPool {
                     .clearPatterns(CharacterPatternTypes.EYE)
                     .clearPatterns(CharacterPatternTypes.HEAD)
                     .withPatterns(CharacterPatternTypes.HEAD, List.of(
-                        WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL_WISE),
-                        WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL_THICK_BROW)
+                        WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL_WISE),
+                        WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL_THICK_BROW)
                     ))
                     .withPatterns(CharacterPatternTypes.EYE, List.of(
-                        WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Eyes.Eye.SMALL_WIDE),
-                        WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Eyes.Eye.COMMON)
+                        WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Eyes.Eye.SMALL_WIDE),
+                        WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Eyes.Eye.COMMON)
                     )), 1),
                 new Weighted<>(WARRIOR_PRESET.copy()
                     .clearPatterns(CharacterPatternTypes.EYE)
                     .clearPatterns(CharacterPatternTypes.HEAD)
                     .withPatterns(CharacterPatternTypes.HEAD, List.of(
-                        WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL)
+                        WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL)
                     ))
                     .withPatterns(CharacterPatternTypes.EYE, List.of(
-                        WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Eyes.Eye.SMALL)
+                        WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Eyes.Eye.SMALL)
                     )), 1),
                 new Weighted<>(WARRIOR_PRESET.copy()
                     .clearPatterns(CharacterPatternTypes.EYE)
                     .clearPatterns(CharacterPatternTypes.HEAD)
                     .withPatterns(CharacterPatternTypes.HEAD, List.of(
-                        WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL_VERY_WIDE)
+                        WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL_VERY_WIDE)
                     ))
                     .withPatterns(CharacterPatternTypes.EYE, List.of(
-                        WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Eyes.Eye.SMALL_WIDE)
+                        WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Eyes.Eye.SMALL_WIDE)
                     )), 1)
             ));
         }});
@@ -197,20 +197,20 @@ public class GoblinTownTexturePresetsPool {
                     .clearPatterns(CharacterPatternTypes.EYE)
                     .clearPatterns(CharacterPatternTypes.HEAD)
                     .withPatterns(CharacterPatternTypes.HEAD, List.of(
-                        WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Head.URUK_TALL_DUMB)
+                        WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Skins.Head.URUK_TALL_DUMB)
                     ))
                     .withPatterns(CharacterPatternTypes.EYE, List.of(
-                        WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Eyes.Eye.SMALL_VERY_HIGH_WIDE)
+                        WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Eyes.Eye.SMALL_VERY_HIGH_WIDE)
                     )), 1),
                 new Weighted<>(BRUTE_PRESET.copy()
                     .clearPatterns(CharacterPatternTypes.EYE)
                     .clearPatterns(CharacterPatternTypes.HEAD)
                     .withPatterns(CharacterPatternTypes.HEAD, List.of(
-                        WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Head.URUK_DUMB)
+                        WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Skins.Head.URUK_DUMB)
                     ))
                     .withPatterns(CharacterPatternTypes.EYE, List.of(
-                        WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Eyes.Eye.SMALL_HIGH_WIDE),
-                        WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Eyes.Eye.COMMON_HIGH)
+                        WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Eyes.Eye.SMALL_HIGH_WIDE),
+                        WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Eyes.Eye.COMMON_HIGH)
                     )), 1)
             ));
         }});

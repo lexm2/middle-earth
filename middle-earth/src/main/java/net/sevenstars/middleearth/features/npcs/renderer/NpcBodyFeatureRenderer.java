@@ -11,7 +11,6 @@ import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
-import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.client.RenderUtil;
 import net.sevenstars.middleearth.client.TexturedRenderLayersME;
 import net.sevenstars.middleearth.features.npcs.NpcRenderedPart;
@@ -39,7 +38,7 @@ public class NpcBodyFeatureRenderer extends FeatureRenderer<NpcEntityRenderState
         draw(matrices, queue, light, state, layer, NpcRenderedPart.BEARD);
         boolean dressed = state.parts.containsKey(NpcRenderedPart.CLOTHING_BASE) || state.parts.containsKey(NpcRenderedPart.CLOTHING_OVER) || state.parts.containsKey(NpcRenderedPart.CLOTHING_EXTRA);
         if(!dressed && !state.simplified)
-            draw(matrices, queue, light, state, layer, MiddleEarth.appendPrefix(CharacterClothesRegistryME.Base.THONG_BROWN, AtlasesME.CLOTHES_BASE_PREFIX));
+            draw(matrices, queue, light, state, layer, NpcRenderedPart.CLOTHING_BASE.sprite(CharacterClothesRegistryME.Base.THONG_BROWN));
         draw(matrices, queue, light, state, layer, NpcRenderedPart.CLOTHING_BASE);
         draw(matrices, queue, light, state, layer, NpcRenderedPart.CLOTHING_OVER);
         draw(matrices, queue, light, state, layer, NpcRenderedPart.CLOTHING_EXTRA);

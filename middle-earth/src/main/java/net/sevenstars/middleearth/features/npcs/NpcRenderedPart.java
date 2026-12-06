@@ -3,38 +3,42 @@ package net.sevenstars.middleearth.features.npcs;
 import com.mojang.serialization.Codec;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.StringIdentifiable;
-import net.sevenstars.middleearth.registries.AtlasesME;
 
 public enum NpcRenderedPart implements StringIdentifiable {
-    BODY(AtlasesME.SKIN_PREFIX),
-    HEAD(AtlasesME.SKIN_PREFIX),
-    FEET(AtlasesME.SKIN_PREFIX),
-    EAR(AtlasesME.SKIN_PREFIX),
-    NOSE(AtlasesME.SKIN_PREFIX),
-    SCAR(AtlasesME.SKIN_PREFIX),
-    EYE(AtlasesME.EYE_PREFIX),
-    EYE_EMISSIVE(AtlasesME.EYE_PREFIX),
-    HAIR(AtlasesME.HAIR_PREFIX),
-    HAIR_ADDON(AtlasesME.HAIR_PREFIX),
-    EYEBROW(AtlasesME.HAIR_PREFIX),
-    BEARD(AtlasesME.HAIR_PREFIX),
-    BEARD_ADDON(AtlasesME.HAIR_PREFIX),
-    CLOTHING_BASE(AtlasesME.CLOTHES_BASE_PREFIX),
-    CLOTHING_OVER(AtlasesME.CLOTHES_OVER_PREFIX),
-    CLOTHING_EXTRA(AtlasesME.CLOTHES_EXTRA_PREFIX),
-    // simplified ids are already full
-    SIMPLIFIED_SKIN(null),
-    SIMPLIFIED_EAR(null),
-    SIMPLIFIED_FEET(null),
-    SIMPLIFIED_HAIR(null),
-    SIMPLIFIED_NOSE(null);
+    BODY("character/skins/"),
+    HEAD("character/skins/"),
+    FEET("character/skins/"),
+    EAR("character/skins/"),
+    NOSE("character/skins/"),
+    SCAR("character/skins/"),
+    EYE("character/eyes/"),
+    EYE_EMISSIVE("character/eyes/"),
+    HAIR("character/hairs/"),
+    HAIR_ADDON("character/hairs/"),
+    EYEBROW("character/hairs/"),
+    BEARD("character/hairs/"),
+    BEARD_ADDON("character/hairs/"),
+    CLOTHING_BASE("character/clothes/base/"),
+    CLOTHING_OVER("character/clothes/over/"),
+    CLOTHING_EXTRA("character/clothes/extra/"),
+    SIMPLIFIED_SKIN("character/simplified/"),
+    SIMPLIFIED_EAR("character/simplified/"),
+    SIMPLIFIED_FEET("character/simplified/"),
+    SIMPLIFIED_HAIR("character/simplified/"),
+    SIMPLIFIED_NOSE("character/simplified/");
 
     public static final Codec<NpcRenderedPart> CODEC = StringIdentifiable.createCodec(NpcRenderedPart::values);
 
-    public final Identifier prefix;
+    // Where the sprites of the part are in the character atlas
+    private final String prefix;
 
-    NpcRenderedPart(Identifier prefix) {
+    NpcRenderedPart(String prefix) {
         this.prefix = prefix;
+    }
+
+    // The sprite id in the atlas of a texture id
+    public Identifier sprite(Identifier id) {
+        return id.withPrefixedPath(prefix);
     }
 
     // What is drawn in its place when simplified, null if nothing is

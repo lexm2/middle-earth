@@ -37,77 +37,77 @@ public class MordorTexturePresetsPool {
     static {
         BASE_PRESET = TexturePreset.builder()
             .withMaterials(CharacterMaterialTypes.SKIN, List.of(
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Skin.BROWN),
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Skin.GREY),
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Skin.SLIGHT_BROWN)
+                WeightedIdentifier.fromIdentifier(CharacterMaterialsRegistryME.Skin.BROWN),
+                WeightedIdentifier.fromIdentifier(CharacterMaterialsRegistryME.Skin.GREY),
+                WeightedIdentifier.fromIdentifier(CharacterMaterialsRegistryME.Skin.SLIGHT_BROWN)
             ))
             .withPatterns(CharacterPatternTypes.EAR, List.of(
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Ear.LARGE_POINTY),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Ear.WIDE_POINTY),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Ear.SQUARE_POINTY)
+                WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Skins.Ear.LARGE_POINTY),
+                WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Skins.Ear.WIDE_POINTY),
+                WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Skins.Ear.SQUARE_POINTY)
             ))
             .withMaterials(CharacterMaterialTypes.EYE, List.of(
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Eye.YELLOW),
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Eye.RED)
+                WeightedIdentifier.fromIdentifier(CharacterMaterialsRegistryME.Eye.YELLOW),
+                WeightedIdentifier.fromIdentifier(CharacterMaterialsRegistryME.Eye.RED)
             ))
             .withEmissiveEyes(true)
             .withMaterials(CharacterMaterialTypes.HAIR, List.of(
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Hair.DARK_BROWN_ALMANDINE),
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Hair.GREASY_ALMANDINE),
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Hair.BLACK_ALMANDINE)
+                WeightedIdentifier.fromIdentifier(CharacterMaterialsRegistryME.Hair.DARK_BROWN_ALMANDINE),
+                WeightedIdentifier.fromIdentifier(CharacterMaterialsRegistryME.Hair.GREASY_ALMANDINE),
+                WeightedIdentifier.fromIdentifier(CharacterMaterialsRegistryME.Hair.BLACK_ALMANDINE)
             ));
 
         BLACK_NUMENOREAN_PRESET = TexturePreset.builder()
             .withMaterials(CharacterMaterialTypes.EYE, List.of(
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Eye.BROWN)
+                WeightedIdentifier.fromIdentifier(CharacterMaterialsRegistryME.Eye.BROWN)
             ))
             .withPatterns(CharacterPatternTypes.EYE, List.of(
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Eyes.Eye.COMMON)
+                WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Eyes.Eye.COMMON)
             ))
             .withMaterials(CharacterMaterialTypes.SKIN, List.of(
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Skin.TAN),
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Skin.TAN_DESATURATED)
+                WeightedIdentifier.fromIdentifier(CharacterMaterialsRegistryME.Skin.TAN),
+                WeightedIdentifier.fromIdentifier(CharacterMaterialsRegistryME.Skin.TAN_DESATURATED)
             ))
             .withPatterns(CharacterPatternTypes.BODY, List.of(
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Body.MUSCULAR),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Body.SLIM)
+                WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Skins.Body.MUSCULAR),
+                WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Skins.Body.SLIM)
             ))
             .withPatterns(CharacterPatternTypes.HEAD, List.of(
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Head.MALE)
+                WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Skins.Head.MALE)
             ))
             .withPatterns(CharacterPatternTypes.EAR, List.of(
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Ear.POINTY)
+                WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Skins.Ear.POINTY)
             ))
             .withMaterials(CharacterMaterialTypes.HAIR, List.of(
-               WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Hair.GREASY_GOLD),
-               WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Hair.BLACK_GOLD)
+               WeightedIdentifier.fromIdentifier(CharacterMaterialsRegistryME.Hair.GREASY_GOLD),
+               WeightedIdentifier.fromIdentifier(CharacterMaterialsRegistryME.Hair.BLACK_GOLD)
             ))
             .withPatterns(CharacterPatternTypes.HAIR, List.of(
                 TexturePreset.empty().withWeight(2),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.SHARP),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.BOWL),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.LONG),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.SEMI_LONG)
+                WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Hairs.Hair.SHARP),
+                WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Hairs.Hair.BOWL),
+                WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Hairs.Hair.LONG),
+                WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Hairs.Hair.SEMI_LONG)
             ))
             .withPatterns(CharacterPatternTypes.EYEBROW, List.of(
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Eyebrow.BASIC),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Eyebrow.SHORT)
+                WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Hairs.Eyebrow.BASIC),
+                WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Hairs.Eyebrow.SHORT)
             ))
             .withPatterns(CharacterPatternTypes.BEARD, List.of(
                 TexturePreset.empty().withWeight(2),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Beard.SHORT)
+                WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Hairs.Beard.SHORT)
             ));
 
 
         ORC_PRESET = TexturePreset.builder()
             .withPatterns(CharacterPatternTypes.BODY, List.of(
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Body.SLIM)
+                WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Skins.Body.SLIM)
             ))
             .withPatterns(CharacterPatternTypes.HAIR, List.of(
                 TexturePreset.empty().withWeight(2),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.PONYTAIL_SHORT_ORNAMENTED),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.BALD_DREADLOCKS_ORNAMENTED),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.BALD_SMALL_DREADLOCKS)
+                WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Hairs.Hair.PONYTAIL_SHORT_ORNAMENTED),
+                WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Hairs.Hair.BALD_DREADLOCKS_ORNAMENTED),
+                WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Hairs.Hair.BALD_SMALL_DREADLOCKS)
             ));
 
         BLACK_URUK_PRESET = ORC_PRESET.copy()
@@ -115,13 +115,13 @@ public class MordorTexturePresetsPool {
             .clearPatterns(CharacterPatternTypes.HEAD)
             .clearPatterns(CharacterPatternTypes.EYE)
             .withPatterns(CharacterPatternTypes.BODY, List.of(
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Body.MUSCULAR),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Body.FAT)
+                WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Skins.Body.MUSCULAR),
+                WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Skins.Body.FAT)
             ))
             .withMaterials(CharacterMaterialTypes.HAIR, List.of(
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Hair.DIRTY_BROWN_GOLD),
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Hair.GREASY_GOLD),
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Hair.BLACK_GOLD)
+                WeightedIdentifier.fromIdentifier(CharacterMaterialsRegistryME.Hair.DIRTY_BROWN_GOLD),
+                WeightedIdentifier.fromIdentifier(CharacterMaterialsRegistryME.Hair.GREASY_GOLD),
+                WeightedIdentifier.fromIdentifier(CharacterMaterialsRegistryME.Hair.BLACK_GOLD)
             ));
     }
     // endregion
@@ -138,30 +138,30 @@ public class MordorTexturePresetsPool {
                 .clearPatterns(CharacterPatternTypes.EYE)
                 .clearPatterns(CharacterPatternTypes.HEAD)
                 .withPatterns(CharacterPatternTypes.HEAD, List.of(
-                    WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL_WISE),
-                    WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL_THICK_BROW)
+                    WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL_WISE),
+                    WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL_THICK_BROW)
                 ))
                 .withPatterns(CharacterPatternTypes.EYE, List.of(
-                    WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Eyes.Eye.SMALL_WIDE),
-                    WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Eyes.Eye.COMMON)
+                    WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Eyes.Eye.SMALL_WIDE),
+                    WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Eyes.Eye.COMMON)
                 )), 1),
             new Weighted<>(ORC_PRESET.copy()
                 .clearPatterns(CharacterPatternTypes.EYE)
                 .clearPatterns(CharacterPatternTypes.HEAD)
                 .withPatterns(CharacterPatternTypes.HEAD, List.of(
-                    WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL)
+                    WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL)
                 ))
                 .withPatterns(CharacterPatternTypes.EYE, List.of(
-                    WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Eyes.Eye.SMALL)
+                    WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Eyes.Eye.SMALL)
                 )), 1),
             new Weighted<>(ORC_PRESET.copy()
                 .clearPatterns(CharacterPatternTypes.EYE)
                 .clearPatterns(CharacterPatternTypes.HEAD)
                 .withPatterns(CharacterPatternTypes.HEAD, List.of(
-                    WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL_VERY_WIDE)
+                    WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL_VERY_WIDE)
                 ))
                 .withPatterns(CharacterPatternTypes.EYE, List.of(
-                    WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Eyes.Eye.SMALL_WIDE)
+                    WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Eyes.Eye.SMALL_WIDE)
                 )), 1)
             ));
         }});
@@ -172,20 +172,20 @@ public class MordorTexturePresetsPool {
                 .clearPatterns(CharacterPatternTypes.EYE)
                 .clearPatterns(CharacterPatternTypes.HEAD)
                 .withPatterns(CharacterPatternTypes.HEAD, List.of(
-                    WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Head.URUK_TALL_DUMB)
+                    WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Skins.Head.URUK_TALL_DUMB)
                 ))
                 .withPatterns(CharacterPatternTypes.EYE, List.of(
-                    WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Eyes.Eye.SMALL_VERY_HIGH_WIDE)
+                    WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Eyes.Eye.SMALL_VERY_HIGH_WIDE)
                 )), 1),
             new Weighted<>(BLACK_URUK_PRESET.copy()
                 .clearPatterns(CharacterPatternTypes.EYE)
                 .clearPatterns(CharacterPatternTypes.HEAD)
                 .withPatterns(CharacterPatternTypes.HEAD, List.of(
-                    WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Head.URUK_DUMB)
+                    WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Skins.Head.URUK_DUMB)
                 ))
                 .withPatterns(CharacterPatternTypes.EYE, List.of(
-                    WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Eyes.Eye.SMALL_HIGH_WIDE),
-                    WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Eyes.Eye.COMMON_HIGH)
+                    WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Eyes.Eye.SMALL_HIGH_WIDE),
+                    WeightedIdentifier.fromIdentifier(CharacterPatternsRegistryME.Eyes.Eye.COMMON_HIGH)
                 )), 1)
             ));
         }});

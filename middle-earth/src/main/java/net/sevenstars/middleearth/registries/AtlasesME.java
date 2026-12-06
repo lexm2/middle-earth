@@ -15,13 +15,6 @@ import net.sevenstars.middleearth.client.TexturedRenderLayersME;
 public class AtlasesME {
     public static final Identifier CHARACTER_TEXTURES = MiddleEarth.id("character_textures");
 
-    public static final Identifier SKIN_PREFIX = MiddleEarth.idFilePath("character", "skins");
-    public static final Identifier HAIR_PREFIX = MiddleEarth.idFilePath("character", "hairs");
-    public static final Identifier EYE_PREFIX = MiddleEarth.idFilePath("character", "eyes");
-    public static final Identifier CLOTHES_BASE_PREFIX = MiddleEarth.idFilePath("character", "clothes", "base");
-    public static final Identifier CLOTHES_OVER_PREFIX = MiddleEarth.idFilePath("character", "clothes", "over");
-    public static final Identifier CLOTHES_EXTRA_PREFIX = MiddleEarth.idFilePath("character", "clothes", "extra");
-
     public static Identifier getAtlasPath(Identifier atlasIdentifier) {
         return MiddleEarth.idFilePath("textures", "atlas", String.format("%s.png", atlasIdentifier.getPath()));
     }

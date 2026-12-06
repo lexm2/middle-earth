@@ -19,7 +19,8 @@ public class NpcEntityRenderState extends BipedEntityRenderState {
     // The sprite to draw for the part, null if there is none
     public Identifier id(NpcRenderedPart part) {
         NpcRenderedPart drawn = simplified ? part.simplified() : part;
-        return drawn == null ? null : parts.get(drawn);
+        Identifier id = drawn == null ? null : parts.get(drawn);
+        return id == null ? null : drawn.sprite(id);
     }
 
     public boolean within(int blocks) {

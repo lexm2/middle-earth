@@ -27,8 +27,6 @@ import net.sevenstars.middleearth.resources.datas.biome_events.BiomeEventData;
 import net.sevenstars.middleearth.resources.datas.factions.Faction;
 import net.sevenstars.middleearth.resources.datas.texture_presets.TexturePresetDataPool;
 import net.sevenstars.middleearth.resources.datas.races.Race;
-import net.sevenstars.middleearth.resources.datas.texture_presets.CharacterTextureMaterial;
-import net.sevenstars.middleearth.resources.datas.texture_presets.CharacterTexturePattern;
 
 import java.util.List;
 
@@ -41,14 +39,6 @@ public class DynamicRegistriesME extends DynamicRegistriesAPI {
     public static final RegistryKey<Registry<BiomeEventData>> BIOME_EVENT = RegistryKey.ofRegistry(MiddleEarth.id("biome_event"));
 
     public static final RegistryKey<Registry<TexturePresetDataPool>> TEXTURE_PRESETS = RegistryKey.ofRegistry(MiddleEarth.id( "texture_presets"));
-
-    public static final RegistryKey<Registry<CharacterTextureMaterial>> SKIN_MATERIAL = RegistryKey.ofRegistry(MiddleEarth.id("skin_material"));
-    public static final RegistryKey<Registry<CharacterTextureMaterial>> EYE_MATERIAL = RegistryKey.ofRegistry(MiddleEarth.id("eye_material"));
-    public static final RegistryKey<Registry<CharacterTextureMaterial>> HAIR_MATERIAL = RegistryKey.ofRegistry(MiddleEarth.id("hair_material"));
-
-    public static final RegistryKey<Registry<CharacterTexturePattern>> SKIN_PATTERN = RegistryKey.ofRegistry(MiddleEarth.id("skin_pattern"));
-    public static final RegistryKey<Registry<CharacterTexturePattern>> EYE_PATTERN = RegistryKey.ofRegistry(MiddleEarth.id("eye_pattern"));
-    public static final RegistryKey<Registry<CharacterTexturePattern>> HAIR_PATTERN = RegistryKey.ofRegistry(MiddleEarth.id("hair_pattern"));
 
     public static final RegistryKey<Registry<SpiderVariant>> SPIDER_VARIANTS = RegistryKey.ofRegistry(MiddleEarth.id("spider_variants"));
     public static final RegistryKey<Registry<GreatHornVariant>> GREAT_HORN_VARIANTS = RegistryKey.ofRegistry(MiddleEarth.id("great_horn_variants"));
@@ -73,12 +63,6 @@ public class DynamicRegistriesME extends DynamicRegistriesAPI {
                 new Entry<>(PLACE, Place.CODEC, PlaceRegistry::bootstrap),
                 new Entry<>(BIOME_EVENT, BiomeEventData.CODEC, BiomeEventRegistry::bootstrap),
                 new Entry<>(TEXTURE_PRESETS, TexturePresetDataPool.CODEC, TexturePresetsRegistry::bootstrap),
-                new Entry<>(SKIN_MATERIAL, CharacterTextureMaterial.CODEC, CharacterMaterialsRegistryME::bootstrapSkins),
-                new Entry<>(EYE_MATERIAL, CharacterTextureMaterial.CODEC, CharacterMaterialsRegistryME::bootstrapEyes),
-                new Entry<>(HAIR_MATERIAL, CharacterTextureMaterial.CODEC, CharacterMaterialsRegistryME::bootstrapHairs),
-                new Entry<>(SKIN_PATTERN, CharacterTexturePattern.CODEC, CharacterPatternsRegistryME::bootstrapSkins),
-                new Entry<>(EYE_PATTERN, CharacterTexturePattern.CODEC, CharacterPatternsRegistryME::bootstrapEyes),
-                new Entry<>(HAIR_PATTERN, CharacterTexturePattern.CODEC, CharacterPatternsRegistryME::bootstrapHairs),
                 new Entry<>(SPIDER_VARIANTS, SpiderVariant.CODEC, SpiderVariantRegistry::bootstrap),
                 new Entry<>(GREAT_HORN_VARIANTS, GreatHornVariant.CODEC, GreatHornVariantRegistry::bootstrap)
         );
