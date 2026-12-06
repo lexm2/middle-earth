@@ -148,11 +148,17 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
         return fromFloor == toFloor || from.x == to.x && from.z == to.z || headFits(context, low.x, low.y, low.z, entity, Math.max(fromFloor, toFloor));
     }
 
-    // Where feet stand in a cell: the floor under it, and what lies in it up to a step. A bucket, in the middle of its cell and just over a step, is hopped on to; vanilla plans the cell as bare floor and the walker would push against it. A door's leaf is at the side
+    // Where feet stand in a cell: the floor under it, and what lies in it up to a step. A bucket, in the middle of its cell and just over a step, is hopped on to; vanilla plans the cell as bare floor and the walker would push against it. A door's leaf is at the side. Over a gap that piece is the floor itself, resting on its own cell's bottom, a board over a pit included
     public static double floorY(BlockView world, BlockPos cell, double step) {
         VoxelShape own = world.getBlockState(cell).getCollisionShape(world, cell);
-        double top = own.isEmpty() ? 0 : own.getMax(Direction.Axis.Y);
-        return getFeetY(world, cell) + (top <= step || top < 1 && coversMiddle(own, 0) ? top : 0);
+        double floor = getFeetY(world, cell);
+        if(own.isEmpty())
+            return floor;
+        double top = own.getMax(Direction.Axis.Y);
+        if(top > step && (top >= 1 || !coversMiddle(own, 0)))
+            return floor;
+        BlockPos under = cell.down();
+        return (world.getBlockState(under).getCollisionShape(world, under).isEmpty() ? cell.getY() : floor) + top;
     }
 
     // A diagonal step cuts across the two cells beside it, so the walk through one of them has to be open
