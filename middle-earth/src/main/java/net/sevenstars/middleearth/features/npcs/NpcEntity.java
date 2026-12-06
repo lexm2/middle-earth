@@ -201,6 +201,7 @@ public class NpcEntity extends PathAwareEntity {
     public void setHousehold(NpcHousehold household) {
         this.household = household;
         refuge = null;
+        NpcSchedule.setHome(this);
     }
 
     public Optional<Refuge> refuge() {
@@ -350,10 +351,14 @@ public class NpcEntity extends PathAwareEntity {
         cornered = getTarget();
     }
 
-    // Whichever goal takes an enemy, the site's fighters are called
+    // Whichever goal takes an enemy, the site's fighters are called. The home point goes with the first target and comes back with the last,
+    // so no goal reads a stale one
     @Override
     public void setTarget(@Nullable LivingEntity target) {
+        boolean fighting = getTarget() != null;
         super.setTarget(target);
+        if(fighting != (target != null))
+            NpcSchedule.setHome(this);
         if(target != null && getEntityWorld() instanceof ServerWorld world)
             alarm.call(world, this, target);
     }

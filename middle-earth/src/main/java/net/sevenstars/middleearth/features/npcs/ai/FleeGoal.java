@@ -7,7 +7,6 @@ import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
-import net.sevenstars.middleearth.features.npcs.NpcSchedule;
 import net.sevenstars.middleearth.features.npcs.Refuge;
 
 import org.jetbrains.annotations.Nullable;
@@ -59,8 +58,6 @@ public class FleeGoal extends Goal {
     public void start() {
         ticks = 0;
         misses = 0;
-        // Drops the home point, which vanilla's picker keeps to
-        NpcSchedule.setHome(npc);
         hop();
     }
 

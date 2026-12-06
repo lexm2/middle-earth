@@ -8,13 +8,14 @@ import net.minecraft.world.attribute.EnvironmentAttributeTypes;
 import net.minecraft.util.math.BlockPos;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.features.npcs.classes.data.RoutineData.Period;
-import net.sevenstars.middleearth.features.npcs.settlement.Residents;
 
 import java.util.List;
 import java.util.Optional;
 
 // The NPC day as tracks of vanilla's timeline: idle, work or rest. The times are data, in timeline/npc_schedule.json
 public class NpcSchedule {
+    // Blocks round the bed that its resident keeps to when idle. First guess
+    public static final int HOME_RADIUS = 32;
     // Blocks round a link that count as being at it
     private static final int STATION_RADIUS = 3;
     // Blocks round the bed that count as being at it when resting
@@ -35,14 +36,14 @@ public class NpcSchedule {
     public static void register() {
     }
 
-    // What the npc's track says at its bed, empty when it has none: no bed or no period
+    // What the npc's track says at its bed, empty when it has none. With no period (an outlaw) it is idle there
     public static Optional<Activity> activity(NpcEntity npc) {
         Optional<BlockPos> bed = npc.household().bed();
         if(bed.isEmpty() || npc.getIdentity().isEmpty())
             return Optional.empty();
         Period period = npc.getIdentity().get().routine().period();
         if(period == Period.ALWAYS)
-            return Optional.empty();
+            return Optional.of(Activity.IDLE);
         BlockPos head = bed.get();
         // The parity of the bed head picks the watch
         EnvironmentAttribute<Activity> track = period == Period.DAY ? DAY : (head.getX() + head.getY() + head.getZ() & 1) == 0 ? FIRST_WATCH : SECOND_WATCH;
@@ -61,7 +62,7 @@ public class NpcSchedule {
             return;
         List<BlockPos> links = npc.household().links();
         BlockPos home = npc.household().bed().get();
-        int radius = Residents.HOME_RADIUS;
+        int radius = HOME_RADIUS;
         if(activity.get() == Activity.WORK && !links.isEmpty()) {
             home = links.get((int) (npc.getEntityWorld().getTime() / WORK_SPELL % links.size()));
             radius = STATION_RADIUS;

@@ -40,8 +40,6 @@ import java.util.stream.Collectors;
 // Who lives in each tagged bed: the resident's id, or the game time the next one is due
 public class Residents {
     private static final Logger LOG = LoggerFactory.getLogger("Residents");
-    // First guess
-    public static final int HOME_RADIUS = 32;
 
     // On the bed's head half, vanilla and mod beds alike. Here so that register() creates it before any chunk or template is read:
     // an attachment of an unknown type is dropped from the block entity for good
@@ -158,7 +156,6 @@ public class Residents {
         job.ifPresent(npc::takeJob);
         // A discard counts as a death
         npc.setPersistent();
-        npc.setPositionTarget(bed, HOME_RADIUS);
         // Asked of vanilla once, never per tick
         StructureStart start = world.getStructureAccessor().getStructureContaining(bed, entry -> true);
         Optional<NpcHousehold.Site> site = !start.hasChildren() ? Optional.empty()
