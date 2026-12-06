@@ -2,7 +2,7 @@ package net.sevenstars.middleearth.features.npcs;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.mob.HostileEntity;
+import net.minecraft.entity.mob.Monster;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.entity.EntityTypeTagsME;
@@ -82,13 +82,14 @@ public final class NpcRelations {
     }
 
     private static AffinityLevel ofCreature(Faction own, Entity other) {
-        if(other instanceof CaveTrollEntity caveTroll && !caveTroll.isTame())
-            return AffinityLevel.HOSTILE;
         EntityType<?> type = other.getType();
         if(own.isFriendlyTo(type))
             return AffinityLevel.FRIENDLY;
-        // Not every monster is in the tag, so go by class too
-        if(type.isIn(EntityTypeTagsME.NPC_ENEMIES) || other instanceof HostileEntity)
+        // A wild cave troll is hostile to every faction that does not keep trolls
+        if(other instanceof CaveTrollEntity caveTroll && !caveTroll.isTame())
+            return AffinityLevel.HOSTILE;
+        // Not every monster is in the tag, so go by vanilla's marker too
+        if(type.isIn(EntityTypeTagsME.NPC_ENEMIES) || other instanceof Monster)
             return AffinityLevel.HOSTILE;
         return AffinityLevel.NEUTRAL;
     }

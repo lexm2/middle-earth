@@ -16,6 +16,7 @@ import net.sevenstars.middleearth.resources.datas.factions.data.SpawnDataHandler
 import org.joml.Vector2d;
 
 import java.util.List;
+import java.util.Optional;
 
 public class LongbeardsFactionPool {
     public final static Faction LONGBEARDS;
@@ -40,7 +41,8 @@ public class LongbeardsFactionPool {
                         new InitialDiplomacy(FactionRegistry.SHIRE, AffinityLevel.FRIENDLY),
                         new InitialDiplomacy(FactionRegistry.WILD_GOBLINS, AffinityLevel.HOSTILE),
                         new InitialDiplomacy(FactionRegistry.WOODLAND_REALM, AffinityLevel.FRIENDLY)
-                )
+                ),
+                Optional.empty()
         );
 
         EREBOR = new Faction(FactionRegistry.LONGBEARDS_EREBOR, true, DispositionType.GOOD, FactionType.SUBFACTION, LONGBEARDS.getId(),null,
@@ -70,7 +72,8 @@ public class LongbeardsFactionPool {
                         new InitialDiplomacy(FactionRegistry.WILD_GOBLINS, AffinityLevel.HOSTILE),
                         new InitialDiplomacy(FactionRegistry.BRIGAND, AffinityLevel.HOSTILE),
                         new InitialDiplomacy(FactionRegistry.WOODLAND_REALM, AffinityLevel.FRIENDLY)
-                )
+                ),
+                Optional.empty()
         );
 
     }

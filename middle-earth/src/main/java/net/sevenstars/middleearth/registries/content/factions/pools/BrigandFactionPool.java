@@ -11,6 +11,7 @@ import net.sevenstars.middleearth.resources.datas.factions.data.BannerData;
 import net.sevenstars.middleearth.resources.datas.factions.data.InitialDiplomacy;
 
 import java.util.List;
+import java.util.Optional;
 
 public class BrigandFactionPool {
     public final static Faction BRIGAND;
@@ -39,7 +40,8 @@ public class BrigandFactionPool {
                         new InitialDiplomacy(FactionRegistry.MORDOR, AffinityLevel.HOSTILE),
                         new InitialDiplomacy(FactionRegistry.ISENGARD, AffinityLevel.HOSTILE),
                         new InitialDiplomacy(FactionRegistry.WILD_GOBLINS, AffinityLevel.HOSTILE)
-                )
+                ),
+                Optional.empty()
         );
     }
 }

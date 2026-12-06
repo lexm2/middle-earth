@@ -71,9 +71,9 @@ public class Faction {
     private final BannerData bannerData;
     private final SpawnDataHandler spawnDataHandler;
     private final List<InitialDiplomacy> initialDiplomacies;
+    private final Optional<TagKey<EntityType<?>>> friendlyCreatures;
 
     private List<Identifier> subFactions = null;
-    private Optional<TagKey<EntityType<?>>> friendlyCreatures = Optional.empty();
     private List<String> joinCommands;
     private List<String> leaveCommands;
     private List<Text> descriptions = null;
@@ -117,7 +117,7 @@ public class Faction {
     public Faction(RegistryKey<Faction> faction, Boolean joinable, DispositionType dispositionType, FactionType factionType, Identifier parentFactionId,
                    List<Identifier> subFactions, BannerData bannerData, SpawnDataHandler spawnDataHandler,
                    List<String> joinCommand, List<String> leaveCommand,
-                   List<InitialDiplomacy> initialDiplomacies)
+                   List<InitialDiplomacy> initialDiplomacies, Optional<TagKey<EntityType<?>>> friendlyCreatures)
     {
         this.id = faction.getValue();
 
@@ -135,6 +135,7 @@ public class Faction {
             FactionSelectionOrderIndexPerDisposition.put(dispositionType, List.of(initialIndex));
         }
         this.initialDiplomacies = initialDiplomacies;
+        this.friendlyCreatures = friendlyCreatures;
 
         this.translatableKey = "faction.".concat(this.id.toTranslationKey());
         this.joinable = joinable;
@@ -345,9 +346,8 @@ public class Faction {
         return bannerData.getBannerPatternComponents(bannerPatternLookup);
     }
 
-    public Faction withFriendlyCreatures(TagKey<EntityType<?>> tag) {
-        friendlyCreatures = Optional.of(tag);
-        return this;
+    public Optional<TagKey<EntityType<?>>> getFriendlyCreatures() {
+        return friendlyCreatures;
     }
 
     public boolean isFriendlyTo(EntityType<?> type) {

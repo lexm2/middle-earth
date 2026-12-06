@@ -11,6 +11,7 @@ import net.sevenstars.middleearth.resources.datas.factions.data.BannerData;
 import net.sevenstars.middleearth.resources.datas.factions.data.InitialDiplomacy;
 
 import java.util.List;
+import java.util.Optional;
 
 public class WildGoblinsFactionPool {
         public final static Faction WILD_GOBLIN;
@@ -39,7 +40,8 @@ public class WildGoblinsFactionPool {
                             new InitialDiplomacy(FactionRegistry.MORDOR, AffinityLevel.HOSTILE),
                             new InitialDiplomacy(FactionRegistry.ISENGARD, AffinityLevel.HOSTILE),
                             new InitialDiplomacy(FactionRegistry.BRIGAND, AffinityLevel.HOSTILE)
-                    )
+                    ),
+                    Optional.empty()
             );
         }
 

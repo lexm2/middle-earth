@@ -16,6 +16,7 @@ import net.sevenstars.middleearth.resources.datas.factions.data.SpawnDataHandler
 import org.joml.Vector2d;
 
 import java.util.List;
+import java.util.Optional;
 
 public class LothlorienFactionPool {
     public final static Faction LOTHLORIEN;
@@ -46,7 +47,8 @@ public class LothlorienFactionPool {
                         new InitialDiplomacy(FactionRegistry.WILD_GOBLINS, AffinityLevel.HOSTILE),
                         new InitialDiplomacy(FactionRegistry.BRIGAND, AffinityLevel.HOSTILE),
                         new InitialDiplomacy(FactionRegistry.WOODLAND_REALM, AffinityLevel.FRIENDLY)
-                )
+                ),
+                Optional.empty()
         );
     }
 

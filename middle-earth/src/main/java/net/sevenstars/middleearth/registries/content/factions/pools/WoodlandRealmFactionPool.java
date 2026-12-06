@@ -16,6 +16,7 @@ import net.sevenstars.middleearth.resources.datas.factions.data.SpawnDataHandler
 import org.joml.Vector2d;
 
 import java.util.List;
+import java.util.Optional;
 
 public class WoodlandRealmFactionPool {
     public final static Faction WOODLAND_REALM;
@@ -46,7 +47,8 @@ public class WoodlandRealmFactionPool {
                         new InitialDiplomacy(FactionRegistry.ISENGARD, AffinityLevel.HOSTILE),
                         new InitialDiplomacy(FactionRegistry.WILD_GOBLINS, AffinityLevel.HOSTILE),
                         new InitialDiplomacy(FactionRegistry.BRIGAND, AffinityLevel.HOSTILE)
-                )
+                ),
+                Optional.empty()
         );
     }
 }

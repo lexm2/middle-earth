@@ -6,6 +6,7 @@ import net.minecraft.registry.RegistryEntryLookup;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.datageneration.CreatureTagCheck;
 import net.sevenstars.middleearth.datageneration.content.TranslationEntries;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.registries.content.factions.pools.*;
@@ -56,6 +57,7 @@ public class FactionRegistry {
         factions.put(BRIGAND, BrigandFactionPool.BRIGAND);
         factions.put(WILD_GOBLINS, WildGoblinsFactionPool.WILD_GOBLIN);
         Faction.verifyDiplomacy(factions.values());
+        CreatureTagCheck.run(factions.values());
         factions.forEach((key, faction) -> register(context, registryEntryLookup, key, faction));
     }
 

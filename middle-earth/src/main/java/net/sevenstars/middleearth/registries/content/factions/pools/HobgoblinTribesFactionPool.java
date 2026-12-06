@@ -17,6 +17,7 @@ import net.sevenstars.middleearth.resources.datas.factions.data.SpawnDataHandler
 import org.joml.Vector2d;
 
 import java.util.List;
+import java.util.Optional;
 
 public class HobgoblinTribesFactionPool {
     public final static Faction HOBGOBLIN_TRIBES;
@@ -41,7 +42,8 @@ public class HobgoblinTribesFactionPool {
                         new InitialDiplomacy(FactionRegistry.SHIRE, AffinityLevel.HOSTILE),
                         new InitialDiplomacy(FactionRegistry.WILD_GOBLINS, AffinityLevel.HOSTILE),
                         new InitialDiplomacy(FactionRegistry.WOODLAND_REALM, AffinityLevel.HOSTILE)
-                )
+                ),
+                Optional.empty()
         );
 
         GUNDABAD = new Faction(FactionRegistry.HOBGOBLIN_TRIBES_GUNDABAD, true, DispositionType.EVIL, FactionType.SUBFACTION, HOBGOBLIN_TRIBES.getId(),null,
@@ -73,8 +75,9 @@ public class HobgoblinTribesFactionPool {
                         new InitialDiplomacy(FactionRegistry.ISENGARD, AffinityLevel.FRIENDLY),
                         new InitialDiplomacy(FactionRegistry.WILD_GOBLINS, AffinityLevel.HOSTILE),
                         new InitialDiplomacy(FactionRegistry.BRIGAND, AffinityLevel.HOSTILE)
-                )
-        ).withFriendlyCreatures(EntityTypeTagsME.SHADOW_BEASTS);
+                ),
+                Optional.of(EntityTypeTagsME.SHADOW_BEASTS)
+        );
 
     }
 }
