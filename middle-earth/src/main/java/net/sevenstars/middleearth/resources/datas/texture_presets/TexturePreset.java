@@ -9,7 +9,6 @@ import net.minecraft.util.math.random.Random;
 import net.sevenstars.middleearth.features.npcs.NpcRenderedPart;
 import net.sevenstars.middleearth.features.npcs.NpcTextureData;
 import net.sevenstars.middleearth.resources.datas.common.CharacterMaterialTypes;
-import net.sevenstars.middleearth.resources.datas.common.CharacterPatternTypes;
 
 import java.util.EnumMap;
 import java.util.Map;
@@ -17,7 +16,7 @@ import java.util.Optional;
 
 // A type missing from a map is left to the shared presets, a type with an empty pool is cleared
 public record TexturePreset(
-        Map<CharacterPatternTypes, WeightedPool<Identifier>> patterns,
+        Map<NpcRenderedPart, WeightedPool<Identifier>> patterns,
         Map<CharacterMaterialTypes, WeightedPool<Identifier>> materials,
         WeightedPool<ClothingPreset> clothes,
         WeightedPool<Map<NpcRenderedPart, Identifier>> simplified,
@@ -32,7 +31,7 @@ public record TexturePreset(
     private static final Codec<WeightedPool<Identifier>> POOL_CODEC = WeightedPool.createCodec(Identifier.CODEC);
 
     public static final Codec<TexturePreset> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Codec.unboundedMap(CharacterPatternTypes.CODEC, POOL_CODEC).fieldOf("patterns").forGetter(TexturePreset::patterns),
+            Codec.unboundedMap(NpcRenderedPart.CODEC, POOL_CODEC).fieldOf("patterns").forGetter(TexturePreset::patterns),
             Codec.unboundedMap(CharacterMaterialTypes.CODEC, POOL_CODEC).fieldOf("materials").forGetter(TexturePreset::materials),
             WeightedPool.createCodec(ClothingPreset.CODEC).fieldOf("clothes").forGetter(TexturePreset::clothes),
             WeightedPool.createCodec(NpcTextureData.PARTS_CODEC).fieldOf("simplified").forGetter(TexturePreset::simplified),
@@ -42,8 +41,8 @@ public record TexturePreset(
     public static final TexturePreset BLANK = new TexturePreset(Map.of(), Map.of(), WeightedPool.empty(), WeightedPool.empty(), false);
 
     // The with methods replace what the preset had for that type
-    public TexturePreset withPatterns(CharacterPatternTypes type, WeightedPool<Identifier> pool) {
-        Map<CharacterPatternTypes, WeightedPool<Identifier>> replaced = new EnumMap<>(CharacterPatternTypes.class);
+    public TexturePreset withPatterns(NpcRenderedPart type, WeightedPool<Identifier> pool) {
+        Map<NpcRenderedPart, WeightedPool<Identifier>> replaced = new EnumMap<>(NpcRenderedPart.class);
         replaced.putAll(patterns);
         replaced.put(type, pool);
         return new TexturePreset(replaced, materials, clothes, simplified, emissiveEyes);
@@ -70,7 +69,7 @@ public record TexturePreset(
 
     // The shared preset only fills what this one leaves out
     public TexturePreset filledFrom(TexturePreset shared) {
-        Map<CharacterPatternTypes, WeightedPool<Identifier>> filledPatterns = new EnumMap<>(CharacterPatternTypes.class);
+        Map<NpcRenderedPart, WeightedPool<Identifier>> filledPatterns = new EnumMap<>(NpcRenderedPart.class);
         filledPatterns.putAll(shared.patterns);
         filledPatterns.putAll(patterns);
         Map<CharacterMaterialTypes, WeightedPool<Identifier>> filledMaterials = new EnumMap<>(CharacterMaterialTypes.class);
@@ -82,7 +81,7 @@ public record TexturePreset(
                 emissiveEyes || shared.emissiveEyes);
     }
 
-    public Optional<Identifier> pattern(CharacterPatternTypes type, Random random) {
+    public Optional<Identifier> pattern(NpcRenderedPart type, Random random) {
         return pick(patterns.getOrDefault(type, WeightedPool.empty()), random);
     }
 

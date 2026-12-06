@@ -7,7 +7,7 @@ import net.sevenstars.middleearth.registries.CharacterClothesRegistryME;
 import net.sevenstars.middleearth.registries.CharacterMaterialsRegistryME;
 import net.sevenstars.middleearth.registries.CharacterPatternsRegistryME;
 import net.sevenstars.middleearth.resources.datas.common.CharacterMaterialTypes;
-import net.sevenstars.middleearth.resources.datas.common.CharacterPatternTypes;
+import net.sevenstars.middleearth.features.npcs.NpcRenderedPart;
 import net.sevenstars.middleearth.resources.datas.texture_presets.TexturePreset;
 import net.sevenstars.middleearth.resources.datas.texture_presets.ClothingPreset;
 import net.sevenstars.middleearth.resources.datas.texture_presets.TexturePresetDataPool;
@@ -41,12 +41,12 @@ public class EreborTexturePresetsPool {
                 new Weighted<>(CharacterMaterialsRegistryME.Skin.PALE, 1),
                 new Weighted<>(CharacterMaterialsRegistryME.Skin.BEIGE, 1)
             ))
-            .withPatterns(CharacterPatternTypes.NOSE, WeightedPool.of(CharacterPatternsRegistryME.Skins.Nose.CUBE))
-            .withPatterns(CharacterPatternTypes.EAR, WeightedPool.of(
+            .withPatterns(NpcRenderedPart.NOSE, WeightedPool.of(CharacterPatternsRegistryME.Skins.Nose.CUBE))
+            .withPatterns(NpcRenderedPart.EAR, WeightedPool.of(
                 new Weighted<>(CharacterPatternsRegistryME.Skins.Ear.SQUARE, 1),
                 new Weighted<>(CharacterPatternsRegistryME.Skins.Ear.NORMAL, 1)
             ))
-            .withPatterns(CharacterPatternTypes.EYE, WeightedPool.of(CharacterPatternsRegistryME.Eyes.Eye.COMMON))
+            .withPatterns(NpcRenderedPart.EYE, WeightedPool.of(CharacterPatternsRegistryME.Eyes.Eye.COMMON))
             .withMaterials(CharacterMaterialTypes.EYE, WeightedPool.of(
                 new Weighted<>(CharacterMaterialsRegistryME.Eye.BLUE, 1),
                 new Weighted<>(CharacterMaterialsRegistryME.Eye.GREEN, 1),
@@ -64,17 +64,17 @@ public class EreborTexturePresetsPool {
                 new Weighted<>(CharacterMaterialsRegistryME.Hair.GRAY_BEADS, 1),
                 new Weighted<>(CharacterMaterialsRegistryME.Hair.GRAY_COPPER, 1)
             ))
-            .withPatterns(CharacterPatternTypes.EYEBROW, WeightedPool.of(
+            .withPatterns(NpcRenderedPart.EYEBROW, WeightedPool.of(
                 new Weighted<>(CharacterPatternsRegistryME.Hairs.Eyebrow.BASIC, 1),
                 new Weighted<>(CharacterPatternsRegistryME.Hairs.Eyebrow.SHORT, 1),
                 new Weighted<>(CharacterPatternsRegistryME.Hairs.Eyebrow.THICK, 1),
                 new Weighted<>(CharacterPatternsRegistryME.Hairs.Eyebrow.LONG, 1)
             ))
-            .withPatterns(CharacterPatternTypes.HAIR, WeightedPool.of(
+            .withPatterns(NpcRenderedPart.HAIR, WeightedPool.of(
                 new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.PONYTAIL_SHORT_ORNAMENTED, 1),
                 new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.SHARP, 1)
             ))
-            .withPatterns(CharacterPatternTypes.BEARD, WeightedPool.of(
+            .withPatterns(NpcRenderedPart.BEARD, WeightedPool.of(
                 new Weighted<>(CharacterPatternsRegistryME.Hairs.Beard.UNCLEAN_ORNAMENTED, 1),
                 new Weighted<>(CharacterPatternsRegistryME.Hairs.Beard.DUAL_LARGE_ORNAMENTED, 1),
                 new Weighted<>(CharacterPatternsRegistryME.Hairs.Beard.DUAL_ORNAMENTED, 1),
@@ -94,20 +94,20 @@ public class EreborTexturePresetsPool {
                 )));
 
         MALE_PRESET = TexturePreset.BLANK
-            .withPatterns(CharacterPatternTypes.HEAD, WeightedPool.of(CharacterPatternsRegistryME.Skins.Head.MALE))
-            .withPatterns(CharacterPatternTypes.BODY, WeightedPool.of(
+            .withPatterns(NpcRenderedPart.HEAD, WeightedPool.of(CharacterPatternsRegistryME.Skins.Head.MALE))
+            .withPatterns(NpcRenderedPart.BODY, WeightedPool.of(
                 new Weighted<>(CharacterPatternsRegistryME.Skins.Body.MUSCULAR, 1),
                 new Weighted<>(CharacterPatternsRegistryME.Skins.Body.FAT, 1)
             ))
-            .withPatterns(CharacterPatternTypes.EYEBROW, WeightedPool.of(CharacterPatternsRegistryME.Hairs.Eyebrow.UNI))
-            .withPatterns(CharacterPatternTypes.HAIR, WeightedPool.of(
+            .withPatterns(NpcRenderedPart.EYEBROW, WeightedPool.of(CharacterPatternsRegistryME.Hairs.Eyebrow.UNI))
+            .withPatterns(NpcRenderedPart.HAIR, WeightedPool.of(
                 new Weighted<>(TexturePreset.EMPTY, 2),
                 new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.SHORT, 1),
                 new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.BALD_SIDES, 1),
                 new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.TOP_BALDING, 1),
                 new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.SIDE_BALDING, 1)
             ))
-            .withPatterns(CharacterPatternTypes.BEARD, WeightedPool.of(
+            .withPatterns(NpcRenderedPart.BEARD, WeightedPool.of(
                 new Weighted<>(CharacterPatternsRegistryME.Hairs.Beard.BROAD, 1),
                 new Weighted<>(CharacterPatternsRegistryME.Hairs.Beard.LARGE, 1),
                 new Weighted<>(CharacterPatternsRegistryME.Hairs.Beard.VERY_LARGE_MUSTACHE, 1),
@@ -115,19 +115,19 @@ public class EreborTexturePresetsPool {
             ));
 
         FEMALE_PRESET = TexturePreset.BLANK
-            .withPatterns(CharacterPatternTypes.HEAD, WeightedPool.of(CharacterPatternsRegistryME.Skins.Head.FEMALE))
-            .withPatterns(CharacterPatternTypes.BODY, WeightedPool.of(
+            .withPatterns(NpcRenderedPart.HEAD, WeightedPool.of(CharacterPatternsRegistryME.Skins.Head.FEMALE))
+            .withPatterns(NpcRenderedPart.BODY, WeightedPool.of(
                 new Weighted<>(CharacterPatternsRegistryME.Skins.Body.FEMALE, 1),
                 new Weighted<>(CharacterPatternsRegistryME.Skins.Body.SLIM, 1),
                 new Weighted<>(CharacterPatternsRegistryME.Skins.Body.FAT, 1)
             ));
 
         MIGHTY_PRESET = MALE_PRESET
-            .withPatterns(CharacterPatternTypes.BODY, WeightedPool.of(
+            .withPatterns(NpcRenderedPart.BODY, WeightedPool.of(
                 new Weighted<>(CharacterPatternsRegistryME.Skins.Body.MUSCULAR, 1),
                 new Weighted<>(CharacterPatternsRegistryME.Skins.Body.FAT, 1)
             ))
-            .withPatterns(CharacterPatternTypes.HEAD, WeightedPool.of(CharacterPatternsRegistryME.Skins.Head.MALE))
+            .withPatterns(NpcRenderedPart.HEAD, WeightedPool.of(CharacterPatternsRegistryME.Skins.Head.MALE))
             .withMaterials(CharacterMaterialTypes.HAIR, WeightedPool.of(
                 new Weighted<>(CharacterMaterialsRegistryME.Hair.COLD_BLACK_GOLD, 1),
                 new Weighted<>(CharacterMaterialsRegistryME.Hair.BLACK_GOLD, 1),
@@ -136,7 +136,7 @@ public class EreborTexturePresetsPool {
                 new Weighted<>(CharacterMaterialsRegistryME.Hair.GRAY_GOLD, 1),
                 new Weighted<>(CharacterMaterialsRegistryME.Hair.WHITE_GOLD, 1)
             ))
-            .withPatterns(CharacterPatternTypes.BEARD, WeightedPool.of(
+            .withPatterns(NpcRenderedPart.BEARD, WeightedPool.of(
                 new Weighted<>(CharacterPatternsRegistryME.Hairs.Beard.CLEAN, 1),
                 new Weighted<>(CharacterPatternsRegistryME.Hairs.Beard.VERY_LONG, 1),
                 new Weighted<>(CharacterPatternsRegistryME.Hairs.Beard.VERY_BROAD, 1),

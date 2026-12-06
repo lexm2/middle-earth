@@ -7,7 +7,7 @@ import net.sevenstars.middleearth.registries.content.texturepresets.TexturePrese
 import net.sevenstars.middleearth.registries.CharacterMaterialsRegistryME;
 import net.sevenstars.middleearth.registries.CharacterPatternsRegistryME;
 import net.sevenstars.middleearth.resources.datas.common.CharacterMaterialTypes;
-import net.sevenstars.middleearth.resources.datas.common.CharacterPatternTypes;
+import net.sevenstars.middleearth.features.npcs.NpcRenderedPart;
 import net.sevenstars.middleearth.resources.datas.texture_presets.TexturePreset;
 import net.sevenstars.middleearth.resources.datas.texture_presets.ClothingPreset;
 import net.sevenstars.middleearth.resources.datas.texture_presets.TexturePresetDataPool;
@@ -39,11 +39,11 @@ public class LothlorienTexturePresetsPool {
                 new Weighted<>(CharacterMaterialsRegistryME.Skin.PALE, 1),
                 new Weighted<>(CharacterMaterialsRegistryME.Skin.BEIGE, 1)
             ))
-            .withPatterns(CharacterPatternTypes.EAR, WeightedPool.of(
+            .withPatterns(NpcRenderedPart.EAR, WeightedPool.of(
                 new Weighted<>(CharacterPatternsRegistryME.Skins.Ear.POINTY, 1),
                 new Weighted<>(CharacterPatternsRegistryME.Skins.Ear.SMALL_POINTY, 1)
             ))
-            .withPatterns(CharacterPatternTypes.EYE, WeightedPool.of(CharacterPatternsRegistryME.Eyes.Eye.COMMON))
+            .withPatterns(NpcRenderedPart.EYE, WeightedPool.of(CharacterPatternsRegistryME.Eyes.Eye.COMMON))
             .withMaterials(CharacterMaterialTypes.EYE, WeightedPool.of(
                 new Weighted<>(CharacterMaterialsRegistryME.Eye.DEEP_BLUE, 1),
                 new Weighted<>(CharacterMaterialsRegistryME.Eye.BLACK, 1)
@@ -55,7 +55,7 @@ public class LothlorienTexturePresetsPool {
                 new Weighted<>(CharacterMaterialsRegistryME.Hair.GRAY_BEADS, 1),
                 new Weighted<>(CharacterMaterialsRegistryME.Hair.STRAW_SILVER, 1)
             ))
-            .withPatterns(CharacterPatternTypes.EYEBROW, WeightedPool.of(CharacterPatternsRegistryME.Hairs.Eyebrow.BASIC))
+            .withPatterns(NpcRenderedPart.EYEBROW, WeightedPool.of(CharacterPatternsRegistryME.Hairs.Eyebrow.BASIC))
             .withClothes(WeightedPool.of(new ClothingPreset(
                         WeightedPool.of(
                                 new Weighted<>(CharacterClothesRegistryME.Base.PANTS_BEIGE, 1),
@@ -72,31 +72,31 @@ public class LothlorienTexturePresetsPool {
                 )));
 
         MALE_PRESET = TexturePreset.BLANK
-            .withPatterns(CharacterPatternTypes.HEAD, WeightedPool.of(CharacterPatternsRegistryME.Skins.Head.MALE))
-            .withPatterns(CharacterPatternTypes.BODY, WeightedPool.of(
+            .withPatterns(NpcRenderedPart.HEAD, WeightedPool.of(CharacterPatternsRegistryME.Skins.Head.MALE))
+            .withPatterns(NpcRenderedPart.BODY, WeightedPool.of(
                 new Weighted<>(CharacterPatternsRegistryME.Skins.Body.MUSCULAR, 1),
                 new Weighted<>(CharacterPatternsRegistryME.Skins.Body.SLIM, 1)
             ))
-            .withPatterns(CharacterPatternTypes.HAIR, WeightedPool.of(
+            .withPatterns(NpcRenderedPart.HAIR, WeightedPool.of(
                 new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.UNCUT, 1),
                 new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.SEMI_LONG, 1)
             ));
 
         FEMALE_PRESET = TexturePreset.BLANK
-            .withPatterns(CharacterPatternTypes.HEAD, WeightedPool.of(CharacterPatternsRegistryME.Skins.Head.FEMALE))
-            .withPatterns(CharacterPatternTypes.BODY, WeightedPool.of(
+            .withPatterns(NpcRenderedPart.HEAD, WeightedPool.of(CharacterPatternsRegistryME.Skins.Head.FEMALE))
+            .withPatterns(NpcRenderedPart.BODY, WeightedPool.of(
                 new Weighted<>(CharacterPatternsRegistryME.Skins.Body.SLIM, 1),
                 new Weighted<>(CharacterPatternsRegistryME.Skins.Body.FEMALE, 1)
             ))
-            .withPatterns(CharacterPatternTypes.HAIR, WeightedPool.of(
+            .withPatterns(NpcRenderedPart.HAIR, WeightedPool.of(
                 new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.LONG, 1),
                 new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.FLAT_LONG, 1),
                 new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.VERY_LONG, 1)
             ));
 
         LORD_PRESET = MALE_PRESET
-            .withPatterns(CharacterPatternTypes.HEAD, WeightedPool.of(CharacterPatternsRegistryME.Skins.Head.MALE))
-            .withPatterns(CharacterPatternTypes.BODY, WeightedPool.of(CharacterPatternsRegistryME.Skins.Body.MUSCULAR))
+            .withPatterns(NpcRenderedPart.HEAD, WeightedPool.of(CharacterPatternsRegistryME.Skins.Head.MALE))
+            .withPatterns(NpcRenderedPart.BODY, WeightedPool.of(CharacterPatternsRegistryME.Skins.Body.MUSCULAR))
             .withMaterials(CharacterMaterialTypes.HAIR, WeightedPool.of(
                 new Weighted<>(CharacterMaterialsRegistryME.Hair.BLONDE_GOLD, 1),
                 new Weighted<>(CharacterMaterialsRegistryME.Hair.GRAY_GOLD, 1),
@@ -114,7 +114,7 @@ public class LothlorienTexturePresetsPool {
 
         LORD = TexturePresetDataPool.build(BASE_PRESET
                                .withMaterials(CharacterMaterialTypes.HAIR, WeightedPool.empty()), Map.of(
-            EntityCategories.MALE, WeightedPool.of(LORD_PRESET.withPatterns(CharacterPatternTypes.SCAR, WeightedPool.of(
+            EntityCategories.MALE, WeightedPool.of(LORD_PRESET.withPatterns(NpcRenderedPart.SCAR, WeightedPool.of(
                             new Weighted<>(TexturePreset.EMPTY, 30),
                             new Weighted<>(CharacterPatternsRegistryME.Skins.Scar.EYE_LEFT, 1),
                             new Weighted<>(CharacterPatternsRegistryME.Skins.Scar.EYE_RIGHT, 1)

@@ -7,7 +7,7 @@ import net.sevenstars.middleearth.registries.CharacterMaterialsRegistryME;
 import net.sevenstars.middleearth.registries.CharacterPatternsRegistryME;
 import net.sevenstars.middleearth.registries.content.texturepresets.TexturePresetsRegistry;
 import net.sevenstars.middleearth.resources.datas.common.CharacterMaterialTypes;
-import net.sevenstars.middleearth.resources.datas.common.CharacterPatternTypes;
+import net.sevenstars.middleearth.features.npcs.NpcRenderedPart;
 import net.sevenstars.middleearth.resources.datas.common.EntityCategories;
 import net.sevenstars.middleearth.resources.datas.texture_presets.TexturePreset;
 import net.sevenstars.middleearth.resources.datas.texture_presets.ClothingPreset;
@@ -45,8 +45,8 @@ public class WoodlandRealmTexturePresetsPool {
                         new Weighted<>(CharacterMaterialsRegistryME.Skin.PALE, 1),
                         new Weighted<>(CharacterMaterialsRegistryME.Skin.BEIGE, 1)
                 ))
-                .withPatterns(CharacterPatternTypes.EAR, WeightedPool.of(CharacterPatternsRegistryME.Skins.Ear.SMALL))
-                .withPatterns(CharacterPatternTypes.EYE, WeightedPool.of(CharacterPatternsRegistryME.Eyes.Eye.COMMON))
+                .withPatterns(NpcRenderedPart.EAR, WeightedPool.of(CharacterPatternsRegistryME.Skins.Ear.SMALL))
+                .withPatterns(NpcRenderedPart.EYE, WeightedPool.of(CharacterPatternsRegistryME.Eyes.Eye.COMMON))
                 .withMaterials(CharacterMaterialTypes.EYE, WeightedPool.of(
                         new Weighted<>(CharacterMaterialsRegistryME.Eye.BROWN, 1),
                         new Weighted<>(CharacterMaterialsRegistryME.Eye.GREEN, 1)
@@ -56,18 +56,18 @@ public class WoodlandRealmTexturePresetsPool {
                         new Weighted<>(CharacterMaterialsRegistryME.Hair.DARK_BROWN_SILVER, 1),
                         new Weighted<>(CharacterMaterialsRegistryME.Hair.BLACK_SILVER, 1)
                 ))
-                .withPatterns(CharacterPatternTypes.EYEBROW, WeightedPool.of(
+                .withPatterns(NpcRenderedPart.EYEBROW, WeightedPool.of(
                         new Weighted<>(CharacterPatternsRegistryME.Hairs.Eyebrow.BASIC, 1),
                         new Weighted<>(CharacterPatternsRegistryME.Hairs.Eyebrow.SHORT, 1)
                 ));
 
         MALE_PRESET = TexturePreset.BLANK
-                .withPatterns(CharacterPatternTypes.HEAD, WeightedPool.of(CharacterPatternsRegistryME.Skins.Head.MALE))
-                .withPatterns(CharacterPatternTypes.BODY, WeightedPool.of(
+                .withPatterns(NpcRenderedPart.HEAD, WeightedPool.of(CharacterPatternsRegistryME.Skins.Head.MALE))
+                .withPatterns(NpcRenderedPart.BODY, WeightedPool.of(
                         new Weighted<>(CharacterPatternsRegistryME.Skins.Body.MUSCULAR, 1),
                         new Weighted<>(CharacterPatternsRegistryME.Skins.Body.SLIM, 1)
                 ))
-                .withPatterns(CharacterPatternTypes.HAIR, WeightedPool.of(
+                .withPatterns(NpcRenderedPart.HAIR, WeightedPool.of(
                         new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.UNCUT, 1),
                         new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.SEMI_LONG, 1)
                 ))
@@ -85,12 +85,12 @@ public class WoodlandRealmTexturePresetsPool {
                     )));
 
         FEMALE_PRESET = TexturePreset.BLANK
-                .withPatterns(CharacterPatternTypes.HEAD, WeightedPool.of(CharacterPatternsRegistryME.Skins.Head.FEMALE))
-                .withPatterns(CharacterPatternTypes.BODY, WeightedPool.of(
+                .withPatterns(NpcRenderedPart.HEAD, WeightedPool.of(CharacterPatternsRegistryME.Skins.Head.FEMALE))
+                .withPatterns(NpcRenderedPart.BODY, WeightedPool.of(
                         new Weighted<>(CharacterPatternsRegistryME.Skins.Body.SLIM, 1),
                         new Weighted<>(CharacterPatternsRegistryME.Skins.Body.FEMALE, 1)
                 ))
-                .withPatterns(CharacterPatternTypes.HAIR, WeightedPool.of(
+                .withPatterns(NpcRenderedPart.HAIR, WeightedPool.of(
                         new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.LONG, 1),
                         new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.FLAT_LONG, 1),
                         new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.VERY_LONG, 1)
@@ -107,8 +107,8 @@ public class WoodlandRealmTexturePresetsPool {
                     )));
 
         ELITE_PRESET = MALE_PRESET
-                .withPatterns(CharacterPatternTypes.HEAD, WeightedPool.of(CharacterPatternsRegistryME.Skins.Head.MALE))
-                .withPatterns(CharacterPatternTypes.BODY, WeightedPool.of(CharacterPatternsRegistryME.Skins.Body.MUSCULAR))
+                .withPatterns(NpcRenderedPart.HEAD, WeightedPool.of(CharacterPatternsRegistryME.Skins.Head.MALE))
+                .withPatterns(NpcRenderedPart.BODY, WeightedPool.of(CharacterPatternsRegistryME.Skins.Body.MUSCULAR))
                 .withMaterials(CharacterMaterialTypes.HAIR, WeightedPool.of(
                         new Weighted<>(CharacterMaterialsRegistryME.Hair.RED_SILVER, 1),
                         new Weighted<>(CharacterMaterialsRegistryME.Hair.BLACK_SILVER, 1)
@@ -154,7 +154,7 @@ public class WoodlandRealmTexturePresetsPool {
 
         COMMANDER = TexturePresetDataPool.build(BASE_PRESET
                                .withMaterials(CharacterMaterialTypes.HAIR, WeightedPool.empty()), Map.of(
-            EntityCategories.MALE, WeightedPool.of(ELITE_PRESET.withPatterns(CharacterPatternTypes.SCAR, WeightedPool.of(
+            EntityCategories.MALE, WeightedPool.of(ELITE_PRESET.withPatterns(NpcRenderedPart.SCAR, WeightedPool.of(
                             new Weighted<>(TexturePreset.EMPTY, 30),
                             new Weighted<>(CharacterPatternsRegistryME.Skins.Scar.EYE_LEFT, 1),
                             new Weighted<>(CharacterPatternsRegistryME.Skins.Scar.EYE_RIGHT, 1)
@@ -162,7 +162,7 @@ public class WoodlandRealmTexturePresetsPool {
         ));
 
         WARDEN_OF_THE_GLADE = TexturePresetDataPool.build(BASE_PRESET.withMaterials(CharacterMaterialTypes.HAIR, WeightedPool.empty()), Map.of(
-            EntityCategories.MALE, WeightedPool.of(ELITE_PRESET.withPatterns(CharacterPatternTypes.SCAR, WeightedPool.of(
+            EntityCategories.MALE, WeightedPool.of(ELITE_PRESET.withPatterns(NpcRenderedPart.SCAR, WeightedPool.of(
                             new Weighted<>(TexturePreset.EMPTY, 30),
                             new Weighted<>(CharacterPatternsRegistryME.Skins.Scar.EYE_LEFT, 1),
                             new Weighted<>(CharacterPatternsRegistryME.Skins.Scar.EYE_RIGHT, 1)

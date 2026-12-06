@@ -10,7 +10,7 @@ import net.minecraft.util.math.random.Random;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.registries.CharacterClothesRegistryME;
 import net.sevenstars.middleearth.resources.datas.common.CharacterMaterialTypes;
-import net.sevenstars.middleearth.resources.datas.common.CharacterPatternTypes;
+import net.sevenstars.middleearth.features.npcs.NpcRenderedPart;
 import net.sevenstars.middleearth.resources.datas.texture_presets.TexturePreset;
 
 import java.util.EnumMap;
@@ -29,29 +29,25 @@ public record NpcTextureData(Map<NpcRenderedPart, Identifier> parts, boolean emi
 
     public static NpcTextureData roll(TexturePreset preset, Random random) {
         Map<NpcRenderedPart, Identifier> parts = new EnumMap<>(NpcRenderedPart.class);
-        Optional<Identifier> skin = preset.material(CharacterMaterialTypes.SKIN, random);
-        put(parts, NpcRenderedPart.BODY, id(preset.pattern(CharacterPatternTypes.BODY, random), skin));
-        put(parts, NpcRenderedPart.HEAD, id(preset.pattern(CharacterPatternTypes.HEAD, random), skin));
-        put(parts, NpcRenderedPart.SCAR, id(preset.pattern(CharacterPatternTypes.SCAR, random), skin));
-        put(parts, NpcRenderedPart.EAR, id(preset.pattern(CharacterPatternTypes.EAR, random), skin));
-        put(parts, NpcRenderedPart.NOSE, id(preset.pattern(CharacterPatternTypes.NOSE, random), skin));
-        put(parts, NpcRenderedPart.FEET, id(preset.pattern(CharacterPatternTypes.FEET, random), skin));
+        Map<CharacterMaterialTypes, Optional<Identifier>> materials = new EnumMap<>(CharacterMaterialTypes.class);
+        for(CharacterMaterialTypes type : CharacterMaterialTypes.values())
+            materials.put(type, preset.material(type, random));
+        Map<NpcRenderedPart, Optional<Identifier>> patterns = new EnumMap<>(NpcRenderedPart.class);
+        for(NpcRenderedPart part : NpcRenderedPart.values()) {
+            if(part.material() != null) {
+                Optional<Identifier> pattern = preset.pattern(part, random);
+                patterns.put(part, pattern);
+                put(parts, part, id(pattern, materials.get(part.material())));
+            }
+        }
         preset.simplified().getOrEmpty(random).ifPresent(parts::putAll);
 
-        Optional<Identifier> eye = preset.pattern(CharacterPatternTypes.EYE, random);
-        Optional<Identifier> eyeMaterial = preset.material(CharacterMaterialTypes.EYE, random);
-        put(parts, NpcRenderedPart.EYE, id(eye, eyeMaterial));
-        put(parts, NpcRenderedPart.EYE_EMISSIVE, id(eye.map(pattern -> MiddleEarth.appendSuffix(pattern, "_emissive")), eyeMaterial));
-
         // The atlas has an addon sprite for some hairs and beards only, the renderer skips an id it lacks
-        Optional<Identifier> hairMaterial = preset.material(CharacterMaterialTypes.HAIR, random);
-        Optional<Identifier> hair = preset.pattern(CharacterPatternTypes.HAIR, random);
-        put(parts, NpcRenderedPart.HAIR, id(hair, hairMaterial));
-        put(parts, NpcRenderedPart.HAIR_ADDON, id(hair.map(pattern -> MiddleEarth.appendSuffix(pattern, "_addon")), hairMaterial));
-        put(parts, NpcRenderedPart.EYEBROW, id(preset.pattern(CharacterPatternTypes.EYEBROW, random), hairMaterial));
-        Optional<Identifier> beard = preset.pattern(CharacterPatternTypes.BEARD, random);
-        put(parts, NpcRenderedPart.BEARD, id(beard, hairMaterial));
-        put(parts, NpcRenderedPart.BEARD_ADDON, id(beard.map(pattern -> MiddleEarth.appendSuffix(pattern, "_addon")), hairMaterial));
+        Optional<Identifier> eyeMaterial = materials.get(NpcRenderedPart.EYE.material());
+        Optional<Identifier> hairMaterial = materials.get(NpcRenderedPart.HAIR.material());
+        put(parts, NpcRenderedPart.EYE_EMISSIVE, id(patterns.get(NpcRenderedPart.EYE).map(pattern -> MiddleEarth.appendSuffix(pattern, "_emissive")), eyeMaterial));
+        put(parts, NpcRenderedPart.HAIR_ADDON, id(patterns.get(NpcRenderedPart.HAIR).map(pattern -> MiddleEarth.appendSuffix(pattern, "_addon")), hairMaterial));
+        put(parts, NpcRenderedPart.BEARD_ADDON, id(patterns.get(NpcRenderedPart.BEARD).map(pattern -> MiddleEarth.appendSuffix(pattern, "_addon")), hairMaterial));
 
         preset.clothes().getOrEmpty(random).ifPresent(clothing -> {
             put(parts, NpcRenderedPart.CLOTHING_BASE, TexturePreset.pick(clothing.bases(), random));
