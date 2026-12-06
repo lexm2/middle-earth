@@ -60,7 +60,7 @@ public record Gear(Map<EquipmentSlot, WeightedPool<ItemStack>> slots) {
         }
 
         public Builder add(EquipmentSlot slot, GearPool pool) {
-            if(slots.put(slot, pool.build()) != null)
+            if(slots.put(slot, pool.build(slot)) != null)
                 throw new IllegalStateException("Gear slot " + slot.asString() + " is set twice");
             return this;
         }

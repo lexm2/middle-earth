@@ -1,6 +1,9 @@
 package net.sevenstars.middleearth.features.npcs.classes.data;
 
 import com.google.common.math.IntMath;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.EquippableComponent;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.item.ItemConvertible;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.collection.WeightedPool;
@@ -28,6 +31,10 @@ public class GearPool {
         List<ItemStack> stacks = List.of(new ItemStack(item));
         for(GearLook look : looks)
             stacks = stacks.stream().flatMap(stack -> look.variants(stack).stream()).toList();
+        for(Entry entry : entries) {
+            if(ItemStack.stacksEqual(entry.stacks(), stacks))
+                throw new IllegalArgumentException("Gear row for " + item + " is written twice, give it a weight instead");
+        }
         entries.add(new Entry(stacks, weight));
         return this;
     }
@@ -43,7 +50,15 @@ public class GearPool {
     }
 
     // Every weight is scaled up so the stacks of one item can split its weight in whole numbers
-    WeightedPool<ItemStack> build() {
+    WeightedPool<ItemStack> build(EquipmentSlot slot) {
+        for(Entry entry : entries) {
+            for(ItemStack stack : entry.stacks()) {
+                // Items that cannot be worn, like weapons and tools, fit any slot
+                EquippableComponent equippable = stack.get(DataComponentTypes.EQUIPPABLE);
+                if(equippable != null && equippable.slot() != slot)
+                    throw new IllegalArgumentException(stack.getItem() + " is worn in " + equippable.slot().asString() + ", not " + slot.asString());
+            }
+        }
         int scale = 1;
         for(Entry entry : entries) {
             int variants = entry.stacks().size();
