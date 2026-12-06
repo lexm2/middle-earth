@@ -9,7 +9,7 @@ import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.features.npcs.classes.NpcRoutines;
 import net.sevenstars.middleearth.features.npcs.classes.data.Gear;
 import net.sevenstars.middleearth.features.npcs.classes.data.RoutineData;
-import net.sevenstars.middleearth.features.npcs.classes.data.RoutineData.Activity;
+import net.sevenstars.middleearth.features.npcs.classes.data.RoutineData.Outing;
 import net.sevenstars.middleearth.features.npcs.classes.data.RoutineData.Period;
 import net.sevenstars.middleearth.features.npcs.classes.data.StationKind;
 import net.sevenstars.middleearth.features.npcs.settlement.MarkerKind;
@@ -34,7 +34,7 @@ public class NpcJobs {
     public static final RegistryKey<NpcJob> DROVER = define("drover", NpcJob.trade(HERDING));
 
     // [TRADES]
-    public static final RegistryKey<NpcJob> FARMER = define("farmer", NpcJob.trade(mostly(Activity.FARM).working(StationKind.FIELD).build())
+    public static final RegistryKey<NpcJob> FARMER = define("farmer", NpcJob.trade(mostly(Outing.FARM).working(StationKind.FIELD).build())
             .gear(holding(Items.IRON_HOE)));
     public static final RegistryKey<NpcJob> BAKER = define("baker", tradeAt(StationKind.OVEN));
     public static final RegistryKey<NpcJob> SMITH = define("smith", tradeAt(StationKind.FORGE, StationKind.GRINDSTONE)
@@ -42,12 +42,12 @@ public class NpcJobs {
     public static final RegistryKey<NpcJob> COOK = define("cook", tradeAt(StationKind.HEARTH, StationKind.OVEN));
     public static final RegistryKey<NpcJob> POTTER = define("potter", tradeAt(StationKind.HEARTH));
     // Doesn't fell trees or work a log pile. Logs it cuts go on the wood pile
-    public static final RegistryKey<NpcJob> WOODCUTTER = define("woodcutter", NpcJob.trade(mostly(Activity.CHOP).working(StationKind.WOOD_PILE).build())
+    public static final RegistryKey<NpcJob> WOODCUTTER = define("woodcutter", NpcJob.trade(mostly(Outing.CHOP).working(StationKind.WOOD_PILE).build())
             .gear(holding(Items.IRON_AXE)));
-    public static final RegistryKey<NpcJob> FISHER = define("fisher", NpcJob.trade(mostly(Activity.FISH).build())
+    public static final RegistryKey<NpcJob> FISHER = define("fisher", NpcJob.trade(mostly(Outing.FISH).build())
             .gear(holding(Items.FISHING_ROD)));
     // Doesn't run from a fight
-    public static final RegistryKey<NpcJob> HUNTER = define("hunter", NpcJob.trade(RoutineData.builder(Period.DAY).add(Activity.HUNT, 4).add(Activity.TABLE, 1).add(Activity.VISIT, 1).build())
+    public static final RegistryKey<NpcJob> HUNTER = define("hunter", NpcJob.trade(RoutineData.builder(Period.DAY).add(Outing.HUNT, 4).add(Outing.TABLE, 1).add(Outing.VISIT, 1).build())
             .gear(Gear.builder()
                 .add(EquipmentSlot.MAINHAND, Gear.pool().add(Items.BOW).add(Items.CROSSBOW))
                 .add(EquipmentSlot.OFFHAND, WeaponItemsME.IRON_DAGGER)
@@ -55,7 +55,7 @@ public class NpcJobs {
                 .none(EquipmentSlot.CHEST)
                 .none(EquipmentSlot.LEGS)
                 .none(EquipmentSlot.FEET)));
-    public static final RegistryKey<NpcJob> MINER = define("miner", NpcJob.trade(mostly(Activity.MINE).build())
+    public static final RegistryKey<NpcJob> MINER = define("miner", NpcJob.trade(mostly(Outing.MINE).build())
             .gear(holding(Items.IRON_PICKAXE)));
     // Orcs and goblins in a place with no trade for them. They work shifts, like the guard
     public static final RegistryKey<NpcJob> LABOURER = define("labourer", NpcJob.trade(NpcRoutines.WORKER)
@@ -89,12 +89,12 @@ public class NpcJobs {
     }
 
     private static NpcJob tradeAt(StationKind... stations) {
-        return NpcJob.trade(mostly(Activity.WORK).working(stations).build());
+        return NpcJob.trade(mostly(Outing.WORK).working(stations).build());
     }
 
     // A timid day with a meal and a visit
-    private static RoutineData.Builder mostly(Activity activity) {
-        return RoutineData.builder(Period.DAY).timid().add(activity, 4).add(Activity.TABLE, 1).add(Activity.VISIT, 1);
+    private static RoutineData.Builder mostly(Outing outing) {
+        return RoutineData.builder(Period.DAY).timid().add(outing, 4).add(Outing.TABLE, 1).add(Outing.VISIT, 1);
     }
 
     private static Gear.Builder holding(Item tool) {

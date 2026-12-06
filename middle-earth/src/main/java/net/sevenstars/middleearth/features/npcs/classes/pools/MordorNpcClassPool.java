@@ -20,7 +20,7 @@ import java.util.List;
 import static net.sevenstars.middleearth.features.npcs.classes.data.GearLook.*;
 
 public class MordorNpcClassPool {
-    public static final NpcClassPool POOL = new NpcClassPool(FactionRegistry.MORDOR).shunningSun();
+    public static final NpcClassPool POOL = new NpcClassPool(FactionRegistry.MORDOR);
 
     private static final int DARK_RED = 0x4f251d;
     private static final int DARK_BROWN = 0x4a3c34;
@@ -61,7 +61,8 @@ public class MordorNpcClassPool {
                     .add(WeaponItemsME.MORDOR_PAINTED_WOODEN_SHIELD)))
             .experience(NpcClass.CIVILIAN_XP)
             .routine(NpcRoutines.WORKER)
-            .civilian());
+            .civilian()
+            .shunningSun());
 
     public static final RegistryKey<NpcClass> SCOUT = POOL.define("scout", NpcClass.builder(RaceRegistry.ORC, TexturePresetsRegistry.MORDOR_ORC)
             .gear(Gear.builder()
@@ -102,7 +103,8 @@ public class MordorNpcClassPool {
                     .add(Items.BOW))
                 .none(EquipmentSlot.OFFHAND))
             .experience(NpcClass.MILITIA_XP)
-            .routine(NpcRoutines.SCOUT));
+            .routine(NpcRoutines.SCOUT)
+            .shunningSun());
 
     public static final RegistryKey<NpcClass> MILITIA = POOL.define("militia", NpcClass.builder(RaceRegistry.ORC, TexturePresetsRegistry.MORDOR_ORC)
             .gear(Gear.builder()
@@ -149,7 +151,8 @@ public class MordorNpcClassPool {
                     .add(WeaponItemsME.MORDOR_BLACK_ROUND_SHIELD, 2)
                     .none()))
             .experience(NpcClass.MILITIA_XP)
-            .routine(NpcRoutines.WATCH));
+            .routine(NpcRoutines.WATCH)
+            .shunningSun());
 
     public static final RegistryKey<NpcClass> WARRIOR = POOL.define("warrior", NpcClass.builder(RaceRegistry.ORC, TexturePresetsRegistry.MORDOR_ORC)
             .gear(Gear.builder()
@@ -208,7 +211,8 @@ public class MordorNpcClassPool {
                     .add(WeaponItemsME.GONDORIAN_CONVERTED_SHIELD)
                     .none()))
             .experience(NpcClass.SOLDIER_XP)
-            .routine(NpcRoutines.HUNTING_WATCH));
+            .routine(NpcRoutines.HUNTING_WATCH)
+            .shunningSun());
 
     public static final RegistryKey<NpcClass> VETERAN = POOL.define("veteran", NpcClass.builder(RaceRegistry.URUK, TexturePresetsRegistry.MORDOR_BLACK_URUK)
             .gear(Gear.builder()
@@ -226,7 +230,8 @@ public class MordorNpcClassPool {
                     .add(WeaponItemsME.MORDOR_HEAVY_SHIELD, 2)
                     .add(WeaponItemsME.MORDOR_BLACK_ROUND_SHIELD)))
             .experience(NpcClass.KNIGHT_XP)
-            .routine(NpcRoutines.WATCH));
+            .routine(NpcRoutines.WATCH)
+            .shunningSun());
 
     public static final RegistryKey<NpcClass> CAPTAIN = POOL.define("captain", NpcClass.builder(RaceRegistry.URUK, TexturePresetsRegistry.MORDOR_BLACK_URUK)
             .gear(Gear.builder()
@@ -246,14 +251,14 @@ public class MordorNpcClassPool {
                     .add(WeaponItemsME.MORDOR_HEAVY_SHIELD, 2)
                     .add(WeaponItemsME.MORDOR_BLACK_ROUND_SHIELD)))
             .experience(NpcClass.KNIGHT_XP)
-            .routine(NpcRoutines.LEADER));
+            .routine(NpcRoutines.LEADER)
+            .shunningSun());
 
     public static final RegistryKey<NpcClass> BLACK_NUMENOREAN = POOL.define("black_numenorean", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.MORDOR_BLACK_NUMENOREAN)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, EquipmentItemsME.MORDOR_BLACK_NUMENOREAN_PLATE_HELMET)
                 .add(EquipmentSlot.CHEST, Gear.pool()
-                    .add(EquipmentItemsME.MORDOR_BLACK_NUMENOREAN_PLATE_CHESTPLATE)
-                    .add(EquipmentItemsME.MORDOR_BLACK_NUMENOREAN_PLATE_CHESTPLATE, cape(BackAttachmentsME.MORDOR_BLACK_NUMENOREAN_CAPE)))
+                    .add(EquipmentItemsME.MORDOR_BLACK_NUMENOREAN_PLATE_CHESTPLATE, 2))
                 .add(EquipmentSlot.LEGS, EquipmentItemsME.MORDOR_BLACK_NUMENOREAN_PLATE_LEGGINGS)
                 .add(EquipmentSlot.FEET, EquipmentItemsME.MORDOR_BLACK_NUMENOREAN_PLATE_BOOTS)
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
@@ -262,7 +267,8 @@ public class MordorNpcClassPool {
                     .add(WeaponItemsME.BLACK_NUMENOREAN_AXE))
                 .add(EquipmentSlot.OFFHAND, WeaponItemsME.BLACK_NUMENOREAN_TOWER_SHIELD))
             .experience(NpcClass.VETERAN_XP)
-            .routine(NpcRoutines.WATCH));
+            .routine(NpcRoutines.WATCH)
+            .shunningSun());
 
     public static final RegistryKey<NpcClass> DOL_GULDUR_SCOUT = POOL.define("dol_guldur_scout", NpcClass.builder(RaceRegistry.ORC, TexturePresetsRegistry.MORDOR_ORC)
             .gear(Gear.builder()
@@ -319,7 +325,8 @@ public class MordorNpcClassPool {
                 .add(EquipmentSlot.MAINHAND, WeaponItemsME.DOL_GULDUR_AXE)
                 .none(EquipmentSlot.OFFHAND))
             .experience(NpcClass.MILITIA_XP)
-            .routine(NpcRoutines.SCOUT));
+            .routine(NpcRoutines.SCOUT)
+            .shunningSun());
 
     public static final RegistryKey<NpcClass> DOL_GULDUR_WARRIOR = POOL.define("dol_guldur_warrior", NpcClass.builder(RaceRegistry.ORC, TexturePresetsRegistry.MORDOR_ORC)
             .gear(Gear.builder()
@@ -367,5 +374,6 @@ public class MordorNpcClassPool {
                     .add(WeaponItemsME.DOL_GULDUR_HEAVY_SHIELD)
                     .none()))
             .experience(NpcClass.SOLDIER_XP)
-            .routine(NpcRoutines.HUNTING_WATCH));
+            .routine(NpcRoutines.HUNTING_WATCH)
+            .shunningSun());
 }

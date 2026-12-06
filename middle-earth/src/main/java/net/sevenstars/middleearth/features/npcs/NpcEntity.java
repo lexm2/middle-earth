@@ -224,14 +224,14 @@ public class NpcEntity extends PathAwareEntity {
         TexturePresetDataPool textures = registries.getOrThrow(DynamicRegistriesME.TEXTURE_PRESETS).getOrThrow(npcClass.texture()).value();
         EntityCategories category = textures.randomCategory(random);
         dataTracker.set(IDENTITY, Optional.of(new NpcIdentity(entry, category, job)));
-        dataTracker.set(TEXTURES, Optional.of(NpcTextureData.roll(textures.roll(category, random), registries, random)));
+        dataTracker.set(TEXTURES, Optional.of(NpcTextureData.roll(textures.roll(category, random), random)));
 
         List<AttributeRoll> rolls = new ArrayList<>(getRace().orElseThrow().npcAttributes(category));
         rolls.addAll(npcClass.attributes());
         AttributeRoll.apply(rolls, this);
 
         // A slot the job lists replaces the class's, so each slot is equipped once
-        Map<EquipmentSlot, WeightedPool<ItemStack>> gear = new LinkedHashMap<>(npcClass.gear().get(random).slots());
+        Map<EquipmentSlot, WeightedPool<List<ItemStack>>> gear = new LinkedHashMap<>(npcClass.gear().get(random).slots());
         job.ifPresent(taken -> gear.putAll(taken.value().gear().slots()));
         new Gear(gear).equip(this);
         setHealth(getMaxHealth());

@@ -5,7 +5,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.util.collection.WeightedPool;
-import net.minecraft.util.math.intprovider.ConstantIntProvider;
 import net.minecraft.util.math.intprovider.IntProvider;
 import net.minecraft.util.math.intprovider.UniformIntProvider;
 import net.sevenstars.middleearth.resources.datas.attributes.AttributeRoll;
@@ -53,8 +52,8 @@ public record NpcClass(
             WeightedPool.createNonEmptyCodec(Gear.CODEC).fieldOf("gear").forGetter(npcClass -> npcClass.gear()),
             AttributeRoll.CODEC.listOf().optionalFieldOf("attributes", COMMON_ATTRIBUTES).forGetter(npcClass -> npcClass.attributes()),
             Mount.CODEC.optionalFieldOf("mount").forGetter(npcClass -> npcClass.mount()),
-            IntProvider.NON_NEGATIVE_CODEC.optionalFieldOf("experience", ConstantIntProvider.ZERO).forGetter(npcClass -> npcClass.experience()),
-            RoutineData.CODEC.optionalFieldOf("routine", RoutineData.NONE).forGetter(npcClass -> npcClass.routine()),
+            IntProvider.NON_NEGATIVE_CODEC.fieldOf("experience").forGetter(npcClass -> npcClass.experience()),
+            RoutineData.CODEC.fieldOf("routine").forGetter(npcClass -> npcClass.routine()),
             Codec.BOOL.optionalFieldOf("shuns_sun", false).forGetter(npcClass -> npcClass.shunsSun()),
             Codec.BOOL.optionalFieldOf("civilian", false).forGetter(npcClass -> npcClass.civilian())
     ).apply(instance, (race, faction, texture, gear, attributes, mount, experience, routine, shunsSun, civilian) ->
@@ -75,7 +74,7 @@ public record NpcClass(
         private final WeightedPool.Builder<Gear> gear = WeightedPool.builder();
         private List<AttributeRoll> attributes = COMMON_ATTRIBUTES;
         private Optional<Mount> mount = Optional.empty();
-        private IntProvider experience = ConstantIntProvider.ZERO;
+        private IntProvider experience;
         private RoutineData routine;
         private boolean shunsSun;
         private boolean civilian;
@@ -128,6 +127,8 @@ public record NpcClass(
             WeightedPool<Gear> outfits = gear.build();
             if(outfits.isEmpty())
                 throw new IllegalStateException("NPC class " + key.getValue() + " has no gear");
+            if(experience == null)
+                throw new IllegalStateException("NPC class " + key.getValue() + " has no experience");
             if(routine == null)
                 throw new IllegalStateException("NPC class " + key.getValue() + " has no routine");
             return new NpcClass(race, faction, texture, outfits, attributes, mount, experience, routine, shunsSun, civilian);

@@ -7,40 +7,42 @@ import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.entity.feature.FeatureRenderer;
 import net.minecraft.client.render.entity.feature.FeatureRendererContext;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
-import net.minecraft.client.render.entity.model.EntityModelLayer;
-import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.client.RenderUtil;
 import net.sevenstars.middleearth.client.TexturedRenderLayersME;
-import net.sevenstars.middleearth.config.ClientConfigME;
 import net.sevenstars.middleearth.features.npcs.NpcRenderedPart;
-import net.sevenstars.middleearth.registries.AtlasesME;
 
+import java.util.List;
 import java.util.function.Predicate;
 
+// Draws the atlas sprites of its parts on a biped model, in the order given
 @Environment(EnvType.CLIENT)
 public class NpcPartFeatureRenderer extends FeatureRenderer<NpcEntityRenderState, BipedEntityModel<NpcEntityRenderState>> {
+    private final SpriteAtlasTexture atlas;
     private final BipedEntityModel<NpcEntityRenderState> model;
-    private final SpriteAtlasTexture atlas = AtlasesME.getAtlasFromPath(TexturedRenderLayersME.CHARACTER_ATLAS_TEXTURES);
-    private final NpcRenderedPart part;
     private final Predicate<NpcEntityRenderState> visible;
+    private final List<NpcRenderedPart> parts;
 
-    public NpcPartFeatureRenderer(FeatureRendererContext<NpcEntityRenderState, BipedEntityModel<NpcEntityRenderState>> context, LoadedEntityModels models,
-                                  EntityModelLayer layer, NpcRenderedPart part, Predicate<NpcEntityRenderState> visible) {
+    public NpcPartFeatureRenderer(FeatureRendererContext<NpcEntityRenderState, BipedEntityModel<NpcEntityRenderState>> context, SpriteAtlasTexture atlas,
+                                  BipedEntityModel<NpcEntityRenderState> model, Predicate<NpcEntityRenderState> visible, NpcRenderedPart... parts) {
         super(context);
-        this.model = new BipedEntityModel<>(models.getModelPart(layer));
-        this.part = part;
+        this.atlas = atlas;
+        this.model = model;
         this.visible = visible;
+        this.parts = List.of(parts);
     }
 
     @Override
     public void render(MatrixStack matrices, OrderedRenderCommandQueue queue, int light, NpcEntityRenderState state, float limbAngle, float limbDistance) {
-        if(!visible.test(state) || !state.within(ClientConfigME.LOD_NPC_FEATURES_DISTANCE))
+        if(!visible.test(state))
             return;
-        Identifier id = state.id(part);
-        if(id != null)
-            RenderUtil.renderAtlasTexture(atlas, model, state, matrices, queue, TexturedRenderLayersME.getCharacterTexturesRenderLayer(), id, light, LivingEntityRenderer.getOverlay(state, 0f));
+        int overlay = LivingEntityRenderer.getOverlay(state, 0f);
+        for(NpcRenderedPart part : parts) {
+            Identifier id = state.id(part);
+            if(id != null)
+                RenderUtil.renderAtlasTexture(atlas, model, state, matrices, queue, part.emissive() ? TexturedRenderLayersME.getCharacterTexturesEmissiveRenderLayer() : TexturedRenderLayersME.getCharacterTexturesRenderLayer(), id, light, overlay);
+        }
     }
 }

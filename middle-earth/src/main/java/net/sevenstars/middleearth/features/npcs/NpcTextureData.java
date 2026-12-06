@@ -5,14 +5,11 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.random.Random;
 import net.sevenstars.middleearth.MiddleEarth;
-import net.sevenstars.middleearth.registries.CharacterPatternsRegistryME;
+import net.sevenstars.middleearth.registries.CharacterClothesRegistryME;
 import net.sevenstars.middleearth.resources.datas.common.CharacterMaterialTypes;
-import net.sevenstars.middleearth.resources.datas.common.CharacterPatternTypes;
-import net.sevenstars.middleearth.resources.datas.texture_presets.CharacterTexturePattern;
 import net.sevenstars.middleearth.resources.datas.texture_presets.TexturePreset;
 
 import java.util.EnumMap;
@@ -29,44 +26,44 @@ public record NpcTextureData(Map<NpcRenderedPart, Identifier> parts, boolean emi
 
     public static final PacketCodec<RegistryByteBuf, NpcTextureData> PACKET_CODEC = PacketCodecs.registryCodec(CODEC);
 
-    public static NpcTextureData roll(TexturePreset preset, RegistryWrapper.WrapperLookup registries, Random random) {
+    public static NpcTextureData roll(TexturePreset preset, Random random) {
         Map<NpcRenderedPart, Identifier> parts = new EnumMap<>(NpcRenderedPart.class);
-        Optional<Identifier> skin = preset.material(CharacterMaterialTypes.SKIN, random);
-        put(parts, NpcRenderedPart.BODY, id(preset.pattern(CharacterPatternTypes.BODY, random), skin));
-        put(parts, NpcRenderedPart.HEAD, id(preset.pattern(CharacterPatternTypes.HEAD, random), skin));
-        put(parts, NpcRenderedPart.SCAR, id(preset.pattern(CharacterPatternTypes.SCAR, random), skin));
-        put(parts, NpcRenderedPart.EAR, id(preset.pattern(CharacterPatternTypes.EAR, random), skin));
-        put(parts, NpcRenderedPart.NOSE, id(preset.pattern(CharacterPatternTypes.NOSE, random), skin));
-        put(parts, NpcRenderedPart.FEET, id(preset.pattern(CharacterPatternTypes.FEET, random), skin));
+        Map<CharacterMaterialTypes, Optional<Identifier>> materials = new EnumMap<>(CharacterMaterialTypes.class);
+        for(CharacterMaterialTypes type : CharacterMaterialTypes.values())
+            materials.put(type, preset.material(type, random));
+        Map<NpcRenderedPart, Optional<Identifier>> patterns = new EnumMap<>(NpcRenderedPart.class);
+        for(NpcRenderedPart part : NpcRenderedPart.values()) {
+            if(part.material() != null) {
+                Optional<Identifier> pattern = preset.pattern(part, random);
+                patterns.put(part, pattern);
+                put(parts, part, id(pattern, materials.get(part.material())));
+            }
+        }
         preset.simplified().getOrEmpty(random).ifPresent(parts::putAll);
 
-        Optional<Identifier> eye = preset.pattern(CharacterPatternTypes.EYE, random);
-        Optional<Identifier> eyeMaterial = preset.material(CharacterMaterialTypes.EYE, random);
-        put(parts, NpcRenderedPart.EYE, id(eye, eyeMaterial));
-        put(parts, NpcRenderedPart.EYE_EMISSIVE, id(eye.map(pattern -> MiddleEarth.id(pattern.getPath() + "_emissive")), eyeMaterial));
-
-        // hair, brow and beard only when the pattern is registered
-        Optional<Identifier> hairMaterial = preset.material(CharacterMaterialTypes.HAIR, random);
-        hair(parts, registries, CharacterPatternTypes.HAIR, preset.pattern(CharacterPatternTypes.HAIR, random), hairMaterial, NpcRenderedPart.HAIR, NpcRenderedPart.HAIR_ADDON);
-        hair(parts, registries, CharacterPatternTypes.EYEBROW, preset.pattern(CharacterPatternTypes.EYEBROW, random), hairMaterial, NpcRenderedPart.EYEBROW, null);
-        hair(parts, registries, CharacterPatternTypes.BEARD, preset.pattern(CharacterPatternTypes.BEARD, random), hairMaterial, NpcRenderedPart.BEARD, NpcRenderedPart.BEARD_ADDON);
+        // The atlas has an addon sprite for some hairs and beards only, the renderer skips an id it lacks
+        Optional<Identifier> eyeMaterial = materials.get(NpcRenderedPart.EYE.material());
+        Optional<Identifier> hairMaterial = materials.get(NpcRenderedPart.HAIR.material());
+        put(parts, NpcRenderedPart.EYE_EMISSIVE, id(patterns.get(NpcRenderedPart.EYE).map(pattern -> MiddleEarth.appendSuffix(pattern, "_emissive")), eyeMaterial));
+        put(parts, NpcRenderedPart.HAIR_ADDON, id(patterns.get(NpcRenderedPart.HAIR).map(pattern -> MiddleEarth.appendSuffix(pattern, "_addon")), hairMaterial));
+        put(parts, NpcRenderedPart.BEARD_ADDON, id(patterns.get(NpcRenderedPart.BEARD).map(pattern -> MiddleEarth.appendSuffix(pattern, "_addon")), hairMaterial));
 
         preset.clothes().getOrEmpty(random).ifPresent(clothing -> {
             put(parts, NpcRenderedPart.CLOTHING_BASE, TexturePreset.pick(clothing.bases(), random));
             put(parts, NpcRenderedPart.CLOTHING_OVER, TexturePreset.pick(clothing.overs(), random));
             put(parts, NpcRenderedPart.CLOTHING_EXTRA, TexturePreset.pick(clothing.extras(), random));
         });
+        // Nothing worn is the brown thong
+        if(!parts.containsKey(NpcRenderedPart.CLOTHING_BASE) && !parts.containsKey(NpcRenderedPart.CLOTHING_OVER) && !parts.containsKey(NpcRenderedPart.CLOTHING_EXTRA))
+            parts.put(NpcRenderedPart.CLOTHING_BASE, CharacterClothesRegistryME.Base.THONG_BROWN);
         return new NpcTextureData(parts, preset.emissiveEyes());
     }
 
-    private static void hair(Map<NpcRenderedPart, Identifier> parts, RegistryWrapper.WrapperLookup registries, CharacterPatternTypes type,
-                             Optional<Identifier> pattern, Optional<Identifier> material, NpcRenderedPart part, NpcRenderedPart addonPart) {
-        Optional<CharacterTexturePattern> found = pattern.flatMap(id -> CharacterPatternsRegistryME.get(registries, type, id)).map(entry -> entry.value());
-        if(found.isEmpty())
-            return;
-        put(parts, part, id(pattern, material));
-        if(addonPart != null && found.get().hasAddonRawValue())
-            put(parts, addonPart, id(pattern, material.map(id -> MiddleEarth.id("addon_" + id.getPath()))));
+    // Each part's sprite id in the character atlas
+    public Map<NpcRenderedPart, Identifier> sprites() {
+        Map<NpcRenderedPart, Identifier> sprites = new EnumMap<>(NpcRenderedPart.class);
+        parts.forEach((part, id) -> sprites.put(part, part.sprite(id)));
+        return sprites;
     }
 
     private static Optional<Identifier> id(Optional<Identifier> pattern, Optional<Identifier> material) {
@@ -74,6 +71,6 @@ public record NpcTextureData(Map<NpcRenderedPart, Identifier> parts, boolean emi
     }
 
     private static void put(Map<NpcRenderedPart, Identifier> parts, NpcRenderedPart part, Optional<Identifier> id) {
-        id.ifPresent(value -> parts.put(part, MiddleEarth.appendPrefix(value, part.prefix)));
+        id.ifPresent(value -> parts.put(part, value));
     }
 }

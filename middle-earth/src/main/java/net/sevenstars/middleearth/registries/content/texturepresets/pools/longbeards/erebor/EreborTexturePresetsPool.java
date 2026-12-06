@@ -1,27 +1,26 @@
 package net.sevenstars.middleearth.registries.content.texturepresets.pools.longbeards.erebor;
 
 import net.minecraft.util.collection.Weighted;
+import net.minecraft.util.collection.WeightedPool;
 import net.sevenstars.middleearth.registries.content.texturepresets.TexturePresetsRegistry;
 import net.sevenstars.middleearth.registries.CharacterClothesRegistryME;
 import net.sevenstars.middleearth.registries.CharacterMaterialsRegistryME;
 import net.sevenstars.middleearth.registries.CharacterPatternsRegistryME;
 import net.sevenstars.middleearth.resources.datas.common.CharacterMaterialTypes;
-import net.sevenstars.middleearth.resources.datas.common.CharacterPatternTypes;
+import net.sevenstars.middleearth.features.npcs.NpcRenderedPart;
 import net.sevenstars.middleearth.resources.datas.texture_presets.TexturePreset;
 import net.sevenstars.middleearth.resources.datas.texture_presets.ClothingPreset;
 import net.sevenstars.middleearth.resources.datas.texture_presets.TexturePresetDataPool;
 import net.sevenstars.middleearth.resources.datas.common.EntityCategories;
-import net.sevenstars.api.dtos.WeightedIdentifier;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.stream.Stream;
+import java.util.Map;
 
 public class EreborTexturePresetsPool {
-    private final static TexturePreset.Builder BASE_PRESET;
-    private final static TexturePreset.Builder MALE_PRESET;
-    private final static TexturePreset.Builder FEMALE_PRESET;
-    private final static TexturePreset.Builder MIGHTY_PRESET;
+    private final static TexturePreset BASE_PRESET;
+    private final static TexturePreset MALE_PRESET;
+    private final static TexturePreset FEMALE_PRESET;
+    private final static TexturePreset MIGHTY_PRESET;
 
     public final static TexturePresetDataPool COMMON;
     public final static TexturePresetDataPool SOLDIER;
@@ -37,149 +36,131 @@ public class EreborTexturePresetsPool {
 
     //region [PRESETS]
     static {
-        BASE_PRESET = TexturePreset.builder()
-            .withMaterials(CharacterMaterialTypes.SKIN, List.of(
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Skin.PALE),
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Skin.BEIGE)
+        BASE_PRESET = TexturePreset.BLANK
+            .withMaterials(CharacterMaterialTypes.SKIN, WeightedPool.of(
+                new Weighted<>(CharacterMaterialsRegistryME.Skin.PALE, 1),
+                new Weighted<>(CharacterMaterialsRegistryME.Skin.BEIGE, 1)
             ))
-            .withPatterns(CharacterPatternTypes.NOSE, List.of(
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Nose.CUBE)
+            .withPatterns(NpcRenderedPart.NOSE, WeightedPool.of(CharacterPatternsRegistryME.Skins.Nose.CUBE))
+            .withPatterns(NpcRenderedPart.EAR, WeightedPool.of(
+                new Weighted<>(CharacterPatternsRegistryME.Skins.Ear.SQUARE, 1),
+                new Weighted<>(CharacterPatternsRegistryME.Skins.Ear.NORMAL, 1)
             ))
-            .withPatterns(CharacterPatternTypes.EAR, List.of(
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Ear.SQUARE),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Ear.NORMAL)
+            .withPatterns(NpcRenderedPart.EYE, WeightedPool.of(CharacterPatternsRegistryME.Eyes.Eye.COMMON))
+            .withMaterials(CharacterMaterialTypes.EYE, WeightedPool.of(
+                new Weighted<>(CharacterMaterialsRegistryME.Eye.BLUE, 1),
+                new Weighted<>(CharacterMaterialsRegistryME.Eye.GREEN, 1),
+                new Weighted<>(CharacterMaterialsRegistryME.Eye.DARK_GREEN, 1),
+                new Weighted<>(CharacterMaterialsRegistryME.Eye.BLACK, 1),
+                new Weighted<>(CharacterMaterialsRegistryME.Eye.NAVY, 1),
+                new Weighted<>(CharacterMaterialsRegistryME.Eye.BROWN, 1)
             ))
-            .withPatterns(CharacterPatternTypes.EYE, List.of(
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Eyes.Eye.COMMON)
+            .withMaterials(CharacterMaterialTypes.HAIR, WeightedPool.of(
+                new Weighted<>(CharacterMaterialsRegistryME.Hair.COLD_BLACK_COPPER, 1),
+                new Weighted<>(CharacterMaterialsRegistryME.Hair.BLACK_COPPER, 1),
+                new Weighted<>(CharacterMaterialsRegistryME.Hair.DARK_BROWN_COPPER, 1),
+                new Weighted<>(CharacterMaterialsRegistryME.Hair.BROWN_COPPER, 1),
+                new Weighted<>(CharacterMaterialsRegistryME.Hair.BROWN_BEADS, 1),
+                new Weighted<>(CharacterMaterialsRegistryME.Hair.GRAY_BEADS, 1),
+                new Weighted<>(CharacterMaterialsRegistryME.Hair.GRAY_COPPER, 1)
             ))
-            .withMaterials(CharacterMaterialTypes.EYE, List.of(
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Eye.BLUE),
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Eye.GREEN),
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Eye.DARK_GREEN),
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Eye.BLACK),
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Eye.NAVY),
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Eye.BROWN)
+            .withPatterns(NpcRenderedPart.EYEBROW, WeightedPool.of(
+                new Weighted<>(CharacterPatternsRegistryME.Hairs.Eyebrow.BASIC, 1),
+                new Weighted<>(CharacterPatternsRegistryME.Hairs.Eyebrow.SHORT, 1),
+                new Weighted<>(CharacterPatternsRegistryME.Hairs.Eyebrow.THICK, 1),
+                new Weighted<>(CharacterPatternsRegistryME.Hairs.Eyebrow.LONG, 1)
             ))
-            .withMaterials(CharacterMaterialTypes.HAIR, List.of(
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Hair.COLD_BLACK_COPPER),
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Hair.BLACK_COPPER),
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Hair.DARK_BROWN_COPPER),
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Hair.BROWN_COPPER),
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Hair.BROWN_BEADS),
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Hair.GRAY_BEADS),
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Hair.GRAY_COPPER)
+            .withPatterns(NpcRenderedPart.HAIR, WeightedPool.of(
+                new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.PONYTAIL_SHORT_ORNAMENTED, 1),
+                new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.SHARP, 1)
             ))
-            .withPatterns(CharacterPatternTypes.EYEBROW, List.of(
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Eyebrow.BASIC),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Eyebrow.SHORT),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Eyebrow.THICK),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Eyebrow.LONG)
+            .withPatterns(NpcRenderedPart.BEARD, WeightedPool.of(
+                new Weighted<>(CharacterPatternsRegistryME.Hairs.Beard.UNCLEAN_ORNAMENTED, 1),
+                new Weighted<>(CharacterPatternsRegistryME.Hairs.Beard.DUAL_LARGE_ORNAMENTED, 1),
+                new Weighted<>(CharacterPatternsRegistryME.Hairs.Beard.DUAL_ORNAMENTED, 1),
+                new Weighted<>(CharacterPatternsRegistryME.Hairs.Beard.LONG_SINGLE_ORNAMENTED, 1)
             ))
-            .withPatterns(CharacterPatternTypes.HAIR, Stream.of(
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.PONYTAIL_SHORT_ORNAMENTED),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.SHARP)
-            ).toList()
-            ).withPatterns(CharacterPatternTypes.BEARD, List.of(
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Beard.UNCLEAN_ORNAMENTED),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Beard.DUAL_LARGE_ORNAMENTED),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Beard.DUAL_ORNAMENTED),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Beard.LONG_SINGLE_ORNAMENTED)
+            .withClothes(WeightedPool.of(new ClothingPreset(
+                        WeightedPool.of(
+                                new Weighted<>(CharacterClothesRegistryME.Base.PANTS_DARK_BROWN, 1),
+                                new Weighted<>(CharacterClothesRegistryME.Base.PANTS_BROWN, 1)
+                        ),
+                        WeightedPool.of(
+                                new Weighted<>(CharacterClothesRegistryME.Over.BLUE_TUNIC, 1),
+                                new Weighted<>(CharacterClothesRegistryME.Over.PALE_BLUE_TUNIC, 2),
+                                new Weighted<>(CharacterClothesRegistryME.Over.SHORT_CHEMISE_RED, 1),
+                                new Weighted<>(CharacterClothesRegistryME.Over.SHIRT_BURGUNDY, 1)
+                        ), WeightedPool.empty()
+                )));
+
+        MALE_PRESET = TexturePreset.BLANK
+            .withPatterns(NpcRenderedPart.HEAD, WeightedPool.of(CharacterPatternsRegistryME.Skins.Head.MALE))
+            .withPatterns(NpcRenderedPart.BODY, WeightedPool.of(
+                new Weighted<>(CharacterPatternsRegistryME.Skins.Body.MUSCULAR, 1),
+                new Weighted<>(CharacterPatternsRegistryME.Skins.Body.FAT, 1)
             ))
-            .withClothes(List.of(
-                    
-                            new Weighted<>(ClothingPreset.of(
-                                    List.of(
-                                            WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Base.PANTS_DARK_BROWN),
-                                            WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Base.PANTS_BROWN)
-                                    ),
-                                    List.of(
-                                            WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Over.BLUE_TUNIC),
-                                            WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Over.PALE_BLUE_TUNIC).withWeight(2),
-                                            WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Over.SHORT_CHEMISE_RED),
-                                            WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Over.SHIRT_BURGUNDY)
-                                    ), List.of()
-                            ), 1)
-                    
+            .withPatterns(NpcRenderedPart.EYEBROW, WeightedPool.of(CharacterPatternsRegistryME.Hairs.Eyebrow.UNI))
+            .withPatterns(NpcRenderedPart.HAIR, WeightedPool.of(
+                new Weighted<>(TexturePreset.EMPTY, 2),
+                new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.SHORT, 1),
+                new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.BALD_SIDES, 1),
+                new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.TOP_BALDING, 1),
+                new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.SIDE_BALDING, 1)
+            ))
+            .withPatterns(NpcRenderedPart.BEARD, WeightedPool.of(
+                new Weighted<>(CharacterPatternsRegistryME.Hairs.Beard.BROAD, 1),
+                new Weighted<>(CharacterPatternsRegistryME.Hairs.Beard.LARGE, 1),
+                new Weighted<>(CharacterPatternsRegistryME.Hairs.Beard.VERY_LARGE_MUSTACHE, 1),
+                new Weighted<>(CharacterPatternsRegistryME.Hairs.Beard.VERY_LONG, 1)
             ));
 
-        MALE_PRESET = TexturePreset.builder()
-            .withPatterns(CharacterPatternTypes.HEAD, List.of(
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Head.MALE)
-            ))
-            .withPatterns(CharacterPatternTypes.BODY, List.of(
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Body.MUSCULAR),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Body.FAT)
-            ))
-            .withPatterns(CharacterPatternTypes.EYEBROW, List.of(
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Eyebrow.UNI)
-            ))
-            .withPatterns(CharacterPatternTypes.HAIR, List.of(
-                TexturePreset.empty().withWeight(2),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.SHORT),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.BALD_SIDES),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.TOP_BALDING),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Hair.SIDE_BALDING)
-            ))
-            .withPatterns(CharacterPatternTypes.BEARD, List.of(
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Beard.BROAD),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Beard.LARGE),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Beard.VERY_LARGE_MUSTACHE),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Beard.VERY_LONG)
+        FEMALE_PRESET = TexturePreset.BLANK
+            .withPatterns(NpcRenderedPart.HEAD, WeightedPool.of(CharacterPatternsRegistryME.Skins.Head.FEMALE))
+            .withPatterns(NpcRenderedPart.BODY, WeightedPool.of(
+                new Weighted<>(CharacterPatternsRegistryME.Skins.Body.FEMALE, 1),
+                new Weighted<>(CharacterPatternsRegistryME.Skins.Body.SLIM, 1),
+                new Weighted<>(CharacterPatternsRegistryME.Skins.Body.FAT, 1)
             ));
 
-        FEMALE_PRESET = TexturePreset.builder()
-            .withPatterns(CharacterPatternTypes.HEAD, List.of(
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Head.FEMALE)
+        MIGHTY_PRESET = MALE_PRESET
+            .withPatterns(NpcRenderedPart.BODY, WeightedPool.of(
+                new Weighted<>(CharacterPatternsRegistryME.Skins.Body.MUSCULAR, 1),
+                new Weighted<>(CharacterPatternsRegistryME.Skins.Body.FAT, 1)
             ))
-            .withPatterns(CharacterPatternTypes.BODY, List.of(
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Body.FEMALE),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Body.SLIM),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Body.FAT)
-            ));
-
-        MIGHTY_PRESET = MALE_PRESET.copy()
-            .clearMaterials(CharacterMaterialTypes.HAIR)
-            .withPatterns(CharacterPatternTypes.BODY, List.of(
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Body.MUSCULAR),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Body.FAT)
+            .withPatterns(NpcRenderedPart.HEAD, WeightedPool.of(CharacterPatternsRegistryME.Skins.Head.MALE))
+            .withMaterials(CharacterMaterialTypes.HAIR, WeightedPool.of(
+                new Weighted<>(CharacterMaterialsRegistryME.Hair.COLD_BLACK_GOLD, 1),
+                new Weighted<>(CharacterMaterialsRegistryME.Hair.BLACK_GOLD, 1),
+                new Weighted<>(CharacterMaterialsRegistryME.Hair.DARK_BROWN_GOLD, 1),
+                new Weighted<>(CharacterMaterialsRegistryME.Hair.BROWN_GOLD, 1),
+                new Weighted<>(CharacterMaterialsRegistryME.Hair.GRAY_GOLD, 1),
+                new Weighted<>(CharacterMaterialsRegistryME.Hair.WHITE_GOLD, 1)
             ))
-            .withPatterns(CharacterPatternTypes.HEAD, List.of(
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Skins.Head.MALE)
+            .withPatterns(NpcRenderedPart.BEARD, WeightedPool.of(
+                new Weighted<>(CharacterPatternsRegistryME.Hairs.Beard.CLEAN, 1),
+                new Weighted<>(CharacterPatternsRegistryME.Hairs.Beard.VERY_LONG, 1),
+                new Weighted<>(CharacterPatternsRegistryME.Hairs.Beard.VERY_BROAD, 1),
+                new Weighted<>(CharacterPatternsRegistryME.Hairs.Beard.DUAL_LARGE_ORNAMENTED, 1),
+                new Weighted<>(CharacterPatternsRegistryME.Hairs.Beard.VERY_LARGE_MUSTACHE, 1),
+                new Weighted<>(CharacterPatternsRegistryME.Hairs.Beard.FANCY_MUSTACHE_ORNAMENTED, 1),
+                new Weighted<>(CharacterPatternsRegistryME.Hairs.Beard.LONG_BRAIDS_ORNAMENTED, 1),
+                new Weighted<>(CharacterPatternsRegistryME.Hairs.Beard.CHUNKY_BRAIDS, 1)
             ))
-            .withMaterials(CharacterMaterialTypes.HAIR, List.of(
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Hair.COLD_BLACK_GOLD),
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Hair.BLACK_GOLD),
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Hair.DARK_BROWN_GOLD),
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Hair.BROWN_GOLD),
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Hair.GRAY_GOLD),
-                WeightedIdentifier.fromKey(CharacterMaterialsRegistryME.Hair.WHITE_GOLD)
-            ))
-            .clearPatterns(CharacterPatternTypes.BEARD)
-            .withPatterns(CharacterPatternTypes.BEARD, List.of(
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Beard.CLEAN),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Beard.VERY_LONG),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Beard.VERY_BROAD),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Beard.DUAL_LARGE_ORNAMENTED),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Beard.VERY_LARGE_MUSTACHE),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Beard.FANCY_MUSTACHE_ORNAMENTED),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Beard.LONG_BRAIDS_ORNAMENTED),
-                WeightedIdentifier.fromKey(CharacterPatternsRegistryME.Hairs.Beard.CHUNKY_BRAIDS)
-            ))
-            .withClothes(List.of(
-                new Weighted<>(ClothingPreset.of(
-                    List.of(
-                        WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Base.PANTS_BROWN),
-                        WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Base.PANTS_DARK_BROWN)
+            .withClothes(WeightedPool.of(
+                new Weighted<>(new ClothingPreset(
+                    WeightedPool.of(
+                        new Weighted<>(CharacterClothesRegistryME.Base.PANTS_BROWN, 1),
+                        new Weighted<>(CharacterClothesRegistryME.Base.PANTS_DARK_BROWN, 1)
                     ),
-                    List.of(
-                        WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Over.SHIRT_BEIGE),
-                        WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Over.SHIRT_BURGUNDY)
-                    ), List.of()), 3),
-                new Weighted<>(ClothingPreset.of(
-                    List.of(
-                        WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Base.PANTS_BROWN),
-                        WeightedIdentifier.fromIdentifier(CharacterClothesRegistryME.Base.PANTS_DARK_BROWN)
-                    ), List.of(), List.of()
+                    WeightedPool.of(
+                        new Weighted<>(CharacterClothesRegistryME.Over.SHIRT_BEIGE, 1),
+                        new Weighted<>(CharacterClothesRegistryME.Over.SHIRT_BURGUNDY, 1)
+                    ), WeightedPool.empty()), 3),
+                new Weighted<>(new ClothingPreset(
+                    WeightedPool.of(
+                        new Weighted<>(CharacterClothesRegistryME.Base.PANTS_BROWN, 1),
+                        new Weighted<>(CharacterClothesRegistryME.Base.PANTS_DARK_BROWN, 1)
+                    ), WeightedPool.empty(), WeightedPool.empty()
                 ), 1)
             ));
     }
@@ -187,18 +168,18 @@ public class EreborTexturePresetsPool {
 
     // region [DATAS]
     static {
-        COMMON = TexturePresetDataPool.build(List.of(BASE_PRESET), new HashMap<>(){{
-            put(EntityCategories.MALE, List.of(new Weighted<>(MALE_PRESET, 1)));
-            put(EntityCategories.FEMALE, List.of(new Weighted<>(FEMALE_PRESET, 1)));
-        }});
+        COMMON = TexturePresetDataPool.build(BASE_PRESET, Map.of(
+            EntityCategories.MALE, WeightedPool.of(MALE_PRESET),
+            EntityCategories.FEMALE, WeightedPool.of(FEMALE_PRESET)
+        ));
 
-        SOLDIER = TexturePresetDataPool.build(List.of(BASE_PRESET), new HashMap<>(){{
-            put(EntityCategories.MALE, List.of(new Weighted<>(MALE_PRESET, 1)));
-        }});
+        SOLDIER = TexturePresetDataPool.build(BASE_PRESET, Map.of(
+            EntityCategories.MALE, WeightedPool.of(MALE_PRESET)
+        ));
 
-        MIGHTY = TexturePresetDataPool.build(List.of(BASE_PRESET.copy().clearMaterials(CharacterMaterialTypes.HAIR)), new HashMap<>(){{
-            put(EntityCategories.MALE, List.of(new Weighted<>(MIGHTY_PRESET, 1)));
-        }});
+        MIGHTY = TexturePresetDataPool.build(BASE_PRESET.withMaterials(CharacterMaterialTypes.HAIR, WeightedPool.empty()), Map.of(
+            EntityCategories.MALE, WeightedPool.of(MIGHTY_PRESET)
+        ));
     }
     // endregion
 }

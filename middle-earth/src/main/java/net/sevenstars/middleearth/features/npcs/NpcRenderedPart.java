@@ -3,38 +3,54 @@ package net.sevenstars.middleearth.features.npcs;
 import com.mojang.serialization.Codec;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.StringIdentifiable;
-import net.sevenstars.middleearth.registries.AtlasesME;
+import net.sevenstars.middleearth.resources.datas.common.CharacterMaterialTypes;
 
 public enum NpcRenderedPart implements StringIdentifiable {
-    BODY(AtlasesME.SKIN_PREFIX),
-    HEAD(AtlasesME.SKIN_PREFIX),
-    FEET(AtlasesME.SKIN_PREFIX),
-    EAR(AtlasesME.SKIN_PREFIX),
-    NOSE(AtlasesME.SKIN_PREFIX),
-    SCAR(AtlasesME.SKIN_PREFIX),
-    EYE(AtlasesME.EYE_PREFIX),
-    EYE_EMISSIVE(AtlasesME.EYE_PREFIX),
-    HAIR(AtlasesME.HAIR_PREFIX),
-    HAIR_ADDON(AtlasesME.HAIR_PREFIX),
-    EYEBROW(AtlasesME.HAIR_PREFIX),
-    BEARD(AtlasesME.HAIR_PREFIX),
-    BEARD_ADDON(AtlasesME.HAIR_PREFIX),
-    CLOTHING_BASE(AtlasesME.CLOTHES_BASE_PREFIX),
-    CLOTHING_OVER(AtlasesME.CLOTHES_OVER_PREFIX),
-    CLOTHING_EXTRA(AtlasesME.CLOTHES_EXTRA_PREFIX),
-    // simplified ids are already full
-    SIMPLIFIED_SKIN(null),
-    SIMPLIFIED_EAR(null),
-    SIMPLIFIED_FEET(null),
-    SIMPLIFIED_HAIR(null),
-    SIMPLIFIED_NOSE(null);
+    BODY(CharacterMaterialTypes.SKIN, "character/skins/"),
+    HEAD(CharacterMaterialTypes.SKIN, "character/skins/"),
+    FEET(CharacterMaterialTypes.SKIN, "character/skins/"),
+    EAR(CharacterMaterialTypes.SKIN, "character/skins/"),
+    NOSE(CharacterMaterialTypes.SKIN, "character/skins/"),
+    SCAR(CharacterMaterialTypes.SKIN, "character/skins/"),
+    EYE(CharacterMaterialTypes.EYE, "character/eyes/"),
+    EYE_EMISSIVE(null, "character/eyes/"),
+    HAIR(CharacterMaterialTypes.HAIR, "character/hairs/"),
+    HAIR_ADDON(null, "character/hairs/"),
+    EYEBROW(CharacterMaterialTypes.HAIR, "character/hairs/"),
+    BEARD(CharacterMaterialTypes.HAIR, "character/hairs/"),
+    BEARD_ADDON(null, "character/hairs/"),
+    CLOTHING_BASE(null, "character/clothes/base/"),
+    CLOTHING_OVER(null, "character/clothes/over/"),
+    CLOTHING_EXTRA(null, "character/clothes/extra/"),
+    SIMPLIFIED_SKIN(null, "character/simplified/"),
+    SIMPLIFIED_EAR(null, "character/simplified/"),
+    SIMPLIFIED_FEET(null, "character/simplified/"),
+    SIMPLIFIED_HAIR(null, "character/simplified/");
 
     public static final Codec<NpcRenderedPart> CODEC = StringIdentifiable.createCodec(NpcRenderedPart::values);
 
-    public final Identifier prefix;
+    // What colours the pattern the preset rolls for the part, null for a part that has none (taken from another part, clothing, simplified)
+    private final CharacterMaterialTypes material;
+    // Where the sprites of the part are in the character atlas
+    private final String prefix;
 
-    NpcRenderedPart(Identifier prefix) {
+    NpcRenderedPart(CharacterMaterialTypes material, String prefix) {
+        this.material = material;
         this.prefix = prefix;
+    }
+
+    public CharacterMaterialTypes material() {
+        return material;
+    }
+
+    // The sprite id in the atlas of a texture id
+    public Identifier sprite(Identifier id) {
+        return id.withPrefixedPath(prefix);
+    }
+
+    // Drawn bright whatever the light, as the glowing eyes are
+    public boolean emissive() {
+        return this == EYE_EMISSIVE;
     }
 
     // What is drawn in its place when simplified, null if nothing is
@@ -44,7 +60,6 @@ public enum NpcRenderedPart implements StringIdentifiable {
             case EAR -> SIMPLIFIED_EAR;
             case FEET -> SIMPLIFIED_FEET;
             case HAIR_ADDON -> SIMPLIFIED_HAIR;
-            case NOSE -> SIMPLIFIED_NOSE;
             default -> null;
         };
     }
