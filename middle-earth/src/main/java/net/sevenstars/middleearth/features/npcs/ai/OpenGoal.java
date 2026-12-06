@@ -2,21 +2,15 @@ package net.sevenstars.middleearth.features.npcs.ai;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.DoorBlock;
-import net.minecraft.block.FenceGateBlock;
-import net.minecraft.block.TrapdoorBlock;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.pathing.Path;
-import net.minecraft.sound.SoundCategory;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
-import net.minecraft.world.event.GameEvent;
-import net.sevenstars.middleearth.block.special.LargeDoorBlock;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
-import net.sevenstars.middleearth.features.npcs.pathing.NpcPathNodeMaker;
+import net.sevenstars.middleearth.features.npcs.pathing.Openable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -32,6 +26,7 @@ public class OpenGoal extends Goal {
     private BlockPos next;
     // What this goal opened, a large door by its origin, with the cell the path entered and whether the npc has been in it
     private BlockPos opened;
+    private Openable kind;
     private Block block;
     private BlockPos entered;
     private boolean been;
@@ -42,11 +37,13 @@ public class OpenGoal extends Goal {
 
     @Override
     public boolean canStart() {
-        Path path = npc.getNavigation().getCurrentPath();
-        if(path == null || path.isFinished())
-            return false;
-        next = shutAhead(path);
+        next = shutAhead();
         return next != null;
+    }
+
+    private BlockPos shutAhead() {
+        Path path = npc.getNavigation().getCurrentPath();
+        return path == null || path.isFinished() ? null : shutAhead(path);
     }
 
     // The next node's, or the one the npc stands in: started in a doorway, the walk is past the door's node with the leaf shut on the far side
@@ -61,12 +58,11 @@ public class OpenGoal extends Goal {
         BlockPos at = path.getNodePos(index);
         World world = npc.getEntityWorld();
         BlockState state = world.getBlockState(at);
-        // A hatch is opened to climb up through it or to step down onto the ladder under it, not to walk across
-        boolean hatch = NpcPathNodeMaker.isHatch(state, world.getBlockState(at.down()))
-                && (index > 0 && path.getNodePos(index - 1).equals(at.down()) || index + 1 < path.getLength() && path.getNodePos(index + 1).equals(at.down()));
-        if(!hatch && !(state.getBlock() instanceof DoorBlock && DoorBlock.canOpenByHand(state) || state.getBlock() instanceof FenceGateBlock || state.getBlock() instanceof LargeDoorBlock))
+        Openable kind = Openable.of(state, world.getBlockState(at.down()));
+        if(kind == null || state.get(Properties.OPEN))
             return false;
-        return !state.get(Properties.OPEN);
+        // A hatch is opened to climb up through it or to step down onto the ladder under it, not to walk across
+        return kind != Openable.HATCH || index > 0 && path.getNodePos(index - 1).equals(at.down()) || index + 1 < path.getLength() && path.getNodePos(index + 1).equals(at.down());
     }
 
     @Override
@@ -83,9 +79,12 @@ public class OpenGoal extends Goal {
     public void start() {
         World world = npc.getEntityWorld();
         BlockState state = world.getBlockState(next);
-        if(!set(world, state, next, true))
+        Openable thing = Openable.of(state, world.getBlockState(next.down()));
+        if(!thing.setOpen(npc, world, state, next, true))
             return;
-        opened = state.getBlock() instanceof LargeDoorBlock large ? large.getOrigin(next, state) : next;
+        LOG.debug("opened {} at {}", state.getBlock(), next);
+        opened = thing.anchor(next, state);
+        kind = thing;
         block = state.getBlock();
         entered = next;
         been = false;
@@ -103,8 +102,13 @@ public class OpenGoal extends Goal {
         }
         boolean inside = area.contains(npc.getEntityPos());
         been |= inside;
-        if(!inside && (been || npc.getNavigation().isIdle() || isGone() || canStart() && !next.equals(entered)))
+        if(!inside && (been || npc.getNavigation().isIdle() || isGone() || waitsAtAnother()))
             shut(area, false);
+    }
+
+    private boolean waitsAtAnother() {
+        BlockPos ahead = shutAhead();
+        return ahead != null && !ahead.equals(entered);
     }
 
     @Override
@@ -126,39 +130,19 @@ public class OpenGoal extends Goal {
         BlockState state = npc.getEntityWorld().getBlockState(opened);
         if(state.getBlock() != block || !state.get(Properties.OPEN))
             return null;
-        return state.getBlock() instanceof LargeDoorBlock large ? large.getShutBox(opened, state)
-                : new Box(opened).stretch(0, state.getBlock() instanceof DoorBlock ? 1 : 0, 0);
+        return kind.shutBox(opened, state);
     }
 
     // Shuts it unless someone stands in the opening; keeps trying while the npc is near, leaves it open once the npc is gone or the goal is over
     private void shut(Box area, boolean ending) {
         World world = npc.getEntityWorld();
-        if(world.getEntitiesByClass(LivingEntity.class, area, other -> area.contains(other.getEntityPos())).isEmpty())
-            set(world, world.getBlockState(opened), opened, false);
-        else if(!ending && !isGone())
+        if(world.getEntitiesByClass(LivingEntity.class, area, other -> area.contains(other.getEntityPos())).isEmpty()) {
+            kind.setOpen(npc, world, world.getBlockState(opened), opened, false);
+            LOG.debug("shut {} at {}", block, opened);
+        } else if(!ending && !isGone())
             return;
         else
             LOG.debug("left {} open at {}, someone is in it", block, opened);
         opened = null;
-    }
-
-    private boolean set(World world, BlockState state, BlockPos pos, boolean open) {
-        Block target = state.getBlock();
-        if(target instanceof LargeDoorBlock large) {
-            if(!large.setOpen(npc, world, state, pos, open))
-                return false;
-        } else if(target instanceof DoorBlock door) {
-            door.setOpen(npc, world, state, pos, open);
-        } else {
-            world.setBlockState(pos, state.with(Properties.OPEN, open), Block.NOTIFY_LISTENERS | Block.REDRAW_ON_MAIN_THREAD);
-            if(target instanceof TrapdoorBlock trapdoor) {
-                trapdoor.playToggleSound(null, world, pos, open);
-            } else if(target instanceof FenceGateBlock gate) {
-                world.playSound(npc, pos, open ? gate.type.fenceGateOpen() : gate.type.fenceGateClose(), SoundCategory.BLOCKS, 1.0f, world.getRandom().nextFloat() * 0.1f + 0.9f);
-                world.emitGameEvent(npc, open ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
-            }
-        }
-        LOG.debug("{} {} at {}", open ? "opened" : "shut", target, pos);
-        return true;
     }
 }

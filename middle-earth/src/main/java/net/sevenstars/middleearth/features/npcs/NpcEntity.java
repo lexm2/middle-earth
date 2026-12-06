@@ -1,7 +1,6 @@
 package net.sevenstars.middleearth.features.npcs;
 
 import net.minecraft.block.BlockState;
-import net.minecraft.block.TrapdoorBlock;
 import net.minecraft.component.ComponentsAccess;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.AttackRangeComponent;
@@ -35,6 +34,7 @@ import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.state.property.Properties;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
 import net.minecraft.text.Text;
@@ -58,7 +58,7 @@ import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJobs;
 import net.sevenstars.middleearth.features.npcs.pathing.NpcMoveControl;
 import net.sevenstars.middleearth.features.npcs.pathing.NpcNavigation;
-import net.sevenstars.middleearth.features.npcs.pathing.NpcPathNodeMaker;
+import net.sevenstars.middleearth.features.npcs.pathing.Openable;
 import net.sevenstars.middleearth.features.npcs.settlement.Residents;
 import net.sevenstars.middleearth.item.DataComponentTypesME;
 import net.sevenstars.middleearth.item.EggItemsME;
@@ -297,7 +297,7 @@ public class NpcEntity extends PathAwareEntity {
     @Override
     public boolean isClimbing() {
         BlockState state = getBlockStateAtPos();
-        return super.isClimbing() || NpcPathNodeMaker.isHatch(state, getEntityWorld().getBlockState(getBlockPos().down())) && state.get(TrapdoorBlock.OPEN);
+        return super.isClimbing() || Openable.of(state, getEntityWorld().getBlockState(getBlockPos().down())) == Openable.HATCH && state.get(Properties.OPEN);
     }
 
     // A bare summon has no class yet

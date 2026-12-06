@@ -3,8 +3,6 @@ package net.sevenstars.middleearth.features.npcs.pathing;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.FarmlandBlock;
-import net.minecraft.block.FenceGateBlock;
-import net.minecraft.block.TrapdoorBlock;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.entity.ai.pathing.LandPathNodeMaker;
 import net.minecraft.entity.ai.pathing.PathContext;
@@ -19,7 +17,6 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
-import net.sevenstars.middleearth.block.special.LargeDoorBlock;
 import net.sevenstars.middleearth.utils.BlockTagsME;
 
 // Vanilla has no ladders, walks across fields as if they were road, and does not know a gate, a large door or a hatch can be opened
@@ -40,7 +37,8 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
             PathNode next = successors[i];
             if(isFarmland(stateAt(next.x, next.y - 1, next.z)))
                 next.penalty = Math.max(next.penalty, FIELD_PENALTY);
-            if(isShutGate(stateAt(next.x, next.y, next.z)))
+            BlockState at = stateAt(next.x, next.y, next.z);
+            if(Openable.of(at) == Openable.GATE && !at.get(Properties.OPEN))
                 next.penalty = Math.max(next.penalty, OPENABLE_PENALTY);
         }
         if(isLadderCell(node.x, node.y, node.z)) {
@@ -56,8 +54,7 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
                 int y = node.y - down;
                 int z = node.z + side.getOffsetZ();
                 // Not under a shut hatch beside the walker, which is stepped through so that it gets opened
-                BlockState above = stateAt(x, node.y, z);
-                if(down == 1 && isHatch(above, stateAt(x, y, z)) && !above.get(TrapdoorBlock.OPEN))
+                if(down == 1 && isShutHatch(x, node.y, z))
                     continue;
                 if(isLadderCell(x, y, z) && reachesFloor(x, y, z))
                     count = addStep(successors, count, x, y, z);
@@ -123,8 +120,7 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
                 return count;
         }
         node.type = PathNodeType.WALKABLE;
-        BlockState state = stateAt(x, y, z);
-        if(isHatch(state, stateAt(x, y - 1, z)) && !state.get(TrapdoorBlock.OPEN))
+        if(isShutHatch(x, y, z))
             node.penalty = Math.max(node.penalty, OPENABLE_PENALTY);
         successors[count] = node;
         return count + 1;
@@ -184,9 +180,9 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
         Direction.Axis across = face.rotateYClockwise().getAxis();
         double rise = floorAt(node.x, node.y, node.z) - node.y;
         for(int up = 0; up < rise + entity.getHeight(); up++) {
-            BlockState state = stateAt(node.x, node.y + up, node.z);
-            if(isHatch(state, stateAt(node.x, node.y + up - 1, node.z)) && !state.get(TrapdoorBlock.OPEN))
+            if(isShutHatch(node.x, node.y + up, node.z))
                 continue;
+            BlockState state = stateAt(node.x, node.y + up, node.z);
             // A door's upper half turns after its lower one, and the path is planned again in between
             if(state.getBlock() instanceof DoorBlock && state.get(DoorBlock.HALF) == DoubleBlockHalf.UPPER)
                 state = stateAt(node.x, node.y + up - 1, node.z);
@@ -209,7 +205,7 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
 
     private boolean isPassable(int x, int y, int z) {
         BlockState state = stateAt(x, y, z);
-        return isClimbable(x, y, z) || state.getCollisionShape(context.getWorld(), probe).isEmpty() || isHatch(state, stateAt(x, y - 1, z));
+        return isClimbable(x, y, z) || state.getCollisionShape(context.getWorld(), probe).isEmpty() || Openable.of(state, stateAt(x, y - 1, z)) == Openable.HATCH;
     }
 
     // A gate or a large door is walkable where there is a floor under it, not a gate or fence; most gates in Dale hang in the air
@@ -219,11 +215,12 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
         if(type != PathNodeType.FENCE && type != PathNodeType.BLOCKED)
             return type;
         BlockState state = context.getBlockState(probe.set(x, y, z));
-        if(!isShutGate(state) && !(state.getBlock() instanceof LargeDoorBlock && !state.get(LargeDoorBlock.OPEN)))
+        Openable kind = Openable.of(state);
+        if(kind != Openable.GATE && kind != Openable.LARGE_DOOR || state.get(Properties.OPEN))
             return type;
         BlockState below = context.getBlockState(probe.set(x, y - 1, z));
         boolean floor = !below.getCollisionShape(context.getWorld(), probe).isEmpty()
-                && !(below.getBlock() instanceof FenceGateBlock || below.isIn(BlockTags.FENCES) || below.isIn(BlockTags.WALLS));
+                && !(Openable.of(below) == Openable.GATE || below.isIn(BlockTags.FENCES) || below.isIn(BlockTags.WALLS));
         return floor ? PathNodeType.WALKABLE_DOOR : type;
     }
 
@@ -231,8 +228,8 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
     @Override
     public PathNodeType getNodeType(PathContext context, int x, int y, int z, MobEntity mob) {
         PathNodeType type = super.getNodeType(context, x, y, z, mob);
-        if(type == PathNodeType.WALKABLE_DOOR && context.getBlockState(probe.set(x, y, z)).getBlock() instanceof LargeDoorBlock
-                && context.getBlockState(probe.set(x, y - 1, z)).getBlock() instanceof LargeDoorBlock)
+        if(type == PathNodeType.WALKABLE_DOOR && Openable.of(context.getBlockState(probe.set(x, y, z))) == Openable.LARGE_DOOR
+                && Openable.of(context.getBlockState(probe.set(x, y - 1, z))) == Openable.LARGE_DOOR)
             return PathNodeType.BLOCKED;
         if(type != PathNodeType.DANGER_TRAPDOOR && type != PathNodeType.WALKABLE)
             return type;
@@ -275,14 +272,9 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
                 && shape.getMin(Direction.Axis.Z) < 0.5 + width / 2 && shape.getMax(Direction.Axis.Z) > 0.5 - width / 2;
     }
 
-    private static boolean isShutGate(BlockState state) {
-        return state.getBlock() instanceof FenceGateBlock && !state.get(FenceGateBlock.OPEN);
-    }
-
-    // A wooden trapdoor right above a ladder it lines up with is a climb, as the ladder goes on through it when it is open
-    public static boolean isHatch(BlockState state, BlockState below) {
-        return state.getBlock() instanceof TrapdoorBlock trapdoor && trapdoor.getBlockSetType().canOpenByHand()
-                && below.isIn(BlockTags.CLIMBABLE) && below.contains(Properties.HORIZONTAL_FACING) && below.get(Properties.HORIZONTAL_FACING) == state.get(TrapdoorBlock.FACING);
+    private boolean isShutHatch(int x, int y, int z) {
+        BlockState state = stateAt(x, y, z);
+        return Openable.of(state, stateAt(x, y - 1, z)) == Openable.HATCH && !state.get(Properties.OPEN);
     }
 
     // Above the top needs a floor to step off onto, unlike a one-block garden fence
