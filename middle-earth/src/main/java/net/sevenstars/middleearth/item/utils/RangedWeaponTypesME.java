@@ -7,14 +7,14 @@ import net.sevenstars.middleearth.item.dataComponents.WeaponTypeDataComponent;
 
 public enum RangedWeaponTypesME implements StringIdentifiable {
 
-    // Draw ticks and arrow speed are what an npc shoots with, 0.8 of a player's full draw (3.0 and 5.0). The crossbows' are vanilla's charge time and a guess at the speed, and nothing reads them yet
+    // Draw ticks and arrow speed are what an npc shoots with, 0.8 of a player's full draw (3.0 and 5.0). No npc shoots a crossbow, so the crossbows carry no draw numbers
     BOW("bow", false, 512, 20, 2.4f),
     NOBLE_BOW("bow", false, 768, 20, 2.4f),
     LONGBOW("longbow", true, 384, 30, 4.0f),
     NOBLE_LONGBOW("longbow", true, 512, 30, 4.0f),
 
-    CROSSBOW("crossbow", false, 512, 25, 2.0f),
-    NOBLE_CROSSBOW("crossbow", false, 768, 25, 2.0f),
+    CROSSBOW("crossbow", false, 512),
+    NOBLE_CROSSBOW("crossbow", false, 768),
     ;
 
     public final String name;
@@ -31,6 +31,10 @@ public enum RangedWeaponTypesME implements StringIdentifiable {
         this.durability = durability;
         this.drawTicks = drawTicks;
         this.arrowSpeed = arrowSpeed;
+    }
+
+    RangedWeaponTypesME(String name, boolean twoHanded, int durability){
+        this(name, twoHanded, durability, 0, 0f);
     }
 
     // The type a stack's weapon type data names. A bow with none is vanilla's and draws as BOW
