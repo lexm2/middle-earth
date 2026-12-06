@@ -130,12 +130,6 @@ public class NpcEntity extends PathAwareEntity {
         goalSelector.add(5, new RestGoal(this));
         goalSelector.add(6, new GoHomeGoal(this));
         goalSelector.add(7, new WanderAroundFarGoal(this, 0.6) {
-            // A watch on duty stays at its post
-            @Override
-            public boolean canStart() {
-                return !NpcSchedule.onWatch(NpcEntity.this) && super.canStart();
-            }
-
             // Vanilla checks the range and then lifts a spot inside a wall to the top of it, onto the floor above
             @Override
             protected Vec3d getWanderTarget() {
