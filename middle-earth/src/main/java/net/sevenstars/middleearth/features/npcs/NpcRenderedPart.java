@@ -48,6 +48,11 @@ public enum NpcRenderedPart implements StringIdentifiable {
         return id.withPrefixedPath(prefix);
     }
 
+    // Drawn bright whatever the light, as the glowing eyes are
+    public boolean emissive() {
+        return this == EYE_EMISSIVE;
+    }
+
     // What is drawn in its place when simplified, null if nothing is
     public NpcRenderedPart simplified() {
         return switch(this) {
