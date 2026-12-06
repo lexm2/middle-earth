@@ -34,7 +34,7 @@ public class NpcAlarm {
         if(target.getUuid().equals(raised))
             return;
         raised = target.getUuid();
-        if(caller.household().site().isEmpty() || !NpcRelations.isEnemy(caller, target))
+        if(caller.household().refuge().isEmpty() || !NpcRelations.isEnemy(caller, target))
             return;
         double range = caller.getAttributeValue(EntityAttributes.FOLLOW_RANGE);
         for(NpcEntity helper : world.getEntitiesByClass(NpcEntity.class, caller.getBoundingBox().expand(range), other -> answers(other, caller))) {
@@ -45,6 +45,6 @@ public class NpcAlarm {
 
     // A friend of the same site, free to fight. One in a fight of its own is left to it
     private static boolean answers(NpcEntity helper, NpcEntity caller) {
-        return helper != caller && helper.isFighter() && helper.getTarget() == null && helper.household().site().equals(caller.household().site()) && helper.isTeammate(caller);
+        return helper != caller && helper.isFighter() && helper.getTarget() == null && helper.household().refuge().equals(caller.household().refuge()) && helper.isTeammate(caller);
     }
 }

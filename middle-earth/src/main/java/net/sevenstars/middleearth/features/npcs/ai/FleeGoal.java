@@ -88,7 +88,7 @@ public class FleeGoal extends Goal {
 
     // With no refuge, anywhere clear will do
     private boolean home() {
-        return npc.refuge().map(refuge -> refuge.holds(npc)).orElse(true);
+        return npc.household().refuge().map(refuge -> refuge.holds(npc)).orElse(true);
     }
 
     // In the air it has no path to judge: knocked back by a blow, or on a hop
@@ -99,7 +99,7 @@ public class FleeGoal extends Goal {
     private void hop() {
         lastHop = ticks;
         LivingEntity enemy = npc.getTarget();
-        Optional<Refuge> refuge = npc.refuge();
+        Optional<Refuge> refuge = npc.household().refuge();
         boolean goesBack = refuge.isPresent() && !near(enemy) && !refuge.get().holds(npc);
         Path path = goesBack ? back(enemy, refuge.get()) : away(enemy, refuge);
         if(path != null) {

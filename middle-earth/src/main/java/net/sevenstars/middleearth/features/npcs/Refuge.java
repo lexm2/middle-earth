@@ -1,21 +1,18 @@
 package net.sevenstars.middleearth.features.npcs;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.TagKey;
-import net.minecraft.server.world.ServerWorld;
 import net.minecraft.structure.StructureStart;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
-import net.minecraft.world.chunk.Chunk;
-import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.gen.structure.Structure;
 import net.sevenstars.middleearth.MiddleEarth;
-
-import java.util.Optional;
 
 // A ring round the site, or anywhere under cover at an underground one
 public record Refuge(Vec3d centre, double radius, boolean underground) {
@@ -25,21 +22,16 @@ public record Refuge(Vec3d centre, double radius, boolean underground) {
     private static final int MINIMUM_RADIUS = 10;
     private static final int MAXIMUM_RADIUS = 40;
 
-    // Empty when the start chunk is not loaded or the structure is gone
-    public static Optional<Refuge> of(ServerWorld world, NpcHousehold.Site site) {
-        Optional<RegistryEntry.Reference<Structure>> structure = world.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE).getOptional(site.structure());
-        Chunk chunk = world.getChunk(site.start().x, site.start().z, ChunkStatus.STRUCTURE_STARTS, false);
-        if(structure.isEmpty() || chunk == null)
-            return Optional.empty();
-        StructureStart start = chunk.getStructureStart(structure.get().value());
-        if(start == null || !start.hasChildren())
-            return Optional.empty();
-        return Optional.of(around(start.getBoundingBox(), structure.get().isIn(UNDERGROUND)));
-    }
+    public static final Codec<Refuge> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            Vec3d.CODEC.fieldOf("centre").forGetter(Refuge::centre),
+            Codec.DOUBLE.fieldOf("radius").forGetter(Refuge::radius),
+            Codec.BOOL.fieldOf("underground").forGetter(Refuge::underground)
+    ).apply(instance, Refuge::new));
 
-    private static Refuge around(BlockBox box, boolean underground) {
+    public static Refuge of(StructureStart start, Registry<Structure> structures) {
+        BlockBox box = start.getBoundingBox();
         int radius = MathHelper.clamp(Math.max(box.getBlockCountX(), box.getBlockCountZ()) / 2 + PADDING, MINIMUM_RADIUS, MAXIMUM_RADIUS);
-        return new Refuge(Vec3d.ofBottomCenter(box.getCenter()), radius, underground);
+        return new Refuge(Vec3d.ofBottomCenter(box.getCenter()), radius, structures.getEntry(start.getStructure()).isIn(UNDERGROUND));
     }
 
     public boolean holds(NpcEntity npc) {

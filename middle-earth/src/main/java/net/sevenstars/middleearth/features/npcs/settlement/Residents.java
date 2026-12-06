@@ -22,6 +22,7 @@ import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.entity.EntitiesME;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.NpcHousehold;
+import net.sevenstars.middleearth.features.npcs.Refuge;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
@@ -152,15 +153,14 @@ public class Residents {
         BlockPos stand = floor.orElseGet(() -> BedBlock.findWakeUpPosition(EntitiesME.NPC, world, bed, facing, 0).map(BlockPos::ofFloored).orElse(bed.up()));
         // Asked of vanilla once, never per tick
         StructureStart start = world.getStructureAccessor().getStructureContaining(bed, entry -> true);
-        Optional<NpcHousehold.Site> site = !start.hasChildren() ? Optional.empty()
-                : registries.getOrThrow(RegistryKeys.STRUCTURE).getKey(start.getStructure()).map(key -> new NpcHousehold.Site(key, start.getPos()));
+        Optional<Refuge> refuge = start.hasChildren() ? Optional.of(Refuge.of(start, registries.getOrThrow(RegistryKeys.STRUCTURE))) : Optional.empty();
         NpcHousehold household = new NpcHousehold(Optional.of(bed), floor, tag.store().map(offset -> BedTag.resolve(bed, facing, offset)),
-                tag.links().stream().map(offset -> BedTag.resolve(bed, facing, offset)).toList(), site, nest.respawnDelay());
+                tag.links().stream().map(offset -> BedTag.resolve(bed, facing, offset)).toList(), refuge, nest.respawnDelay());
         // Persistent, so that a discard counts as a death
         NpcEntity npc = NpcEntity.spawn(world, npcClass.get(), job, Optional.of(household), stand);
         if(npc == null)
             return;
-        LOG.debug("Resident {} at bed {}, site {}", npcClass.get().registryKey().getValue(), bed.toShortString(), site);
+        LOG.debug("Resident {} at bed {}, refuge {}", npcClass.get().registryKey().getValue(), bed.toShortString(), refuge);
         set(world, bed, Either.left(npc.getUuid()));
     }
 

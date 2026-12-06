@@ -94,8 +94,6 @@ public class NpcEntity extends PathAwareEntity {
     private final NpcAlarm alarm = new NpcAlarm();
     private final NpcParty party = new NpcParty();
     private NpcHousehold household = NpcHousehold.EMPTY;
-    // Looked up once, when first needed; not saved
-    private @Nullable Optional<Refuge> refuge;
     // Stood against from then on
     private @Nullable LivingEntity cornered;
 
@@ -209,14 +207,7 @@ public class NpcEntity extends PathAwareEntity {
 
     public void setHousehold(NpcHousehold household) {
         this.household = household;
-        refuge = null;
         NpcSchedule.setHome(this);
-    }
-
-    public Optional<Refuge> refuge() {
-        if(refuge == null && getEntityWorld() instanceof ServerWorld world)
-            refuge = household.site().flatMap(site -> Refuge.of(world, site));
-        return refuge == null ? Optional.empty() : refuge;
     }
 
     public Optional<NpcIdentity> getIdentity() {
