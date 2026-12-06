@@ -2,7 +2,6 @@ package net.sevenstars.middleearth.features.npcs.pathing;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
-import net.minecraft.block.FarmlandBlock;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.entity.ai.pathing.LandPathNodeMaker;
 import net.minecraft.entity.ai.pathing.PathContext;
@@ -38,7 +37,7 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
         int count = super.getSuccessors(successors, node);
         for(int i = 0; i < count; i++) {
             PathNode next = successors[i];
-            if(isFarmland(stateAt(next.x, next.y - 1, next.z)))
+            if(stateAt(next.x, next.y - 1, next.z).isIn(BlockTagsME.FARMLANDS))
                 next.penalty = Math.max(next.penalty, FIELD_PENALTY);
             BlockState at = stateAt(next.x, next.y, next.z);
             if(Openable.of(at) == Openable.GATE && !at.get(Properties.OPEN))
@@ -319,9 +318,5 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
             }
         }
         return false;
-    }
-
-    private static boolean isFarmland(BlockState state) {
-        return state.getBlock() instanceof FarmlandBlock || state.isIn(BlockTagsME.FARMLANDS);
     }
 }
