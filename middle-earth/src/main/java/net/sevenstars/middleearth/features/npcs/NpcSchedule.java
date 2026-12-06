@@ -66,7 +66,7 @@ public class NpcSchedule {
         if(activity.get() == Activity.WORK && !links.isEmpty()) {
             home = links.get((int) (npc.getEntityWorld().getTime() / WORK_SPELL % links.size()));
             radius = STATION_RADIUS;
-        } else if(activity.get() == Activity.REST)
+        } else if(activity.get() == Activity.REST || npc.getIdentity().get().routine().confined())
             radius = BED_RADIUS;
         npc.setPositionTarget(home, radius);
     }

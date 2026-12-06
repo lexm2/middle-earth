@@ -9,14 +9,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 // When an npc is out and what it goes out to do, picked by weight
-public record RoutineData(Period period, WeightedPool<Outing> outings, boolean timid, boolean keepsBounds, List<StationKind> stations) {
+public record RoutineData(Period period, WeightedPool<Outing> outings, boolean timid, boolean keepsBounds, boolean confined, List<StationKind> stations) {
     public static final Codec<RoutineData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Period.CODEC.fieldOf("period").forGetter(routineData -> routineData.period()),
             WeightedPool.createCodec(Outing.CODEC).optionalFieldOf("outings", WeightedPool.empty()).forGetter(routineData -> routineData.outings()),
             Codec.BOOL.optionalFieldOf("timid", false).forGetter(routineData -> routineData.timid()),
             Codec.BOOL.optionalFieldOf("bounds", false).forGetter(routineData -> routineData.keepsBounds()),
+            Codec.BOOL.optionalFieldOf("confined", false).forGetter(routineData -> routineData.confined()),
             StationKind.CODEC.listOf().optionalFieldOf("stations", List.of()).forGetter(routineData -> routineData.stations())
-    ).apply(instance, (period, outings, timid, keepsBounds, stations) -> new RoutineData(period, outings, timid, keepsBounds, stations)));
+    ).apply(instance, (period, outings, timid, keepsBounds, confined, stations) -> new RoutineData(period, outings, timid, keepsBounds, confined, stations)));
 
     public RoutineData {
         stations = List.copyOf(stations);
@@ -77,6 +78,7 @@ public record RoutineData(Period period, WeightedPool<Outing> outings, boolean t
         private final List<StationKind> stations = new ArrayList<>();
         private boolean timid;
         private boolean keepsBounds;
+        private boolean confined;
 
         private Builder(Period period) {
             this.period = period;
@@ -99,13 +101,19 @@ public record RoutineData(Period period, WeightedPool<Outing> outings, boolean t
             return this;
         }
 
+        // Keeps to its bed, at any hour
+        public Builder confined() {
+            confined = true;
+            return this;
+        }
+
         public Builder working(StationKind... kinds) {
             stations.addAll(List.of(kinds));
             return this;
         }
 
         public RoutineData build() {
-            return new RoutineData(period, outings.build(), timid, keepsBounds, stations);
+            return new RoutineData(period, outings.build(), timid, keepsBounds, confined, stations);
         }
     }
 }

@@ -71,7 +71,7 @@ public class NpcJobs {
     public static final RegistryKey<NpcJob> GATE_GUARD = define("gate_guard", NpcJob.duty(NpcRoutines.GUARD).atMarkers(MarkerKind.GUARD_POST, MarkerKind.ENTRANCE));
     public static final RegistryKey<NpcJob> PATROL = define("patrol", NpcJob.duty(NpcRoutines.WATCH));
     // Nowhere to go but the bed. A thief in a cell is still a thief
-    public static final RegistryKey<NpcJob> PRISONER = define("prisoner", NpcJob.duty(RoutineData.builder(Period.DAY).build()));
+    public static final RegistryKey<NpcJob> PRISONER = define("prisoner", NpcJob.duty(RoutineData.builder(Period.DAY).confined().build()));
 
     public static void bootstrap(Registerable<NpcJob> context) {
         JOBS.forEach(context::register);
