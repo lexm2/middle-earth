@@ -33,12 +33,18 @@ public class GoHomeGoal extends Goal {
     public void start() {
         BlockPos home = npc.getPositionTarget();
         // Vanilla moves a solid target, a station block, up to the first free cell above it, which can be the loft or the roof
-        ((MobNavigation) npc.getNavigation()).setSkipRetarget(true);
+        skipRetarget(true);
         npc.getNavigation().startMovingTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5, SPEED);
     }
 
     @Override
     public void stop() {
-        ((MobNavigation) npc.getNavigation()).setSkipRetarget(false);
+        skipRetarget(false);
+    }
+
+    // On the mount's navigation while riding, which is what getNavigation gives
+    private void skipRetarget(boolean skip) {
+        if(npc.getNavigation() instanceof MobNavigation navigation)
+            navigation.setSkipRetarget(skip);
     }
 }

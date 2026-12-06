@@ -15,7 +15,7 @@ import java.util.EnumSet;
 import java.util.Optional;
 import java.util.function.ToDoubleFunction;
 
-// Away from the enemy, then back to the refuge. Vanilla's flee goal flees the nearest of a class, not a given enemy
+// Away from the enemy, then back to the refuge. Vanilla's flee goal takes one spot and ends after one path: it has no refuge to return to, no cover to keep under, no cornering and no least gain
 public class FleeGoal extends Goal {
     private static final double SPEED = 1.0;
     // Blocks from the enemy: within NEAR it hops away, beyond CLEAR it is clear
@@ -33,8 +33,8 @@ public class FleeGoal extends Goal {
     private static final int RETRY_INTERVAL = 5;
 
     private final NpcEntity npc;
-    private int ticks;
-    private int lastHop;
+    // Ticks to the next try for a hop once the last is walked
+    private int retry;
     private int misses;
 
     public FleeGoal(NpcEntity npc) {
@@ -56,7 +56,6 @@ public class FleeGoal extends Goal {
 
     @Override
     public void start() {
-        ticks = 0;
         misses = 0;
         hop();
     }
@@ -69,7 +68,7 @@ public class FleeGoal extends Goal {
     // A hop is walked to its end before the next, as vanilla's flee goal does
     @Override
     public void tick() {
-        if(++ticks - lastHop >= RETRY_INTERVAL && npc.getNavigation().isIdle() && footed())
+        if(--retry <= 0 && npc.getNavigation().isIdle() && footed())
             hop();
     }
 
@@ -97,7 +96,7 @@ public class FleeGoal extends Goal {
     }
 
     private void hop() {
-        lastHop = ticks;
+        retry = RETRY_INTERVAL;
         LivingEntity enemy = npc.getTarget();
         Optional<Refuge> refuge = npc.household().refuge();
         boolean goesBack = refuge.isPresent() && !near(enemy) && !refuge.get().holds(npc);
