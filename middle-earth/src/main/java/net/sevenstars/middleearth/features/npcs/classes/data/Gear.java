@@ -29,6 +29,13 @@ public record Gear(Map<EquipmentSlot, WeightedPool<List<ItemStack>>> slots) {
         slots = Collections.unmodifiableMap(new LinkedHashMap<>(slots));
     }
 
+    // A slot the other gear lists replaces this one's, so each slot is equipped once
+    public Gear replacedBy(Gear other) {
+        Map<EquipmentSlot, WeightedPool<List<ItemStack>>> merged = new LinkedHashMap<>(slots);
+        merged.putAll(other.slots);
+        return new Gear(merged);
+    }
+
     // The off hand stays empty next to a two-handed weapon
     public void equip(LivingEntity entity) {
         slots.forEach((slot, pool) -> {

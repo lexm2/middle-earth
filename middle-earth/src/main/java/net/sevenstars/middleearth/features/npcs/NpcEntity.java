@@ -9,7 +9,6 @@ import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
@@ -39,7 +38,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
 import net.minecraft.text.Text;
-import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
@@ -75,9 +73,7 @@ import net.sevenstars.middleearth.resources.datas.texture_presets.TexturePresetD
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 public class NpcEntity extends PathAwareEntity {
@@ -230,10 +226,10 @@ public class NpcEntity extends PathAwareEntity {
         rolls.addAll(npcClass.attributes());
         AttributeRoll.apply(rolls, this);
 
-        // A slot the job lists replaces the class's, so each slot is equipped once
-        Map<EquipmentSlot, WeightedPool<List<ItemStack>>> gear = new LinkedHashMap<>(npcClass.gear().get(random).slots());
-        job.ifPresent(taken -> gear.putAll(taken.value().gear().slots()));
-        new Gear(gear).equip(this);
+        Gear gear = npcClass.gear().get(random);
+        if(job.isPresent())
+            gear = gear.replacedBy(job.get().value().gear());
+        gear.equip(this);
         setHealth(getMaxHealth());
         npcClass.mount().ifPresent(mount -> mount.spawn(world, this));
     }
