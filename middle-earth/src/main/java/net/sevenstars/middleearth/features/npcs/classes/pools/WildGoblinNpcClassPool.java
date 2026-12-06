@@ -8,7 +8,6 @@ import net.minecraft.registry.RegistryKey;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.block.registration.DecorativeBlockRegistryME;
 import net.sevenstars.middleearth.entity.EntitiesME;
-import net.sevenstars.middleearth.entity.EntityAttributesME;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClassPool;
 import net.sevenstars.middleearth.features.npcs.classes.NpcRoutines;
@@ -181,7 +180,6 @@ public class WildGoblinNpcClassPool {
                     AttributeRoll.between(EntityAttributes.SCALE, 0.85, 0.91),
                     AttributeRoll.between(EntityAttributes.MOVEMENT_SPEED, 0.25, 0.30),
                     AttributeRoll.of(EntityAttributes.MAX_HEALTH, 28),
-                    AttributeRoll.between(EntityAttributesME.WIDTH_SCALE, 1.0, 1.05),
                     AttributeRoll.of(EntityAttributes.ATTACK_DAMAGE, 2).modifier(MiddleEarth.id("brute_attack_damage_buff"), 1.35, EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
             )
             .experience(NpcClass.VETERAN_XP)

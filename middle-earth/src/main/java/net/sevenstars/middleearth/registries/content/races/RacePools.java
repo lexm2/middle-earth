@@ -38,14 +38,11 @@ public class RacePools {
             Map.of(
                 EntityCategories.SHARED, List.of(
                     AttributeRoll.of(EntityAttributes.SCALE, 0.81),
-                    AttributeRoll.of(EntityAttributes.ENTITY_INTERACTION_RANGE, 1.75),
                     AttributeRoll.of(EntityAttributes.MOVEMENT_SPEED, 0.27)),
                 EntityCategories.MALE, List.of(
-                    AttributeRoll.between(EntityAttributes.SCALE, 0.75, 0.81),
-                    AttributeRoll.between(EntityAttributesME.WIDTH_SCALE, 1.05, 1.1)),
+                    AttributeRoll.between(EntityAttributes.SCALE, 0.75, 0.81)),
                 EntityCategories.FEMALE, List.of(
-                    AttributeRoll.between(EntityAttributes.SCALE, 0.73, 0.79),
-                    AttributeRoll.between(EntityAttributesME.WIDTH_SCALE, 1, 1.03))
+                    AttributeRoll.between(EntityAttributes.SCALE, 0.73, 0.79))
             ),
             List.of(), List.of(), Race.Intelligence.CAREFUL);
 
@@ -61,14 +58,11 @@ public class RacePools {
             Map.of(
                 EntityCategories.SHARED, List.of(
                     AttributeRoll.of(EntityAttributes.MAX_HEALTH, 14.0),
-                    AttributeRoll.of(EntityAttributes.ENTITY_INTERACTION_RANGE, 1.75),
                     AttributeRoll.of(EntityAttributes.MOVEMENT_SPEED, 0.3)),
                 EntityCategories.MALE, List.of(
-                    AttributeRoll.between(EntityAttributes.SCALE, 1.02, 1.06),
-                    AttributeRoll.between(EntityAttributesME.WIDTH_SCALE, 0.93, 0.97)),
+                    AttributeRoll.between(EntityAttributes.SCALE, 1.02, 1.06)),
                 EntityCategories.FEMALE, List.of(
-                    AttributeRoll.between(EntityAttributes.SCALE, 1.00, 1.03),
-                    AttributeRoll.between(EntityAttributesME.WIDTH_SCALE, 0.91, 0.94))
+                    AttributeRoll.between(EntityAttributes.SCALE, 1.00, 1.03))
             ),
             List.of(), List.of(), Race.Intelligence.CAREFUL);
 
@@ -84,14 +78,11 @@ public class RacePools {
                 AttributeRoll.of(EntityAttributes.SCALE, 0.66)),
             Map.of(
                 EntityCategories.SHARED, List.of(
-                    AttributeRoll.of(EntityAttributes.ENTITY_INTERACTION_RANGE, 1.75),
                     AttributeRoll.of(EntityAttributes.MOVEMENT_SPEED, 0.3)),
                 EntityCategories.MALE, List.of(
-                    AttributeRoll.between(EntityAttributes.SCALE, 0.63, 0.68),
-                    AttributeRoll.between(EntityAttributesME.WIDTH_SCALE, 0.95, 1.02)),
+                    AttributeRoll.between(EntityAttributes.SCALE, 0.63, 0.68)),
                 EntityCategories.FEMALE, List.of(
-                    AttributeRoll.between(EntityAttributes.SCALE, 0.62, 0.66),
-                    AttributeRoll.between(EntityAttributesME.WIDTH_SCALE, 0.94, 1))
+                    AttributeRoll.between(EntityAttributes.SCALE, 0.62, 0.66))
             ),
             List.of(), List.of(), Race.Intelligence.CAREFUL);
 
@@ -99,14 +90,11 @@ public class RacePools {
             List.of(),
             Map.of(
                 EntityCategories.SHARED, List.of(
-                    AttributeRoll.of(EntityAttributes.MOVEMENT_SPEED, 0.3),
-                    AttributeRoll.of(EntityAttributes.ENTITY_INTERACTION_RANGE, 1.75)),
+                    AttributeRoll.of(EntityAttributes.MOVEMENT_SPEED, 0.3)),
                 EntityCategories.FEMALE, List.of(
-                    AttributeRoll.between(EntityAttributes.SCALE, 0.95, 1.0),
-                    AttributeRoll.between(EntityAttributesME.WIDTH_SCALE, 0.97, 1.01)),
+                    AttributeRoll.between(EntityAttributes.SCALE, 0.95, 1.0)),
                 EntityCategories.MALE, List.of(
-                    AttributeRoll.between(EntityAttributes.SCALE, 0.97, 1.01),
-                    AttributeRoll.between(EntityAttributesME.WIDTH_SCALE, 0.96, 1))
+                    AttributeRoll.between(EntityAttributes.SCALE, 0.97, 1.01))
             ),
             List.of(), List.of(), Race.Intelligence.CAREFUL);
 
@@ -120,11 +108,9 @@ public class RacePools {
             Map.of(
                 EntityCategories.SHARED, List.of(
                     AttributeRoll.of(EntityAttributes.ATTACK_DAMAGE, 1.0),
-                    AttributeRoll.of(EntityAttributes.ENTITY_INTERACTION_RANGE, 1.75),
                     AttributeRoll.of(EntityAttributes.MOVEMENT_SPEED, 0.3)),
                 EntityCategories.MALE, List.of(
-                        AttributeRoll.between(EntityAttributes.SCALE, 0.75, 0.8),
-                        AttributeRoll.between(EntityAttributesME.WIDTH_SCALE, 0.95, 1.02))
+                        AttributeRoll.between(EntityAttributes.SCALE, 0.75, 0.8))
             ),
             List.of(), List.of(), Race.Intelligence.RASH);
 
@@ -139,11 +125,8 @@ public class RacePools {
                 EntityCategories.SHARED, List.of(
                     AttributeRoll.of(EntityAttributes.SCALE, 1.0),
                     AttributeRoll.of(EntityAttributes.MAX_HEALTH, 22.0),
-                    AttributeRoll.of(EntityAttributes.ENTITY_INTERACTION_RANGE, 1.75),
                     AttributeRoll.of(EntityAttributes.MOVEMENT_SPEED, 0.27),
-                    AttributeRoll.of(EntityAttributes.STEP_HEIGHT, 0.70)),
-                EntityCategories.MALE, List.of(
-                        AttributeRoll.between(EntityAttributesME.WIDTH_SCALE, 0.95, 1.01))
+                    AttributeRoll.of(EntityAttributes.STEP_HEIGHT, 0.70))
             ),
             List.of(), List.of(), Race.Intelligence.RASH);
 
@@ -160,12 +143,10 @@ public class RacePools {
                 Map.of(
                     EntityCategories.SHARED, List.of(
                             AttributeRoll.of(EntityAttributes.ATTACK_DAMAGE, 0.9),
-                            AttributeRoll.of(EntityAttributes.ENTITY_INTERACTION_RANGE, 1.5),
                             AttributeRoll.of(EntityAttributes.MOVEMENT_SPEED, 0.315),
                             AttributeRoll.of(EntityAttributesME.CLIMBING_STRENGTH, 80)),
                     EntityCategories.MALE, List.of(
-                            AttributeRoll.between(EntityAttributes.SCALE, 0.72, 0.76),
-                            AttributeRoll.between(EntityAttributesME.WIDTH_SCALE, 0.96, 1.02))
+                            AttributeRoll.between(EntityAttributes.SCALE, 0.72, 0.76))
                 ),
                 List.of(), List.of(), Race.Intelligence.RECKLESS);
 
@@ -179,11 +160,9 @@ public class RacePools {
                         AttributeRoll.of(EntityAttributes.MOVEMENT_SPEED, 0.105)),
                 Map.of(
                     EntityCategories.SHARED, List.of(
-                            AttributeRoll.of(EntityAttributes.ENTITY_INTERACTION_RANGE, 1.5),
                             AttributeRoll.of(EntityAttributes.MOVEMENT_SPEED, 0.315)),
                     EntityCategories.MALE, List.of(
-                            AttributeRoll.between(EntityAttributes.SCALE, 0.68, 0.72),
-                            AttributeRoll.between(EntityAttributesME.WIDTH_SCALE, 0.96, 1.01))
+                            AttributeRoll.between(EntityAttributes.SCALE, 0.68, 0.72))
                 ),
                 List.of(), List.of(), Race.Intelligence.RECKLESS);
     }
