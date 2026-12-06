@@ -10,7 +10,6 @@ import net.minecraft.util.math.random.Random;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.registries.CharacterClothesRegistryME;
 import net.sevenstars.middleearth.resources.datas.common.CharacterMaterialTypes;
-import net.sevenstars.middleearth.features.npcs.NpcRenderedPart;
 import net.sevenstars.middleearth.resources.datas.texture_presets.TexturePreset;
 
 import java.util.EnumMap;
