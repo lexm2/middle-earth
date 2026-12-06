@@ -2,13 +2,11 @@ package net.sevenstars.middleearth.resources.datas.texture_presets;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.util.collection.Weighted;
 import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.util.math.random.Random;
 import net.sevenstars.middleearth.resources.datas.common.EntityCategories;
 
 import java.util.EnumMap;
-import java.util.List;
 import java.util.Map;
 
 // Presets by category, shared ones already merged into male and female
@@ -20,16 +18,6 @@ public record TexturePresetDataPool(Map<EntityCategories, WeightedPool<TexturePr
     public static TexturePresetDataPool build(TexturePreset shared, Map<EntityCategories, WeightedPool<TexturePreset>> categories) {
         Map<EntityCategories, WeightedPool<TexturePreset>> presets = new EnumMap<>(EntityCategories.class);
         categories.forEach((category, pool) -> presets.put(category, pool.transform(preset -> preset.filledFrom(shared))));
-        return new TexturePresetDataPool(presets);
-    }
-
-    public static TexturePresetDataPool build(List<TexturePreset.Builder> shared, Map<EntityCategories, List<Weighted<TexturePreset.Builder>>> categories) {
-        Map<EntityCategories, WeightedPool<TexturePreset>> presets = new EnumMap<>(EntityCategories.class);
-        for(EntityCategories category : List.of(EntityCategories.MALE, EntityCategories.FEMALE)) {
-            if(!categories.containsKey(category))
-                continue;
-            presets.put(category, WeightedPool.of(categories.get(category).stream().map(preset -> preset.transform(builder -> builder.build(shared))).toList()));
-        }
         return new TexturePresetDataPool(presets);
     }
 

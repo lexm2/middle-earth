@@ -24,8 +24,7 @@ public enum NpcRenderedPart implements StringIdentifiable {
     SIMPLIFIED_SKIN("character/simplified/"),
     SIMPLIFIED_EAR("character/simplified/"),
     SIMPLIFIED_FEET("character/simplified/"),
-    SIMPLIFIED_HAIR("character/simplified/"),
-    SIMPLIFIED_NOSE("character/simplified/");
+    SIMPLIFIED_HAIR("character/simplified/");
 
     public static final Codec<NpcRenderedPart> CODEC = StringIdentifiable.createCodec(NpcRenderedPart::values);
 
@@ -48,7 +47,6 @@ public enum NpcRenderedPart implements StringIdentifiable {
             case EAR -> SIMPLIFIED_EAR;
             case FEET -> SIMPLIFIED_FEET;
             case HAIR_ADDON -> SIMPLIFIED_HAIR;
-            case NOSE -> SIMPLIFIED_NOSE;
             default -> null;
         };
     }
