@@ -5,18 +5,21 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemConvertible;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.Util;
 import net.minecraft.util.collection.WeightedPool;
+import net.minecraft.util.dynamic.Codecs;
 import net.sevenstars.middleearth.item.utils.TwoHandedItems;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
-// Each slot draws its stack from its own weighted pool, in the order the slots were added.
+// Each slot draws a row from its own weighted pool, in the order the slots were added, then one of the row's stacks.
 // The stacks are shared, so copy one before handing it to an npc
-public record Gear(Map<EquipmentSlot, WeightedPool<ItemStack>> slots) {
+public record Gear(Map<EquipmentSlot, WeightedPool<List<ItemStack>>> slots) {
     // Optional codec: an empty stack is a weighted "nothing"
-    public static final Codec<Gear> CODEC = Codec.unboundedMap(EquipmentSlot.CODEC, WeightedPool.createNonEmptyCodec(ItemStack.OPTIONAL_CODEC))
+    public static final Codec<Gear> CODEC = Codec.unboundedMap(EquipmentSlot.CODEC, WeightedPool.createNonEmptyCodec(Codecs.nonEmptyList(ItemStack.OPTIONAL_CODEC.listOf())))
             .<Gear>xmap(slots -> new Gear(slots), gear -> gear.slots());
 
     // No slots
@@ -30,11 +33,15 @@ public record Gear(Map<EquipmentSlot, WeightedPool<ItemStack>> slots) {
     public void equip(LivingEntity entity) {
         slots.forEach((slot, pool) -> {
             if(slot != EquipmentSlot.OFFHAND)
-                entity.equipStack(slot, pool.get(entity.getRandom()).copy());
+                entity.equipStack(slot, pick(pool, entity).copy());
         });
-        WeightedPool<ItemStack> offHand = slots.get(EquipmentSlot.OFFHAND);
+        WeightedPool<List<ItemStack>> offHand = slots.get(EquipmentSlot.OFFHAND);
         if(offHand != null && !TwoHandedItems.isTwoHanded(entity.getMainHandStack()))
-            entity.equipStack(EquipmentSlot.OFFHAND, offHand.get(entity.getRandom()).copy());
+            entity.equipStack(EquipmentSlot.OFFHAND, pick(offHand, entity).copy());
+    }
+
+    private static ItemStack pick(WeightedPool<List<ItemStack>> pool, LivingEntity entity) {
+        return Util.getRandom(pool.get(entity.getRandom()), entity.getRandom());
     }
 
     public static Builder builder() {
@@ -46,7 +53,7 @@ public record Gear(Map<EquipmentSlot, WeightedPool<ItemStack>> slots) {
     }
 
     public static class Builder {
-        private final Map<EquipmentSlot, WeightedPool<ItemStack>> slots = new LinkedHashMap<>();
+        private final Map<EquipmentSlot, WeightedPool<List<ItemStack>>> slots = new LinkedHashMap<>();
 
         private Builder() {
         }
