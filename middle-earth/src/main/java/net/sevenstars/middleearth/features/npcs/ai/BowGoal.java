@@ -16,7 +16,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Difficulty;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
-import net.sevenstars.middleearth.item.items.weapons.ranged.CustomLongbowWeaponItem;
+import net.sevenstars.middleearth.item.utils.RangedWeaponTypesME;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -29,12 +29,6 @@ public class BowGoal extends Goal {
     // In blocks
     private static final float RANGE = 16;
     private static final float SQUARED_RANGE = RANGE * RANGE;
-    private static final int BOW_DRAW_TICKS = 20;
-    private static final int LONGBOW_DRAW_TICKS = 30;
-    private static final float BOW_POWER = 1.5f;
-    private static final float LONGBOW_POWER = 2.5f;
-    // Blocks a tick at power 1
-    private static final float ARROW_SPEED = 1.6f;
     // Ticks between shots, as a skeleton's
     private static final int INTERVAL = 40;
     private static final int INTERVAL_HARD = 20;
@@ -131,12 +125,12 @@ public class BowGoal extends Goal {
         } else
             npc.getLookControl().lookAt(target, 30, 30);
         if(npc.isUsingItem()) {
-            boolean longbow = npc.getMainHandStack().getItem() instanceof CustomLongbowWeaponItem;
+            RangedWeaponTypesME type = RangedWeaponTypesME.of(npc.getMainHandStack());
             if(!canSee && targetSeeingTicker < -60) {
                 npc.clearActiveItem();
                 held = 0;
             }
-            else if(canSee && npc.getItemUseTime() >= (longbow ? LONGBOW_DRAW_TICKS : BOW_DRAW_TICKS) && --held <= 0) {
+            else if(canSee && npc.getItemUseTime() >= type.drawTicks && --held <= 0) {
                 Vec3d from = npc.getEyePos();
                 Vec3d ahead = target.getBoundingBox().getCenter().subtract(from);
                 LivingEntity friend = friendInTheWay(from, ahead, target);
@@ -147,7 +141,7 @@ public class BowGoal extends Goal {
                     held = HOLD_INTERVAL;
                 } else {
                     npc.clearActiveItem();
-                    shoot(target, longbow ? LONGBOW_POWER : BOW_POWER);
+                    shoot(target, type.arrowSpeed);
                 }
             }
         } else if(--cooldown <= 0 && targetSeeingTicker >= -60)
@@ -172,12 +166,11 @@ public class BowGoal extends Goal {
     }
 
     // A skeleton's spread on easy and normal, none on hard
-    private void shoot(LivingEntity target, float power) {
+    private void shoot(LivingEntity target, float speed) {
         ServerWorld world = getServerWorld(npc);
         boolean hard = world.getDifficulty() == Difficulty.HARD;
         ItemStack arrow = new ItemStack(Items.ARROW);
         PersistentProjectileEntity projectile = ProjectileUtil.createArrowProjectile(npc, arrow, 1, npc.getMainHandStack());
-        float speed = ARROW_SPEED * power;
         Vec3d aim = ArrowAim.solve(projectile.getEntityPos(), target, speed, projectile.getFinalGravity());
         ProjectileEntity.spawnWithVelocity(projectile, world, arrow, aim.x, aim.y, aim.z, speed, hard ? 0 : 14 - world.getDifficulty().getId() * 4);
         npc.playSound(SoundEvents.ENTITY_ARROW_SHOOT, 1, 1 / (npc.getRandom().nextFloat() * 0.4f + 0.8f));
