@@ -85,18 +85,18 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
             return getStart(feet);
         PathNode start = super.getStart();
         PathNode middle = getStart(feet);
-        // Over open air vanilla starts under a corner of the body; from the middle a walker on a bed's edge steps off it first
-        if(start.penalty >= 0 && (start.x != feet.getX() || start.z != feet.getZ()) && middle.type != PathNodeType.OPEN && middle.penalty >= 0)
-            return middle;
-        if(start.penalty >= 0)
-            return start;
+        if(start.penalty >= 0) {
+            // Over open air vanilla starts under a corner of the body; from the middle a walker on a bed's edge steps off it first
+            boolean offTheMiddle = start.x != feet.getX() || start.z != feet.getZ();
+            return offTheMiddle && middle.type != PathNodeType.OPEN && middle.penalty >= 0 ? middle : start;
+        }
         if(middle.penalty >= 0)
             return middle;
         // On a flower pot the walker is in the pot's cell, and the floor it stands on is the one of the cell above
         PathNode above = getStart(feet.up());
         if(above.penalty >= 0 && Math.abs(floorAt(feet.getX(), feet.getY() + 1, feet.getZ()) - entity.getY()) < 0.01)
             return above;
-        // Pushed on to a sill into a window pane's cell, the search has a blocked cell to start from and finds nothing; the way out starts on a floor beside it, or one down
+        // Pushed on to a sill into a window pane's cell, the search has a blocked cell to start from and finds nothing; the way out starts on a floor beside it, or one down, as long as nothing stands across the step out of the feet cell
         for(Direction side : Direction.Type.HORIZONTAL) {
             BlockPos level = feet.offset(side);
             for(int down = 0; down <= 1; down++) {
