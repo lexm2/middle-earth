@@ -41,7 +41,6 @@ import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.entity.EntitiesME;
@@ -86,9 +85,6 @@ public class NpcEntity extends PathAwareEntity {
 
     // Tall races stay narrow enough for ladders and doors
     private static final float MAXIMUM_WIDTH = 0.6f;
-    // Seat offset behind the mount's saddle point
-    private static final float PASSENGER_OFFSET_Y = -0.3f;
-    private static final float PASSENGER_OFFSET_Z = -0.25f;
 
     private final NpcPrison prison = new NpcPrison();
     private final NpcAlarm alarm = new NpcAlarm();
@@ -474,18 +470,7 @@ public class NpcEntity extends PathAwareEntity {
     }
 
     @Override
-    protected Vec3d getPassengerAttachmentPos(Entity passenger, EntityDimensions dimensions, float scaleFactor) {
-        Vec3d offset = new Vec3d(0, PASSENGER_OFFSET_Y * scaleFactor, PASSENGER_OFFSET_Z * scaleFactor);
-        return super.getPassengerAttachmentPos(passenger, dimensions, scaleFactor).add(offset.rotateY(-getYaw() * MathHelper.RADIANS_PER_DEGREE));
-    }
-
-    @Override
     public boolean shouldControlVehicles() {
         return true;
-    }
-
-    @Override
-    protected boolean couldAcceptPassenger() {
-        return !hasVehicle();
     }
 }

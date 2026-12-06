@@ -18,7 +18,6 @@ public class WildSpawnEventData {
         public static final String WEIGHT = "weight";
 
         public static final String SAME_ENTITY_LIMITATION = "same_entity_limitation";
-        public static final String STRUCTURE_MANAGER_AVOIDANCE_DISTANCE = "structure_manager_avoidance_distance";
 
         public static final String LIGHT_LEVEL_MAXIMUM = "light_level_maximum";
         public static final String LIGHT_LEVEL_MINIMUM = "light_level_minimum";
@@ -40,7 +39,6 @@ public class WildSpawnEventData {
             Codec.INT.optionalFieldOf(Fields.WEIGHT).forGetter(WildSpawnEventData::getOptionalWeight),
 
             EntityLimitationData.CODEC.optionalFieldOf(Fields.SAME_ENTITY_LIMITATION).forGetter(WildSpawnEventData::getSameEntityLimitation),
-            Codec.INT.optionalFieldOf(Fields.STRUCTURE_MANAGER_AVOIDANCE_DISTANCE).forGetter(WildSpawnEventData::getStructureManagerRadiusAvoidance),
 
             Codec.INT.optionalFieldOf(Fields.WORLD_HEIGHT_MAXIMUM).forGetter(WildSpawnEventData::getShouldSpawnBelow),
             Codec.INT.optionalFieldOf(Fields.WORLD_HEIGHT_MINIMUM).forGetter(WildSpawnEventData::getShouldSpawnAbove),
@@ -62,7 +60,6 @@ public class WildSpawnEventData {
     private final Identifier entityType;
     private Integer weight = null;
     private EntityLimitationData sameEntityLimitation = null;
-    private Integer structureManagerRadiusAvoidance = null;
     private Integer shouldSpawnBelow = null;
     private Integer shouldSpawnAbove = null;
     private Integer lightLevelMaximum = null;
@@ -79,7 +76,6 @@ public class WildSpawnEventData {
             Identifier entityType, 
             Optional<Integer> weight,
             Optional<EntityLimitationData> sameEntityLimitation,
-            Optional<Integer> structureManagerRadiusAvoidance,
             Optional<Integer> shouldSpawnBelow,
             Optional<Integer> shouldSpawnAbove,
             Optional<Integer> lightLevelMaximum,
@@ -93,7 +89,6 @@ public class WildSpawnEventData {
         this.entityType = entityType;
         this.weight = weight.orElse(null);
         this.sameEntityLimitation = sameEntityLimitation.orElse(null);
-        this.structureManagerRadiusAvoidance = structureManagerRadiusAvoidance.orElse(null);
         this.shouldSpawnBelow = shouldSpawnBelow.orElse(null);
         this.shouldSpawnAbove = shouldSpawnAbove.orElse(null);
         this.lightLevelMaximum = lightLevelMaximum.orElse(null);
@@ -188,13 +183,6 @@ public class WildSpawnEventData {
     }
     // #endregion
 
-    public Optional<Integer> getStructureManagerRadiusAvoidance() {
-        return Optional.ofNullable(structureManagerRadiusAvoidance);
-    }
-    public WildSpawnEventData structureManagerRadiusAvoidance(int newDistance){
-        this.structureManagerRadiusAvoidance = newDistance;
-        return this;
-    }
     public Optional<Integer> getLightLevelMaximum() {
         return Optional.ofNullable(lightLevelMaximum);
     }

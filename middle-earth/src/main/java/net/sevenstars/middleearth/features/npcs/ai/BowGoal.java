@@ -49,8 +49,7 @@ public class BowGoal extends Goal {
     private boolean movingToLeft;
     private boolean backward;
     private int combatTicks = -1;
-    // A friend was in the line at the last look; held counts down to the next
-    private boolean blocked;
+    // Ticks to the next look along the line, above zero while a friend was in it at the last look
     private int held;
 
     public BowGoal(NpcEntity npc) {
@@ -82,7 +81,6 @@ public class BowGoal extends Goal {
         npc.setAttacking(false);
         targetSeeingTicker = 0;
         cooldown = -1;
-        blocked = false;
         held = 0;
         npc.clearActiveItem();
     }
@@ -114,7 +112,7 @@ public class BowGoal extends Goal {
         }
         if(combatTicks >= 20) {
             // Held for a friend, it keeps circling one way to find a clear line
-            if(!blocked && npc.getRandom().nextFloat() < 0.3)
+            if(held <= 0 && npc.getRandom().nextFloat() < 0.3)
                 movingToLeft = !movingToLeft;
             if(npc.getRandom().nextFloat() < 0.3)
                 backward = !backward;
@@ -136,7 +134,6 @@ public class BowGoal extends Goal {
             boolean longbow = npc.getMainHandStack().getItem() instanceof CustomLongbowWeaponItem;
             if(!canSee && targetSeeingTicker < -60) {
                 npc.clearActiveItem();
-                blocked = false;
                 held = 0;
             }
             else if(canSee && npc.getItemUseTime() >= (longbow ? LONGBOW_DRAW_TICKS : BOW_DRAW_TICKS) && --held <= 0) {
@@ -147,10 +144,8 @@ public class BowGoal extends Goal {
                     // Left of a heading (x, z) is (z, -x)
                     boolean friendOnLeft = (friend.getX() - from.x) * ahead.z - (friend.getZ() - from.z) * ahead.x > 0;
                     movingToLeft = !friendOnLeft;
-                    blocked = true;
                     held = HOLD_INTERVAL;
                 } else {
-                    blocked = false;
                     npc.clearActiveItem();
                     shoot(target, longbow ? LONGBOW_POWER : BOW_POWER);
                 }

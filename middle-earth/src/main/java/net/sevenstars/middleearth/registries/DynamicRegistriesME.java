@@ -36,7 +36,6 @@ public class DynamicRegistriesME extends DynamicRegistriesAPI {
     public static final RegistryKey<Registry<NpcJob>> NPC_JOB = RegistryKey.ofRegistry(MiddleEarth.id("npc_role"));
     public static final RegistryKey<Registry<Place>> PLACE = RegistryKey.ofRegistry(MiddleEarth.id("place"));
     public static final RegistryKey<Registry<BiomeEventData>> BIOME_EVENT = RegistryKey.ofRegistry(MiddleEarth.id("biome_event"));
-    public static final RegistryKey<Registry<BiomeEventData>> STRUCTURE_EVENT = RegistryKey.ofRegistry(MiddleEarth.id("structure_event"));
 
     public static final RegistryKey<Registry<TexturePresetDataPool>> TEXTURE_PRESETS = RegistryKey.ofRegistry(MiddleEarth.id( "texture_presets"));
 
@@ -59,7 +58,6 @@ public class DynamicRegistriesME extends DynamicRegistriesAPI {
         DynamicRegistries.registerSynced(NPC_JOB, NpcJob.CODEC);
         DynamicRegistries.registerSynced(PLACE, Place.CODEC);
         DynamicRegistries.registerSynced(BIOME_EVENT, BiomeEventData.CODEC);
-        DynamicRegistries.registerSynced(STRUCTURE_EVENT, BiomeEventData.CODEC);
         DynamicRegistries.registerSynced(TEXTURE_PRESETS, TexturePresetDataPool.CODEC);
 
         DynamicRegistries.registerSynced(SKIN_PATTERN, CharacterTexturePattern.CODEC);
@@ -81,7 +79,6 @@ public class DynamicRegistriesME extends DynamicRegistriesAPI {
         registryBuilder.addRegistry(NPC_JOB, NpcJobs::bootstrap);
         registryBuilder.addRegistry(PLACE, PlaceRegistry::bootstrap);
         registryBuilder.addRegistry(BIOME_EVENT, BiomeEventRegistry::bootstrap);
-        registryBuilder.addRegistry(STRUCTURE_EVENT, BiomeEventRegistry::bootstrapStructureEvents);
         registryBuilder.addRegistry(TEXTURE_PRESETS, TexturePresetsRegistry::bootstrap);
 
         registryBuilder.addRegistry(SPIDER_VARIANTS, SpiderVariantRegistry::bootstrap);
@@ -97,7 +94,6 @@ public class DynamicRegistriesME extends DynamicRegistriesAPI {
         pack.addProvider(RegistryProvider.of(NPC_JOB));
         pack.addProvider(RegistryProvider.of(PLACE));
         pack.addProvider(RegistryProvider.of(BIOME_EVENT));
-        pack.addProvider(RegistryProvider.of(STRUCTURE_EVENT));
         pack.addProvider(RegistryProvider.of(GREAT_HORN_VARIANTS));
     }
 }

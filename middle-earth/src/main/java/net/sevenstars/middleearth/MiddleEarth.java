@@ -131,7 +131,6 @@ public class MiddleEarth implements ModInitializer {
 		EntitiesME.registerModEntities();
 		Residents.register();
 		NpcSchedule.register();
-		// TODO hand: NpcSensors.register()
 
 		// Entity AI
 		SensorsME.registerModSensors();

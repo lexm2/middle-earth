@@ -5,8 +5,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.registry.Registerable;
 import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryWrapper;
-import net.minecraft.registry.entry.RegistryEntry;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.features.npcs.classes.NpcRoutines;
 import net.sevenstars.middleearth.features.npcs.classes.data.Gear;
@@ -22,7 +20,6 @@ import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 
 public class NpcJobs {
@@ -82,10 +79,6 @@ public class NpcJobs {
 
     public static Set<RegistryKey<NpcJob>> all() {
         return Collections.unmodifiableSet(JOBS.keySet());
-    }
-
-    public static Optional<NpcJob> get(RegistryWrapper.WrapperLookup registries, RegistryKey<NpcJob> key) {
-        return registries.getOptional(DynamicRegistriesME.NPC_JOB).flatMap(jobs -> jobs.getOptional(key)).map(RegistryEntry::value);
     }
 
     private static RegistryKey<NpcJob> define(String name, NpcJob job) {

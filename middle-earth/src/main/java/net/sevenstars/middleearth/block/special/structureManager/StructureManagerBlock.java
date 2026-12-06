@@ -2,10 +2,7 @@ package net.sevenstars.middleearth.block.special.structureManager;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.*;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemPlacementContext;
-import net.minecraft.item.ItemStack;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.state.property.Properties;
@@ -15,10 +12,9 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
-public class StructureManagerBlock extends BlockWithEntity implements BlockEntityProvider {
+public class StructureManagerBlock extends Block {
     public static final EnumProperty<Direction> FACING = Properties.HORIZONTAL_FACING;
 
     public StructureManagerBlock(Settings settings) {
@@ -27,18 +23,8 @@ public class StructureManagerBlock extends BlockWithEntity implements BlockEntit
     }
 
     @Override
-    protected MapCodec<? extends BlockWithEntity> getCodec() {
+    protected MapCodec<? extends Block> getCodec() {
         return createCodec(StructureManagerBlock::new);
-    }
-
-    @Override
-    public void onPlaced(World world, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack itemStack) {
-        super.onPlaced(world, pos, state, placer, itemStack);
-    }
-
-    @Override
-    public BlockRenderType getRenderType(BlockState state) {
-        return BlockRenderType.MODEL;
     }
 
     @Nullable
@@ -72,11 +58,5 @@ public class StructureManagerBlock extends BlockWithEntity implements BlockEntit
             case SOUTH -> Block.createCuboidShape(0, 0, 0, 16, 16, 14);
             case EAST -> Block.createCuboidShape(0, 0, 0, 14, 16, 16);
         };
-    }
-
-    @Nullable
-    @Override
-    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
-        return new StructureManagerBlockEntity(pos, state);
     }
 }

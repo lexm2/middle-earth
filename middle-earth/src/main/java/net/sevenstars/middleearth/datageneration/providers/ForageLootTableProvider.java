@@ -19,7 +19,6 @@ import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.world.biome.Biome;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.datageneration.content.loot_tables.ForageDrops;
-import net.sevenstars.middleearth.features.npcs.classes.data.RoutineData;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -27,6 +26,9 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.BiConsumer;
 
 public class ForageLootTableProvider extends SimpleFabricLootTableProvider {
+    // Picks by the biome foraged in
+    public static final RegistryKey<LootTable> FORAGE = RegistryKey.of(RegistryKeys.LOOT_TABLE, MiddleEarth.id("forage"));
+
     private final CompletableFuture<RegistryWrapper.WrapperLookup> registryLookup;
 
     public ForageLootTableProvider(FabricDataOutput output, CompletableFuture<RegistryWrapper.WrapperLookup> registryLookup) {
@@ -45,7 +47,7 @@ public class ForageLootTableProvider extends SimpleFabricLootTableProvider {
             byBiome.alternatively(LootTableEntry.builder(table)
                     .conditionally(LocationCheckLootCondition.builder(LocationPredicate.Builder.create().biome(biomes.getOrThrow(row.tag())))));
         }
-        exporter.accept(RoutineData.FORAGE, LootTable.builder().pool(LootPool.builder().with(byBiome)));
+        exporter.accept(FORAGE, LootTable.builder().pool(LootPool.builder().with(byBiome)));
     }
 
     private static LootPool.Builder items(ForageDrops.Row row) {
