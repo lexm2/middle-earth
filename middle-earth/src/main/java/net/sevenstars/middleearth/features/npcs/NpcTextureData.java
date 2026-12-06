@@ -8,6 +8,7 @@ import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.random.Random;
 import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.registries.CharacterClothesRegistryME;
 import net.sevenstars.middleearth.resources.datas.common.CharacterMaterialTypes;
 import net.sevenstars.middleearth.resources.datas.common.CharacterPatternTypes;
 import net.sevenstars.middleearth.resources.datas.texture_presets.TexturePreset;
@@ -57,6 +58,9 @@ public record NpcTextureData(Map<NpcRenderedPart, Identifier> parts, boolean emi
             put(parts, NpcRenderedPart.CLOTHING_OVER, TexturePreset.pick(clothing.overs(), random));
             put(parts, NpcRenderedPart.CLOTHING_EXTRA, TexturePreset.pick(clothing.extras(), random));
         });
+        // Nothing worn is the brown thong
+        if(!parts.containsKey(NpcRenderedPart.CLOTHING_BASE) && !parts.containsKey(NpcRenderedPart.CLOTHING_OVER) && !parts.containsKey(NpcRenderedPart.CLOTHING_EXTRA))
+            parts.put(NpcRenderedPart.CLOTHING_BASE, CharacterClothesRegistryME.Base.THONG_BROWN);
         return new NpcTextureData(parts, preset.emissiveEyes());
     }
 

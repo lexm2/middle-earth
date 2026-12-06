@@ -81,7 +81,7 @@ public class RohanTexturePresetsPool {
                                     ),
                                     WeightedPool.of(
                                             new Weighted<>(CharacterClothesRegistryME.Extra.RED_HOUPPELANDE, 1),
-                                            new Weighted<>(CharacterClothesRegistryME.Extra.EMPTY, 4)
+                                            new Weighted<>(TexturePreset.EMPTY, 4)
                                     )), 2),
                             new Weighted<>(new ClothingPreset(
                                     WeightedPool.of(
@@ -95,7 +95,7 @@ public class RohanTexturePresetsPool {
                                     ),
                                     WeightedPool.of(
                                             new Weighted<>(CharacterClothesRegistryME.Extra.GREEN_COTTE, 1),
-                                            new Weighted<>(CharacterClothesRegistryME.Extra.EMPTY, 1)
+                                            new Weighted<>(TexturePreset.EMPTY, 1)
                                     )
                             ), 1)
                     

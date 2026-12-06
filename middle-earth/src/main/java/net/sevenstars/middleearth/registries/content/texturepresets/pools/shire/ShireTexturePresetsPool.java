@@ -102,7 +102,7 @@ public class ShireTexturePresetsPool {
                                 new Weighted<>(CharacterClothesRegistryME.Extra.SHORT_RED_COTTE, 1),
                                 new Weighted<>(CharacterClothesRegistryME.Extra.YELLOW_TOWNSMAN_SHIRT_SHORT, 1),
                                 new Weighted<>(CharacterClothesRegistryME.Over.SHIRT_BEIGE, 3),
-                                new Weighted<>(CharacterClothesRegistryME.Extra.EMPTY, 1)
+                                new Weighted<>(TexturePreset.EMPTY, 1)
                         ))))
             .withSimplified(WeightedPool.of(
                     
@@ -144,7 +144,7 @@ public class ShireTexturePresetsPool {
                                     new Weighted<>(CharacterClothesRegistryME.Extra.SHORT_RED_COTTE, 1),
                                     new Weighted<>(CharacterClothesRegistryME.Extra.YELLOW_TOWNSMAN_SHIRT_SHORT, 1),
                                     new Weighted<>(CharacterClothesRegistryME.Over.SHIRT_BEIGE, 3),
-                                    new Weighted<>(CharacterClothesRegistryME.Extra.EMPTY, 1)
+                                    new Weighted<>(TexturePreset.EMPTY, 1)
                             ))))
                 .withSimplified(WeightedPool.of(
                         

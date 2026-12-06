@@ -79,7 +79,7 @@ public class GondorTexturePresetsPool {
                                     new Weighted<>(CharacterClothesRegistryME.Extra.RED_HOUPPELANDE, 1),
                                     new Weighted<>(CharacterClothesRegistryME.Extra.GONDORIAN_TABBARD, 1),
                                     new Weighted<>(CharacterClothesRegistryME.Extra.GONDORIAN_TABBARD_OPEN, 1),
-                                    new Weighted<>(CharacterClothesRegistryME.Extra.EMPTY, 1)
+                                    new Weighted<>(TexturePreset.EMPTY, 1)
                             )
                     )));
 

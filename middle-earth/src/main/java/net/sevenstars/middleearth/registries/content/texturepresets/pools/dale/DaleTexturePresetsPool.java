@@ -78,7 +78,7 @@ public class DaleTexturePresetsPool {
                                     new Weighted<>(CharacterClothesRegistryME.Extra.RED_HOUPPELANDE, 1),
                                     new Weighted<>(CharacterClothesRegistryME.Extra.PURPLE_HOUPPELANDE, 1),
                                     new Weighted<>(CharacterClothesRegistryME.Extra.RICH_HOUPPELANDE, 1),
-                                    new Weighted<>(CharacterClothesRegistryME.Extra.EMPTY, 1)
+                                    new Weighted<>(TexturePreset.EMPTY, 1)
                             )
                     )));
 

@@ -67,7 +67,7 @@ public class LothlorienTexturePresetsPool {
                         ),
                         WeightedPool.of(
                                 new Weighted<>(CharacterClothesRegistryME.Extra.RED_HOUPPELANDE, 1),
-                                new Weighted<>(CharacterClothesRegistryME.Extra.EMPTY, 1)
+                                new Weighted<>(TexturePreset.EMPTY, 1)
                         )
                 )));
 

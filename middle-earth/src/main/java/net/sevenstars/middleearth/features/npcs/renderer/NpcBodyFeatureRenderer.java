@@ -15,7 +15,6 @@ import net.sevenstars.middleearth.client.RenderUtil;
 import net.sevenstars.middleearth.client.TexturedRenderLayersME;
 import net.sevenstars.middleearth.features.npcs.NpcRenderedPart;
 import net.sevenstars.middleearth.registries.AtlasesME;
-import net.sevenstars.middleearth.registries.CharacterClothesRegistryME;
 
 // The body is several textures from the character atlas on one model
 @Environment(EnvType.CLIENT)
@@ -36,9 +35,6 @@ public class NpcBodyFeatureRenderer extends FeatureRenderer<NpcEntityRenderState
         draw(matrices, queue, light, state, layer, NpcRenderedPart.EYEBROW);
         draw(matrices, queue, light, state, layer, NpcRenderedPart.SCAR);
         draw(matrices, queue, light, state, layer, NpcRenderedPart.BEARD);
-        boolean dressed = state.parts.containsKey(NpcRenderedPart.CLOTHING_BASE) || state.parts.containsKey(NpcRenderedPart.CLOTHING_OVER) || state.parts.containsKey(NpcRenderedPart.CLOTHING_EXTRA);
-        if(!dressed && !state.simplified)
-            draw(matrices, queue, light, state, layer, NpcRenderedPart.CLOTHING_BASE.sprite(CharacterClothesRegistryME.Base.THONG_BROWN));
         draw(matrices, queue, light, state, layer, NpcRenderedPart.CLOTHING_BASE);
         draw(matrices, queue, light, state, layer, NpcRenderedPart.CLOTHING_OVER);
         draw(matrices, queue, light, state, layer, NpcRenderedPart.CLOTHING_EXTRA);
@@ -48,10 +44,7 @@ public class NpcBodyFeatureRenderer extends FeatureRenderer<NpcEntityRenderState
     }
 
     private void draw(MatrixStack matrices, OrderedRenderCommandQueue queue, int light, NpcEntityRenderState state, RenderLayer layer, NpcRenderedPart part) {
-        draw(matrices, queue, light, state, layer, state.id(part));
-    }
-
-    private void draw(MatrixStack matrices, OrderedRenderCommandQueue queue, int light, NpcEntityRenderState state, RenderLayer layer, Identifier id) {
+        Identifier id = state.id(part);
         if(id != null)
             RenderUtil.renderAtlasTexture(atlas, getContextModel(), state, matrices, queue, layer, id, light, LivingEntityRenderer.getOverlay(state, 0f));
     }
