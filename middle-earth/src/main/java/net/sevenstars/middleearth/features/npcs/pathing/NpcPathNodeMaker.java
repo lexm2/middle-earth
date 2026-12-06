@@ -29,9 +29,12 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
     private static final double EDGE = 1.0E-3;
 
     private final BlockPos.Mutable probe = new BlockPos.Mutable();
+    // The node whose successors are being made
+    private PathNode current;
 
     @Override
     public int getSuccessors(PathNode[] successors, PathNode node) {
+        current = node;
         int count = super.getSuccessors(successors, node);
         for(int i = 0; i < count; i++) {
             PathNode next = successors[i];
@@ -60,13 +63,18 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
                     count = addStep(successors, count, x, y, z);
             }
         }
-        // Not through a face a block stands across, out of its cell or into it: a ladder's panel, an open trapdoor's leaf, a table
-        int kept = 0;
-        for(int i = 0; i < count; i++)
-            if(!crossesFace(node, successors[i]) && clears(node, successors[i]) && cutsCorner(node, successors[i]))
-                successors[kept++] = successors[i];
-        count = kept;
         return count;
+    }
+
+    @Override
+    protected boolean isValidAdjacentSuccessor(PathNode candidate, PathNode from) {
+        return super.isValidAdjacentSuccessor(candidate, from) && canPassBetween(from, candidate);
+    }
+
+    // Vanilla's test of a diagonal node is not told which node the step is from
+    @Override
+    protected boolean isValidDiagonalSuccessor(PathNode diagonal) {
+        return super.isValidDiagonalSuccessor(diagonal) && canPassBetween(current, diagonal) && isCornerOpen(current, diagonal);
     }
 
     // Vanilla rounds a mob standing above half a block into the cell above it, which a low ceiling blocks; on a ladder the start is the ladder's own cell, not a floor beside it
@@ -122,8 +130,15 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
         node.type = PathNodeType.WALKABLE;
         if(isShutHatch(x, y, z))
             node.penalty = Math.max(node.penalty, OPENABLE_PENALTY);
+        if(!canPassBetween(current, node))
+            return count;
         successors[count] = node;
         return count + 1;
+    }
+
+    // Not through a face a block stands across, out of its cell or into it: a ladder's panel, an open trapdoor's leaf, a table
+    private boolean canPassBetween(PathNode from, PathNode to) {
+        return !crossesFace(from, to) && clears(from, to);
     }
 
     // Between floors at different heights the body is at the higher one over both cells, so the lower cell needs the headroom for that
@@ -142,12 +157,14 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
     }
 
     // A diagonal step cuts across the two cells beside it, so the walk through one of them has to be open
-    private boolean cutsCorner(PathNode from, PathNode to) {
-        if(from.x == to.x || from.z == to.z)
-            return true;
+    private boolean isCornerOpen(PathNode from, PathNode to) {
         PathNode east = getNode(to.x, from.y, from.z);
         PathNode south = getNode(from.x, from.y, to.z);
-        return isLevel(from, to) && (!crossesFace(from, east) && !crossesFace(east, to) || !crossesFace(from, south) && !crossesFace(south, to));
+        return isLevel(from, to) && (isOpenVia(from, east, to) || isOpenVia(from, south, to));
+    }
+
+    private boolean isOpenVia(PathNode from, PathNode corner, PathNode to) {
+        return !crossesFace(from, corner) && !crossesFace(corner, to);
     }
 
     // The body passes over both corners of a diagonal step, so it is taken on level ground only. Over a drop, which vanilla allows, it hangs in the air off a ladder or up a stair; over a stool it is lifted into a beam the two ends clear
