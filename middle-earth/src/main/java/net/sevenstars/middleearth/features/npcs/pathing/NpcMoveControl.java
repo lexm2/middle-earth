@@ -19,22 +19,30 @@ public class NpcMoveControl extends MoveControl {
         super(entity);
     }
 
-    // The navigation sets the target again each tick, so the aim is only borrowed for this one
     @Override
     public void tick() {
-        double x = targetX;
-        double z = targetZ;
         if(state == State.MOVE_TO) {
-            BlockPos cell = BlockPos.ofFloored(x, targetY, z);
-            VoxelShape shape = entity.getEntityWorld().getBlockState(cell).getCollisionShape(entity.getEntityWorld(), cell);
-            if(!shape.isEmpty()) {
-                targetX = roomMiddle(x, shape.getMin(Direction.Axis.X), shape.getMax(Direction.Axis.X));
-                targetZ = roomMiddle(z, shape.getMin(Direction.Axis.Z), shape.getMax(Direction.Axis.Z));
+            aimAtRoomMiddle();
+            jumpOntoRise();
+            boolean climbing = entity.isClimbing();
+            boolean dropping = targetY < entity.getY() - entity.getStepHeight();
+            // On a ladder, or stepping down more than a step (a 9/16 bed is a step), the walk goes without the hop
+            if(climbing || dropping) {
+                walkWithoutHop(climbing, dropping);
+                return;
             }
         }
-        steer();
-        targetX = x;
-        targetZ = z;
+        super.tick();
+    }
+
+    // Vanilla reads the target, and the navigation sets it again each tick
+    private void aimAtRoomMiddle() {
+        BlockPos cell = BlockPos.ofFloored(targetX, targetY, targetZ);
+        VoxelShape shape = entity.getEntityWorld().getBlockState(cell).getCollisionShape(entity.getEntityWorld(), cell);
+        if(!shape.isEmpty()) {
+            targetX = roomMiddle(targetX, shape.getMin(Direction.Axis.X), shape.getMax(Direction.Axis.X));
+            targetZ = roomMiddle(targetZ, shape.getMin(Direction.Axis.Z), shape.getMax(Direction.Axis.Z));
+        }
     }
 
     // The middle of the room a block leaves in its cell when it lies against one side, not the middle of the cell: a body 0.6 wide fits beside a thin panel with 0.0125 to spare
@@ -45,18 +53,15 @@ public class NpcMoveControl extends MoveControl {
         return max < 0.5 ? cell + (max + 1) / 2 : target;
     }
 
-    private void steer() {
-        // Vanilla measures the rise against the node's whole-number y, which a layer on a block hides
-        if(state == State.MOVE_TO && entity.isOnGround() && !entity.isClimbing() && NpcPathNodeMaker.floorY(entity.getEntityWorld(), BlockPos.ofFloored(targetX, targetY, targetZ), entity.getStepHeight()) - entity.getY() > entity.getStepHeight()
+    // Vanilla measures the rise against the node's whole-number y, which a layer on a block hides
+    private void jumpOntoRise() {
+        if(entity.isOnGround() && !entity.isClimbing() && NpcPathNodeMaker.floorY(entity.getEntityWorld(), BlockPos.ofFloored(targetX, targetY, targetZ), entity.getStepHeight()) - entity.getY() > entity.getStepHeight()
                 && Math.pow(targetX - entity.getX(), 2) + Math.pow(targetZ - entity.getZ(), 2) < Math.max(1, entity.getWidth()))
             entity.getJumpControl().setActive();
-        // On a ladder, or stepping down more than a step (a 9/16 bed is a step), the walk goes without the hop
-        boolean climbing = entity.isClimbing();
-        boolean dropping = targetY < entity.getY() - entity.getStepHeight();
-        if(state != State.MOVE_TO || !(climbing || dropping)) {
-            super.tick();
-            return;
-        }
+    }
+
+    // Vanilla's walk without its hop, and without its vertical term in the arrival test: a walker above its target is there when it is over it
+    private void walkWithoutHop(boolean climbing, boolean dropping) {
         state = State.WAIT;
         // Up a ladder it climbs by jumping, and steers to the middle of the shaft meanwhile: off to one side its head catches on the floor beside the hole
         if(climbing && targetY > entity.getY())
