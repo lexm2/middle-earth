@@ -2,14 +2,12 @@ package net.sevenstars.middleearth.registries;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.util.Identifier;
 import net.sevenstars.api.registries.AtlasRegistryiesAPI;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.client.TexturedRenderLayersME;
-import net.sevenstars.middleearth.datageneration.providers.dynamic.CharacterAtlasTexturesProvider;
 
 /**
  * Middle-earth mod atlases<br>
@@ -32,10 +30,6 @@ public class AtlasesME {
     public static SpriteAtlasTexture getAtlasFromPath(Identifier atlasPath){
         MinecraftClient client = MinecraftClient.getInstance();
         return (SpriteAtlasTexture) client.getTextureManager().getTexture(atlasPath);
-    }
-
-    public static void addProviders(FabricDataGenerator.Pack pack) {
-        pack.addProvider(CharacterAtlasTexturesProvider::new);
     }
 
     public static void registerAtlas(){

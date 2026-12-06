@@ -1,5 +1,6 @@
 package net.sevenstars.middleearth.registries;
 
+import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
 import net.fabricmc.fabric.api.event.registry.DynamicRegistries;
 import net.minecraft.registry.Registry;
@@ -7,7 +8,7 @@ import net.minecraft.registry.RegistryBuilder;
 import net.minecraft.registry.RegistryKey;
 import net.sevenstars.api.registries.DynamicRegistriesAPI;
 import net.sevenstars.middleearth.MiddleEarth;
-import net.sevenstars.middleearth.datageneration.providers.dynamic.*;
+import net.sevenstars.middleearth.datageneration.providers.dynamic.RegistryProvider;
 import net.sevenstars.middleearth.entity.beasts.great_horn.GreatHornVariant;
 import net.sevenstars.middleearth.entity.spider.SpiderVariant;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
@@ -28,6 +29,8 @@ import net.sevenstars.middleearth.resources.datas.texture_presets.TexturePresetD
 import net.sevenstars.middleearth.resources.datas.races.Race;
 import net.sevenstars.middleearth.resources.datas.texture_presets.CharacterTextureMaterial;
 import net.sevenstars.middleearth.resources.datas.texture_presets.CharacterTexturePattern;
+
+import java.util.List;
 
 public class DynamicRegistriesME extends DynamicRegistriesAPI {
     public static final RegistryKey<Registry<Race>> RACE = RegistryKey.ofRegistry(MiddleEarth.id("race"));
@@ -50,50 +53,53 @@ public class DynamicRegistriesME extends DynamicRegistriesAPI {
     public static final RegistryKey<Registry<SpiderVariant>> SPIDER_VARIANTS = RegistryKey.ofRegistry(MiddleEarth.id("spider_variants"));
     public static final RegistryKey<Registry<GreatHornVariant>> GREAT_HORN_VARIANTS = RegistryKey.ofRegistry(MiddleEarth.id("great_horn_variants"));
 
+    private record Entry<T>(RegistryKey<Registry<T>> key, Codec<T> codec, RegistryBuilder.BootstrapFunction<T> bootstrap) {
+        void register() {
+            DynamicRegistries.registerSynced(key, codec);
+        }
+
+        void addTo(RegistryBuilder registryBuilder) {
+            registryBuilder.addRegistry(key, bootstrap);
+        }
+    }
+
+    // Built on each call: the codecs are static fields of classes that reference these keys
+    private static List<Entry<?>> entries() {
+        return List.of(
+                new Entry<>(RACE, Race.CODEC, RaceRegistry::bootstrap),
+                new Entry<>(FACTION, Faction.CODEC, FactionRegistry::bootstrap),
+                new Entry<>(NPC_CLASS, NpcClass.CODEC, NpcRegistry::bootstrap),
+                new Entry<>(NPC_JOB, NpcJob.CODEC, NpcJobs::bootstrap),
+                new Entry<>(PLACE, Place.CODEC, PlaceRegistry::bootstrap),
+                new Entry<>(BIOME_EVENT, BiomeEventData.CODEC, BiomeEventRegistry::bootstrap),
+                new Entry<>(TEXTURE_PRESETS, TexturePresetDataPool.CODEC, TexturePresetsRegistry::bootstrap),
+                new Entry<>(SKIN_MATERIAL, CharacterTextureMaterial.CODEC, CharacterMaterialsRegistryME::bootstrapSkins),
+                new Entry<>(EYE_MATERIAL, CharacterTextureMaterial.CODEC, CharacterMaterialsRegistryME::bootstrapEyes),
+                new Entry<>(HAIR_MATERIAL, CharacterTextureMaterial.CODEC, CharacterMaterialsRegistryME::bootstrapHairs),
+                new Entry<>(SKIN_PATTERN, CharacterTexturePattern.CODEC, CharacterPatternsRegistryME::bootstrapSkins),
+                new Entry<>(EYE_PATTERN, CharacterTexturePattern.CODEC, CharacterPatternsRegistryME::bootstrapEyes),
+                new Entry<>(HAIR_PATTERN, CharacterTexturePattern.CODEC, CharacterPatternsRegistryME::bootstrapHairs),
+                new Entry<>(SPIDER_VARIANTS, SpiderVariant.CODEC, SpiderVariantRegistry::bootstrap),
+                new Entry<>(GREAT_HORN_VARIANTS, GreatHornVariant.CODEC, GreatHornVariantRegistry::bootstrap)
+        );
+    }
+
     public static void register() {
         MiddleEarth.LOGGER.logDebugMsg("Registering Dynamic Entries for " + MiddleEarth.MOD_ID);
-        DynamicRegistries.registerSynced(RACE, Race.CODEC);
-        DynamicRegistries.registerSynced(FACTION, Faction.CODEC);
-        DynamicRegistries.registerSynced(NPC_CLASS, NpcClass.CODEC);
-        DynamicRegistries.registerSynced(NPC_JOB, NpcJob.CODEC);
-        DynamicRegistries.registerSynced(PLACE, Place.CODEC);
-        DynamicRegistries.registerSynced(BIOME_EVENT, BiomeEventData.CODEC);
-        DynamicRegistries.registerSynced(TEXTURE_PRESETS, TexturePresetDataPool.CODEC);
-
-        DynamicRegistries.registerSynced(SKIN_PATTERN, CharacterTexturePattern.CODEC);
-        DynamicRegistries.registerSynced(EYE_PATTERN, CharacterTexturePattern.CODEC);
-        DynamicRegistries.registerSynced(HAIR_PATTERN, CharacterTexturePattern.CODEC);
-
-        DynamicRegistries.registerSynced(SKIN_MATERIAL, CharacterTextureMaterial.CODEC);
-        DynamicRegistries.registerSynced(EYE_MATERIAL, CharacterTextureMaterial.CODEC);
-        DynamicRegistries.registerSynced(HAIR_MATERIAL, CharacterTextureMaterial.CODEC);
-
-        DynamicRegistries.registerSynced(SPIDER_VARIANTS, SpiderVariant.CODEC);
-        DynamicRegistries.registerSynced(GREAT_HORN_VARIANTS, GreatHornVariant.CODEC);
+        for(Entry<?> entry : entries()) {
+            entry.register();
+        }
     }
 
     public static void prepareBoostrap(RegistryBuilder registryBuilder) {
-        registryBuilder.addRegistry(RACE, RaceRegistry::bootstrap);
-        registryBuilder.addRegistry(FACTION, FactionRegistry::bootstrap);
-        registryBuilder.addRegistry(NPC_CLASS, NpcRegistry::bootstrap);
-        registryBuilder.addRegistry(NPC_JOB, NpcJobs::bootstrap);
-        registryBuilder.addRegistry(PLACE, PlaceRegistry::bootstrap);
-        registryBuilder.addRegistry(BIOME_EVENT, BiomeEventRegistry::bootstrap);
-        registryBuilder.addRegistry(TEXTURE_PRESETS, TexturePresetsRegistry::bootstrap);
-
-        registryBuilder.addRegistry(SPIDER_VARIANTS, SpiderVariantRegistry::bootstrap);
-        registryBuilder.addRegistry(GREAT_HORN_VARIANTS, GreatHornVariantRegistry::bootstrap);
+        for(Entry<?> entry : entries()) {
+            entry.addTo(registryBuilder);
+        }
     }
 
     public static void addProviders(FabricDataGenerator.Pack pack) {
-        pack.addProvider(RegistryProvider.of(SPIDER_VARIANTS));
-        pack.addProvider(RegistryProvider.of(RACE));
-        pack.addProvider(RegistryProvider.of(TEXTURE_PRESETS));
-        pack.addProvider(RegistryProvider.of(FACTION));
-        pack.addProvider(RegistryProvider.of(NPC_CLASS));
-        pack.addProvider(RegistryProvider.of(NPC_JOB));
-        pack.addProvider(RegistryProvider.of(PLACE));
-        pack.addProvider(RegistryProvider.of(BIOME_EVENT));
-        pack.addProvider(RegistryProvider.of(GREAT_HORN_VARIANTS));
+        for(Entry<?> entry : entries()) {
+            pack.addProvider(RegistryProvider.of(entry.key()));
+        }
     }
 }
