@@ -31,7 +31,6 @@ public class LothlorienFactionPool {
                         new SpawnData(MiddleEarth.idAggregate(FactionRegistry.LOTHLORIEN.getValue().getPath(),  "cerin_amroth"), new Vector2d(1614, 1215))
                 )), List.of(), List.of(),
                 List.of(
-                        new InitialDiplomacy(FactionRegistry.LOTHLORIEN, AffinityLevel.ALLY),
                         new InitialDiplomacy(FactionRegistry.GONDOR, AffinityLevel.FRIENDLY),
                         new InitialDiplomacy(FactionRegistry.ROHAN, AffinityLevel.FRIENDLY),
                         new InitialDiplomacy(FactionRegistry.SHIRE, AffinityLevel.FRIENDLY),
@@ -45,7 +44,8 @@ public class LothlorienFactionPool {
                         new InitialDiplomacy(FactionRegistry.MORDOR, AffinityLevel.HOSTILE),
                         new InitialDiplomacy(FactionRegistry.ISENGARD, AffinityLevel.HOSTILE),
                         new InitialDiplomacy(FactionRegistry.WILD_GOBLINS, AffinityLevel.HOSTILE),
-                        new InitialDiplomacy(FactionRegistry.BRIGAND, AffinityLevel.HOSTILE)
+                        new InitialDiplomacy(FactionRegistry.BRIGAND, AffinityLevel.HOSTILE),
+                        new InitialDiplomacy(FactionRegistry.WOODLAND_REALM, AffinityLevel.FRIENDLY)
                 )
         );
     }

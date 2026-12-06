@@ -25,7 +25,24 @@ public class HobgoblinTribesFactionPool {
     static {
         HOBGOBLIN_TRIBES = new Faction(FactionRegistry.HOBGOBLIN_TRIBES, true, DispositionType.EVIL, FactionType.FACTION, null,
                 List.of(FactionRegistry.HOBGOBLIN_TRIBES_GUNDABAD.getValue()),
-                null, null, List.of(), List.of(), List.of());
+                null, null, List.of(), List.of(),
+                List.of(
+                        new InitialDiplomacy(FactionRegistry.BRIGAND, AffinityLevel.HOSTILE),
+                        new InitialDiplomacy(FactionRegistry.DALE, AffinityLevel.HOSTILE),
+                        new InitialDiplomacy(FactionRegistry.GOBLIN_TOWN, AffinityLevel.FRIENDLY),
+                        new InitialDiplomacy(FactionRegistry.GONDOR, AffinityLevel.HOSTILE),
+                        new InitialDiplomacy(FactionRegistry.HOBGOBLIN_TRIBES_GUNDABAD, AffinityLevel.ALLY),
+                        new InitialDiplomacy(FactionRegistry.ISENGARD, AffinityLevel.FRIENDLY),
+                        new InitialDiplomacy(FactionRegistry.LONGBEARDS_EREBOR, AffinityLevel.HOSTILE),
+                        new InitialDiplomacy(FactionRegistry.LOTHLORIEN, AffinityLevel.HOSTILE),
+                        new InitialDiplomacy(FactionRegistry.MORDOR, AffinityLevel.FRIENDLY),
+                        new InitialDiplomacy(FactionRegistry.MORIA, AffinityLevel.FRIENDLY),
+                        new InitialDiplomacy(FactionRegistry.ROHAN, AffinityLevel.HOSTILE),
+                        new InitialDiplomacy(FactionRegistry.SHIRE, AffinityLevel.HOSTILE),
+                        new InitialDiplomacy(FactionRegistry.WILD_GOBLINS, AffinityLevel.HOSTILE),
+                        new InitialDiplomacy(FactionRegistry.WOODLAND_REALM, AffinityLevel.HOSTILE)
+                )
+        );
 
         GUNDABAD = new Faction(FactionRegistry.HOBGOBLIN_TRIBES_GUNDABAD, true, DispositionType.EVIL, FactionType.SUBFACTION, HOBGOBLIN_TRIBES.getId(),null,
                 new BannerData(DyeColor.WHITE, List.of(
@@ -50,7 +67,6 @@ public class HobgoblinTribesFactionPool {
                         new InitialDiplomacy(FactionRegistry.DALE, AffinityLevel.HOSTILE),
                         new InitialDiplomacy(FactionRegistry.WOODLAND_REALM, AffinityLevel.HOSTILE),
                         new InitialDiplomacy(FactionRegistry.HOBGOBLIN_TRIBES, AffinityLevel.ALLY),
-                        new InitialDiplomacy(FactionRegistry.HOBGOBLIN_TRIBES_GUNDABAD, AffinityLevel.ALLY),
                         new InitialDiplomacy(FactionRegistry.GOBLIN_TOWN, AffinityLevel.FRIENDLY),
                         new InitialDiplomacy(FactionRegistry.MORIA, AffinityLevel.FRIENDLY),
                         new InitialDiplomacy(FactionRegistry.MORDOR, AffinityLevel.FRIENDLY),

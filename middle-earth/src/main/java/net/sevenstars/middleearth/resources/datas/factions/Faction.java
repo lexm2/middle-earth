@@ -358,12 +358,19 @@ public class Faction {
         return initialDiplomacies.stream().filter(diplomacy -> diplomacy.isAbout(faction)).findFirst().map(InitialDiplomacy::getAffinity).orElse(AffinityLevel.NEUTRAL);
     }
 
-    public boolean isHostileToward(Identifier playerFaction) {
-        for(InitialDiplomacy diplomacy : initialDiplomacies){
-            if(playerFaction == null || diplomacy.isHostileToward(playerFaction)){
-                return true;
+    // Both sides of a pair declare the same standing; a missing entry counts as neutral
+    public static void verifyDiplomacy(Collection<Faction> factions) {
+        for(Faction faction : factions) {
+            for(InitialDiplomacy diplomacy : faction.initialDiplomacies) {
+                Identifier otherId = diplomacy.getFactionId();
+                if(otherId.equals(faction.id))
+                    throw new IllegalStateException(faction.id + " lists itself in its diplomacy");
+                Faction other = factions.stream().filter(candidate -> candidate.id.equals(otherId)).findFirst()
+                        .orElseThrow(() -> new IllegalStateException(faction.id + " lists " + otherId + ", which is not a faction"));
+                if(other.affinityToward(faction.id) != diplomacy.getAffinity())
+                    throw new IllegalStateException(faction.id + " is " + diplomacy.getAffinity() + " toward " + otherId
+                            + " but " + otherId + " is " + other.affinityToward(faction.id) + " toward it");
             }
         }
-        return false;
     }
 }

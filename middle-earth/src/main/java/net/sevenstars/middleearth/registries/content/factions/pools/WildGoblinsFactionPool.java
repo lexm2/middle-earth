@@ -38,7 +38,6 @@ public class WildGoblinsFactionPool {
                             new InitialDiplomacy(FactionRegistry.MORIA, AffinityLevel.HOSTILE),
                             new InitialDiplomacy(FactionRegistry.MORDOR, AffinityLevel.HOSTILE),
                             new InitialDiplomacy(FactionRegistry.ISENGARD, AffinityLevel.HOSTILE),
-                            new InitialDiplomacy(FactionRegistry.WILD_GOBLINS, AffinityLevel.ALLY),
                             new InitialDiplomacy(FactionRegistry.BRIGAND, AffinityLevel.HOSTILE)
                     )
             );

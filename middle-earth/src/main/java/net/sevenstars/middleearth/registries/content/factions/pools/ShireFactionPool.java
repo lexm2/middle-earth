@@ -36,7 +36,6 @@ public class ShireFactionPool {
                         new InitialDiplomacy(FactionRegistry.LOTHLORIEN, AffinityLevel.FRIENDLY),
                         new InitialDiplomacy(FactionRegistry.GONDOR, AffinityLevel.FRIENDLY),
                         new InitialDiplomacy(FactionRegistry.ROHAN, AffinityLevel.FRIENDLY),
-                        new InitialDiplomacy(FactionRegistry.SHIRE, AffinityLevel.ALLY),
                         new InitialDiplomacy(FactionRegistry.LONGBEARDS, AffinityLevel.FRIENDLY),
                         new InitialDiplomacy(FactionRegistry.LONGBEARDS_EREBOR, AffinityLevel.FRIENDLY),
                         new InitialDiplomacy(FactionRegistry.DALE, AffinityLevel.FRIENDLY),
@@ -47,7 +46,8 @@ public class ShireFactionPool {
                         new InitialDiplomacy(FactionRegistry.MORDOR, AffinityLevel.HOSTILE),
                         new InitialDiplomacy(FactionRegistry.ISENGARD, AffinityLevel.HOSTILE),
                         new InitialDiplomacy(FactionRegistry.WILD_GOBLINS, AffinityLevel.HOSTILE),
-                        new InitialDiplomacy(FactionRegistry.BRIGAND, AffinityLevel.HOSTILE)
+                        new InitialDiplomacy(FactionRegistry.BRIGAND, AffinityLevel.HOSTILE),
+                        new InitialDiplomacy(FactionRegistry.WOODLAND_REALM, AffinityLevel.FRIENDLY)
                 )
         );
     }

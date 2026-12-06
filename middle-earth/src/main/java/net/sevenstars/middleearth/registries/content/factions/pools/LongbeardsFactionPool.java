@@ -24,7 +24,24 @@ public class LongbeardsFactionPool {
     static {
         LONGBEARDS = new Faction(FactionRegistry.LONGBEARDS, true, DispositionType.GOOD, FactionType.FACTION, null,
                 List.of(FactionRegistry.LONGBEARDS_EREBOR.getValue()),
-                null, null, List.of(), List.of(), List.of());
+                null, null, List.of(), List.of(),
+                List.of(
+                        new InitialDiplomacy(FactionRegistry.BRIGAND, AffinityLevel.HOSTILE),
+                        new InitialDiplomacy(FactionRegistry.DALE, AffinityLevel.FRIENDLY),
+                        new InitialDiplomacy(FactionRegistry.GOBLIN_TOWN, AffinityLevel.HOSTILE),
+                        new InitialDiplomacy(FactionRegistry.GONDOR, AffinityLevel.FRIENDLY),
+                        new InitialDiplomacy(FactionRegistry.HOBGOBLIN_TRIBES_GUNDABAD, AffinityLevel.HOSTILE),
+                        new InitialDiplomacy(FactionRegistry.ISENGARD, AffinityLevel.HOSTILE),
+                        new InitialDiplomacy(FactionRegistry.LONGBEARDS_EREBOR, AffinityLevel.ALLY),
+                        new InitialDiplomacy(FactionRegistry.LOTHLORIEN, AffinityLevel.FRIENDLY),
+                        new InitialDiplomacy(FactionRegistry.MORDOR, AffinityLevel.HOSTILE),
+                        new InitialDiplomacy(FactionRegistry.MORIA, AffinityLevel.HOSTILE),
+                        new InitialDiplomacy(FactionRegistry.ROHAN, AffinityLevel.FRIENDLY),
+                        new InitialDiplomacy(FactionRegistry.SHIRE, AffinityLevel.FRIENDLY),
+                        new InitialDiplomacy(FactionRegistry.WILD_GOBLINS, AffinityLevel.HOSTILE),
+                        new InitialDiplomacy(FactionRegistry.WOODLAND_REALM, AffinityLevel.FRIENDLY)
+                )
+        );
 
         EREBOR = new Faction(FactionRegistry.LONGBEARDS_EREBOR, true, DispositionType.GOOD, FactionType.SUBFACTION, LONGBEARDS.getId(),null,
                 new BannerData(DyeColor.WHITE, List.of(
@@ -43,7 +60,6 @@ public class LongbeardsFactionPool {
                         new InitialDiplomacy(FactionRegistry.ROHAN, AffinityLevel.FRIENDLY),
                         new InitialDiplomacy(FactionRegistry.SHIRE, AffinityLevel.FRIENDLY),
                         new InitialDiplomacy(FactionRegistry.LONGBEARDS, AffinityLevel.ALLY),
-                        new InitialDiplomacy(FactionRegistry.LONGBEARDS_EREBOR, AffinityLevel.ALLY),
                         new InitialDiplomacy(FactionRegistry.DALE, AffinityLevel.FRIENDLY),
                         new InitialDiplomacy(FactionRegistry.HOBGOBLIN_TRIBES, AffinityLevel.HOSTILE),
                         new InitialDiplomacy(FactionRegistry.HOBGOBLIN_TRIBES_GUNDABAD, AffinityLevel.HOSTILE),
@@ -52,7 +68,8 @@ public class LongbeardsFactionPool {
                         new InitialDiplomacy(FactionRegistry.MORDOR, AffinityLevel.HOSTILE),
                         new InitialDiplomacy(FactionRegistry.ISENGARD, AffinityLevel.HOSTILE),
                         new InitialDiplomacy(FactionRegistry.WILD_GOBLINS, AffinityLevel.HOSTILE),
-                        new InitialDiplomacy(FactionRegistry.BRIGAND, AffinityLevel.HOSTILE)
+                        new InitialDiplomacy(FactionRegistry.BRIGAND, AffinityLevel.HOSTILE),
+                        new InitialDiplomacy(FactionRegistry.WOODLAND_REALM, AffinityLevel.FRIENDLY)
                 )
         );
 
