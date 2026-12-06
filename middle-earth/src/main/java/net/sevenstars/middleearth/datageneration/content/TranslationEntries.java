@@ -835,6 +835,25 @@ public class TranslationEntries {
             put(of(LangCategory.UI, "search.screen_click_button"), "Screen Click Button");
 
             put(of(LangCategory.UI, "selection.none"), "None");
+            put(of(LangCategory.UI, "structure_block.name"), "The template this block saves to or loads from, as namespace:folder/name");
+            put(of(LangCategory.UI, "structure_block.position"), "Where the box starts, counted in blocks from this structure block. 0 1 0 is the block above it");
+            put(of(LangCategory.UI, "structure_block.size"), "How many blocks the box spans from its start, along X, Y and Z, at most 48");
+            put(of(LangCategory.UI, "structure_block.integrity"), "How much of the template is placed. 1 places all of it, less leaves blocks out at random");
+            put(of(LangCategory.UI, "structure_block.seed"), "Which blocks are left out when integrity is under 1. 0 is different every time");
+            put(of(LangCategory.UI, "structure_block.data"), "A label the game's own structures read. This mod does not use it");
+            put(of(LangCategory.UI, "structure_block.save"), "Writes the blocks in the box to the template named above");
+            put(of(LangCategory.UI, "structure_block.load"), "Shows where the template would go. Pressed again, places it");
+            put(of(LangCategory.UI, "structure_block.rotation"), "Turns the template by this much when it is loaded");
+            put(of(LangCategory.UI, "structure_block.mirror"), "Flips the template when it is loaded");
+            put(of(LangCategory.UI, "structure_block.detect"), "Fits the box between two Corner blocks that have the same name as this one");
+            put(of(LangCategory.UI, "structure_block.entities"), "Whether mobs and other entities in the box are saved or loaded with the blocks. Builds leave them out");
+            put(of(LangCategory.UI, "structure_block.strict"), "Places the blocks exactly as saved, without letting them settle against their neighbours");
+            put(of(LangCategory.UI, "structure_block.show_air"), "Shows the air and structure void inside the box");
+            put(of(LangCategory.UI, "structure_block.show_box"), "Shows the outline of the box in the world");
+            put(of(LangCategory.UI, "structure_block.mode.save"), "Save: writes a box of the world to a template. Click for the next mode");
+            put(of(LangCategory.UI, "structure_block.mode.load"), "Load: places a template in the world. Click for the next mode");
+            put(of(LangCategory.UI, "structure_block.mode.corner"), "Corner: marks a corner of a build for a Save block's Detect. Click for the next mode");
+            put(of(LangCategory.UI, "structure_block.mode.data"), "Data: a label the game's own structures read, not used by this mod. Click for the next mode");
 
 
             put(of(LangCategory.KEY, "category." + MiddleEarth.MOD_ID, "me"), "Middle-earth");

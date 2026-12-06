@@ -59,7 +59,8 @@
     "client.LivingEntityRenderStateMixin",
     "client.MinecraftClientMixin",
     "client.PlayerEntityModelMixin",
-    "client.PlayerEntityRendererMixin"
+    "client.PlayerEntityRendererMixin",
+    "client.StructureBlockScreenMixin"
   ],
   "server": [
     "AbstractPropertiesHandlerAccessor",
