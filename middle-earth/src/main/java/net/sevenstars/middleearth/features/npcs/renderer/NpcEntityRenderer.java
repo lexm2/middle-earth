@@ -13,8 +13,6 @@ import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.EquipmentModelData;
 import net.minecraft.client.texture.SpriteAtlasTexture;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Arm;
@@ -102,14 +100,6 @@ public class NpcEntityRenderer extends BipedEntityRenderer<NpcEntity, NpcEntityR
     protected BipedEntityModel.ArmPose getArmPose(NpcEntity npc, Arm arm) {
         BipedEntityModel.ArmPose pose = super.getArmPose(npc, arm);
         return pose == BipedEntityModel.ArmPose.EMPTY && !npc.getStackInArm(arm).isEmpty() ? BipedEntityModel.ArmPose.ITEM : pose;
-    }
-
-    // Lower by half a block on a mount
-    @Override
-    protected void setupTransforms(NpcEntityRenderState state, MatrixStack matrices, float bodyYaw, float baseHeight) {
-        if(state.hasVehicle && !state.isInPose(EntityPose.SLEEPING))
-            matrices.translate(0, -0.5f / baseHeight, 0);
-        super.setupTransforms(state, matrices, bodyYaw, baseHeight);
     }
 
     // The body is drawn by its feature, from the atlas
