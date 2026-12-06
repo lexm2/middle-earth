@@ -28,8 +28,4 @@ public record NpcIdentity(RegistryEntry<NpcClass> npcClass, EntityCategories cat
     public RoutineData routine() {
         return job.flatMap(taken -> taken.value().routine()).orElse(npcClass.value().routine());
     }
-
-    public NpcIdentity withJob(RegistryEntry<NpcJob> job) {
-        return new NpcIdentity(npcClass, category, Optional.of(job));
-    }
 }

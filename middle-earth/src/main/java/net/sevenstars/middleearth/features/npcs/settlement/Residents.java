@@ -141,7 +141,7 @@ public class Residents {
         Nest<RegistryKey<NpcClass>> nest = place == null ? null : place.nests().get(tag.word());
         Optional<RegistryEntry.Reference<NpcClass>> npcClass = nest == null ? Optional.empty()
                 : registries.getOrThrow(DynamicRegistriesME.NPC_CLASS).getOptional(tag.npcClass().orElseGet(() -> nest.entries().get(world.random)));
-        Optional<RegistryEntry.Reference<NpcJob>> job = tag.job().flatMap(registries.getOrThrow(DynamicRegistriesME.NPC_JOB)::getOptional);
+        Optional<RegistryEntry<NpcJob>> job = tag.job().flatMap(registries.getOrThrow(DynamicRegistriesME.NPC_JOB)::getOptional);
         if(npcClass.isEmpty() || job.isEmpty() && tag.job().isPresent()) {
             LOG.warn("Bed {} names something the data does not have: {}", bed.toShortString(), tag);
             return;
@@ -150,18 +150,16 @@ public class Residents {
         Direction facing = world.getBlockState(bed).get(BedBlock.FACING);
         Optional<BlockPos> floor = standBeside(world, bed, facing);
         BlockPos stand = floor.orElseGet(() -> BedBlock.findWakeUpPosition(EntitiesME.NPC, world, bed, facing, 0).map(BlockPos::ofFloored).orElse(bed.up()));
-        NpcEntity npc = NpcEntity.spawn(world, npcClass.get(), stand);
-        if(npc == null)
-            return;
-        job.ifPresent(npc::takeJob);
-        // A discard counts as a death
-        npc.setPersistent();
         // Asked of vanilla once, never per tick
         StructureStart start = world.getStructureAccessor().getStructureContaining(bed, entry -> true);
         Optional<NpcHousehold.Site> site = !start.hasChildren() ? Optional.empty()
                 : registries.getOrThrow(RegistryKeys.STRUCTURE).getKey(start.getStructure()).map(key -> new NpcHousehold.Site(key, start.getPos()));
-        npc.setHousehold(new NpcHousehold(Optional.of(bed), floor, tag.store().map(offset -> BedTag.resolve(bed, facing, offset)),
-                tag.links().stream().map(offset -> BedTag.resolve(bed, facing, offset)).toList(), site, nest.respawnDelay()));
+        NpcHousehold household = new NpcHousehold(Optional.of(bed), floor, tag.store().map(offset -> BedTag.resolve(bed, facing, offset)),
+                tag.links().stream().map(offset -> BedTag.resolve(bed, facing, offset)).toList(), site, nest.respawnDelay());
+        // Persistent, so that a discard counts as a death
+        NpcEntity npc = NpcEntity.spawn(world, npcClass.get(), job, Optional.of(household), stand);
+        if(npc == null)
+            return;
         LOG.debug("Resident {} at bed {}, site {}", npcClass.get().registryKey().getValue(), bed.toShortString(), site);
         set(world, bed, Either.left(npc.getUuid()));
     }

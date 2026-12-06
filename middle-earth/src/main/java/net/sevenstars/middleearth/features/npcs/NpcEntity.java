@@ -40,6 +40,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
 import net.minecraft.text.Text;
+import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -54,6 +55,7 @@ import net.sevenstars.middleearth.features.npcs.ai.RestGoal;
 import net.sevenstars.middleearth.features.npcs.ai.StandGoal;
 import net.sevenstars.middleearth.features.npcs.ai.ThreatGoal;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
+import net.sevenstars.middleearth.features.npcs.classes.data.Gear;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJobs;
 import net.sevenstars.middleearth.features.npcs.pathing.NpcMoveControl;
@@ -73,7 +75,9 @@ import net.sevenstars.middleearth.resources.datas.texture_presets.TexturePresetD
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 public class NpcEntity extends PathAwareEntity {
@@ -172,8 +176,19 @@ public class NpcEntity extends PathAwareEntity {
                 .add(EntityAttributes.WATER_MOVEMENT_EFFICIENCY, 0.25);
     }
 
+    // Everything is set before it enters the world. With a household it is a resident: persistent, and its home is set
+    public static @Nullable NpcEntity spawn(ServerWorld world, RegistryEntry<NpcClass> npcClass, Optional<RegistryEntry<NpcJob>> job, Optional<NpcHousehold> household, BlockPos pos) {
+        return EntitiesME.NPC.spawn(world, npc -> {
+            npc.setUp(npcClass, job);
+            household.ifPresent(home -> {
+                npc.setPersistent();
+                npc.setHousehold(home);
+            });
+        }, pos, SpawnReason.EVENT, true, false);
+    }
+
     public static @Nullable NpcEntity spawn(ServerWorld world, RegistryEntry<NpcClass> npcClass, BlockPos pos) {
-        return EntitiesME.NPC.spawn(world, npc -> npc.setUp(npcClass), pos, SpawnReason.EVENT, true, false);
+        return spawn(world, npcClass, Optional.empty(), Optional.empty(), pos);
     }
 
     public NpcPrison prison() {
@@ -212,27 +227,25 @@ public class NpcEntity extends PathAwareEntity {
         return dataTracker.get(TEXTURES);
     }
 
-    public void setUp(RegistryEntry<NpcClass> entry) {
+    public void setUp(RegistryEntry<NpcClass> entry, Optional<RegistryEntry<NpcJob>> job) {
         ServerWorld world = (ServerWorld) getEntityWorld();
         DynamicRegistryManager registries = world.getRegistryManager();
         NpcClass npcClass = entry.value();
         TexturePresetDataPool textures = registries.getOrThrow(DynamicRegistriesME.TEXTURE_PRESETS).getOrThrow(npcClass.texture()).value();
         EntityCategories category = textures.randomCategory(random);
-        dataTracker.set(IDENTITY, Optional.of(new NpcIdentity(entry, category, Optional.empty())));
+        dataTracker.set(IDENTITY, Optional.of(new NpcIdentity(entry, category, job)));
         dataTracker.set(TEXTURES, Optional.of(NpcTextureData.roll(textures.roll(category, random), registries, random)));
 
         List<AttributeRoll> rolls = new ArrayList<>(getRace().orElseThrow().npcAttributes(category));
         rolls.addAll(npcClass.attributes());
         AttributeRoll.apply(rolls, this);
 
-        npcClass.gear().get(random).equip(this);
+        // A slot the job lists replaces the class's, so each slot is equipped once
+        Map<EquipmentSlot, WeightedPool<ItemStack>> gear = new LinkedHashMap<>(npcClass.gear().get(random).slots());
+        job.ifPresent(taken -> gear.putAll(taken.value().gear().slots()));
+        new Gear(gear).equip(this);
         setHealth(getMaxHealth());
         npcClass.mount().ifPresent(mount -> mount.spawn(world, this));
-    }
-
-    public void takeJob(RegistryEntry<NpcJob> job) {
-        dataTracker.set(IDENTITY, Optional.of(getIdentity().orElseThrow().withJob(job)));
-        job.value().gear().equip(this);
     }
 
     public boolean isPrisoner() {
@@ -283,7 +296,7 @@ public class NpcEntity extends PathAwareEntity {
     protected void copyComponentsFrom(ComponentsAccess from) {
         super.copyComponentsFrom(from);
         var key = from.get(DataComponentTypesME.NPC_CLASS);
-        setUp(key == null ? randomClass() : getRegistryManager().getOrThrow(DynamicRegistriesME.NPC_CLASS).getOrThrow(key));
+        setUp(key == null ? randomClass() : getRegistryManager().getOrThrow(DynamicRegistriesME.NPC_CLASS).getOrThrow(key), Optional.empty());
     }
 
     @Override
@@ -306,7 +319,7 @@ public class NpcEntity extends PathAwareEntity {
     public void tick() {
         super.tick();
         if(getIdentity().isEmpty() && getEntityWorld() instanceof ServerWorld)
-            setUp(randomClass());
+            setUp(randomClass(), Optional.empty());
     }
 
     @Override
