@@ -17,6 +17,12 @@ public record TexturePresetDataPool(Map<EntityCategories, WeightedPool<TexturePr
             Codec.unboundedMap(EntityCategories.CODEC, WeightedPool.createNonEmptyCodec(TexturePreset.CODEC)).fieldOf("categories").forGetter(TexturePresetDataPool::presets)
     ).apply(instance, TexturePresetDataPool::new));
 
+    public static TexturePresetDataPool build(TexturePreset shared, Map<EntityCategories, WeightedPool<TexturePreset>> categories) {
+        Map<EntityCategories, WeightedPool<TexturePreset>> presets = new EnumMap<>(EntityCategories.class);
+        categories.forEach((category, pool) -> presets.put(category, pool.transform(preset -> preset.filledFrom(shared))));
+        return new TexturePresetDataPool(presets);
+    }
+
     public static TexturePresetDataPool build(List<TexturePreset.Builder> shared, Map<EntityCategories, List<Weighted<TexturePreset.Builder>>> categories) {
         Map<EntityCategories, WeightedPool<TexturePreset>> presets = new EnumMap<>(EntityCategories.class);
         for(EntityCategories category : List.of(EntityCategories.MALE, EntityCategories.FEMALE)) {
