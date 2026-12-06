@@ -21,6 +21,7 @@ import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundFarGoal;
 import net.minecraft.entity.ai.pathing.EntityNavigation;
+import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathNodeType;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
@@ -133,6 +134,14 @@ public class NpcEntity extends PathAwareEntity {
             protected Vec3d getWanderTarget() {
                 Vec3d target = super.getWanderTarget();
                 return target == null || isInPositionTargetRange(BlockPos.ofFloored(target)) ? target : null;
+            }
+
+            // Vanilla walks a path that stops short as far as it goes, which climbs a ladder toward a cell it cannot reach and slides back
+            @Override
+            public void start() {
+                Path path = getNavigation().findPathTo(targetX, targetY, targetZ, 1);
+                if(path != null && path.reachesTarget())
+                    getNavigation().startMovingAlong(path, speed);
             }
         });
         goalSelector.add(7, new LookAtEntityGoal(this, PlayerEntity.class, 8.0f));
