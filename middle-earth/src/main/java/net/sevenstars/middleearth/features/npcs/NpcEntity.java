@@ -85,6 +85,7 @@ public class NpcEntity extends PathAwareEntity {
     private static final String IDENTITY_KEY = "Identity";
     private static final String TEXTURES_KEY = "Textures";
     private static final String HOUSEHOLD_KEY = "Household";
+    private static final String WILD_HOME_KEY = "WildHome";
 
     // Tall races stay narrow enough for ladders and doors
     private static final float MAXIMUM_WIDTH = 0.6f;
@@ -95,6 +96,8 @@ public class NpcEntity extends PathAwareEntity {
     private final NpcAlarm alarm = new NpcAlarm();
     private final NpcParty party = new NpcParty();
     private NpcHousehold household = NpcHousehold.EMPTY;
+    // Where it was born wild, null for an NPC from an egg, a summon or a household
+    private @Nullable BlockPos wildHome;
     // Stood against from then on
     private @Nullable LivingEntity cornered;
 
@@ -197,6 +200,14 @@ public class NpcEntity extends PathAwareEntity {
         return spawn(world, npcClass, Optional.empty(), Optional.empty(), pos);
     }
 
+    // Anchored where it was born, or at the anchor of the leader it comes with. The anchor is set before setUp, which spawns the mount and its passengers
+    public static @Nullable NpcEntity spawnWild(ServerWorld world, RegistryEntry<NpcClass> npcClass, BlockPos pos, @Nullable NpcEntity leader) {
+        return EntitiesME.NPC.spawn(world, npc -> {
+            npc.wildHome = leader == null ? pos : leader.wildHome;
+            npc.setUp(npcClass, Optional.empty());
+        }, pos, SpawnReason.EVENT, true, false);
+    }
+
     public NpcPrison prison() {
         return prison;
     }
@@ -211,6 +222,14 @@ public class NpcEntity extends PathAwareEntity {
 
     public NpcHousehold household() {
         return household;
+    }
+
+    public boolean isWild() {
+        return wildHome != null;
+    }
+
+    public @Nullable BlockPos wildHome() {
+        return wildHome;
     }
 
     public void setHousehold(NpcHousehold household) {
@@ -276,6 +295,8 @@ public class NpcEntity extends PathAwareEntity {
         getIdentity().ifPresent(identity -> view.put(IDENTITY_KEY, NpcIdentity.CODEC, identity));
         getTextures().ifPresent(textures -> view.put(TEXTURES_KEY, NpcTextureData.CODEC, textures));
         view.put(HOUSEHOLD_KEY, NpcHousehold.CODEC, household);
+        if(wildHome != null)
+            view.put(WILD_HOME_KEY, BlockPos.CODEC, wildHome);
         prison.write(view);
         party.write(view);
     }
@@ -286,6 +307,7 @@ public class NpcEntity extends PathAwareEntity {
         view.read(IDENTITY_KEY, NpcIdentity.CODEC).ifPresent(identity -> dataTracker.set(IDENTITY, Optional.of(identity)));
         view.read(TEXTURES_KEY, NpcTextureData.CODEC).ifPresent(textures -> dataTracker.set(TEXTURES, Optional.of(textures)));
         household = view.read(HOUSEHOLD_KEY, NpcHousehold.CODEC).orElse(NpcHousehold.EMPTY);
+        wildHome = view.read(WILD_HOME_KEY, BlockPos.CODEC).orElse(null);
         prison.read(view);
         party.read(view);
     }
@@ -459,6 +481,9 @@ public class NpcEntity extends PathAwareEntity {
         if(isSleeping())
             wakeUp();
         household.bed().ifPresent(bed -> Residents.died(world, this, bed));
+        // Only the rider takes its mount, which is tame and would otherwise stay for good. A passenger on its back leaves it
+        if(reason == RemovalReason.DISCARDED && isWild() && getVehicle() instanceof MobEntity mount && mount.getControllingPassenger() == this)
+            mount.discard();
     }
 
     // Beside the bed where there is room now, not vanilla's pick of a crate top
@@ -481,6 +506,12 @@ public class NpcEntity extends PathAwareEntity {
     @Override
     public boolean shouldControlVehicles() {
         return true;
+    }
+
+    // The one despawn rule: only a wild NPC goes, as a wild mob does. Vanilla's, which keeps anything riding, would keep a wild rider for good and let an egg NPC walk off the world
+    @Override
+    public boolean cannotDespawn() {
+        return !isWild();
     }
 
     // A lead would overwrite the home point every tick

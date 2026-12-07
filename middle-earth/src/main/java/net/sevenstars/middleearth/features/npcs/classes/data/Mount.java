@@ -14,6 +14,7 @@ import net.minecraft.item.Items;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
 import net.sevenstars.middleearth.entity.beasts.AbstractBeastEntity;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
@@ -72,7 +73,9 @@ public record Mount(EntityType<?> type, Optional<ItemStack> armor, List<Passenge
         for(Passenger passenger : passengers) {
             if(world.random.nextFloat() >= passenger.chance())
                 continue;
-            NpcEntity npc = NpcEntity.spawn(world, classes.getOrThrow(passenger.npcClass()), mount.getBlockPos());
+            RegistryEntry<NpcClass> npcClass = classes.getOrThrow(passenger.npcClass());
+            // A wild rider's passengers are as wild as it is
+            NpcEntity npc = rider instanceof NpcEntity leader && leader.isWild() ? NpcEntity.spawnWild(world, npcClass, mount.getBlockPos(), leader) : NpcEntity.spawn(world, npcClass, mount.getBlockPos());
             if(npc != null)
                 npc.startRiding(mount, true, true);
         }
