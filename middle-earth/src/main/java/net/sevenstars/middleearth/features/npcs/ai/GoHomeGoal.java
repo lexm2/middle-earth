@@ -20,8 +20,9 @@ public class GoHomeGoal extends Goal {
     private static final int CHANGE_GAP = 60;
 
     private final NpcEntity npc;
-    // The home the walk under way is for
+    // The home the walk under way is for, and whether its path reaches it
     private @Nullable BlockPos walkingTo;
+    private boolean reaching;
     // The home it last failed to reach, null after a walk that reached; when it failed, and the wait before the next try
     private @Nullable BlockPos failedFor;
     private long failedAt;
@@ -63,12 +64,15 @@ public class GoHomeGoal extends Goal {
         skipRetarget(true);
         Path path = npc.getNavigation().findPathTo(home, 1);
         // No path at all is a walker that is not at a valid position, in the air: not a way that does not reach
-        if(path != null)
+        if(path != null) {
             walkingTo = home;
+            reaching = path.reachesTarget();
+        }
         npc.getNavigation().startMovingAlong(path, SPEED);
     }
 
-    // A walk has failed when it ended with the navigation idle and the walker still out of range. One cut off by another goal, or for a home that has since moved, is neither
+    // A walk has failed when it ended with the navigation idle and the walker still out of range. One cut off by another goal, or for a home that has since moved, is neither.
+    // One that was on a path to the home and was dropped by vanilla's stuck check was held up, by a crowd or a slow climb: it fails, but its wait does not grow
     @Override
     public void stop() {
         skipRetarget(false);
@@ -79,7 +83,8 @@ public class GoHomeGoal extends Goal {
         if(npc.isInPositionTargetRange())
             failedFor = null;
         else if(npc.getNavigation().isIdle() && !moved(home, npc.getPositionTarget())) {
-            wait = failedFor != null && !moved(failedFor, home) ? Math.min(wait * 2, MAX_RETRY) : RETRY;
+            boolean heldUp = reaching && npc.getNavigation().getCurrentPath() == null;
+            wait = !heldUp && failedFor != null && !moved(failedFor, home) ? Math.min(wait * 2, MAX_RETRY) : RETRY;
             failedFor = home;
             failedAt = npc.getEntityWorld().getTime();
         }

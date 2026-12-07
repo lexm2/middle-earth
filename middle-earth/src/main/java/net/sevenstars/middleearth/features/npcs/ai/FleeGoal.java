@@ -27,15 +27,16 @@ public class FleeGoal extends Goal {
     // Blocks a hop's path must gain: vanilla hands back a path to the nearest point it can reach
     private static final double GAIN = 3;
     private static final int TRIES = 5;
-    // Hops in a row with nowhere found that count as cornered: one miss is not
-    private static final int MISSES = 3;
+    // Ticks of hops finding nowhere, with the enemy near, that count as cornered: a few misses by chance are not
+    private static final int CORNER_TICKS = 40;
     // Ticks between tries while it stands with nowhere picked
     private static final int RETRY_INTERVAL = 5;
 
     private final NpcEntity npc;
     // Ticks to the next try for a hop once the last is walked
     private int retry;
-    private int misses;
+    // World time of the first of the hops in a row that found nowhere, -1 when the last found a way
+    private long missingSince = -1;
 
     public FleeGoal(NpcEntity npc) {
         this.npc = npc;
@@ -56,7 +57,7 @@ public class FleeGoal extends Goal {
 
     @Override
     public void start() {
-        misses = 0;
+        missingSince = -1;
         hop();
     }
 
@@ -101,10 +102,15 @@ public class FleeGoal extends Goal {
         Optional<Refuge> refuge = npc.household().refuge();
         boolean goesBack = refuge.isPresent() && !near(enemy) && !refuge.get().holds(npc);
         Path path = goesBack ? back(enemy, refuge.get()) : away(enemy, refuge);
+        long now = npc.getEntityWorld().getTime();
         if(path != null) {
-            misses = 0;
+            missingSince = -1;
             npc.getNavigation().startMovingAlong(path, SPEED);
-        } else if(near(enemy) && ++misses >= MISSES)
+        } else if(!near(enemy))
+            missingSince = -1;
+        else if(missingSince < 0)
+            missingSince = now;
+        else if(now - missingSince >= CORNER_TICKS)
             npc.corner();
     }
 
