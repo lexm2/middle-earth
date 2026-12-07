@@ -1,6 +1,8 @@
 package net.sevenstars.middleearth.features.npcs.classes;
 
+import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.Registerable;
+import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.sevenstars.middleearth.features.npcs.classes.pools.BrigandNpcClassPool;
 import net.sevenstars.middleearth.features.npcs.classes.pools.DalishNpcClassPool;
@@ -16,6 +18,10 @@ import net.sevenstars.middleearth.features.npcs.classes.pools.RohirricNpcClassPo
 import net.sevenstars.middleearth.features.npcs.classes.pools.ShireNpcClassPool;
 import net.sevenstars.middleearth.features.npcs.classes.pools.WildGoblinNpcClassPool;
 import net.sevenstars.middleearth.features.npcs.classes.pools.WoodlandRealmNpcClassPool;
+import net.sevenstars.middleearth.registries.DynamicRegistriesME;
+import net.sevenstars.middleearth.resources.datas.factions.Faction;
+import net.sevenstars.middleearth.resources.datas.races.Race;
+import net.sevenstars.middleearth.resources.datas.texture_presets.TexturePresetDataPool;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -58,5 +64,27 @@ public class NpcRegistry {
 
     public static void bootstrap(Registerable<NpcClass> context) {
         CLASSES.forEach(context::register);
+    }
+
+    // A datapack can replace classes, and a key that names nothing would throw at the first spawn.
+    // Dynamic registries are not read again by /reload, so once at start is enough
+    public static void validate(DynamicRegistryManager registries) {
+        Registry<NpcClass> classes = registries.getOrThrow(DynamicRegistriesME.NPC_CLASS);
+        Registry<Race> races = registries.getOrThrow(DynamicRegistriesME.RACE);
+        Registry<Faction> factions = registries.getOrThrow(DynamicRegistriesME.FACTION);
+        Registry<TexturePresetDataPool> textures = registries.getOrThrow(DynamicRegistriesME.TEXTURE_PRESETS);
+        for(Map.Entry<RegistryKey<NpcClass>, NpcClass> entry : classes.getEntrySet()) {
+            RegistryKey<NpcClass> key = entry.getKey();
+            NpcClass npcClass = entry.getValue();
+            require(races, npcClass.race(), key, "race");
+            require(factions, npcClass.faction(), key, "faction");
+            require(textures, npcClass.texture(), key, "texture");
+            npcClass.mount().ifPresent(mount -> mount.passengers().forEach(passenger -> require(classes, passenger.npcClass(), key, "mount passenger")));
+        }
+    }
+
+    private static <T> void require(Registry<T> registry, RegistryKey<T> wanted, RegistryKey<NpcClass> npcClass, String field) {
+        if(!registry.contains(wanted))
+            throw new IllegalStateException("NPC class " + npcClass.getValue() + " has a " + field + " that is not defined: " + wanted.getValue());
     }
 }
