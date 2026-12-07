@@ -125,12 +125,12 @@ public class FleeGoal extends Goal {
         return pos.getSquaredDistance(npc.getEntityPos()) < pos.getSquaredDistance(enemy.getEntityPos());
     }
 
-    // Vanilla's picker never keeps a spot scored minus infinity, and misses often
+    // Vanilla's picker never keeps a spot scored minus infinity, and misses often. A spot is at most HOP away, so a way twice that is a detour not worth taking
     private @Nullable Path pathTo(ToDoubleFunction<BlockPos> score) {
         Vec3d spot = null;
         for(int i = 0; i < TRIES && spot == null; i++)
             spot = FuzzyTargeting.find(npc, HOP, HOP_Y, score);
-        Path path = spot == null ? null : npc.getNavigation().findPathTo(BlockPos.ofFloored(spot), 0);
+        Path path = spot == null ? null : npc.getNavigation().findPathTo(BlockPos.ofFloored(spot), 0, HOP * 2);
         return path == null || path.getEnd() == null ? null : path;
     }
 

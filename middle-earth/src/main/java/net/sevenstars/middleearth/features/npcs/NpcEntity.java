@@ -88,6 +88,8 @@ public class NpcEntity extends PathAwareEntity {
 
     // Tall races stay narrow enough for ladders and doors
     private static final float MAXIMUM_WIDTH = 0.6f;
+    // Blocks a stroll's search may cover: half the navigation's, since a way longer than this is a detour to another floor
+    private static final int STROLL_LENGTH = 32;
 
     private final NpcPrison prison = new NpcPrison();
     private final NpcAlarm alarm = new NpcAlarm();
@@ -141,7 +143,7 @@ public class NpcEntity extends PathAwareEntity {
             // Vanilla walks a path that stops short as far as it goes, which climbs a ladder toward a cell it cannot reach and slides back
             @Override
             public void start() {
-                Path path = getNavigation().findPathTo(targetX, targetY, targetZ, 1);
+                Path path = getNavigation().findPathTo(BlockPos.ofFloored(targetX, targetY, targetZ), 1, STROLL_LENGTH);
                 if(path != null && path.reachesTarget())
                     getNavigation().startMovingAlong(path, speed);
             }

@@ -11,6 +11,11 @@ public class NpcNavigation extends MobNavigation {
     private static final float FOLLOW_RANGE = 64;
     // Node budget is range * 16 * multiplier, 1024 * 2
     private static final float RANGE_MULTIPLIER = 2;
+    // Blocks from the walker or its home point within which a block change may open or close its way
+    private static final int NEARBY = 16;
+
+    // World time of the last such change that was not a door or gate
+    private long changedNearby;
 
     public NpcNavigation(MobEntity mob, World world) {
         super(mob, world);
@@ -25,10 +30,21 @@ public class NpcNavigation extends MobNavigation {
         return new PathNodeNavigator(nodeMaker, range);
     }
 
+    public long changedNearby() {
+        return changedNearby;
+    }
+
     // A walker opens a door or gate that is shut when it gets there, so one changing on its way does not make it plan again. A hatch does: its open leaf and the step onto the ladder under it are part of the way
+    // Vanilla asks every loaded mob before its own tests, which is the one place to see a change near a walker that has no path to plan again
     @Override
     public boolean shouldRecalculatePath(BlockPos pos) {
-        return super.shouldRecalculatePath(pos) && Openable.of(world.getBlockState(pos)) == null;
+        boolean replan = super.shouldRecalculatePath(pos);
+        boolean nearby = pos.isWithinDistance(entity.getBlockPos(), NEARBY) || entity.hasPositionTarget() && pos.isWithinDistance(entity.getPositionTarget(), NEARBY);
+        if(!replan && !nearby || Openable.of(world.getBlockState(pos)) != null)
+            return false;
+        if(nearby)
+            changedNearby = world.getTime();
+        return replan;
     }
 
     @Override

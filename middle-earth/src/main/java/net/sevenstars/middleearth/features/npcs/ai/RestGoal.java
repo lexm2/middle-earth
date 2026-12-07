@@ -49,7 +49,7 @@ public class RestGoal extends Goal {
             return false;
         BlockPos bed = npc.household().bed().orElseThrow();
         // Not for 40 ticks after a blow, which woke it
-        return npc.getRecentDamageSource() == null && free(bed) && near(bed);
+        return npc.getRecentDamageSource() == null && near(bed) && free(bed);
     }
 
     @Override
