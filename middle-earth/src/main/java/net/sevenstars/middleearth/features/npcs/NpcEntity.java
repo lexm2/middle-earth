@@ -34,6 +34,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.RangedWeaponItem;
 import net.minecraft.registry.DynamicRegistryManager;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.server.world.ServerWorld;
@@ -443,6 +445,13 @@ public class NpcEntity extends PathAwareEntity {
     protected void drop(ServerWorld world, DamageSource source) {
         if(source.getAttacker() instanceof PlayerEntity player && NpcRelations.rewards(this, player))
             super.drop(world, source);
+    }
+
+    // The class's id names its table: middle-earth:dale.peasant rolls middle-earth:entities/dale.peasant
+    @Override
+    protected void dropLoot(ServerWorld world, DamageSource source, boolean causedByPlayer) {
+        getIdentity().ifPresent(identity -> dropLoot(world, source, causedByPlayer,
+                RegistryKey.of(RegistryKeys.LOOT_TABLE, identity.npcClass().getKey().orElseThrow().getValue().withPrefixedPath("entities/"))));
     }
 
     // Worn gear never drops
