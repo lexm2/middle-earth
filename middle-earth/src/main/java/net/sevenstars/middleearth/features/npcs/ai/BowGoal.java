@@ -2,6 +2,8 @@ package net.sevenstars.middleearth.features.npcs.ai;
 
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.Goal;
+import net.minecraft.entity.ai.pathing.EntityNavigation;
+import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
@@ -36,6 +38,12 @@ public class BowGoal extends Goal {
     private static final double PADDING = 0.8;
     // Ticks between looks along the line while a friend is in it
     private static final int HOLD_INTERVAL = 5;
+    // Ticks between searches while it closes in, and the wait added after one that does not reach. A target moves, so the wait does not grow
+    private static final int REPATH = 25;
+    private static final int REPATH_SPREAD = 10;
+    private static final int UNREACHED = 20;
+    // Blocks a search may cover: the follow range of 32 it targets within, and room for a way round
+    private static final int LENGTH = 48;
 
     private final NpcEntity npc;
     private int cooldown = -1;
@@ -45,6 +53,8 @@ public class BowGoal extends Goal {
     private int combatTicks = -1;
     // Ticks to the next look along the line, above zero while a friend was in it at the last look
     private int held;
+    // Ticks to the next search for a way closer
+    private int repath;
 
     public BowGoal(NpcEntity npc) {
         this.npc = npc;
@@ -76,6 +86,7 @@ public class BowGoal extends Goal {
         targetSeeingTicker = 0;
         cooldown = -1;
         held = 0;
+        repath = 0;
         npc.clearActiveItem();
     }
 
@@ -101,7 +112,8 @@ public class BowGoal extends Goal {
             npc.getNavigation().stop();
             combatTicks++;
         } else {
-            npc.getNavigation().startMovingTo(target, SPEED);
+            if(--repath <= 0)
+                closeIn(target);
             combatTicks = -1;
         }
         if(combatTicks >= 20) {
@@ -146,6 +158,18 @@ public class BowGoal extends Goal {
             }
         } else if(--cooldown <= 0 && targetSeeingTicker >= -60)
             npc.setCurrentHand(Hand.MAIN_HAND);
+    }
+
+    // Between searches the navigation walks the path it has. A search that finds none, as when it is knocked into the air, leaves that path be
+    private void closeIn(LivingEntity target) {
+        EntityNavigation navigation = npc.getNavigation();
+        Path path = navigation.findPathTo(target.getBlockPos(), 1, LENGTH);
+        if(path == null) {
+            repath = 1;
+            return;
+        }
+        navigation.startMovingAlong(path, SPEED);
+        repath = REPATH + npc.getRandom().nextInt(REPATH_SPREAD) + (path.reachesTarget() ? 0 : UNREACHED);
     }
 
     // Near the straight line to the target's middle, the arc not followed. Its own mount or rider is never in the way
