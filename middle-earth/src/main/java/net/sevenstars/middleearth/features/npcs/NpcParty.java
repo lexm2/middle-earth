@@ -6,6 +6,8 @@ import net.minecraft.storage.WriteView;
 import net.minecraft.world.World;
 import org.jspecify.annotations.Nullable;
 
+import java.util.UUID;
+
 public class NpcParty {
     private static final String LEADER_KEY = "PartyLeader";
     private static final String ESCORT_KEY = "PartyEscort";
@@ -26,6 +28,12 @@ public class NpcParty {
 
     public boolean isEscorting() {
         return escorting;
+    }
+
+    // What a party is known by: a member's is its leader's id, anyone else's is its own. The reference is not resolved,
+    // so a leader in another chunk or dead still names the party
+    public UUID key(NpcEntity self) {
+        return leader == null ? self.getUuid() : leader.getUuid();
     }
 
     public void follow(NpcEntity newLeader) {

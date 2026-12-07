@@ -17,8 +17,9 @@ public class NpcAlarm {
 
     // Offender to the tick the grudge ends, not saved
     private final Map<UUID, Long> grudges = new HashMap<>();
-    // Last target called about or answered: once per enemy, and helpers do not call in turn
+    // Last target called about or answered, until the tick the call may be made again: once per enemy a minute, and helpers do not call in turn
     private @Nullable UUID raised;
+    private long raisedUntil;
 
     public void bearGrudge(Entity offender, long now) {
         grudges.values().removeIf(end -> end <= now);
@@ -31,20 +32,31 @@ public class NpcAlarm {
 
     // Each helper is told the enemy struck it; its revenge goal does the rest
     public void call(ServerWorld world, NpcEntity caller, LivingEntity target) {
-        if(target.getUuid().equals(raised))
+        long now = world.getTime();
+        if(target.getUuid().equals(raised) && now < raisedUntil)
             return;
-        raised = target.getUuid();
-        if(caller.household().refuge().isEmpty() || !NpcRelations.isEnemy(caller, target))
+        stamp(target, now);
+        if(!NpcRelations.isEnemy(caller, target))
             return;
         double range = caller.getAttributeValue(EntityAttributes.FOLLOW_RANGE);
         for(NpcEntity helper : world.getEntitiesByClass(NpcEntity.class, caller.getBoundingBox().expand(range), other -> answers(other, caller))) {
-            helper.alarm().raised = target.getUuid();
+            helper.alarm().stamp(target, now);
             helper.setAttacker(target);
         }
     }
 
-    // A friend of the same site, free to fight. One in a fight of its own is left to it
+    private void stamp(LivingEntity target, long now) {
+        raised = target.getUuid();
+        raisedUntil = now + GRUDGE_TICKS;
+    }
+
+    // A friend of the same site or the same party, free to fight. One in a fight of its own is left to it
     private static boolean answers(NpcEntity helper, NpcEntity caller) {
-        return helper != caller && helper.isFighter() && helper.getTarget() == null && helper.household().refuge().equals(caller.household().refuge()) && helper.isTeammate(caller);
+        return helper != caller && helper.isFighter() && helper.getTarget() == null && helper.isTeammate(caller)
+                && (sameSite(helper, caller) || helper.party().key(helper).equals(caller.party().key(caller)));
+    }
+
+    private static boolean sameSite(NpcEntity a, NpcEntity b) {
+        return a.household().refuge().isPresent() && a.household().refuge().equals(b.household().refuge());
     }
 }
