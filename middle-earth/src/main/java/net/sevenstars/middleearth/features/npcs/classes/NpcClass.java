@@ -30,9 +30,7 @@ public record NpcClass(
         IntProvider experience,
         RoutineData routine,
         // Goes outdoors only after dark. Under a roof it keeps its hours
-        boolean shunsSun,
-        // No tool until its household assigns a trade
-        boolean civilian
+        boolean shunsSun
 ) {
     // Every class but a few walks at a random speed in this range
     public static final List<AttributeRoll> COMMON_ATTRIBUTES = List.of(AttributeRoll.between(EntityAttributes.MOVEMENT_SPEED, 0.25, 0.35));
@@ -54,10 +52,9 @@ public record NpcClass(
             Mount.CODEC.optionalFieldOf("mount").forGetter(npcClass -> npcClass.mount()),
             IntProvider.NON_NEGATIVE_CODEC.fieldOf("experience").forGetter(npcClass -> npcClass.experience()),
             RoutineData.CODEC.fieldOf("routine").forGetter(npcClass -> npcClass.routine()),
-            Codec.BOOL.optionalFieldOf("shuns_sun", false).forGetter(npcClass -> npcClass.shunsSun()),
-            Codec.BOOL.optionalFieldOf("civilian", false).forGetter(npcClass -> npcClass.civilian())
-    ).apply(instance, (race, faction, texture, gear, attributes, mount, experience, routine, shunsSun, civilian) ->
-            new NpcClass(race, faction, texture, gear, attributes, mount, experience, routine, shunsSun, civilian)));
+            Codec.BOOL.optionalFieldOf("shuns_sun", false).forGetter(npcClass -> npcClass.shunsSun())
+    ).apply(instance, (race, faction, texture, gear, attributes, mount, experience, routine, shunsSun) ->
+            new NpcClass(race, faction, texture, gear, attributes, mount, experience, routine, shunsSun)));
 
     public NpcClass {
         attributes = List.copyOf(attributes);
@@ -77,7 +74,6 @@ public record NpcClass(
         private IntProvider experience;
         private RoutineData routine;
         private boolean shunsSun;
-        private boolean civilian;
 
         private Builder(RegistryKey<Race> race, RegistryKey<TexturePresetDataPool> texture) {
             this.race = race;
@@ -113,11 +109,6 @@ public record NpcClass(
             return this;
         }
 
-        public Builder civilian() {
-            this.civilian = true;
-            return this;
-        }
-
         public Builder shunningSun() {
             this.shunsSun = true;
             return this;
@@ -131,7 +122,7 @@ public record NpcClass(
                 throw new IllegalStateException("NPC class " + key.getValue() + " has no experience");
             if(routine == null)
                 throw new IllegalStateException("NPC class " + key.getValue() + " has no routine");
-            return new NpcClass(race, faction, texture, outfits, attributes, mount, experience, routine, shunsSun, civilian);
+            return new NpcClass(race, faction, texture, outfits, attributes, mount, experience, routine, shunsSun);
         }
     }
 }

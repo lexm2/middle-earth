@@ -58,9 +58,8 @@ public class IsengardNpcClassPool {
                     .add(WeaponItemsME.MORDOR_WOODEN_SHIELD)
                     .none(3)))
             .experience(NpcClass.CIVILIAN_XP)
-            .routine(NpcRoutines.WORKER)
-            .shunningSun()
-            .civilian());
+            .routine(NpcRoutines.SHIFTS)
+            .shunningSun());
 
     public static final RegistryKey<NpcClass> WARRIOR = POOL.define("warrior", NpcClass.builder(RaceRegistry.ORC, TexturePresetsRegistry.ISENGARD_ORC)
             .gear(Gear.builder()
@@ -100,7 +99,7 @@ public class IsengardNpcClassPool {
                     .add(WeaponItemsME.ROUND_SHIELD)
                     .none(3)))
             .experience(NpcClass.MILITIA_XP)
-            .routine(NpcRoutines.HUNTING_WATCH)
+            .routine(NpcRoutines.SHIFTS)
             .shunningSun());
 
     public static final RegistryKey<NpcClass> URUK_HAI_SOLDIER = POOL.define("soldier", NpcClass.builder(RaceRegistry.URUK, TexturePresetsRegistry.ISENGARD_URUK_HAI)
@@ -135,7 +134,7 @@ public class IsengardNpcClassPool {
                     .add(WeaponItemsME.URUK_HAI_WHITE_PALMPRINT_SHIELD)
                     .none(3)))
             .experience(NpcClass.SOLDIER_XP)
-            .routine(NpcRoutines.WATCH));
+            .routine(NpcRoutines.SHIFTS));
 
     public static final RegistryKey<NpcClass> URUK_HAI_SCOUT = POOL.define("scout", NpcClass.builder(RaceRegistry.URUK, TexturePresetsRegistry.ISENGARD_URUK_HAI)
             .gear(Gear.builder()
@@ -159,7 +158,7 @@ public class IsengardNpcClassPool {
                     .add(WeaponItemsME.URUK_HAI_FALCHION)
                     .add(WeaponItemsME.URUK_HAI_SPEAR, 2)))
             .experience(NpcClass.SOLDIER_XP)
-            .routine(NpcRoutines.SCOUT));
+            .routine(NpcRoutines.SHIFTS));
 
     public static final RegistryKey<NpcClass> URUK_HAI_VETERAN = POOL.define("veteran", NpcClass.builder(RaceRegistry.URUK, TexturePresetsRegistry.ISENGARD_URUK_HAI)
             .gear(Gear.builder()
@@ -186,7 +185,7 @@ public class IsengardNpcClassPool {
                     .add(WeaponItemsME.URUK_HAI_WHITE_HAND_SHIELD)
                     .add(WeaponItemsME.URUK_HAI_WHITE_PALMPRINT_SHIELD)))
             .experience(NpcClass.KNIGHT_XP)
-            .routine(NpcRoutines.WATCH));
+            .routine(NpcRoutines.SHIFTS));
 
     public static final RegistryKey<NpcClass> URUK_HAI_BERSERKER = POOL.define("berserker", NpcClass.builder(RaceRegistry.URUK, TexturePresetsRegistry.ISENGARD_URUK_HAI)
             .gear(Gear.builder()
@@ -204,7 +203,7 @@ public class IsengardNpcClassPool {
                     .add(DecorativeItemsME.TORCH_OF_ORTHANC)
                     .none()))
             .experience(NpcClass.VETERAN_XP)
-            .routine(NpcRoutines.WATCH));
+            .routine(NpcRoutines.SHIFTS));
 
     public static final RegistryKey<NpcClass> URUK_HAI_LEADER = POOL.define("leader", NpcClass.builder(RaceRegistry.URUK, TexturePresetsRegistry.ISENGARD_URUK_HAI)
             .gear(Gear.builder()
@@ -219,7 +218,7 @@ public class IsengardNpcClassPool {
                     .add(WeaponItemsME.URUK_HAI_SPEAR))
                 .add(EquipmentSlot.OFFHAND, WeaponItemsME.URUK_HAI_HEATER_SHIELD))
             .experience(NpcClass.LEADER_XP)
-            .routine(NpcRoutines.LEADER));
+            .routine(NpcRoutines.DAY));
 
     public static final RegistryKey<NpcClass> ORTHANC_GUARD = POOL.define("orthanc_guard", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.ISENGARD_HUMAN)
             .gear(Gear.builder()
@@ -230,5 +229,5 @@ public class IsengardNpcClassPool {
                 .add(EquipmentSlot.FEET, EquipmentItemsME.ORTHANC_GUARD_BOOTS)
                 .add(EquipmentSlot.MAINHAND, WeaponItemsME.URUK_HAI_SPEAR))
             .experience(NpcClass.VETERAN_XP)
-            .routine(NpcRoutines.GUARD));
+            .routine(NpcRoutines.SHIFTS));
 }

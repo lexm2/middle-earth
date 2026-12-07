@@ -34,8 +34,7 @@ public class LorienNpcClassPool {
                     .add(WeaponItemsME.BRONZE_DAGGER)
                     .none(3)))
             .experience(NpcClass.CIVILIAN_XP)
-            .routine(NpcRoutines.GATHERER)
-            .civilian());
+            .routine(NpcRoutines.TIMID_DAY));
 
     public static final RegistryKey<NpcClass> SENTINEL = POOL.define("sentinel", NpcClass.builder(RaceRegistry.ELF, TexturePresetsRegistry.LOTHLORIEN_ELF)
             .gear(Gear.builder()
@@ -50,7 +49,7 @@ public class LorienNpcClassPool {
                 .add(EquipmentSlot.MAINHAND, WeaponItemsME.LORIEN_SWORD)
                 .add(EquipmentSlot.OFFHAND, WeaponItemsME.LORIEN_SHIELD))
             .experience(NpcClass.MILITIA_XP)
-            .routine(NpcRoutines.WATCH));
+            .routine(NpcRoutines.SHIFTS));
 
     public static final RegistryKey<NpcClass> RANGER = POOL.define("ranger", NpcClass.builder(RaceRegistry.ELF, TexturePresetsRegistry.LOTHLORIEN_ELF)
             .gear(Gear.builder()
@@ -69,7 +68,7 @@ public class LorienNpcClassPool {
                     .add(WeaponItemsME.LORIEN_LONGBOW))
                 .none(EquipmentSlot.OFFHAND))
             .experience(NpcClass.MILITIA_XP)
-            .routine(NpcRoutines.HUNTING_WATCH));
+            .routine(NpcRoutines.SHIFTS));
 
     public static final RegistryKey<NpcClass> WARRIOR = POOL.define("warrior", NpcClass.builder(RaceRegistry.ELF, TexturePresetsRegistry.LOTHLORIEN_ELF)
             .gear(Gear.builder()
@@ -93,7 +92,7 @@ public class LorienNpcClassPool {
                     .add(WeaponItemsME.LORIEN_LAURELS_SHIELD)
                     .add(WeaponItemsME.LORIEN_MALLORN_SHIELD)))
             .experience(NpcClass.SOLDIER_XP)
-            .routine(NpcRoutines.WATCH));
+            .routine(NpcRoutines.SHIFTS));
 
     public static final RegistryKey<NpcClass> KNIGHT = POOL.define("knight", NpcClass.builder(RaceRegistry.ELF, TexturePresetsRegistry.LOTHLORIEN_ELF)
             .gear(Gear.builder()
@@ -115,7 +114,7 @@ public class LorienNpcClassPool {
                     .add(WeaponItemsME.LORIEN_LAURELS_SHIELD)
                     .add(WeaponItemsME.LORIEN_MALLORN_SHIELD)))
             .experience(NpcClass.KNIGHT_XP)
-            .routine(NpcRoutines.WATCH));
+            .routine(NpcRoutines.SHIFTS));
 
     public static final RegistryKey<NpcClass> EGLADIL_SENTINEL = POOL.define("egladil_sentinel", NpcClass.builder(RaceRegistry.ELF, TexturePresetsRegistry.LOTHLORIEN_ELF)
             .gear(Gear.builder()
@@ -126,7 +125,7 @@ public class LorienNpcClassPool {
                 .add(EquipmentSlot.MAINHAND, WeaponItemsME.LORIEN_NOBLE_SPEAR)
                 .add(EquipmentSlot.OFFHAND, WeaponItemsME.GALADHRIM_LORD_SHIELD))
             .experience(NpcClass.KNIGHT_XP)
-            .routine(NpcRoutines.GUARD));
+            .routine(NpcRoutines.SHIFTS));
 
     public static final RegistryKey<NpcClass> EGLADIL_COMMANDER = POOL.define("egladil_commander", NpcClass.builder(RaceRegistry.ELF, TexturePresetsRegistry.LOTHLORIEN_LORD)
             .gear(Gear.builder()
@@ -138,7 +137,7 @@ public class LorienNpcClassPool {
                     .add(WeaponItemsME.LORIEN_NOBLE_SWORD)
                     .add(WeaponItemsME.LORIEN_NOBLE_LONGBOW)))
             .experience(NpcClass.VETERAN_XP)
-            .routine(NpcRoutines.LEADER));
+            .routine(NpcRoutines.DAY));
 
     public static final RegistryKey<NpcClass> GUARD = POOL.define("guard", NpcClass.builder(RaceRegistry.ELF, TexturePresetsRegistry.LOTHLORIEN_ELF)
             .gear(Gear.builder()
@@ -162,7 +161,7 @@ public class LorienNpcClassPool {
                     .add(WeaponItemsME.LORIEN_LAURELS_SHIELD)
                     .add(WeaponItemsME.LORIEN_MALLORN_SHIELD)))
             .experience(NpcClass.KNIGHT_XP)
-            .routine(NpcRoutines.GUARD));
+            .routine(NpcRoutines.SHIFTS));
 
     public static final RegistryKey<NpcClass> LORD = POOL.define("lord", NpcClass.builder(RaceRegistry.ELF, TexturePresetsRegistry.LOTHLORIEN_LORD)
             .gear(Gear.builder()
@@ -180,5 +179,5 @@ public class LorienNpcClassPool {
                     .add(WeaponItemsME.GALADHRIM_LORD_SHIELD, 3)
                     .add(WeaponItemsME.GALADHRIM_SHIELD)))
             .experience(NpcClass.LEADER_XP)
-            .routine(NpcRoutines.LEADER));
+            .routine(NpcRoutines.DAY));
 }

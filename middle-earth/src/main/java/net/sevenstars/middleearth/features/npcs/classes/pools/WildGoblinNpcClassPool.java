@@ -54,7 +54,6 @@ public class WildGoblinNpcClassPool {
                     .add(WeaponItemsME.ORC_KNIFE, 2)))
             .experience(NpcClass.CIVILIAN_XP)
             .routine(NpcRoutines.OUTLAW)
-            .civilian()
             .shunningSun());
 
     public static final RegistryKey<NpcClass> SCOUT = POOL.define("scout", NpcClass.builder(RaceRegistry.GOBLIN, TexturePresetsRegistry.WILD_GOBLIN_WEAK)
@@ -84,7 +83,7 @@ public class WildGoblinNpcClassPool {
                     .add(WeaponItemsME.ORCISH_BOW, 4)
                     .add(WeaponItemsME.GUNDABAD_BOW)))
             .experience(NpcClass.MILITIA_XP)
-            .routine(NpcRoutines.SCOUT)
+            .routine(NpcRoutines.SHIFTS)
             .shunningSun());
 
     public static final RegistryKey<NpcClass> RIDER = POOL.define("rider", NpcClass.builder(RaceRegistry.ORC, TexturePresetsRegistry.WILD_GOBLIN_WARRIOR)
@@ -118,7 +117,7 @@ public class WildGoblinNpcClassPool {
                     .passenger(SCOUT, 0.75f)
                     .passenger(SCOUT, 0.75f))
             .experience(NpcClass.KNIGHT_XP)
-            .routine(NpcRoutines.HUNTING_WATCH)
+            .routine(NpcRoutines.SHIFTS)
             .shunningSun());
 
     public static final RegistryKey<NpcClass> WARRIOR = POOL.define("warrior", NpcClass.builder(RaceRegistry.ORC, TexturePresetsRegistry.WILD_GOBLIN_WARRIOR)
@@ -158,7 +157,7 @@ public class WildGoblinNpcClassPool {
                     .add(WeaponItemsME.ORC_KNIFE)
                     .none(3)))
             .experience(NpcClass.SOLDIER_XP)
-            .routine(NpcRoutines.HUNTING_WATCH)
+            .routine(NpcRoutines.SHIFTS)
             .shunningSun());
 
     public static final RegistryKey<NpcClass> BRUTE = POOL.define("brute", NpcClass.builder(RaceRegistry.URUK, TexturePresetsRegistry.WILD_GOBLIN_BRUTE)
@@ -183,6 +182,6 @@ public class WildGoblinNpcClassPool {
                     AttributeRoll.of(EntityAttributes.ATTACK_DAMAGE, 2).modifier(MiddleEarth.id("brute_attack_damage_buff"), 1.35, EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
             )
             .experience(NpcClass.VETERAN_XP)
-            .routine(NpcRoutines.WATCH)
+            .routine(NpcRoutines.SHIFTS)
             .shunningSun());
 }

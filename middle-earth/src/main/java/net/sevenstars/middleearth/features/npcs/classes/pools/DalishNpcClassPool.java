@@ -41,8 +41,7 @@ public class DalishNpcClassPool {
                     .add(WeaponItemsME.DALISH_DAGGER, 2)
                     .none(3)))
             .experience(NpcClass.CIVILIAN_XP)
-            .routine(NpcRoutines.GATHERER_AND_FISHER)
-            .civilian());
+            .routine(NpcRoutines.TIMID_DAY));
 
     public static final RegistryKey<NpcClass> MILITIA = POOL.define("militia", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.DALE_PEASANT)
             .gear(Gear.builder()
@@ -63,7 +62,7 @@ public class DalishNpcClassPool {
                     .add(WeaponItemsME.ROUND_SHIELD)
                     .add(Items.SHIELD)))
             .experience(NpcClass.MILITIA_XP)
-            .routine(NpcRoutines.WATCH));
+            .routine(NpcRoutines.SHIFTS));
 
     public static final RegistryKey<NpcClass> SOLDIER = POOL.define("soldier", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.DALE_SOLDIER)
             .gear(Gear.builder()
@@ -89,7 +88,7 @@ public class DalishNpcClassPool {
                     .add(WeaponItemsME.DALISH_BLUE_OVAL_SHIELD)
                     .add(WeaponItemsME.DALISH_BLUE_BRACED_SHIELD)))
             .experience(NpcClass.SOLDIER_XP)
-            .routine(NpcRoutines.WATCH));
+            .routine(NpcRoutines.SHIFTS));
 
     public static final RegistryKey<NpcClass> ARCHER = POOL.define("archer", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.DALE_SOLDIER)
             .gear(Gear.builder()
@@ -112,7 +111,7 @@ public class DalishNpcClassPool {
                     .add(Items.BOW))
                 .none(EquipmentSlot.OFFHAND))
             .experience(NpcClass.SOLDIER_XP)
-            .routine(NpcRoutines.HUNTING_WATCH));
+            .routine(NpcRoutines.SHIFTS));
 
     public static final RegistryKey<NpcClass> KNIGHT = POOL.define("knight", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.DALE_SOLDIER)
             .gear(Gear.builder()
@@ -141,7 +140,7 @@ public class DalishNpcClassPool {
                     .add(WeaponItemsME.DALISH_BARDING_OVAL_SHIELD)
                     .add(WeaponItemsME.DALISH_BARDING_BRACED_SHIELD)))
             .experience(NpcClass.KNIGHT_XP)
-            .routine(NpcRoutines.WATCH));
+            .routine(NpcRoutines.SHIFTS));
 
     public static final RegistryKey<NpcClass> ELITE_ARCHER = POOL.define("elite_archer", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.DALE_SOLDIER)
             .gear(Gear.builder()
@@ -159,7 +158,7 @@ public class DalishNpcClassPool {
                 .add(EquipmentSlot.FEET, EquipmentItemsME.DALISH_BOOTS)
                 .add(EquipmentSlot.MAINHAND, WeaponItemsME.DALISH_NOBLE_LONGBOW))
             .experience(NpcClass.KNIGHT_XP)
-            .routine(NpcRoutines.HUNTING_WATCH));
+            .routine(NpcRoutines.SHIFTS));
 
     public static final RegistryKey<NpcClass> VETERAN = POOL.define("veteran", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.DALE_LORD)
             .gear(Gear.builder()
@@ -188,7 +187,7 @@ public class DalishNpcClassPool {
                     .add(WeaponItemsME.DALISH_BARDING_OVAL_SHIELD)
                     .add(WeaponItemsME.DALISH_BARDING_HEAVY_SHIELD)))
             .experience(NpcClass.VETERAN_XP)
-            .routine(NpcRoutines.WATCH));
+            .routine(NpcRoutines.SHIFTS));
 
     public static final RegistryKey<NpcClass> SERGEANT = POOL.define("sergeant", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.DALE_LORD)
             .gear(Gear.builder()
@@ -211,5 +210,5 @@ public class DalishNpcClassPool {
                     .add(WeaponItemsME.DALISH_ROYAL_ROUND_SHIELD)
                     .add(WeaponItemsME.DALISH_BARDING_HEAVY_SHIELD)))
             .experience(NpcClass.LEADER_XP)
-            .routine(NpcRoutines.LEADER));
+            .routine(NpcRoutines.DAY));
 }

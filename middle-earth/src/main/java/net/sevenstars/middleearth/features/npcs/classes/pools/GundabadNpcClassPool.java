@@ -57,7 +57,6 @@ public class GundabadNpcClassPool {
                     .none(3)))
             .experience(NpcClass.CIVILIAN_XP)
             .routine(NpcRoutines.OUTLAW)
-            .civilian()
             .shunningSun());
 
     public static final RegistryKey<NpcClass> MILITIA = POOL.define("militia", NpcClass.builder(RaceRegistry.GOBLIN, TexturePresetsRegistry.GUNDABAD_GOBLIN)
@@ -101,7 +100,7 @@ public class GundabadNpcClassPool {
                     .add(WeaponItemsME.GUNDABAD_GREAT_EYE_PAINTED_WOODEN_SHIELD)
                     .none(2)))
             .experience(NpcClass.MILITIA_XP)
-            .routine(NpcRoutines.WATCH)
+            .routine(NpcRoutines.SHIFTS)
             .shunningSun());
 
     public static final RegistryKey<NpcClass> SCOUT = POOL.define("scout", NpcClass.builder(RaceRegistry.GOBLIN, TexturePresetsRegistry.GUNDABAD_GOBLIN)
@@ -134,7 +133,7 @@ public class GundabadNpcClassPool {
                     .add(WeaponItemsME.GUNDABAD_BOW, 2)
                     .add(WeaponItemsME.ORCISH_BOW)))
             .experience(NpcClass.MILITIA_XP)
-            .routine(NpcRoutines.SCOUT)
+            .routine(NpcRoutines.SHIFTS)
             .shunningSun());
 
     public static final RegistryKey<NpcClass> RIDER = POOL.define("rider", NpcClass.builder(RaceRegistry.GOBLIN, TexturePresetsRegistry.GUNDABAD_GOBLIN)
@@ -170,7 +169,7 @@ public class GundabadNpcClassPool {
                     .none(3)))
             .mount(Mount.of(EntitiesME.WARG).armor(EquipmentItemsME.WARG_GUNDABAD_PLATE_ARMOR))
             .experience(NpcClass.KNIGHT_XP)
-            .routine(NpcRoutines.HUNTING_WATCH)
+            .routine(NpcRoutines.SHIFTS)
             .shunningSun());
 
     public static final RegistryKey<NpcClass> WARRIOR = POOL.define("warrior", NpcClass.builder(RaceRegistry.ORC, TexturePresetsRegistry.GUNDABAD_HOBGOBLIN)
@@ -211,7 +210,7 @@ public class GundabadNpcClassPool {
                     .add(WeaponItemsME.GUNDABAD_GREAT_EYE_PAINTED_WOODEN_SHIELD)
                     .none(2)))
             .experience(NpcClass.SOLDIER_XP)
-            .routine(NpcRoutines.HUNTING_WATCH)
+            .routine(NpcRoutines.SHIFTS)
             .shunningSun());
 
     public static final RegistryKey<NpcClass> VETERAN = POOL.define("veteran", NpcClass.builder(RaceRegistry.URUK, TexturePresetsRegistry.GUNDABAD_HOBGOBLIN)
@@ -251,7 +250,7 @@ public class GundabadNpcClassPool {
                     .add(WeaponItemsME.GUNDABAD_HEAVY_SHIELD)
                     .add(WeaponItemsME.GUNDABAD_REINFORCED_SHIELD)))
             .experience(NpcClass.VETERAN_XP)
-            .routine(NpcRoutines.WATCH)
+            .routine(NpcRoutines.SHIFTS)
             .shunningSun());
 
     public static final RegistryKey<NpcClass> LEADER = POOL.define("leader", NpcClass.builder(RaceRegistry.URUK, TexturePresetsRegistry.GUNDABAD_HOBGOBLIN)
@@ -276,6 +275,6 @@ public class GundabadNpcClassPool {
                     .add(WeaponItemsME.GUNDABAD_REINFORCED_SHIELD)
                     .none(2)))
             .experience(NpcClass.LEADER_XP)
-            .routine(NpcRoutines.LEADER)
+            .routine(NpcRoutines.DAY)
             .shunningSun());
 }

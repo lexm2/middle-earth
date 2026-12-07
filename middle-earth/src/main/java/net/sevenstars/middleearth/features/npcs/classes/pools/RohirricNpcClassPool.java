@@ -38,8 +38,7 @@ public class RohirricNpcClassPool {
                 .add(EquipmentSlot.FEET, EquipmentItemsME.WORK_SHOES)
                 .none(EquipmentSlot.MAINHAND))
             .experience(NpcClass.CIVILIAN_XP)
-            .routine(NpcRoutines.GATHERER_AND_HUNTER)
-            .civilian());
+            .routine(NpcRoutines.TIMID_DAY));
 
     public static final RegistryKey<NpcClass> MILITIA = POOL.define("militia", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.ROHAN_PEASANT)
             .gear(Gear.builder()
@@ -78,7 +77,7 @@ public class RohirricNpcClassPool {
                     .add(WeaponItemsME.ROUND_SHIELD)
                     .none(5)))
             .experience(NpcClass.MILITIA_XP)
-            .routine(NpcRoutines.WATCH));
+            .routine(NpcRoutines.SHIFTS));
 
     public static final RegistryKey<NpcClass> SOLDIER = POOL.define("soldier", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.ROHAN_SOLDIER)
             .gear(Gear.builder()
@@ -124,7 +123,7 @@ public class RohirricNpcClassPool {
                     .add(WeaponItemsME.ROHIRRIC_TWIN_HORSES_SHIELD)
                     .none(10)))
             .experience(NpcClass.SOLDIER_XP)
-            .routine(NpcRoutines.HUNTING_WATCH));
+            .routine(NpcRoutines.SHIFTS));
 
     public static final RegistryKey<NpcClass> KNIGHT = POOL.define("knight", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.ROHAN_SOLDIER)
             .gear(Gear.builder()
@@ -162,7 +161,7 @@ public class RohirricNpcClassPool {
                     .add(WeaponItemsME.ROHIRRIC_PLAINSMAN_SHIELD)
                     .add(WeaponItemsME.ROHIRRIC_TWIN_HORSES_SHIELD)))
             .experience(NpcClass.KNIGHT_XP)
-            .routine(NpcRoutines.HUNTING_WATCH));
+            .routine(NpcRoutines.SHIFTS));
 
     public static final RegistryKey<NpcClass> ROYAL_GUARD = POOL.define("royal_guard", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.ROHAN_SOLDIER)
             .gear(Gear.builder()
@@ -177,7 +176,7 @@ public class RohirricNpcClassPool {
                     .add(WeaponItemsME.ROHIRRIC_NOBLE_SWORD))
                 .add(EquipmentSlot.OFFHAND, WeaponItemsME.ROHIRRIC_ROYAL_GUARD_SHIELD))
             .experience(NpcClass.KNIGHT_XP)
-            .routine(NpcRoutines.GUARD));
+            .routine(NpcRoutines.SHIFTS));
 
     public static final RegistryKey<NpcClass> EORLING_MARSHAL = POOL.define("eorling_marshal", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.ROHAN_LORD)
             .gear(Gear.builder()
@@ -192,7 +191,7 @@ public class RohirricNpcClassPool {
                     .add(WeaponItemsME.ROHIRRIC_EORLING_SHIELD)
                     .none(3)))
             .experience(NpcClass.VETERAN_XP)
-            .routine(NpcRoutines.LEADER));
+            .routine(NpcRoutines.DAY));
 
     public static final RegistryKey<NpcClass> HORSE_LORD = POOL.define("horse_lord", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.ROHAN_LORD)
             .gear(Gear.builder()
@@ -205,5 +204,5 @@ public class RohirricNpcClassPool {
                     .add(WeaponItemsME.ROHIRRIC_ORNAMENTED_SHIELD)
                     .none(3)))
             .experience(NpcClass.LEADER_XP)
-            .routine(NpcRoutines.LEADER));
+            .routine(NpcRoutines.DAY));
 }
