@@ -31,6 +31,8 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.item.RangedWeaponItem;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.DamageTypeTags;
@@ -45,10 +47,10 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.entity.EntitiesME;
 import net.sevenstars.middleearth.entity.TrackedDataHandlerRegistryME;
-import net.sevenstars.middleearth.features.npcs.ai.BowGoal;
 import net.sevenstars.middleearth.features.npcs.ai.FleeGoal;
 import net.sevenstars.middleearth.features.npcs.ai.GoHomeGoal;
 import net.sevenstars.middleearth.features.npcs.ai.OpenGoal;
+import net.sevenstars.middleearth.features.npcs.ai.RangedGoal;
 import net.sevenstars.middleearth.features.npcs.ai.RestGoal;
 import net.sevenstars.middleearth.features.npcs.ai.StandGoal;
 import net.sevenstars.middleearth.features.npcs.ai.ThreatGoal;
@@ -114,9 +116,9 @@ public class NpcEntity extends PathAwareEntity {
         goalSelector.add(0, new SwimGoal(this));
         // Out of fire and the like. Nobody runs from a blow by this goal
         goalSelector.add(1, new EscapeDangerGoal(this, 1.25, DamageTypeTags.PANIC_ENVIRONMENTAL_CAUSES));
-        // A commoner flees an enemy; an archer never strikes with its bow; a cornered commoner stands its ground
+        // A commoner flees an enemy; an archer never strikes with its bow or crossbow; a cornered commoner stands its ground
         goalSelector.add(2, new FleeGoal(this));
-        goalSelector.add(3, new BowGoal(this));
+        goalSelector.add(3, new RangedGoal(this));
         // At its own movement speed. Not pausing when idle: that setting ends a fight with an enemy outside the home radius
         goalSelector.add(4, new MeleeAttackGoal(this, 1.0, false) {
             @Override
@@ -390,6 +392,12 @@ public class NpcEntity extends PathAwareEntity {
             case RASH -> super.getPathfindingPenalty(type);
             case CAREFUL -> type == PathNodeType.DAMAGE_FIRE ? -1 : super.getPathfindingPenalty(type);
         };
+    }
+
+    // Arrows are never short. Vanilla loads a crossbow only from this, and a mob has no quiver to look in
+    @Override
+    public ItemStack getProjectileType(ItemStack weapon) {
+        return weapon.getItem() instanceof RangedWeaponItem ? new ItemStack(Items.ARROW) : ItemStack.EMPTY;
     }
 
     // A weapon's minimum reach, a spear's, is for a player's jab: a mob walks right up to its enemy and could never strike

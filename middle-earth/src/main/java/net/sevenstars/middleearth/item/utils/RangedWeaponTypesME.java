@@ -1,5 +1,6 @@
 package net.sevenstars.middleearth.item.utils;
 
+import net.minecraft.item.CrossbowItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.StringIdentifiable;
 import net.sevenstars.middleearth.item.DataComponentTypesME;
@@ -7,14 +8,15 @@ import net.sevenstars.middleearth.item.dataComponents.WeaponTypeDataComponent;
 
 public enum RangedWeaponTypesME implements StringIdentifiable {
 
-    // Draw ticks and arrow speed are what an npc shoots with, 0.8 of a player's full draw (3.0 and 5.0). No npc shoots a crossbow, so the crossbows carry no draw numbers
+    // Draw ticks and arrow speed are what an npc shoots with, 0.8 of a player's full draw (3.0 and 5.0 for a bow, 3.15 for a crossbow).
+    // Vanilla loads a crossbow in 25 ticks, and an npc holds it loaded and aimed for the rest of its draw
     BOW("bow", false, 512, 20, 2.4f),
     NOBLE_BOW("bow", false, 768, 20, 2.4f),
     LONGBOW("longbow", true, 384, 30, 4.0f),
     NOBLE_LONGBOW("longbow", true, 512, 30, 4.0f),
 
-    CROSSBOW("crossbow", false, 512),
-    NOBLE_CROSSBOW("crossbow", false, 768),
+    CROSSBOW("crossbow", false, 512, 40, 2.5f),
+    NOBLE_CROSSBOW("crossbow", false, 768, 40, 2.5f),
     ;
 
     public final String name;
@@ -33,18 +35,14 @@ public enum RangedWeaponTypesME implements StringIdentifiable {
         this.arrowSpeed = arrowSpeed;
     }
 
-    RangedWeaponTypesME(String name, boolean twoHanded, int durability){
-        this(name, twoHanded, durability, 0, 0f);
-    }
-
-    // The type a stack's weapon type data names. A bow with none is vanilla's and draws as BOW
+    // The type a stack's weapon type data names. One with none is vanilla's or a crossbow, and draws as its kind
     public static RangedWeaponTypesME of(ItemStack stack) {
         WeaponTypeDataComponent data = stack.get(DataComponentTypesME.WEAPON_TYPE_DATA);
         for(RangedWeaponTypesME type : values()) {
             if(data != null && type.name.equals(data.type()))
                 return type;
         }
-        return BOW;
+        return stack.getItem() instanceof CrossbowItem ? CROSSBOW : BOW;
     }
 
     @Override

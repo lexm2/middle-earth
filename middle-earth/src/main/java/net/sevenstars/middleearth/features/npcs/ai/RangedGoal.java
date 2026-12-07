@@ -1,5 +1,7 @@
 package net.sevenstars.middleearth.features.npcs.ai;
 
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.ChargedProjectilesComponent;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.pathing.EntityNavigation;
@@ -8,9 +10,10 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.entity.projectile.ProjectileUtil;
-import net.minecraft.item.BowItem;
+import net.minecraft.item.CrossbowItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.item.RangedWeaponItem;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Hand;
@@ -24,9 +27,10 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
 
-// Vanilla's BowAttackGoal for an npc with any bow, aiming with a lead: the stock goal takes only a hostile mob holding the vanilla bow
+// Vanilla's BowAttackGoal for an npc with any bow or crossbow, aiming with a lead: the stock goals take only a hostile mob holding the vanilla one.
+// A crossbow is loaded by vanilla as it is drawn, and loosed here as a bow is, so that it is never worn down
 // TODO swap to a melee weapon when the enemy closes in
-public class BowGoal extends Goal {
+public class RangedGoal extends Goal {
     private static final double SPEED = 1.0;
     // In blocks
     private static final float RANGE = 16;
@@ -56,23 +60,23 @@ public class BowGoal extends Goal {
     // Ticks to the next search for a way closer
     private int repath;
 
-    public BowGoal(NpcEntity npc) {
+    public RangedGoal(NpcEntity npc) {
         this.npc = npc;
         setControls(EnumSet.of(Control.MOVE, Control.LOOK));
     }
 
-    private boolean holdsBow() {
-        return npc.getMainHandStack().getItem() instanceof BowItem;
+    private boolean holdsRanged() {
+        return npc.getMainHandStack().getItem() instanceof RangedWeaponItem;
     }
 
     @Override
     public boolean canStart() {
-        return npc.getTarget() != null && holdsBow() && npc.isFighter();
+        return npc.getTarget() != null && holdsRanged() && npc.stance() == NpcEntity.Stance.FIGHT;
     }
 
     @Override
     public boolean shouldContinue() {
-        return (canStart() || !npc.getNavigation().isIdle()) && holdsBow();
+        return (canStart() || !npc.getNavigation().isIdle()) && holdsRanged();
     }
 
     @Override
@@ -197,7 +201,13 @@ public class BowGoal extends Goal {
         PersistentProjectileEntity projectile = ProjectileUtil.createArrowProjectile(npc, arrow, 1, npc.getMainHandStack());
         Vec3d aim = ArrowAim.solve(projectile.getEntityPos(), target, speed, projectile.getFinalGravity());
         ProjectileEntity.spawnWithVelocity(projectile, world, arrow, aim.x, aim.y, aim.z, speed, hard ? 0 : 14 - world.getDifficulty().getId() * 4);
-        npc.playSound(SoundEvents.ENTITY_ARROW_SHOOT, 1, 1 / (npc.getRandom().nextFloat() * 0.4f + 0.8f));
+        ItemStack weapon = npc.getMainHandStack();
+        // The bolt a crossbow was loaded with is spent as it looses
+        if(CrossbowItem.isCharged(weapon)) {
+            weapon.set(DataComponentTypes.CHARGED_PROJECTILES, ChargedProjectilesComponent.DEFAULT);
+            npc.playSound(SoundEvents.ITEM_CROSSBOW_SHOOT, 1, 1 / (npc.getRandom().nextFloat() * 0.5f + 1.8f) + 0.53f);
+        } else
+            npc.playSound(SoundEvents.ENTITY_ARROW_SHOOT, 1, 1 / (npc.getRandom().nextFloat() * 0.4f + 0.8f));
         cooldown = hard ? INTERVAL_HARD : INTERVAL;
     }
 }
