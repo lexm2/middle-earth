@@ -472,4 +472,21 @@ public class NpcEntity extends PathAwareEntity {
     public boolean shouldControlVehicles() {
         return true;
     }
+
+    // A lead would overwrite the home point every tick
+    @Override
+    public boolean canBeLeashed() {
+        return false;
+    }
+
+    @Override
+    public boolean canUsePortals(boolean allowVehicles) {
+        return false;
+    }
+
+    // Boats and minecarts pick up passengers with the plain call. A forced call, as Mount makes, skips this
+    @Override
+    protected boolean canStartRiding(Entity entity) {
+        return false;
+    }
 }

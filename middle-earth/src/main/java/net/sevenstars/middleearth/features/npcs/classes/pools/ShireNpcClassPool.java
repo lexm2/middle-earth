@@ -33,8 +33,7 @@ public class ShireNpcClassPool {
                     .add(EquipmentItemsME.WOVEN_HAT, 2)
                     .none(12)))
             .experience(NpcClass.CIVILIAN_XP)
-            .routine(NpcRoutines.HOBBIT)
-            .civilian());
+            .routine(NpcRoutines.TIMID_DAY));
 
     public static final RegistryKey<NpcClass> MILITIA = POOL.define("militia", NpcClass.builder(RaceRegistry.HOBBIT, TexturePresetsRegistry.SHIRE_MILITIA)
             .gear(Gear.builder()
@@ -58,7 +57,7 @@ public class ShireNpcClassPool {
                     .none(3)
                     .add(WeaponItemsME.ROUND_SHIELD)))
             .experience(NpcClass.SOLDIER_XP)
-            .routine(NpcRoutines.WATCH));
+            .routine(NpcRoutines.SHIFTS));
 
     public static final RegistryKey<NpcClass> BOUNDER = POOL.define("bounder", NpcClass.builder(RaceRegistry.HOBBIT, TexturePresetsRegistry.SHIRE_MILITIA)
             .gear(Gear.builder()
@@ -77,7 +76,7 @@ public class ShireNpcClassPool {
                     .add(Items.IRON_SWORD))
                 .none(EquipmentSlot.OFFHAND))
             .experience(NpcClass.SOLDIER_XP)
-            .routine(NpcRoutines.BOUNDS_WATCH));
+            .routine(NpcRoutines.SHIFTS));
 
     public static final RegistryKey<NpcClass> SHIRRIFF = POOL.define("shirriff", NpcClass.builder(RaceRegistry.HOBBIT, TexturePresetsRegistry.SHIRE_SHIRRIFF)
             .gear(Gear.builder()
@@ -93,5 +92,5 @@ public class ShireNpcClassPool {
                     .add(ToolItemsME.BRIMMINGBEND_PIPE)
                     .add(Items.BOOK)))
             .experience(NpcClass.VETERAN_XP)
-            .routine(NpcRoutines.WATCH));
+            .routine(NpcRoutines.SHIFTS));
 }

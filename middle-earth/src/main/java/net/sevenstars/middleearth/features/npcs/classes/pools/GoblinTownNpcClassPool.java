@@ -60,8 +60,7 @@ public class GoblinTownNpcClassPool {
                     .none(4)
                     .add(WeaponItemsME.GOBLIN_TOWN_BONE_SHIELD)))
             .experience(NpcClass.CIVILIAN_XP)
-            .routine(NpcRoutines.WORKER)
-            .civilian()
+            .routine(NpcRoutines.SHIFTS)
             .shunningSun());
 
     public static final RegistryKey<NpcClass> SCOUT = POOL.define("scout", NpcClass.builder(RaceRegistry.GOBLIN, TexturePresetsRegistry.GOBLIN_TOWN_GOBLIN)
@@ -95,7 +94,7 @@ public class GoblinTownNpcClassPool {
                     .add(WeaponItemsME.GOBLIN_CROSSBOW, 3)
                     .add(WeaponItemsME.ORCISH_BOW)))
             .experience(NpcClass.MILITIA_XP)
-            .routine(NpcRoutines.SCOUT)
+            .routine(NpcRoutines.SHIFTS)
             .shunningSun());
 
     public static final RegistryKey<NpcClass> WARRIOR = POOL.define("warrior", NpcClass.builder(RaceRegistry.GOBLIN, TexturePresetsRegistry.GOBLIN_TOWN_WARRIOR)
@@ -148,7 +147,7 @@ public class GoblinTownNpcClassPool {
                     .add(WeaponItemsME.GOBLIN_TOWN_LEATHER_WOODEN_SHIELD)
                     .none()))
             .experience(NpcClass.SOLDIER_XP)
-            .routine(NpcRoutines.HUNTING_WATCH)
+            .routine(NpcRoutines.SHIFTS)
             .shunningSun());
 
     public static final RegistryKey<NpcClass> RIDER = POOL.define("rider", NpcClass.builder(RaceRegistry.GOBLIN, TexturePresetsRegistry.GOBLIN_TOWN_WARRIOR)
@@ -193,7 +192,7 @@ public class GoblinTownNpcClassPool {
                     .none()))
             .mount(Mount.of(EntitiesME.WARG).armor(EquipmentItemsME.WARG_REINFORCED_LEATHER_ARMOR))
             .experience(NpcClass.KNIGHT_XP)
-            .routine(NpcRoutines.HUNTING_WATCH)
+            .routine(NpcRoutines.SHIFTS)
             .shunningSun());
 
     public static final RegistryKey<NpcClass> VETERAN = POOL.define("veteran", NpcClass.builder(RaceRegistry.GOBLIN, TexturePresetsRegistry.GOBLIN_TOWN_BRUTE)
@@ -221,6 +220,6 @@ public class GoblinTownNpcClassPool {
                     .add(WeaponItemsME.GOBLIN_TOWN_HEAVY_SHIELD, 4)
                     .add(WeaponItemsME.GOBLIN_TOWN_BONE_WOODEN_SHIELD)))
             .experience(NpcClass.KNIGHT_XP)
-            .routine(NpcRoutines.WATCH)
+            .routine(NpcRoutines.SHIFTS)
             .shunningSun());
 }

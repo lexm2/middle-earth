@@ -45,8 +45,7 @@ public class GondorianNpcClassPool {
                     .add(WeaponItemsME.GONDORIAN_DAGGER)
                     .none(3)))
             .experience(NpcClass.CIVILIAN_XP)
-            .routine(NpcRoutines.GATHERER_AND_FISHER)
-            .civilian());
+            .routine(NpcRoutines.TIMID_DAY));
 
     public static final RegistryKey<NpcClass> MILITIA = POOL.define("militia", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.GONDOR_PEASANT)
             .gear(Gear.builder()
@@ -123,7 +122,7 @@ public class GondorianNpcClassPool {
                     .add(WeaponItemsME.ROUND_SHIELD)
                     .none(5)))
             .experience(NpcClass.MILITIA_XP)
-            .routine(NpcRoutines.WATCH));
+            .routine(NpcRoutines.SHIFTS));
 
     public static final RegistryKey<NpcClass> SOLDIER = POOL.define("soldier", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.GONDOR_SOLDIER)
             .gear(Gear.builder()
@@ -148,7 +147,7 @@ public class GondorianNpcClassPool {
                     .none()
                     .add(WeaponItemsME.GONDORIAN_SHIELD)))
             .experience(NpcClass.SOLDIER_XP)
-            .routine(NpcRoutines.WATCH));
+            .routine(NpcRoutines.SHIFTS));
 
     public static final RegistryKey<NpcClass> ITHILIEN_RANGER = POOL.define("ithilien_ranger", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.GONDOR_SOLDIER)
             .gear(Gear.builder()
@@ -171,7 +170,7 @@ public class GondorianNpcClassPool {
                     .add(Items.IRON_SWORD))
                 .none(EquipmentSlot.OFFHAND))
             .experience(NpcClass.SOLDIER_XP)
-            .routine(NpcRoutines.SCOUT));
+            .routine(NpcRoutines.SHIFTS));
 
     public static final RegistryKey<NpcClass> KNIGHT = POOL.define("knight", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.GONDOR_SOLDIER)
             .gear(Gear.builder()
@@ -199,7 +198,7 @@ public class GondorianNpcClassPool {
                     .add(WeaponItemsME.GONDORIAN_TOWER_SHIELD)
                     .none(3)))
             .experience(NpcClass.SOLDIER_XP)
-            .routine(NpcRoutines.WATCH));
+            .routine(NpcRoutines.SHIFTS));
 
     public static final RegistryKey<NpcClass> VETERAN = POOL.define("veteran", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.GONDOR_SOLDIER)
             .gear(Gear.builder()
@@ -216,7 +215,7 @@ public class GondorianNpcClassPool {
                     .add(WeaponItemsME.GONDORIAN_HERO_SHIELD)
                     .none(2)))
             .experience(NpcClass.KNIGHT_XP)
-            .routine(NpcRoutines.WATCH));
+            .routine(NpcRoutines.SHIFTS));
 
     public static final RegistryKey<NpcClass> FOUNTAIN_GUARD = POOL.define("fountain_guard", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.GONDOR_SOLDIER)
             .gear(Gear.builder()
@@ -226,7 +225,7 @@ public class GondorianNpcClassPool {
                 .add(EquipmentSlot.FEET, EquipmentItemsME.GONDORIAN_FOUNTAIN_GUARD_BOOTS)
                 .add(EquipmentSlot.MAINHAND, WeaponItemsME.GONDORIAN_FOUNTAIN_GUARD_SPEAR))
             .experience(NpcClass.VETERAN_XP)
-            .routine(NpcRoutines.GUARD));
+            .routine(NpcRoutines.SHIFTS));
 
     public static final RegistryKey<NpcClass> CITADEL_GUARD = POOL.define("citadel_guard", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.GONDOR_SOLDIER)
             .gear(Gear.builder()
@@ -239,7 +238,7 @@ public class GondorianNpcClassPool {
                     .add(WeaponItemsME.GONDORIAN_NOBLE_AXE))
                 .add(EquipmentSlot.OFFHAND, WeaponItemsME.GONDORIAN_KNIGHT_SHIELD))
             .experience(NpcClass.VETERAN_XP)
-            .routine(NpcRoutines.GUARD));
+            .routine(NpcRoutines.SHIFTS));
 
     public static final RegistryKey<NpcClass> KING_GUARD = POOL.define("king_guard", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.GONDOR_SOLDIER)
             .gear(Gear.builder()
@@ -254,7 +253,7 @@ public class GondorianNpcClassPool {
                     .add(WeaponItemsME.GONDORIAN_KINGS_GUARD_TOWER_SHIELD, 8)
                     .add(WeaponItemsME.GONDORIAN_TOWER_SHIELD)))
             .experience(NpcClass.VETERAN_XP)
-            .routine(NpcRoutines.GUARD));
+            .routine(NpcRoutines.SHIFTS));
 
     public static final RegistryKey<NpcClass> LEADER = POOL.define("leader", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.GONDOR_LORD)
             .gear(Gear.builder()
@@ -272,5 +271,5 @@ public class GondorianNpcClassPool {
                     .add(WeaponItemsME.GONDORIAN_HERO_SHIELD)
                     .add(WeaponItemsME.GONDORIAN_ORNAMENTED_KNIGHT_SHIELD)))
             .experience(NpcClass.LEADER_XP)
-            .routine(NpcRoutines.LEADER));
+            .routine(NpcRoutines.DAY));
 }

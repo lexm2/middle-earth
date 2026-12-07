@@ -184,5 +184,5 @@ public class BrigandNpcClassPool {
                     .add(WeaponItemsME.MORDOR_BRACED_SHIELD)
                     .add(WeaponItemsME.GUNDABAD_WOODEN_SHIELD)))
             .experience(NpcClass.KNIGHT_XP)
-            .routine(NpcRoutines.LEADER));
+            .routine(NpcRoutines.DAY));
 }
