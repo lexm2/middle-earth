@@ -301,9 +301,12 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
 
     // Above the top needs a floor to step off onto, unlike a one-block garden fence
     private boolean isLadderCell(int x, int y, int z) {
+        boolean here = isClimbable(x, y, z);
+        if(!here && !isClimbable(x, y - 1, z))
+            return false;
         if(!isPassable(x, y, z) || !isPassable(x, y + 1, z))
             return false;
-        return isClimbable(x, y, z) || isClimbable(x, y - 1, z) && hasLanding(x, y, z);
+        return here || hasLanding(x, y, z);
     }
 
     // A ladder is only climbed to somewhere to stand at its top, or a walker left there climbs off the end of it
