@@ -9,13 +9,16 @@ import net.minecraft.client.render.entity.feature.ArmorFeatureRenderer;
 import net.minecraft.client.render.entity.feature.ElytraFeatureRenderer;
 import net.minecraft.client.render.entity.feature.HeadFeatureRenderer;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
+import net.minecraft.client.render.entity.model.BipedEntityModel.ArmPose;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.EquipmentModelData;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.item.CrossbowItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Arm;
+import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.config.ClientConfigME;
 import net.sevenstars.middleearth.entity.EntityModelLayersME;
@@ -96,10 +99,32 @@ public class NpcEntityRenderer extends BipedEntityRenderer<NpcEntity, NpcEntityR
         }
     }
 
+    // A two-handed pose takes the other arm as well, as a player's does: the off arm only holds what it holds
     @Override
-    protected BipedEntityModel.ArmPose getArmPose(NpcEntity npc, Arm arm) {
-        BipedEntityModel.ArmPose pose = super.getArmPose(npc, arm);
-        return pose == BipedEntityModel.ArmPose.EMPTY && !npc.getStackInArm(arm).isEmpty() ? BipedEntityModel.ArmPose.ITEM : pose;
+    protected ArmPose getArmPose(NpcEntity npc, Arm arm) {
+        if(arm != npc.getMainArm() && handPose(npc, npc.getMainArm()).isTwoHanded())
+            return npc.getStackInArm(arm).isEmpty() ? ArmPose.EMPTY : ArmPose.ITEM;
+        return handPose(npc, arm);
+    }
+
+    // What the arm does with its item: the player's mapping, which is private to the player renderer. A loaded crossbow is held up
+    // whether or not it is in use, since the goal keeps drawing it until the shot
+    private ArmPose handPose(NpcEntity npc, Arm arm) {
+        ItemStack stack = npc.getStackInArm(arm);
+        if(CrossbowItem.isCharged(stack))
+            return ArmPose.CROSSBOW_HOLD;
+        if(npc.isUsingItem() && npc.getActiveHand() == (arm == npc.getMainArm() ? Hand.MAIN_HAND : Hand.OFF_HAND)) {
+            ArmPose used = switch(stack.getUseAction()) {
+                case BLOCK -> ArmPose.BLOCK;
+                case BOW -> ArmPose.BOW_AND_ARROW;
+                case CROSSBOW -> ArmPose.CROSSBOW_CHARGE;
+                default -> null;
+            };
+            if(used != null)
+                return used;
+        }
+        ArmPose pose = super.getArmPose(npc, arm);
+        return pose == ArmPose.EMPTY && !stack.isEmpty() ? ArmPose.ITEM : pose;
     }
 
     // The body is drawn by its feature, from the atlas
