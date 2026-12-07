@@ -100,6 +100,7 @@ public class NpcEntity extends PathAwareEntity {
     private @Nullable BlockPos wildHome;
     // Stood against from then on
     private @Nullable LivingEntity cornered;
+    private Race.Intelligence band = Race.Intelligence.RASH;
 
     public enum Stance { FIGHT, FLEE, STAND }
 
@@ -377,6 +378,7 @@ public class NpcEntity extends PathAwareEntity {
 
     public void corner() {
         cornered = getTarget();
+        judgeRisk();
     }
 
     // Calls the site's fighters whichever goal took the enemy; the home point goes with the first target and comes back with the last
@@ -384,6 +386,7 @@ public class NpcEntity extends PathAwareEntity {
     public void setTarget(@Nullable LivingEntity target) {
         boolean fighting = getTarget() != null;
         super.setTarget(target);
+        judgeRisk();
         if(fighting != (target != null))
             NpcSchedule.setHome(this);
         if(target != null && getEntityWorld() instanceof ServerWorld world)
@@ -395,14 +398,17 @@ public class NpcEntity extends PathAwareEntity {
         return NpcRelations.regards(this, target) == AffinityLevel.HOSTILE && super.canTarget(target);
     }
 
-    // What it will walk into for its target. With no target, or no class yet, it is reckless and will walk into anything
-    private Race.Intelligence intelligence() {
-        return getTarget() == null ? Race.Intelligence.RASH : getRace().map(Race::getIntelligence).orElse(Race.Intelligence.RASH);
+    // What it will walk into, set with the target so that the path maker's calls per node are a field read: its race's band
+    // only while it fights, careful while it flees or stands, and with no target, or no class yet, rash
+    private void judgeRisk() {
+        band = getTarget() == null ? Race.Intelligence.RASH
+                : stance() == Stance.FIGHT ? getRace().map(Race::getIntelligence).orElse(Race.Intelligence.RASH)
+                : Race.Intelligence.CAREFUL;
     }
 
     @Override
     public int getSafeFallDistance() {
-        return switch(intelligence()) {
+        return switch(band) {
             case RECKLESS -> getEntityWorld().getHeight();
             case RASH -> super.getSafeFallDistance();
             case CAREFUL -> getSafeFallDistance(0);
@@ -411,7 +417,7 @@ public class NpcEntity extends PathAwareEntity {
 
     @Override
     public float getPathfindingPenalty(PathNodeType type) {
-        return switch(intelligence()) {
+        return switch(band) {
             case RECKLESS -> type == PathNodeType.LAVA ? 0 : super.getPathfindingPenalty(type);
             case RASH -> super.getPathfindingPenalty(type);
             case CAREFUL -> type == PathNodeType.DAMAGE_FIRE ? -1 : super.getPathfindingPenalty(type);

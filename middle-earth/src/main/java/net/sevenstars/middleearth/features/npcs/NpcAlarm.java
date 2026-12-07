@@ -3,6 +3,7 @@ package net.sevenstars.middleearth.features.npcs;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 
 import org.jetbrains.annotations.Nullable;
@@ -30,13 +31,14 @@ public class NpcAlarm {
         return grudges.getOrDefault(other.getUuid(), 0L) > now;
     }
 
-    // Each helper is told the enemy struck it; its revenge goal does the rest
+    // Each helper is told the enemy struck it; its revenge goal does the rest. A player who struck the caller is called on
+    // too when no faction makes it an enemy: a friend's blow bears no grudge, and a grudge against a creature calls nobody
     public void call(ServerWorld world, NpcEntity caller, LivingEntity target) {
         long now = world.getTime();
         if(target.getUuid().equals(raised) && now < raisedUntil)
             return;
         stamp(target, now);
-        if(!NpcRelations.isEnemy(caller, target))
+        if(!NpcRelations.isEnemy(caller, target) && !(target instanceof PlayerEntity && hasGrudgeAgainst(target, now)))
             return;
         double range = caller.getAttributeValue(EntityAttributes.FOLLOW_RANGE);
         for(NpcEntity helper : world.getEntitiesByClass(NpcEntity.class, caller.getBoundingBox().expand(range), other -> answers(other, caller))) {
