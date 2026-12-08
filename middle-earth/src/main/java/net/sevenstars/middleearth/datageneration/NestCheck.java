@@ -36,6 +36,7 @@ public class NestCheck {
     private static final boolean STRICT = false;
     private static final String MARKER = "middle-earth:structure_marker";
     private static final String BED_TAG = "middle-earth:bed_tag";
+    private static final Set<String> MARKER_PROPERTIES = Set.of("facing", "waterlogged");
 
     public static void run() {
         Path root = FabricLoader.getInstance().getModContainer(MiddleEarth.MOD_ID).orElseThrow()
@@ -70,8 +71,11 @@ public class NestCheck {
             NbtCompound state = states.get(block.getInt("state", 0));
             String at = name + " " + block.getListOrEmpty("pos") + ": ";
             NbtCompound data = block.getCompoundOrEmpty("nbt");
-            if(state.getString("Name", "").equals(MARKER))
+            if(state.getString("Name", "").equals(MARKER)) {
                 markerProblems(data).forEach(problem -> strictFound.add(at + problem));
+                state.getCompoundOrEmpty("Properties").getKeys().stream().filter(key -> !MARKER_PROPERTIES.contains(key)).sorted()
+                        .forEach(key -> strictFound.add(at + "a marker still has the block state property " + key));
+            }
             boolean head = Registries.BLOCK.get(Identifier.of(state.getString("Name", ""))) instanceof BedBlock && state.getCompoundOrEmpty("Properties").getString("part", "").equals("head");
             NbtCompound tagData = data.getCompoundOrEmpty("fabric:attachments").getCompound(BED_TAG).orElse(null);
             if(tagData == null)

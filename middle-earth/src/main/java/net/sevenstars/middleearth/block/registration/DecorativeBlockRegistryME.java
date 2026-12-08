@@ -29,6 +29,7 @@ import net.sevenstars.middleearth.block.special.skull.OldSkullBlock;
 import net.sevenstars.middleearth.block.special.statues.FlipStatueBlock;
 import net.sevenstars.middleearth.block.special.statues.StatueBlock;
 import net.sevenstars.middleearth.block.special.structureManager.StructureManagerBlock;
+import net.sevenstars.middleearth.features.npcs.settlement.MarkerBlock;
 import net.sevenstars.middleearth.block.special.toggeable_lights.*;
 import net.sevenstars.middleearth.block.special.torches.METorchBlock;
 import net.sevenstars.middleearth.block.special.torches.MEWallTorchBlock;
@@ -92,7 +93,9 @@ public class DecorativeBlockRegistryME {
             StructureManagerBlock::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque());
     public static final Block ORC_STRUCTURE_MANAGER = registerBlock("orc_structure_manager",
             StructureManagerBlock::new, AbstractBlock.Settings.copy(Blocks.DARK_OAK_PLANKS).nonOpaque());
-    // TODO hand: structure marker block
+    public static final Block STRUCTURE_MARKER = registerBlockWithItem("structure_marker",
+            MarkerBlock::new, AbstractBlock.Settings.create().replaceable().noCollision().dropsNothing().nonOpaque()
+                    .strength(-1.0F, 3600000.0F).pistonBehavior(PistonBehavior.BLOCK));
 
     public static final Block BRIGAND_TRIAL_SPAWNER = registerBlock("brigand_trial_spawner",
             TrialSpawnerBlock::new, AbstractBlock.Settings.copy(Blocks.TRIAL_SPAWNER));
