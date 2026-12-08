@@ -186,14 +186,11 @@ public class NpcEntity extends PathAwareEntity {
                 .add(EntityAttributes.WATER_MOVEMENT_EFFICIENCY, 0.25);
     }
 
-    // Everything is set before it enters the world. With a household it is a resident: persistent, and its home is set
+    // Everything is set before it enters the world. With a household it is a resident, and its home is set
     public static @Nullable NpcEntity spawn(ServerWorld world, RegistryEntry<NpcClass> npcClass, Optional<RegistryEntry<NpcJob>> job, Optional<NpcHousehold> household, BlockPos pos) {
         return EntitiesME.NPC.spawn(world, npc -> {
             npc.setUp(npcClass, job);
-            household.ifPresent(home -> {
-                npc.setPersistent();
-                npc.setHousehold(home);
-            });
+            household.ifPresent(npc::setHousehold);
         }, pos, SpawnReason.EVENT, true, false);
     }
 
@@ -227,6 +224,17 @@ public class NpcEntity extends PathAwareEntity {
 
     public boolean isWild() {
         return wildHome != null;
+    }
+
+    // It belongs to a bed
+    public boolean isResident() {
+        return household.bed().isPresent();
+    }
+
+    // No longer a resident: wild where it stands, so it loiters there and goes like any wild NPC. The home point is the next setHome's to clear
+    public void leave() {
+        household = NpcHousehold.EMPTY;
+        wildHome = getBlockPos();
     }
 
     public @Nullable BlockPos wildHome() {
@@ -325,8 +333,10 @@ public class NpcEntity extends PathAwareEntity {
     protected void mobTick(ServerWorld world) {
         super.mobTick(world);
         // Once a second, staggered
-        if((age + getId()) % 20 == 0)
+        if((age + getId()) % 20 == 0) {
+            Residents.check(world, this);
             NpcSchedule.setHome(this);
+        }
     }
 
     // Vanilla lets an open trapdoor over a vanilla ladder be climbed; this also takes the mod's ladders
@@ -479,14 +489,13 @@ public class NpcEntity extends PathAwareEntity {
         super.onDeath(source);
     }
 
-    // Killed or discarded, not unloaded
+    // Killed or discarded
     @Override
     protected void onRemoval(ServerWorld world, RemovalReason reason) {
         super.onRemoval(world, reason);
         // A discard does not wake a sleeper, and the bed would stay taken
         if(isSleeping())
             wakeUp();
-        household.bed().ifPresent(bed -> Residents.died(world, this, bed));
         // Only the rider takes its mount, which is tame and would otherwise stay for good. A passenger on its back leaves it
         if(reason == RemovalReason.DISCARDED && isWild() && getVehicle() instanceof MobEntity mount && mount.getControllingPassenger() == this)
             mount.discard();
@@ -500,6 +509,15 @@ public class NpcEntity extends PathAwareEntity {
         super.wakeUp();
         if(bed != null && facing != null)
             Residents.standBeside(getEntityWorld(), bed, facing).ifPresent(stand -> setPosition(Vec3d.ofBottomCenter(stand)));
+    }
+
+    // The bed's next resident is due after the delay when this one dies, is discarded or leaves the world. Unloading with its chunk changes nothing.
+    // A dimension change reaches neither onRemoval nor death, so it is caught here
+    @Override
+    public void onRemove(RemovalReason reason) {
+        super.onRemove(reason);
+        if((reason.shouldDestroy() || reason == RemovalReason.CHANGED_DIMENSION) && getEntityWorld() instanceof ServerWorld world)
+            Residents.vacate(world, this, world.getTime() + household.respawnDelay());
     }
 
     @Override

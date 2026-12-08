@@ -42,6 +42,8 @@ import java.util.stream.Collectors;
 // Who lives in each tagged bed: the resident's id, or the game time the next one is due
 public class Residents {
     private static final Logger LOG = LoggerFactory.getLogger("Residents");
+    // Blocks from where it belongs, its home point or else its bed, past which a resident is lost
+    private static final int LOST_RADIUS = 96;
 
     // On the bed's head half, vanilla and mod beds alike. Here so that register() creates it before any chunk or template is read:
     // an attachment of an unknown type is dropped from the block entity for good
@@ -96,11 +98,39 @@ public class Residents {
         entry.ifRight(due -> pending.earliest = Math.min(pending.earliest, due));
     }
 
-    // The resident's death starts the wait for the next one
-    public static void died(ServerWorld world, NpcEntity npc, BlockPos bed) {
+    // The slot is free for the next one at that game time, if this resident holds it: it died, left the world or gave the slot up
+    public static void vacate(ServerWorld world, NpcEntity npc, long due) {
+        npc.household().bed().filter(bed -> holds(world, bed, npc)).ifPresent(bed -> set(world, bed, Either.right(due)));
+    }
+
+    private static boolean holds(ServerWorld world, BlockPos bed, NpcEntity npc) {
         Either<UUID, Long> entry = record(world).get(bed);
-        if(entry != null && entry.left().filter(npc.getUuid()::equals).isPresent())
-            set(world, bed, Either.right(world.getTime() + npc.household().respawnDelay()));
+        return entry != null && entry.left().filter(npc.getUuid()::equals).isPresent();
+    }
+
+    // Once a second while it ticks. A resident leaves when its slot is another's or it is carried past the lost radius from where it belongs
+    // and outside its site's ring. A bed that is broken or replaced is not a way of leaving
+    public static void check(ServerWorld world, NpcEntity npc) {
+        if(!npc.isResident())
+            return;
+        BlockPos bed = npc.household().bed().get();
+        if(!holds(world, bed, npc)) {
+            npc.leave();
+            return;
+        }
+        BlockPos anchor = npc.hasPositionTarget() ? npc.getPositionTarget() : bed;
+        if(!npc.getBlockPos().isWithinDistance(anchor, LOST_RADIUS) && npc.household().refuge().filter(refuge -> refuge.within(npc)).isEmpty()) {
+            vacate(world, npc, world.getTime() + npc.household().respawnDelay());
+            npc.leave();
+        }
+    }
+
+    // Still a tagged bed. One in a chunk that is not loaded cannot be asked, and counts as one
+    public static boolean tagged(World world, BlockPos bed) {
+        if(!world.isPosLoaded(bed))
+            return true;
+        BlockEntity blockEntity = world.getBlockEntity(bed);
+        return blockEntity != null && blockEntity.hasAttached(BED_TAG);
     }
 
     private static void tick(ServerWorld world) {
@@ -125,12 +155,13 @@ public class Residents {
             BedTag tag = blockEntity == null ? null : blockEntity.getAttached(BED_TAG);
             if(tag != null && (entry == null || entry.right().filter(due -> due <= now).isPresent()))
                 settle(world, bed, tag);
-            else if(tag == null && entry != null)
+            // A resident outlives its bed, and its death makes the entry due
+            else if(tag == null && entry != null && entry.right().isPresent())
                 forget(world, bed);
         }
     }
 
-    // The bed is gone or no longer tagged
+    // Nobody is due for a bed that is gone or no longer tagged
     private static void forget(ServerWorld world, BlockPos bed) {
         Map<BlockPos, Either<UUID, Long>> next = new HashMap<>(record(world));
         next.remove(bed);
@@ -156,7 +187,6 @@ public class Residents {
         Optional<Refuge> refuge = start.hasChildren() ? Optional.of(Refuge.of(start, registries.getOrThrow(RegistryKeys.STRUCTURE))) : Optional.empty();
         NpcHousehold household = new NpcHousehold(Optional.of(bed), tag.store().map(offset -> BedTag.resolve(bed, facing, offset)),
                 tag.links().stream().map(offset -> BedTag.resolve(bed, facing, offset)).toList(), refuge, nest.respawnDelay());
-        // Persistent, so that a discard counts as a death
         NpcEntity npc = NpcEntity.spawn(world, npcClass.get(), job, Optional.of(household), stand);
         if(npc == null)
             return;
