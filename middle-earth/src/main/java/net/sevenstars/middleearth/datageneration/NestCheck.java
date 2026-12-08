@@ -32,8 +32,8 @@ import java.util.stream.Stream;
 // Fails datagen when a shipped bed or marker holds data the game cannot use
 public class NestCheck {
     private static final Logger LOG = LoggerFactory.getLogger("NestCheck");
-    // Whether the watch and marker rules fail datagen or only warn. Set to true with the remake of the templates, which writes what they need
-    private static final boolean STRICT = false;
+    // Whether the watch, marker and entity rules fail datagen or only warn
+    private static final boolean STRICT = true;
     private static final String MARKER = "middle-earth:structure_marker";
     private static final String BED_TAG = "middle-earth:bed_tag";
     private static final Set<String> MARKER_PROPERTIES = Set.of("facing", "waterlogged");
@@ -67,6 +67,13 @@ public class NestCheck {
         if(palette.isEmpty())
             palette = template.getListOrEmpty("palettes").getListOrEmpty(0);
         List<NbtCompound> states = palette.streamCompounds().toList();
+        // Vanilla skips a template entity whose id is not registered
+        for(NbtCompound entity : template.getListOrEmpty("entities").streamCompounds().toList()) {
+            String id = entity.getCompoundOrEmpty("nbt").getString("id", "");
+            Identifier identifier = Identifier.tryParse(id);
+            if(identifier == null || !Registries.ENTITY_TYPE.containsId(identifier))
+                strictFound.add(name + " " + entity.getListOrEmpty("blockPos") + ": the entity id '" + id + "' is not a registered entity type");
+        }
         for(NbtCompound block : template.getListOrEmpty("blocks").streamCompounds().toList()) {
             NbtCompound state = states.get(block.getInt("state", 0));
             String at = name + " " + block.getListOrEmpty("pos") + ": ";
