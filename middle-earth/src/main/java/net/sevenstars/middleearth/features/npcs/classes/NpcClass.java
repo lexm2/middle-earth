@@ -29,7 +29,7 @@ public record NpcClass(
         // Dropped on death
         IntProvider experience,
         RoutineData routine,
-        // Goes outdoors only after dark. Under a roof it keeps its hours
+        // Keeps night hours: its day is the day track half a day late
         boolean shunsSun
 ) {
     // Every class but a few walks at a random speed in this range

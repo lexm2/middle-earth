@@ -101,18 +101,23 @@ public class NpcSchedule {
     }
 
     // What the npc's track says at its bed, empty when it has none. With no period (an outlaw) it is idle there.
-    // A day resident is late by its bed's offset all day: it rises, works and sleeps in its own place in the village's spread
+    // A day resident is late by its bed's offset all day: it rises, works and sleeps in its own place in the village's spread.
+    // One that shuns the sun keeps night hours, the day track half a period late, whatever its period
     public static Optional<Activity> activity(NpcEntity npc) {
         Optional<BlockPos> bed = npc.household().bed();
         if(bed.isEmpty() || npc.getIdentity().isEmpty())
             return Optional.empty();
-        Period period = npc.getIdentity().get().routine().period();
-        if(period == Period.ALWAYS)
+        NpcIdentity identity = npc.getIdentity().get();
+        Period period = identity.routine().period();
+        boolean night = identity.npcClass().value().shunsSun();
+        if(period == Period.ALWAYS && !night)
             return Optional.of(Activity.IDLE);
         BlockPos head = bed.get();
         World world = npc.getEntityWorld();
         load(world);
         long time = world.getTimeOfDay();
+        if(night)
+            return Optional.of(day.get(time + half - offset(head)));
         if(period == Period.DAY)
             return Optional.of(day.get(time - offset(head)));
         // The parity of the bed head picks the watch, and the second is the first read half a period later
