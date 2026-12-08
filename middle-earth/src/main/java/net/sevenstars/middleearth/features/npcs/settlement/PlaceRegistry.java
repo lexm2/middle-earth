@@ -1,10 +1,8 @@
 package net.sevenstars.middleearth.features.npcs.settlement;
 
-import net.minecraft.entity.EntityType;
 import net.minecraft.registry.Registerable;
 import net.minecraft.registry.RegistryKey;
 import net.sevenstars.middleearth.MiddleEarth;
-import net.sevenstars.middleearth.entity.EntitiesME;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.classes.pools.BrigandNpcClassPool;
 import net.sevenstars.middleearth.features.npcs.classes.pools.DalishNpcClassPool;
@@ -56,9 +54,6 @@ public class PlaceRegistry {
                     .add(DalishNpcClassPool.SERGEANT, 2))
             .nest("stables_master", Nest.people()
                     .add(DalishNpcClassPool.PEASANT, 2))
-            .animals("stable", Nest.animals()
-                    .add(new Nest.Animal(EntityType.HORSE), 4)
-                    .add(new Nest.Animal(EntityType.DONKEY), 1))
             .nest("small_prisoner_cell", prisoners())
             .nest("large_prisoner_cell", prisoners())
             .nest("soldier", Nest.people()
@@ -85,11 +80,7 @@ public class PlaceRegistry {
                     .add(EreborNpcClassPool.PEASANT, 5))
             .nest("smith", Nest.people()
                     .add(EreborNpcClassPool.PEASANT, 2))
-            .nest("prisoner", prisoners())
-            .animals("stable", Nest.animals()
-                    .add(new Nest.Animal(EntitiesME.BROADHOOF_GOAT), 5)
-                    .add(new Nest.Animal(EntityType.PIG), 2)
-                    .add(new Nest.Animal(EntityType.DONKEY), 2)));
+            .nest("prisoner", prisoners()));
 
     public static final RegistryKey<Place> GONDOR_VILLAGE = define("gondor_village_pool", Place.builder()
             .nest("peasant", Nest.people()
@@ -100,12 +91,7 @@ public class PlaceRegistry {
             .nest("potter", Nest.people()
                     .add(GondorianNpcClassPool.PEASANT, 2))
             .nest("smith", Nest.people()
-                    .add(GondorianNpcClassPool.PEASANT, 2))
-            .animals("barn", Nest.animals()
-                    .add(new Nest.Animal(EntityType.COW, 2, 3), 1)
-                    .add(new Nest.Animal(EntityType.CHICKEN, 2, 3), 2)
-                    .add(new Nest.Animal(EntityType.SHEEP, 2, 3), 2)
-                    .add(new Nest.Animal(EntityType.PIG, 2, 3), 3)));
+                    .add(GondorianNpcClassPool.PEASANT, 2)));
 
     public static final RegistryKey<Place> GONDOR_LORD = define("gondor_lord_pool", Place.builder()
             .nest("lord", Nest.people()
@@ -119,18 +105,12 @@ public class PlaceRegistry {
                     .add(GondorianNpcClassPool.MILITIA, 5))
             .nest("workers", Nest.people()
                     .add(GondorianNpcClassPool.PEASANT, 2))
-            .nest("prisoner", prisoners())
-            .animals("stable", Nest.animals()
-                    .add(new Nest.Animal(EntityType.HORSE), 5)
-                    .add(new Nest.Animal(EntityType.DONKEY), 2)
-                    .add(new Nest.Animal(EntityType.PIG), 1)));
+            .nest("prisoner", prisoners()));
 
     public static final RegistryKey<Place> GUNDABAD_CAMP = define("gundabad_camp_pool", Place.builder()
             .nest("orc", Nest.people()
                     .add(GundabadNpcClassPool.GOBLIN, 1)
                     .add(GundabadNpcClassPool.MILITIA, 1))
-            .animals("warg", Nest.animals()
-                    .add(new Nest.Animal(EntitiesME.WARG), 1))
             .nest("smith", Nest.people()
                     .add(GundabadNpcClassPool.GOBLIN, 1))
             .nest("soldier", Nest.people()
@@ -143,8 +123,6 @@ public class PlaceRegistry {
             .nest("orc", Nest.people()
                     .add(IsengardNpcClassPool.SNAGA, 1)
                     .add(IsengardNpcClassPool.WARRIOR, 1))
-            .animals("warg", Nest.animals()
-                    .add(new Nest.Animal(EntitiesME.WARG), 1))
             .nest("smith", Nest.people()
                     .add(IsengardNpcClassPool.SNAGA, 1))
             .nest("soldier", Nest.people()
@@ -172,8 +150,6 @@ public class PlaceRegistry {
                     .add(MordorNpcClassPool.SNAGA, 1)
                     .add(MordorNpcClassPool.SCOUT, 1)
                     .add(MordorNpcClassPool.MILITIA, 1))
-            .animals("warg", Nest.animals()
-                    .add(new Nest.Animal(EntitiesME.WARG), 1))
             .nest("smith", Nest.people()
                     .add(MordorNpcClassPool.SNAGA, 1))
             .nest("warrior", Nest.people()
@@ -185,8 +161,6 @@ public class PlaceRegistry {
             .nest("orc", Nest.people()
                     .add(GundabadNpcClassPool.GOBLIN, 1)
                     .add(GundabadNpcClassPool.MILITIA, 1))
-            .animals("cave_troll", Nest.animals()
-                    .add(new Nest.Animal(EntitiesME.CAVE_TROLL), 1))
             .nest("smith", Nest.people()
                     .add(GundabadNpcClassPool.GOBLIN, 1))
             .nest("soldier", Nest.people()
@@ -203,13 +177,8 @@ public class PlaceRegistry {
                     .add(RohirricNpcClassPool.PEASANT, 1))
             .nest("beekeeper", Nest.people()
                     .add(RohirricNpcClassPool.PEASANT, 1))
-            .animals("bees", Nest.animals()
-                    .add(new Nest.Animal(EntityType.BEE, 2, 3), 1))
             .nest("stables_master", Nest.people()
                     .add(RohirricNpcClassPool.PEASANT, 1))
-            .animals("stable", Nest.animals()
-                    .add(new Nest.Animal(EntityType.HORSE), 6)
-                    .add(new Nest.Animal(EntityType.DONKEY), 1))
             .nest("smith", Nest.people()
                     .add(RohirricNpcClassPool.PEASANT, 1)));
 
@@ -233,8 +202,6 @@ public class PlaceRegistry {
                     .add(ShireNpcClassPool.PEASANT, 1))
             .nest("beekeeper", Nest.people()
                     .add(ShireNpcClassPool.PEASANT, 1))
-            .animals("bees", Nest.animals()
-                    .add(new Nest.Animal(EntityType.BEE, 2, 3), 1))
             .nest("innkeeper", Nest.people()
                     .add(ShireNpcClassPool.PEASANT, 1))
             .nest("smith", Nest.people()
@@ -257,8 +224,6 @@ public class PlaceRegistry {
                     .add(WoodlandRealmNpcClassPool.ARTISAN, 1))
             .nest("stables_master", Nest.people()
                     .add(WoodlandRealmNpcClassPool.ARTISAN, 1))
-            .animals("stable", Nest.animals()
-                    .add(new Nest.Animal(EntitiesME.GREAT_HORN), 1))
             .nest("prisoner_cell", prisoners())
             .nest("soldier", Nest.people()
                     .add(WoodlandRealmNpcClassPool.WARRIOR, 3)

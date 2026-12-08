@@ -14374,9 +14374,6 @@
   "item.middle-earth.stripped_fir_wood_vertical_slab": "Dalle verticale en bois de sapin écorcé",
   "block.middle-earth.stripped_fir_wood_wall": "Muret en bois de sapin écorcé",
   "item.middle-earth.stripped_fir_wood_wall": "Muret en bois de sapin écorcé",
-  "block.middle-earth.structure_manager": "Gestionnaire de structures",
-  "item.middle-earth.structure_manager": "Gestionnaire de structures",
-  "item.middle-earth.orc_structure_manager": "Gestionnaire de structures orque",
   "item.middle-earth.structure_nest": "Nid de structure",
   "block.middle-earth.treated_wood_rope_fence": "Barrière à corde en bois traité",
   "item.middle-earth.treated_wood_rope_fence": "Barrière à corde en bois traité",
@@ -14655,7 +14652,6 @@
   "screen.middle-earth.spruce_coffer": "Coffre en sapin",
   "screen.middle-earth.willow_coffer": "Coffre en saule",
   "screen.middle-earth.sack": "Sac",
-  "screen.middle-earth.structure_manager": "Gestionnaire de structures",
   "screen.middle-earth.playerbook.artisan_table": "Table d'artisan",
   "screen.middle-earth.playerbook.brigands": "Bandits",
   "screen.middle-earth.playerbook.broadhoof_goat": "Bouc à Sabots larges",
@@ -14784,10 +14780,5 @@
   "ui.middle-earth.map_screen.button.map_overlay_toggle": "Basculer la surcouche de la carte",
   "ui.middle-earth.map_screen.button.recenter_on_player": "Recentrer sur le joueur",
   "ui.middle-earth.map_screen.tooltip.biome_content": "%s",
-  "ui.middle-earth.map_screen.tooltip.biome_label": "[Biome] ",
-  "ui.middle-earth.structure_manager.button_kill_all": "Tout supprimer",
-  "ui.middle-earth.structure_manager.button_spawn_all": "Tout générer",
-  "ui.middle-earth.structure_manager.label_enable_status": "Activé : %s",
-  "ui.middle-earth.structure_manager.label_runtime_id": "Exécution : %s",
-  "ui.middle-earth.structure_manager.label_selected_id": "Sélectionné : %s"
+  "ui.middle-earth.map_screen.tooltip.biome_label": "[Biome] "
 }

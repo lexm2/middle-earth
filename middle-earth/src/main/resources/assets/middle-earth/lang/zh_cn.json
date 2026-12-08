@@ -473,8 +473,6 @@
   "block.middle-earth.inscription_table": "铭刻台",
   "item.middle-earth.inscription_table": "铭刻台",
 
-  "block.middle-earth.structure_manager": "建筑结构管理器",
-  "item.middle-earth.structure_manager": "建筑结构管理器",
 
   "block.middle-earth.beech_coffer": "山毛榉木珍宝盒",
   "item.middle-earth.beech_coffer": "山毛榉木珍宝盒",
@@ -13302,7 +13300,6 @@
   "item.middle-earth.spider_trial_spawner": "蜘蛛试炼刷怪笼",
   "item.middle-earth.spider_vault": "蜘蛛宝库",
   "item.middle-earth.deepslate_statue": "深板岩雕像",
-  "item.middle-earth.orc_structure_manager": "奥克建筑管理器",
   "item.middle-earth.gondor_banner_pattern.desc": "刚铎的白树",
   "item.middle-earth.rohan_banner_pattern.desc": "洛汗的马首",
   "item.middle-earth.lothlorien_banner_pattern.desc": "罗瑞恩之树",
@@ -14854,7 +14851,6 @@
 
   "__COMMENT__": "界面屏幕 - screen",
   "screen.middle-earth.forge": "锻造炉",
-  "screen.middle-earth.structure_manager": "建筑结构管理器",
   "screen.middle-earth.beech_coffer": "山毛榉木珍宝盒",
   "screen.middle-earth.chestnut_coffer": "栗木珍宝盒",
   "screen.middle-earth.fir_coffer": "冷杉木珍宝盒",
@@ -15442,11 +15438,6 @@
   "ui.middle-earth.map_screen.tooltip.teleport_keybind": "按[%s]传送",
   "ui.middle-earth.map_screen.map_title_text": "中洲地图",
 
-  "ui.middle-earth.structure_manager.label_selected_id": "已选中：%s",
-  "ui.middle-earth.structure_manager.label_runtime_id": "运行中：%s",
-  "ui.middle-earth.structure_manager.label_enable_status": "已启用：%s",
-  "ui.middle-earth.structure_manager.button_kill_all": "全部销毁",
-  "ui.middle-earth.structure_manager.button_spawn_all": "全部生成",
   "ui.middle-earth.search.label": "搜索……",
   "ui.middle-earth.search.toggle_button": "开关搜索栏",
   "ui.middle-earth.search.screen_click_button": "点击屏幕按钮",

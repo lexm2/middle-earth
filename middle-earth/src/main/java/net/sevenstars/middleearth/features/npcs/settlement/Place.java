@@ -9,10 +9,9 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-public record Place(Map<String, Nest<RegistryKey<NpcClass>>> nests, Map<String, Nest<Nest.Animal>> animals) {
+public record Place(Map<String, Nest<RegistryKey<NpcClass>>> nests) {
     public static final Codec<Place> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Codec.unboundedMap(Codec.STRING, Nest.PEOPLE).fieldOf("nests").forGetter(Place::nests),
-            Codec.unboundedMap(Codec.STRING, Nest.ANIMALS).optionalFieldOf("animals", Map.of()).forGetter(Place::animals)
+            Codec.unboundedMap(Codec.STRING, Nest.PEOPLE).fieldOf("nests").forGetter(Place::nests)
     ).apply(instance, Place::new));
 
     public static Builder builder() {
@@ -21,7 +20,6 @@ public record Place(Map<String, Nest<RegistryKey<NpcClass>>> nests, Map<String, 
 
     public static class Builder {
         private final Map<String, Nest<RegistryKey<NpcClass>>> nests = new LinkedHashMap<>();
-        private final Map<String, Nest<Nest.Animal>> animals = new LinkedHashMap<>();
 
         public Builder nest(String word, Nest.Builder<RegistryKey<NpcClass>> nest) {
             if(nests.put(word, nest.build()) != null)
@@ -29,14 +27,8 @@ public record Place(Map<String, Nest<RegistryKey<NpcClass>>> nests, Map<String, 
             return this;
         }
 
-        public Builder animals(String word, Nest.Builder<Nest.Animal> nest) {
-            if(animals.put(word, nest.build()) != null)
-                throw new IllegalStateException("Animal nest " + word + " is defined twice");
-            return this;
-        }
-
         Place build() {
-            return new Place(Collections.unmodifiableMap(nests), Collections.unmodifiableMap(animals));
+            return new Place(Collections.unmodifiableMap(nests));
         }
     }
 }

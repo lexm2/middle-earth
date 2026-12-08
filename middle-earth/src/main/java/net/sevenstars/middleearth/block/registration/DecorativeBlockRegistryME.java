@@ -28,7 +28,6 @@ import net.sevenstars.middleearth.features.storage.block.sack.SackBlock;
 import net.sevenstars.middleearth.block.special.skull.OldSkullBlock;
 import net.sevenstars.middleearth.block.special.statues.FlipStatueBlock;
 import net.sevenstars.middleearth.block.special.statues.StatueBlock;
-import net.sevenstars.middleearth.block.special.structureManager.StructureManagerBlock;
 import net.sevenstars.middleearth.features.npcs.settlement.MarkerBlock;
 import net.sevenstars.middleearth.block.special.toggeable_lights.*;
 import net.sevenstars.middleearth.block.special.torches.METorchBlock;
@@ -89,10 +88,6 @@ public class DecorativeBlockRegistryME {
             WallShireLanternBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN));
 
 
-    public static final Block STRUCTURE_MANAGER = registerBlock("structure_manager",
-            StructureManagerBlock::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque());
-    public static final Block ORC_STRUCTURE_MANAGER = registerBlock("orc_structure_manager",
-            StructureManagerBlock::new, AbstractBlock.Settings.copy(Blocks.DARK_OAK_PLANKS).nonOpaque());
     public static final Block STRUCTURE_MARKER = registerBlockWithItem("structure_marker",
             MarkerBlock::new, AbstractBlock.Settings.create().replaceable().noCollision().dropsNothing().nonOpaque()
                     .strength(-1.0F, 3600000.0F).pistonBehavior(PistonBehavior.BLOCK));
