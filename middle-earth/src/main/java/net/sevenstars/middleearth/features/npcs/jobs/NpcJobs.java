@@ -66,8 +66,9 @@ public class NpcJobs {
     public static final RegistryKey<NpcJob> LORD = define("lord", NpcJob.duty());
     public static final RegistryKey<NpcJob> GATE_GUARD = define("gate_guard", NpcJob.duty(NpcRoutines.SHIFTS));
     public static final RegistryKey<NpcJob> PATROL = define("patrol", NpcJob.duty(NpcRoutines.SHIFTS));
-    // Nowhere to go but the bed. A thief in a cell is still a thief
-    public static final RegistryKey<NpcJob> PRISONER = define("prisoner", NpcJob.duty(RoutineData.builder(Period.DAY).confined().build()));
+    // Nowhere to go but the bed, and nothing in its hands
+    public static final RegistryKey<NpcJob> PRISONER = define("prisoner", NpcJob.duty(RoutineData.builder(Period.DAY).confined().build())
+            .gear(Gear.builder().none(EquipmentSlot.MAINHAND).none(EquipmentSlot.OFFHAND)));
 
     public static void bootstrap(Registerable<NpcJob> context) {
         JOBS.forEach(context::register);

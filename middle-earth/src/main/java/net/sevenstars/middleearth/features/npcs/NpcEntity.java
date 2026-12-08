@@ -96,7 +96,6 @@ public class NpcEntity extends PathAwareEntity {
     // Blocks a stroll's search may cover: half the navigation's, since a way longer than this is a detour to another floor
     private static final int STROLL_LENGTH = 32;
 
-    private final NpcPrison prison = new NpcPrison();
     private final NpcAlarm alarm = new NpcAlarm();
     private final NpcParty party = new NpcParty();
     private NpcHousehold household = NpcHousehold.EMPTY;
@@ -214,10 +213,6 @@ public class NpcEntity extends PathAwareEntity {
         }, pos, SpawnReason.EVENT, true, false);
     }
 
-    public NpcPrison prison() {
-        return prison;
-    }
-
     public NpcAlarm alarm() {
         return alarm;
     }
@@ -315,7 +310,6 @@ public class NpcEntity extends PathAwareEntity {
         view.put(HOUSEHOLD_KEY, NpcHousehold.CODEC, household);
         if(wildHome != null)
             view.put(WILD_HOME_KEY, BlockPos.CODEC, wildHome);
-        prison.write(view);
         party.write(view);
     }
 
@@ -326,7 +320,6 @@ public class NpcEntity extends PathAwareEntity {
         view.read(TEXTURES_KEY, NpcTextureData.CODEC).ifPresent(textures -> dataTracker.set(TEXTURES, Optional.of(textures)));
         household = view.read(HOUSEHOLD_KEY, NpcHousehold.CODEC).orElse(NpcHousehold.EMPTY);
         wildHome = view.read(WILD_HOME_KEY, BlockPos.CODEC).orElse(null);
-        prison.read(view);
         party.read(view);
     }
 
