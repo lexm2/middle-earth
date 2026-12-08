@@ -18,6 +18,7 @@ import net.minecraft.util.math.BlockPos;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.features.npcs.NpcEntity.Stance;
 import net.sevenstars.middleearth.features.npcs.classes.data.RoutineData.Period;
+import net.sevenstars.middleearth.features.npcs.settlement.BedTag.Watch;
 import net.sevenstars.middleearth.features.npcs.settlement.Residents;
 
 import java.util.List;
@@ -120,8 +121,9 @@ public class NpcSchedule {
             return Optional.of(day.get(time + half - offset(head)));
         if(period == Period.DAY)
             return Optional.of(day.get(time - offset(head)));
-        // The parity of the bed head picks the watch, and the second is the first read half a period later
-        return Optional.of(watch.get((head.getX() + head.getY() + head.getZ() & 1) == 0 ? time : time + half));
+        // The second watch is the first read half a period later; one with no watch keeps the first. It comes on duty on the hour and goes off late by its bed's offset, so one watch is always on
+        long shifted = time + (npc.household().watch().orElse(Watch.FIRST) == Watch.SECOND ? half : 0);
+        return Optional.of(watch.get(shifted) == Activity.WORK || watch.get(shifted - offset(head)) == Activity.WORK ? Activity.WORK : Activity.REST);
     }
 
     // The link it should be at now: at work, not fighting, with links. Each bed turns to the next link at its own place in the spread

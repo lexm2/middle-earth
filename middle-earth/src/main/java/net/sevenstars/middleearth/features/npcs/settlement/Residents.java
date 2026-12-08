@@ -197,7 +197,7 @@ public class Residents {
         StructureStart start = world.getStructureAccessor().getStructureContaining(bed, entry -> true);
         Optional<Refuge> refuge = start.hasChildren() ? Optional.of(Refuge.of(start, registries.getOrThrow(RegistryKeys.STRUCTURE))) : Optional.empty();
         NpcHousehold household = new NpcHousehold(Optional.of(bed), tag.store().map(offset -> BedTag.resolve(bed, facing, offset)),
-                tag.links().stream().map(offset -> BedTag.resolve(bed, facing, offset)).toList(), refuge, nest.respawnDelay());
+                tag.links().stream().map(offset -> BedTag.resolve(bed, facing, offset)).toList(), refuge, nest.respawnDelay(), tag.watch());
         NpcEntity npc = NpcEntity.spawn(world, npcClass.get(), job, Optional.of(household), stand);
         if(npc == null)
             return;
