@@ -337,6 +337,13 @@ public class NpcEntity extends PathAwareEntity {
         setUp(entry == null ? randomClass() : entry, Optional.empty());
     }
 
+    // Only hostile mobs and players end a swing themselves: without this the arm never comes back and never swings again
+    @Override
+    public void tickMovement() {
+        tickHandSwing();
+        super.tickMovement();
+    }
+
     @Override
     protected void mobTick(ServerWorld world) {
         super.mobTick(world);
