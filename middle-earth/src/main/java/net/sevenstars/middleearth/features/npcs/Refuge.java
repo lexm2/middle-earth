@@ -35,8 +35,11 @@ public record Refuge(Vec3d centre, double radius, boolean underground) {
     }
 
     public boolean holds(NpcEntity npc) {
-        if(underground)
-            return covered(npc.getEntityWorld(), npc.getBlockPos());
+        return underground ? covered(npc.getEntityWorld(), npc.getBlockPos()) : within(npc);
+    }
+
+    // Inside the ring, whether or not it is underground
+    public boolean within(NpcEntity npc) {
         double x = npc.getX() - centre.x, z = npc.getZ() - centre.z;
         return x * x + z * z <= radius * radius;
     }

@@ -8,6 +8,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.NpcSchedule;
+import net.sevenstars.middleearth.features.npcs.settlement.Residents;
 
 import java.util.EnumSet;
 import java.util.Optional;
@@ -33,10 +34,10 @@ public class RestGoal extends Goal {
         return npc.getEntityPos().squaredDistanceTo(Vec3d.ofCenter(bed)) < REACH * REACH;
     }
 
-    // Not taken by someone else
+    // Not taken by someone else, and still its own: a bed a player has put in the place of it is not slept in
     private boolean free(BlockPos bed) {
         BlockState state = npc.getEntityWorld().getBlockState(bed);
-        return state.getBlock() instanceof BedBlock && !state.get(BedBlock.OCCUPIED);
+        return state.getBlock() instanceof BedBlock && !state.get(BedBlock.OCCUPIED) && Residents.tagged(npc.getEntityWorld(), bed);
     }
 
     // Asleep also when loaded that way: the sleep outlives the goal

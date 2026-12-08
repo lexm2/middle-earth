@@ -8,6 +8,7 @@ import net.minecraft.world.attribute.EnvironmentAttributeTypes;
 import net.minecraft.util.math.BlockPos;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.features.npcs.classes.data.RoutineData.Period;
+import net.sevenstars.middleearth.features.npcs.settlement.Residents;
 
 import java.util.List;
 import java.util.Optional;
@@ -58,15 +59,20 @@ public class NpcSchedule {
             return;
         }
         Optional<Activity> activity = activity(npc);
-        if(activity.isEmpty())
+        if(activity.isEmpty()) {
+            // One that was a resident would be walked back to where it left
+            if(npc.isWild())
+                npc.clearPositionTarget();
             return;
+        }
         List<BlockPos> links = npc.household().links();
         BlockPos home = npc.household().bed().get();
         int radius = HOME_RADIUS;
+        // A bed that is broken or replaced is not gone to: at rest it wanders round where it was, as it does when idle
         if(activity.get() == Activity.WORK && !links.isEmpty()) {
             home = links.get((int) (npc.getEntityWorld().getTime() / WORK_SPELL % links.size()));
             radius = STATION_RADIUS;
-        } else if(activity.get() == Activity.REST || npc.getIdentity().get().routine().confined())
+        } else if(npc.getIdentity().get().routine().confined() || activity.get() == Activity.REST && Residents.tagged(npc.getEntityWorld(), home))
             radius = BED_RADIUS;
         npc.setPositionTarget(home, radius);
     }
