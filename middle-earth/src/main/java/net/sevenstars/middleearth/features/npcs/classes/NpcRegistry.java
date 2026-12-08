@@ -4,6 +4,8 @@ import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.Registerable;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
+import net.sevenstars.middleearth.features.npcs.NpcSchedule;
 import net.sevenstars.middleearth.features.npcs.classes.pools.BrigandNpcClassPool;
 import net.sevenstars.middleearth.features.npcs.classes.pools.DalishNpcClassPool;
 import net.sevenstars.middleearth.features.npcs.classes.pools.EreborNpcClassPool;
@@ -66,7 +68,7 @@ public class NpcRegistry {
         CLASSES.forEach(context::register);
     }
 
-    // A datapack can replace classes, and a key that names nothing would throw at the first spawn.
+    // A datapack can replace classes, and a key that names nothing would throw at the first spawn; one that replaces the schedule can lack a track.
     // Dynamic registries are not read again by /reload, so once at start is enough
     public static void validate(DynamicRegistryManager registries) {
         Registry<NpcClass> classes = registries.getOrThrow(DynamicRegistriesME.NPC_CLASS);
@@ -81,6 +83,7 @@ public class NpcRegistry {
             require(textures, npcClass.texture(), key, "texture");
             npcClass.mount().ifPresent(mount -> mount.passengers().forEach(passenger -> require(classes, passenger.npcClass(), key, "mount passenger")));
         }
+        NpcSchedule.checkTimeline(registries.getOrThrow(RegistryKeys.TIMELINE));
     }
 
     private static <T> void require(Registry<T> registry, RegistryKey<T> wanted, RegistryKey<NpcClass> npcClass, String field) {
