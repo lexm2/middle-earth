@@ -346,12 +346,17 @@ public class NpcEntity extends PathAwareEntity {
         return super.isClimbing() || Openable.of(state, getEntityWorld().getBlockState(getBlockPos().down())) == Openable.HATCH && state.get(Properties.OPEN);
     }
 
-    // A bare summon has no class yet
+    // A bare summon has no class yet. A resident's is gone from the data: the bed is due at once and rolls the next one from its own nest
     @Override
     public void tick() {
         super.tick();
-        if(getIdentity().isEmpty() && getEntityWorld() instanceof ServerWorld)
-            setUp(randomClass(), Optional.empty());
+        if(getIdentity().isEmpty() && getEntityWorld() instanceof ServerWorld world) {
+            if(isResident()) {
+                Residents.vacate(world, this, world.getTime());
+                discard();
+            } else
+                setUp(randomClass(), Optional.empty());
+        }
     }
 
     @Override
