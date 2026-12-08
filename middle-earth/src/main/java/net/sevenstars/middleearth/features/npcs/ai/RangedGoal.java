@@ -65,18 +65,18 @@ public class RangedGoal extends Goal {
         setControls(EnumSet.of(Control.MOVE, Control.LOOK));
     }
 
-    private boolean holdsRanged() {
+    static boolean holdsRanged(NpcEntity npc) {
         return npc.getMainHandStack().getItem() instanceof RangedWeaponItem;
     }
 
     @Override
     public boolean canStart() {
-        return npc.getTarget() != null && holdsRanged() && npc.stance() == NpcEntity.Stance.FIGHT;
+        return npc.getTarget() != null && holdsRanged(npc) && npc.stance() == NpcEntity.Stance.FIGHT;
     }
 
     @Override
     public boolean shouldContinue() {
-        return (canStart() || !npc.getNavigation().isIdle()) && holdsRanged();
+        return (canStart() || !npc.getNavigation().isIdle()) && holdsRanged(npc);
     }
 
     @Override

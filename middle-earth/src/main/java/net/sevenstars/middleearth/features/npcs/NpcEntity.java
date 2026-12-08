@@ -54,6 +54,7 @@ import net.sevenstars.middleearth.features.npcs.ai.GoHomeGoal;
 import net.sevenstars.middleearth.features.npcs.ai.OpenGoal;
 import net.sevenstars.middleearth.features.npcs.ai.RangedGoal;
 import net.sevenstars.middleearth.features.npcs.ai.RestGoal;
+import net.sevenstars.middleearth.features.npcs.ai.ShieldGoal;
 import net.sevenstars.middleearth.features.npcs.ai.StandGoal;
 import net.sevenstars.middleearth.features.npcs.ai.ThreatGoal;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
@@ -124,6 +125,8 @@ public class NpcEntity extends PathAwareEntity {
         // A commoner flees an enemy; an archer never strikes with its bow or crossbow; a cornered commoner stands its ground
         goalSelector.add(2, new FleeGoal(this));
         goalSelector.add(3, new RangedGoal(this));
+        // The off-hand shield goes up against a shooter and down within reach, beside the melee goal
+        goalSelector.add(4, new ShieldGoal(this));
         // At its own movement speed. Not pausing when idle: that setting ends a fight with an enemy outside the home radius
         goalSelector.add(4, new MeleeAttackGoal(this, 1.0, false) {
             @Override
@@ -410,10 +413,11 @@ public class NpcEntity extends PathAwareEntity {
         return weapon.getItem() instanceof RangedWeaponItem ? new ItemStack(Items.ARROW) : ItemStack.EMPTY;
     }
 
-    // A weapon's minimum reach, a spear's, is for a player's jab: a mob walks right up to its enemy and could never strike
+    // A weapon's minimum reach, a spear's, is for a player's jab: a mob walks right up to its enemy and could never strike.
+    // The main hand's, not the item in use: a raised shield in the off hand does not shorten it
     @Override
     public boolean isInAttackRange(LivingEntity entity) {
-        AttackRangeComponent range = getActiveOrMainHandStack().get(DataComponentTypes.ATTACK_RANGE);
+        AttackRangeComponent range = getMainHandStack().get(DataComponentTypes.ATTACK_RANGE);
         return range == null ? super.isInAttackRange(entity) : getAttackBox(range.getEffectiveMaxRange(this)).intersects(entity.getBoundingBox());
     }
 
@@ -445,6 +449,16 @@ public class NpcEntity extends PathAwareEntity {
     protected void drop(ServerWorld world, DamageSource source) {
         if(source.getAttacker() instanceof PlayerEntity player && NpcRelations.rewards(this, player))
             super.drop(world, source);
+    }
+
+    // An axe's blow knocks a blocking shield down for its seconds, as vanilla does for a player alone
+    @Override
+    protected void takeShieldHit(ServerWorld world, LivingEntity attacker) {
+        super.takeShieldHit(world, attacker);
+        ItemStack shield = getBlockingItem();
+        float seconds = attacker.getWeaponDisableBlockingForSeconds();
+        if(shield != null && seconds > 0)
+            shield.get(DataComponentTypes.BLOCKS_ATTACKS).applyShieldCooldown(world, this, seconds, shield);
     }
 
     // The class's id names its table: middle-earth:dale.peasant rolls middle-earth:entities/dale.peasant
