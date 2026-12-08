@@ -59,13 +59,15 @@ public class Residents {
     public static final Codec<Map<BlockPos, Either<UUID, Long>>> CODEC = Row.CODEC.listOf().xmap(
             rows -> rows.stream().collect(Collectors.toUnmodifiableMap(Row::bed, Row::entry)),
             map -> map.entrySet().stream().map(row -> new Row(row.getKey(), row.getValue())).toList());
-    // Replaced on every change, in-place edits are not saved
+    // Replaced when written, in-place edits are not saved
     private static final AttachmentType<Map<BlockPos, Either<UUID, Long>>> RECORD = AttachmentRegistry.createPersistent(MiddleEarth.id("residents"), CODEC);
 
     // Not saved. A zero makes the first tick after a world load find the real earliest
     private static class Pending {
         final Set<BlockPos> queued = new LinkedHashSet<>();
         long earliest;
+        // The record as this tick's writes have left it, set as the saved one once at the tick's end. Null when nothing was written
+        Map<BlockPos, Either<UUID, Long>> writes;
     }
 
     private static final AttachmentType<Pending> PENDING = AttachmentRegistry.create(MiddleEarth.id("residents_pending"), builder -> builder.initializer(Pending::new));
@@ -76,7 +78,16 @@ public class Residents {
     }
 
     public static Map<BlockPos, Either<UUID, Long>> record(ServerWorld world) {
-        return world.getAttachedOrElse(RECORD, Map.of());
+        Map<BlockPos, Either<UUID, Long>> writes = world.getAttachedOrCreate(PENDING).writes;
+        return writes == null ? world.getAttachedOrElse(RECORD, Map.of()) : writes;
+    }
+
+    // The first write of a tick copies the saved record; the rest of the tick's writes change that copy
+    private static Map<BlockPos, Either<UUID, Long>> writes(ServerWorld world) {
+        Pending pending = world.getAttachedOrCreate(PENDING);
+        if(pending.writes == null)
+            pending.writes = new HashMap<>(world.getAttachedOrElse(RECORD, Map.of()));
+        return pending.writes;
     }
 
     // The chunk is still being set up and a placed template has not given the bed its tag yet, so a bed is only queued
@@ -91,9 +102,7 @@ public class Residents {
     }
 
     public static void set(ServerWorld world, BlockPos bed, Either<UUID, Long> entry) {
-        Map<BlockPos, Either<UUID, Long>> next = new HashMap<>(record(world));
-        next.put(bed, entry);
-        world.setAttached(RECORD, Map.copyOf(next));
+        writes(world).put(bed, entry);
         Pending pending = world.getAttachedOrCreate(PENDING);
         entry.ifRight(due -> pending.earliest = Math.min(pending.earliest, due));
     }
@@ -159,13 +168,15 @@ public class Residents {
             else if(tag == null && entry != null && entry.right().isPresent())
                 forget(world, bed);
         }
+        if(pending.writes != null) {
+            world.setAttached(RECORD, pending.writes);
+            pending.writes = null;
+        }
     }
 
     // Nobody is due for a bed that is gone or no longer tagged
     private static void forget(ServerWorld world, BlockPos bed) {
-        Map<BlockPos, Either<UUID, Long>> next = new HashMap<>(record(world));
-        next.remove(bed);
-        world.setAttached(RECORD, Map.copyOf(next));
+        writes(world).remove(bed);
     }
 
     private static void settle(ServerWorld world, BlockPos bed, BedTag tag) {
