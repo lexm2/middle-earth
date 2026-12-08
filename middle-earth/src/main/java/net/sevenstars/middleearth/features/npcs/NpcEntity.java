@@ -57,6 +57,7 @@ import net.sevenstars.middleearth.features.npcs.ai.RestGoal;
 import net.sevenstars.middleearth.features.npcs.ai.ShieldGoal;
 import net.sevenstars.middleearth.features.npcs.ai.StandGoal;
 import net.sevenstars.middleearth.features.npcs.ai.ThreatGoal;
+import net.sevenstars.middleearth.features.npcs.ai.WorkGoal;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.classes.data.Gear;
 import net.sevenstars.middleearth.features.npcs.classes.data.Mount;
@@ -141,6 +142,7 @@ public class NpcEntity extends PathAwareEntity {
         goalSelector.add(4, new OpenGoal(this));
         goalSelector.add(5, new RestGoal(this));
         goalSelector.add(6, new GoHomeGoal(this));
+        goalSelector.add(6, new WorkGoal(this));
         goalSelector.add(7, new WanderAroundFarGoal(this, 0.6) {
             // Vanilla checks the range and then lifts a spot inside a wall to the top of it, onto the floor above
             @Override

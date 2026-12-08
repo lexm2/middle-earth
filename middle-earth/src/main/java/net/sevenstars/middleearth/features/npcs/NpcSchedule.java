@@ -29,7 +29,7 @@ public class NpcSchedule {
     // Blocks round the bed that its resident keeps to when idle. First guess
     public static final int HOME_RADIUS = 32;
     // Blocks round a link that count as being at it
-    private static final int STATION_RADIUS = 3;
+    private static final int STATION_RADIUS = 2;
     // Blocks round the bed that count as being at it when resting
     private static final int BED_RADIUS = 2;
     // Ticks at one link before the next
@@ -119,6 +119,15 @@ public class NpcSchedule {
         return Optional.of(watch.get((head.getX() + head.getY() + head.getZ() & 1) == 0 ? time : time + half));
     }
 
+    // The link it should be at now: at work, not fighting, with links. Each bed turns to the next link at its own place in the spread
+    public static Optional<BlockPos> link(NpcEntity npc) {
+        List<BlockPos> links = npc.household().links();
+        if(links.isEmpty() || npc.getTarget() != null || !activity(npc).equals(Optional.of(Activity.WORK)))
+            return Optional.empty();
+        long turn = Math.floorMod(npc.getEntityWorld().getTime() + offset(npc.household().bed().get()), (long) WORK_SPELL * links.size());
+        return Optional.of(links.get((int) (turn / WORK_SPELL)));
+    }
+
     // Work is at a link, the links in turn; anything else is at the bed. In a fight the point it fought from stays, the centre of the ring its chase is held to
     public static void setHome(NpcEntity npc) {
         if(npc.getTarget() != null) {
@@ -139,12 +148,12 @@ public class NpcSchedule {
                 npc.setPositionTarget(npc.wildHome(), HOME_RADIUS);
             return;
         }
-        List<BlockPos> links = npc.household().links();
         BlockPos home = npc.household().bed().get();
         int radius = HOME_RADIUS;
+        Optional<BlockPos> link = link(npc);
         // A bed that is broken or replaced is not gone to: at rest it wanders round where it was, as it does when idle
-        if(activity.get() == Activity.WORK && !links.isEmpty()) {
-            home = links.get((int) (npc.getEntityWorld().getTime() / WORK_SPELL % links.size()));
+        if(link.isPresent()) {
+            home = link.get();
             radius = STATION_RADIUS;
         } else if(npc.getIdentity().get().routine().confined() || activity.get() == Activity.REST && Residents.tagged(npc.getEntityWorld(), home))
             radius = BED_RADIUS;
@@ -156,9 +165,14 @@ public class NpcSchedule {
         return !npc.hasPositionTarget() || npc.getPositionTarget().isWithinDistance(pos, radius);
     }
 
+    // Holding one of its links: the ring round a bed at rest is as wide as a link's, so the radius alone does not say
+    private static boolean atLink(NpcEntity npc) {
+        return npc.getPositionTargetRange() == STATION_RADIUS && npc.household().links().contains(npc.getPositionTarget());
+    }
+
     // An enemy a fighter may take on sight: in view inside the ring round its home point
     public static boolean inSight(NpcEntity npc, LivingEntity target) {
-        return inRing(npc, target.getBlockPos(), npc.getPositionTargetRange() == STATION_RADIUS ? POST_SIGHT_RADIUS : SIGHT_RADIUS);
+        return inRing(npc, target.getBlockPos(), atLink(npc) ? POST_SIGHT_RADIUS : SIGHT_RADIUS);
     }
 
     // An enemy it may take or keep: a commoner's threat is about itself, and a fighter fights on while it is inside its chase ring, or the enemy is at its heels
