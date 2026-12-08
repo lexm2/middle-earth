@@ -1,44 +1,100 @@
 package net.sevenstars.middleearth.datageneration;
 
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.block.BedBlock;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtSizeTracker;
+import net.minecraft.registry.Registries;
+import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.features.npcs.classes.NpcRegistry;
+import net.sevenstars.middleearth.features.npcs.jobs.NpcJobs;
 import net.sevenstars.middleearth.features.npcs.settlement.BedTag;
-import net.sevenstars.middleearth.features.npcs.settlement.Place;
+import net.sevenstars.middleearth.features.npcs.settlement.MarkerKind;
 import net.sevenstars.middleearth.features.npcs.settlement.PlaceRegistry;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Stream;
 
-// Fails datagen when a shipped bed names a nest its place does not have
+// Fails datagen when a shipped bed or marker holds data the game cannot use
 public class NestCheck {
+    private static final Logger LOG = LoggerFactory.getLogger("NestCheck");
+    // Whether the watch and marker rules fail datagen or only warn. Set to true with the remake of the templates, which writes what they need
+    private static final boolean STRICT = false;
+    private static final String MARKER = "middle-earth:structure_marker";
+    private static final String BED_TAG = "middle-earth:bed_tag";
+
     public static void run() {
         Path root = FabricLoader.getInstance().getModContainer(MiddleEarth.MOD_ID).orElseThrow()
                 .findPath("data/" + MiddleEarth.MOD_ID + "/structure").orElseThrow();
+        check(root, STRICT);
+    }
+
+    // Every template under the folder. The strict rules fail only when asked, and are logged otherwise
+    public static void check(Path root, boolean strict) {
         Set<String> failures = new TreeSet<>();
+        Set<String> warnings = new TreeSet<>();
         try(Stream<Path> files = Files.walk(root)) {
-            for(Path file : files.filter(path -> path.toString().endsWith(".nbt")).toList()) {
-                String name = root.relativize(file).toString();
-                NbtCompound template = NbtIo.readCompressed(file, NbtSizeTracker.ofUnlimitedBytes());
-                template.getListOrEmpty("blocks").streamCompounds().forEach(block -> block.getCompoundOrEmpty("nbt").getCompoundOrEmpty("fabric:attachments").getCompound("middle-earth:bed_tag").ifPresent(tag -> {
-                    BedTag bed = BedTag.CODEC.parse(NbtOps.INSTANCE, tag).getOrThrow(message -> new IllegalStateException(name + ": " + message));
-                    Place place = PlaceRegistry.PLACES.get(bed.place());
-                    if(place == null || !place.nests().containsKey(bed.word()))
-                        failures.add(name + ": " + bed.place().getValue() + " has no nest " + bed.word());
-                }));
-            }
+            for(Path file : files.filter(path -> path.toString().endsWith(".nbt")).toList())
+                check(root.relativize(file).toString(), NbtIo.readCompressed(file, NbtSizeTracker.ofUnlimitedBytes()), strict ? failures : warnings, failures);
         } catch(IOException e) {
             throw new UncheckedIOException(e);
         }
+        if(!warnings.isEmpty()) {
+            LOG.warn("{} problems in templates that the strict nest check would fail on", warnings.size());
+            warnings.forEach(LOG::debug);
+        }
         if(!failures.isEmpty())
-            throw new IllegalStateException("Beds without a nest:\n" + String.join("\n", failures));
+            throw new IllegalStateException("Bad bed and marker data:\n" + String.join("\n", failures));
+    }
+
+    private static void check(String name, NbtCompound template, Set<String> strictFound, Set<String> failures) {
+        NbtList palette = template.getListOrEmpty("palette");
+        if(palette.isEmpty())
+            palette = template.getListOrEmpty("palettes").getListOrEmpty(0);
+        List<NbtCompound> states = palette.streamCompounds().toList();
+        for(NbtCompound block : template.getListOrEmpty("blocks").streamCompounds().toList()) {
+            NbtCompound state = states.get(block.getInt("state", 0));
+            String at = name + " " + block.getListOrEmpty("pos") + ": ";
+            NbtCompound data = block.getCompoundOrEmpty("nbt");
+            if(state.getString("Name", "").equals(MARKER))
+                markerProblems(data).forEach(problem -> strictFound.add(at + problem));
+            boolean head = Registries.BLOCK.get(Identifier.of(state.getString("Name", ""))) instanceof BedBlock && state.getCompoundOrEmpty("Properties").getString("part", "").equals("head");
+            NbtCompound tagData = data.getCompoundOrEmpty("fabric:attachments").getCompound(BED_TAG).orElse(null);
+            if(tagData == null)
+                continue;
+            if(!head) {
+                failures.add(at + "a bed tag on something that is not a bed head");
+                continue;
+            }
+            BedTag tag = BedTag.CODEC.parse(NbtOps.INSTANCE, tagData).getOrThrow(message -> new IllegalStateException(name + ": " + message));
+            BedTag.problem(tag, PlaceRegistry.PLACES::get, NpcRegistry.CLASSES::get, NpcJobs::get, false).ifPresentOrElse(problem -> failures.add(at + problem),
+                    () -> BedTag.problem(tag, PlaceRegistry.PLACES::get, NpcRegistry.CLASSES::get, NpcJobs::get, true).ifPresent(problem -> strictFound.add(at + problem)));
+        }
+    }
+
+    // A marker holds a kind and nothing else for now
+    private static List<String> markerProblems(NbtCompound data) {
+        List<String> problems = new ArrayList<>();
+        data.getKeys().stream().filter(key -> key.startsWith("structure_marker.")).sorted().forEach(key -> problems.add("a marker still has the old key " + key));
+        NbtElement kind = data.get("kind");
+        if(kind == null || MarkerKind.CODEC.parse(NbtOps.INSTANCE, kind).result().isEmpty())
+            problems.add("a marker has no known kind");
+        if(data.contains("count"))
+            problems.add("a marker has a count, which nothing reads yet");
+        return problems;
     }
 }
