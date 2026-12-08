@@ -167,10 +167,11 @@ public class NpcEntity extends PathAwareEntity {
             }
         });
         targetSelector.add(2, new ThreatGoal(this));
-        targetSelector.add(2, new ActiveTargetGoal<>(this, LivingEntity.class, true) {
+        // Vanilla's goal never asks the home point: this one keeps to the sight ring round it. A sleeper wakes only to a blow or a call
+        targetSelector.add(2, new ActiveTargetGoal<>(this, LivingEntity.class, true, (target, world) -> NpcSchedule.inSight(this, target)) {
             @Override
             public boolean canStart() {
-                return isFighter() && super.canStart();
+                return isFighter() && !isSleeping() && super.canStart();
             }
 
             // Kept when something else clears it, and for as long out of sight, as vanilla's revenge goal does: the safe way round can hide the enemy
@@ -236,7 +237,7 @@ public class NpcEntity extends PathAwareEntity {
         return household.bed().isPresent();
     }
 
-    // No longer a resident: wild where it stands, so it loiters there and goes like any wild NPC. The home point is the next setHome's to clear
+    // No longer a resident: wild where it stands, so it loiters there and goes like any wild NPC. The next setHome anchors it there
     public void leave() {
         household = NpcHousehold.EMPTY;
         wildHome = getBlockPos();
@@ -401,7 +402,7 @@ public class NpcEntity extends PathAwareEntity {
         judgeRisk();
     }
 
-    // Calls the site's fighters whichever goal took the enemy; the home point goes with the first target and comes back with the last
+    // Calls the site's fighters whichever goal took the enemy; the home point is kept as the chase ring's centre with the first target and set again with the last
     @Override
     public void setTarget(@Nullable LivingEntity target) {
         boolean fighting = getTarget() != null;
@@ -415,7 +416,7 @@ public class NpcEntity extends PathAwareEntity {
 
     @Override
     public boolean canTarget(LivingEntity target) {
-        return NpcRelations.regards(this, target) == AffinityLevel.HOSTILE && super.canTarget(target);
+        return NpcSchedule.withinReach(this, target) && NpcRelations.regards(this, target) == AffinityLevel.HOSTILE && super.canTarget(target);
     }
 
     // What it will walk into, set with the target so that the path maker's calls per node are a field read: its race's band
