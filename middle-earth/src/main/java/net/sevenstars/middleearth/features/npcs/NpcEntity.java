@@ -194,10 +194,10 @@ public class NpcEntity extends PathAwareEntity {
                 .add(EntityAttributes.WATER_MOVEMENT_EFFICIENCY, 0.25);
     }
 
-    // Everything is set before it enters the world. With a household it is a resident, and its home is set
+    // Everything is set before it enters the world. With a household it is a resident, and its home is set. A resident never rides
     public static @Nullable NpcEntity spawn(ServerWorld world, RegistryEntry<NpcClass> npcClass, Optional<RegistryEntry<NpcJob>> job, Optional<NpcHousehold> household, BlockPos pos) {
         return EntitiesME.NPC.spawn(world, npc -> {
-            npc.setUp(npcClass, job);
+            npc.setUp(npcClass, job, household.isEmpty());
             household.ifPresent(npc::setHousehold);
         }, pos, SpawnReason.EVENT, true, false);
     }
@@ -210,7 +210,7 @@ public class NpcEntity extends PathAwareEntity {
     public static @Nullable NpcEntity spawnWild(ServerWorld world, RegistryEntry<NpcClass> npcClass, BlockPos pos, @Nullable NpcEntity leader) {
         return EntitiesME.NPC.spawn(world, npc -> {
             npc.wildHome = leader == null ? pos : leader.wildHome;
-            npc.setUp(npcClass, Optional.empty());
+            npc.setUp(npcClass, Optional.empty(), true);
         }, pos, SpawnReason.EVENT, true, false);
     }
 
@@ -262,7 +262,7 @@ public class NpcEntity extends PathAwareEntity {
         return dataTracker.get(TEXTURES);
     }
 
-    public void setUp(RegistryEntry<NpcClass> entry, Optional<RegistryEntry<NpcJob>> job) {
+    public void setUp(RegistryEntry<NpcClass> entry, Optional<RegistryEntry<NpcJob>> job, boolean mounted) {
         ServerWorld world = (ServerWorld) getEntityWorld();
         DynamicRegistryManager registries = world.getRegistryManager();
         NpcClass npcClass = entry.value();
@@ -280,7 +280,8 @@ public class NpcEntity extends PathAwareEntity {
             gear = gear.replacedBy(job.get().value().gear());
         gear.equip(this);
         setHealth(getMaxHealth());
-        npcClass.mount().ifPresent(mount -> mount.spawn(world, this));
+        if(mounted)
+            npcClass.mount().ifPresent(mount -> mount.spawn(world, this));
     }
 
     public boolean isPrisoner() {
@@ -334,7 +335,7 @@ public class NpcEntity extends PathAwareEntity {
     protected void copyComponentsFrom(ComponentsAccess from) {
         super.copyComponentsFrom(from);
         RegistryEntry<NpcClass> entry = from.get(DataComponentTypesME.NPC_CLASS);
-        setUp(entry == null ? randomClass() : entry, Optional.empty());
+        setUp(entry == null ? randomClass() : entry, Optional.empty(), true);
     }
 
     // Only hostile mobs and players end a swing themselves: without this the arm never comes back and never swings again
@@ -370,7 +371,7 @@ public class NpcEntity extends PathAwareEntity {
                 Residents.vacate(world, this, world.getTime());
                 discard();
             } else
-                setUp(randomClass(), Optional.empty());
+                setUp(randomClass(), Optional.empty(), true);
         }
     }
 
