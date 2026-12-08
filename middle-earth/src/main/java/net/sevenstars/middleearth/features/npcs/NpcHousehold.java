@@ -8,13 +8,12 @@ import net.sevenstars.middleearth.features.npcs.settlement.BedTag.Watch;
 import java.util.List;
 import java.util.Optional;
 
-public record NpcHousehold(Optional<BlockPos> bed, Optional<BlockPos> store, List<BlockPos> links,
+public record NpcHousehold(Optional<BlockPos> bed, List<BlockPos> links,
                            Optional<Refuge> refuge, int respawnDelay, Optional<Watch> watch) {
-    public static final NpcHousehold EMPTY = new NpcHousehold(Optional.empty(), Optional.empty(), List.of(), Optional.empty(), 0, Optional.empty());
+    public static final NpcHousehold EMPTY = new NpcHousehold(Optional.empty(), List.of(), Optional.empty(), 0, Optional.empty());
 
     public static final Codec<NpcHousehold> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             BlockPos.CODEC.optionalFieldOf("bed").forGetter(NpcHousehold::bed),
-            BlockPos.CODEC.optionalFieldOf("store").forGetter(NpcHousehold::store),
             BlockPos.CODEC.listOf().optionalFieldOf("links", List.of()).forGetter(NpcHousehold::links),
             Refuge.CODEC.optionalFieldOf("refuge").forGetter(NpcHousehold::refuge),
             Codec.INT.optionalFieldOf("respawn_delay", 0).forGetter(NpcHousehold::respawnDelay),

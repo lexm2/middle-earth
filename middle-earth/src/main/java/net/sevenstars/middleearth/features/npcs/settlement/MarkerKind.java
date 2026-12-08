@@ -7,7 +7,6 @@ public enum MarkerKind implements StringIdentifiable {
     GUARD_POST("guard_post"),
     ENTRANCE("entrance"),
     SPAWN_NPC("spawn_npc"),
-    SPAWN_ANIMAL("spawn_animal"),
     // What it faces is off limits to npcs: doors stay shut, seats and stores aren't features
     OFF_LIMITS("off_limits");
 

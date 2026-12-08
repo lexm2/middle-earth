@@ -240,7 +240,6 @@ public class TranslationEntries {
             put(of(LangCategory.BLOCK, "orcish_artisan_table"), "Orcish Artisan Table");
             put(of(LangCategory.BLOCK, "inscription_table"), "Inscription Table");
 
-            put(of(LangCategory.BLOCK, "structure_manager"), "Structure Manager");
 
             put(of(LangCategory.BLOCK, "larch_coffer"), "Larch Coffer");
             put(of(LangCategory.BLOCK, "pine_coffer"), "Pine Coffer");
@@ -342,7 +341,6 @@ public class TranslationEntries {
             put(of(LangCategory.SOUNDS, "troll_slam"), "Troll slams");
 
             put(of(LangCategory.SCREEN, "forge"), "Forge");
-            put(of(LangCategory.SCREEN, "structure_manager"), "Structure Manager");
             put(of(LangCategory.CONTAINER, "artisan_table"), "Artisan Table");
             put(of(LangCategory.CONTAINER, "inscription_table"), "Inscription Table");
             put(of(LangCategory.CONTAINER, "small_crate"), "Small Crate");
@@ -692,11 +690,6 @@ public class TranslationEntries {
             put(of(LangCategory.UI, "map_screen.tooltip.teleport_keybind"), "[%s] to teleport");
             put(of(LangCategory.UI, "map_screen.map_title_text"), "Middle-earth Map");
 
-            put(of(LangCategory.UI, "structure_manager.label_selected_id"), "Selected : %s");
-            put(of(LangCategory.UI, "structure_manager.label_runtime_id"), "Runtime : %s");
-            put(of(LangCategory.UI, "structure_manager.label_enable_status"), "Enabled : %s");
-            put(of(LangCategory.UI, "structure_manager.button_kill_all"), "Kill All");
-            put(of(LangCategory.UI, "structure_manager.button_spawn_all"), "Spawn All");
 
             put(of(LangCategory.SCREEN, "faction_selection_screen"), "Faction Selection");
             put(of(LangCategory.SCREEN, "button.faction_randomizer"), "Randomize Faction");
