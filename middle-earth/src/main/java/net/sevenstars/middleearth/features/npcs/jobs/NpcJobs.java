@@ -73,6 +73,10 @@ public class NpcJobs {
         JOBS.forEach(context::register);
     }
 
+    public static NpcJob get(RegistryKey<NpcJob> key) {
+        return JOBS.get(key);
+    }
+
     public static Set<RegistryKey<NpcJob>> all() {
         return Collections.unmodifiableSet(JOBS.keySet());
     }
