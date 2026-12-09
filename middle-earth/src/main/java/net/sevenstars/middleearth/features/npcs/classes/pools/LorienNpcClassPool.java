@@ -6,6 +6,7 @@ import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClassPool;
 import net.sevenstars.middleearth.features.npcs.classes.NpcRoutines;
 import net.sevenstars.middleearth.features.npcs.classes.data.Gear;
+import net.sevenstars.middleearth.features.npcs.classes.data.GearPool;
 import net.sevenstars.middleearth.item.EquipmentItemsME;
 import net.sevenstars.middleearth.item.FoodItemsME;
 import net.sevenstars.middleearth.item.WeaponItemsME;
@@ -15,10 +16,22 @@ import net.sevenstars.middleearth.registries.content.factions.FactionRegistry;
 import net.sevenstars.middleearth.registries.content.races.RaceRegistry;
 import net.sevenstars.middleearth.registries.content.texturepresets.TexturePresetsRegistry;
 
+import java.util.List;
+
 import static net.sevenstars.middleearth.features.npcs.classes.data.GearLook.*;
 
 public class LorienNpcClassPool {
     public static final NpcClassPool POOL = new NpcClassPool(FactionRegistry.LOTHLORIEN);
+
+    private static final GearPool WARRIOR_MAINHAND = Gear.pool()
+        .add(WeaponItemsME.LORIEN_GLAIVE)
+        .add(WeaponItemsME.LORIEN_SPEAR)
+        .add(WeaponItemsME.LORIEN_SWORD);
+
+    private static final GearPool WARRIOR_OFFHAND = Gear.pool()
+        .add(WeaponItemsME.LORIEN_SHIELD)
+        .add(WeaponItemsME.LORIEN_LAURELS_SHIELD)
+        .add(WeaponItemsME.LORIEN_MALLORN_SHIELD);
 
     public static final RegistryKey<NpcClass> CIVILIAN = POOL.define("civilian", NpcClass.builder(RaceRegistry.ELF, TexturePresetsRegistry.LOTHLORIEN_ELF)
             .gear(Gear.builder()
@@ -79,18 +92,11 @@ public class LorienNpcClassPool {
                     .add(EquipmentItemsME.LORIEN_SHORT_MAIL_COIF_DIADEM))
                 .add(EquipmentSlot.CHEST, Gear.pool()
                     .add(EquipmentItemsME.LORIEN_MAIL_HAUBERK, 3)
-                    .add(EquipmentItemsME.LORIEN_MARCHWARDEN_MAIL_HAUBERK, cape(BackAttachmentsME.GALADHRIM_CAPE))
-                    .add(EquipmentItemsME.LORIEN_MARCHWARDEN_MAIL_HAUBERK, cape(BackAttachmentsME.LORIEN_MARCHWARDEN_CAPE)))
+                    .addEach(EquipmentItemsME.LORIEN_MARCHWARDEN_MAIL_HAUBERK, List.of(cape(BackAttachmentsME.GALADHRIM_CAPE), cape(BackAttachmentsME.LORIEN_MARCHWARDEN_CAPE))))
                 .add(EquipmentSlot.LEGS, EquipmentItemsME.LORIEN_ARMING_SKIRT)
                 .add(EquipmentSlot.FEET, EquipmentItemsME.ELVEN_BOOTS)
-                .add(EquipmentSlot.MAINHAND, Gear.pool()
-                    .add(WeaponItemsME.LORIEN_GLAIVE)
-                    .add(WeaponItemsME.LORIEN_SPEAR)
-                    .add(WeaponItemsME.LORIEN_SWORD))
-                .add(EquipmentSlot.OFFHAND, Gear.pool()
-                    .add(WeaponItemsME.LORIEN_SHIELD)
-                    .add(WeaponItemsME.LORIEN_LAURELS_SHIELD)
-                    .add(WeaponItemsME.LORIEN_MALLORN_SHIELD)))
+                .add(EquipmentSlot.MAINHAND, WARRIOR_MAINHAND)
+                .add(EquipmentSlot.OFFHAND, WARRIOR_OFFHAND))
             .experience(NpcClass.SOLDIER_XP)
             .routine(NpcRoutines.SHIFTS));
 
@@ -105,14 +111,8 @@ public class LorienNpcClassPool {
                     .add(EquipmentItemsME.LORIEN_MARCHWARDEN_MAIL_HAUBERK, cape(BackAttachmentsME.GALADHRIM_CAPE)))
                 .add(EquipmentSlot.LEGS, EquipmentItemsME.LORIEN_SCALE_COAT)
                 .add(EquipmentSlot.FEET, EquipmentItemsME.GALADHRIM_BOOTS)
-                .add(EquipmentSlot.MAINHAND, Gear.pool()
-                    .add(WeaponItemsME.LORIEN_GLAIVE)
-                    .add(WeaponItemsME.LORIEN_SPEAR)
-                    .add(WeaponItemsME.LORIEN_SWORD))
-                .add(EquipmentSlot.OFFHAND, Gear.pool()
-                    .add(WeaponItemsME.LORIEN_SHIELD)
-                    .add(WeaponItemsME.LORIEN_LAURELS_SHIELD)
-                    .add(WeaponItemsME.LORIEN_MALLORN_SHIELD)))
+                .add(EquipmentSlot.MAINHAND, WARRIOR_MAINHAND)
+                .add(EquipmentSlot.OFFHAND, WARRIOR_OFFHAND))
             .experience(NpcClass.KNIGHT_XP)
             .routine(NpcRoutines.SHIFTS));
 

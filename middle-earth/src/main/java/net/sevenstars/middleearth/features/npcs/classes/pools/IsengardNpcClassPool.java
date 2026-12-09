@@ -7,6 +7,8 @@ import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClassPool;
 import net.sevenstars.middleearth.features.npcs.classes.NpcRoutines;
 import net.sevenstars.middleearth.features.npcs.classes.data.Gear;
+import net.sevenstars.middleearth.features.npcs.classes.data.GearLook;
+import net.sevenstars.middleearth.features.npcs.classes.data.GearPool;
 import net.sevenstars.middleearth.item.DecorativeItemsME;
 import net.sevenstars.middleearth.item.EquipmentItemsME;
 import net.sevenstars.middleearth.item.ToolItemsME;
@@ -27,6 +29,24 @@ public class IsengardNpcClassPool {
     private static final int DARK_BROWN = 0x655147;
     private static final List<Integer> ALL_COLORS = List.of(DARK, DARK_BROWN);
 
+    private static final List<GearLook> CAPES = List.of(cape(BackAttachmentsME.ORCISH_CAPE), cape(BackAttachmentsME.ORCISH_SHOULDERS, ALL_COLORS));
+
+    private static final GearPool URUK_CHEST = Gear.pool()
+        .add(EquipmentItemsME.URUK_HAI_LEATHER_CHESTPLATE)
+        .addEach(EquipmentItemsME.URUK_HAI_LEATHER_CHESTPLATE, CAPES)
+        .addEach(EquipmentItemsME.ORCISH_LEATHER_CHESTPLATE, CAPES, colors(ALL_COLORS));
+
+    private static final GearPool LEGS = Gear.pool()
+        .add(EquipmentItemsME.RUSTED_ORCISH_MAIL_COAT, colors(ALL_COLORS))
+        .add(EquipmentItemsME.RUSTED_ORCISH_REINFORCED_LEATHER_SKIRT, colors(ALL_COLORS))
+        .add(EquipmentItemsME.RUSTED_ORCISH_REINFORCED_STRIP_LEATHER_SKIRT, colors(ALL_COLORS));
+
+    private static final GearPool VETERAN_MAINHAND = Gear.pool()
+        .add(WeaponItemsME.URUK_HAI_AXE, 3)
+        .add(WeaponItemsME.URUK_HAI_FALCHION, 3)
+        .add(WeaponItemsME.URUK_HAI_WARBLADE)
+        .add(WeaponItemsME.URUK_HAI_SPEAR);
+
     public static final RegistryKey<NpcClass> SNAGA = POOL.define("snaga", NpcClass.builder(RaceRegistry.SNAGA, TexturePresetsRegistry.ISENGARD_ORC)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
@@ -36,15 +56,10 @@ public class IsengardNpcClassPool {
                     .add(EquipmentItemsME.RUSTED_ORCISH_MAIL_COIF, 2))
                 .add(EquipmentSlot.CHEST, Gear.pool()
                     .add(EquipmentItemsME.ORCISH_LEATHER_STRAP, colors(ALL_COLORS))
-                    .add(EquipmentItemsME.ORCISH_LEATHER_STRAP, colors(ALL_COLORS), cape(BackAttachmentsME.ORCISH_CAPE))
-                    .add(EquipmentItemsME.ORCISH_LEATHER_STRAP, colors(ALL_COLORS), cape(BackAttachmentsME.ORCISH_SHOULDERS, ALL_COLORS))
-                    .add(EquipmentItemsME.ORCISH_LEATHER_CHESTPLATE, colors(ALL_COLORS), cape(BackAttachmentsME.ORCISH_CAPE))
-                    .add(EquipmentItemsME.ORCISH_LEATHER_CHESTPLATE, colors(ALL_COLORS), cape(BackAttachmentsME.ORCISH_SHOULDERS, ALL_COLORS))
+                    .addEach(EquipmentItemsME.ORCISH_LEATHER_STRAP, CAPES, colors(ALL_COLORS))
+                    .addEach(EquipmentItemsME.ORCISH_LEATHER_CHESTPLATE, CAPES, colors(ALL_COLORS))
                     .add(EquipmentItemsME.ORCISH_CAPE))
-                .add(EquipmentSlot.LEGS, Gear.pool()
-                    .add(EquipmentItemsME.ORCISH_STRIP_LEATHER_SKIRT, colors(ALL_COLORS))
-                    .add(EquipmentItemsME.ORCISH_LEATHER_SKIRT, colors(ALL_COLORS))
-                    .add(EquipmentItemsME.ORCISH_LEG_BRACER, colors(ALL_COLORS)))
+                .add(EquipmentSlot.LEGS, Gear.pool().addOrcLegs(ALL_COLORS))
                 .add(EquipmentSlot.FEET, Gear.pool()
                     .add(EquipmentItemsME.ORCISH_SANDALS, colors(ALL_COLORS))
                     .add(EquipmentItemsME.ORCISH_BRACED_SANDALS, colors(ALL_COLORS)))
@@ -70,16 +85,8 @@ public class IsengardNpcClassPool {
                     .add(EquipmentItemsME.ORCISH_BRACED_HELMET)
                     .add(EquipmentItemsME.ORCISH_HELMET)
                     .add(EquipmentItemsME.ORCISH_SALLET))
-                .add(EquipmentSlot.CHEST, Gear.pool()
-                    .add(EquipmentItemsME.URUK_HAI_LEATHER_CHESTPLATE)
-                    .add(EquipmentItemsME.URUK_HAI_LEATHER_CHESTPLATE, cape(BackAttachmentsME.ORCISH_CAPE))
-                    .add(EquipmentItemsME.URUK_HAI_LEATHER_CHESTPLATE, cape(BackAttachmentsME.ORCISH_SHOULDERS, ALL_COLORS))
-                    .add(EquipmentItemsME.ORCISH_LEATHER_CHESTPLATE, colors(ALL_COLORS), cape(BackAttachmentsME.ORCISH_CAPE))
-                    .add(EquipmentItemsME.ORCISH_LEATHER_CHESTPLATE, colors(ALL_COLORS), cape(BackAttachmentsME.ORCISH_SHOULDERS, ALL_COLORS)))
-                .add(EquipmentSlot.LEGS, Gear.pool()
-                    .add(EquipmentItemsME.RUSTED_ORCISH_MAIL_COAT, colors(ALL_COLORS))
-                    .add(EquipmentItemsME.RUSTED_ORCISH_REINFORCED_LEATHER_SKIRT, colors(ALL_COLORS))
-                    .add(EquipmentItemsME.RUSTED_ORCISH_REINFORCED_STRIP_LEATHER_SKIRT, colors(ALL_COLORS)))
+                .add(EquipmentSlot.CHEST, URUK_CHEST)
+                .add(EquipmentSlot.LEGS, LEGS)
                 .add(EquipmentSlot.FEET, EquipmentItemsME.URUK_HAI_BOOTS)
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
                     .add(WeaponItemsME.ISENGARD_ORC_CLEAVER, 2)
@@ -111,16 +118,8 @@ public class IsengardNpcClassPool {
                     .add(EquipmentItemsME.URUK_HAI_REINFORCED_HELMET)
                     .add(EquipmentItemsME.URUK_HAI_SAPPER_HELMET)
                     .add(EquipmentItemsME.URUK_HAI_SOLDIER_HELMET))
-                .add(EquipmentSlot.CHEST, Gear.pool()
-                    .add(EquipmentItemsME.URUK_HAI_LEATHER_CHESTPLATE)
-                    .add(EquipmentItemsME.URUK_HAI_LEATHER_CHESTPLATE, cape(BackAttachmentsME.ORCISH_CAPE))
-                    .add(EquipmentItemsME.URUK_HAI_LEATHER_CHESTPLATE, cape(BackAttachmentsME.ORCISH_SHOULDERS, ALL_COLORS))
-                    .add(EquipmentItemsME.ORCISH_LEATHER_CHESTPLATE, colors(ALL_COLORS), cape(BackAttachmentsME.ORCISH_CAPE))
-                    .add(EquipmentItemsME.ORCISH_LEATHER_CHESTPLATE, colors(ALL_COLORS), cape(BackAttachmentsME.ORCISH_SHOULDERS, ALL_COLORS)))
-                .add(EquipmentSlot.LEGS, Gear.pool()
-                    .add(EquipmentItemsME.RUSTED_ORCISH_MAIL_COAT, colors(ALL_COLORS))
-                    .add(EquipmentItemsME.RUSTED_ORCISH_REINFORCED_LEATHER_SKIRT, colors(ALL_COLORS))
-                    .add(EquipmentItemsME.RUSTED_ORCISH_REINFORCED_STRIP_LEATHER_SKIRT, colors(ALL_COLORS)))
+                .add(EquipmentSlot.CHEST, URUK_CHEST)
+                .add(EquipmentSlot.LEGS, LEGS)
                 .add(EquipmentSlot.FEET, EquipmentItemsME.URUK_HAI_BOOTS)
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
                     .add(WeaponItemsME.ISENGARD_ORC_WARBLADE)
@@ -174,11 +173,7 @@ public class IsengardNpcClassPool {
                     .add(EquipmentItemsME.URUK_HAI_MAIL_SKIRT)
                     .add(EquipmentItemsME.MAIL_SKIRT))
                 .add(EquipmentSlot.FEET, EquipmentItemsME.URUK_HAI_PLATE_BOOTS)
-                .add(EquipmentSlot.MAINHAND, Gear.pool()
-                    .add(WeaponItemsME.URUK_HAI_AXE, 3)
-                    .add(WeaponItemsME.URUK_HAI_FALCHION, 3)
-                    .add(WeaponItemsME.URUK_HAI_WARBLADE)
-                    .add(WeaponItemsME.URUK_HAI_SPEAR))
+                .add(EquipmentSlot.MAINHAND, VETERAN_MAINHAND)
                 .add(EquipmentSlot.OFFHAND, Gear.pool()
                     .add(WeaponItemsME.URUK_HAI_HEATER_SHIELD, 3)
                     .add(WeaponItemsME.URUK_HAI_S_RUNE_SHIELD)
@@ -211,11 +206,7 @@ public class IsengardNpcClassPool {
                 .add(EquipmentSlot.CHEST, EquipmentItemsME.URUK_HAI_PLATE_CHESTPLATE)
                 .add(EquipmentSlot.LEGS, EquipmentItemsME.URUK_HAI_MAIL_SKIRT)
                 .add(EquipmentSlot.FEET, EquipmentItemsME.URUK_HAI_PLATE_BOOTS)
-                .add(EquipmentSlot.MAINHAND, Gear.pool()
-                    .add(WeaponItemsME.URUK_HAI_AXE, 3)
-                    .add(WeaponItemsME.URUK_HAI_FALCHION, 3)
-                    .add(WeaponItemsME.URUK_HAI_WARBLADE)
-                    .add(WeaponItemsME.URUK_HAI_SPEAR))
+                .add(EquipmentSlot.MAINHAND, VETERAN_MAINHAND)
                 .add(EquipmentSlot.OFFHAND, WeaponItemsME.URUK_HAI_HEATER_SHIELD))
             .experience(NpcClass.LEADER_XP)
             .routine(NpcRoutines.DAY));

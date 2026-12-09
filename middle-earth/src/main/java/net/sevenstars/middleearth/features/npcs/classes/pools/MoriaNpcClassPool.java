@@ -8,6 +8,7 @@ import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClassPool;
 import net.sevenstars.middleearth.features.npcs.classes.NpcRoutines;
 import net.sevenstars.middleearth.features.npcs.classes.data.Gear;
+import net.sevenstars.middleearth.features.npcs.classes.data.GearPool;
 import net.sevenstars.middleearth.features.npcs.classes.data.Mount;
 import net.sevenstars.middleearth.item.EquipmentItemsME;
 import net.sevenstars.middleearth.item.ToolItemsME;
@@ -26,6 +27,14 @@ public class MoriaNpcClassPool {
     private static final int DARK_RED = 0x2e2624;
     private static final int DARK_BROWN = 0x4a3c34;
     private static final List<Integer> ALL_COLORS = List.of( DARK_RED, DARK_BROWN );
+
+    private static final GearPool MILITIA_CHEST = Gear.pool()
+        .add(EquipmentItemsME.MORIA_GOBLIN_SNAGA_CUIRASS, 2)
+        .add(EquipmentItemsME.MORIA_GOBLIN_SNAGA_BELLY_PLATE)
+        .add(EquipmentItemsME.ORCISH_MAIL_SHIRT)
+        .add(EquipmentItemsME.ORCISH_MAIL_HAUBERK)
+        .add(EquipmentItemsME.ORCISH_LEATHER_STRAP, colors(ALL_COLORS))
+        .add(EquipmentItemsME.ORCISH_LEATHER_CHESTPLATE, colors(ALL_COLORS));
 
     public static final RegistryKey<NpcClass> GOBLIN = POOL.define("goblin", NpcClass.builder(RaceRegistry.GOBLIN, TexturePresetsRegistry.MORIA_GOBLIN)
             .gear(Gear.builder()
@@ -66,13 +75,7 @@ public class MoriaNpcClassPool {
                     .add(EquipmentItemsME.MORIA_GOBLIN_SNAGA_NASAL_HELMET)
                     .add(EquipmentItemsME.RUSTED_ORCISH_MAIL_COIF)
                     .add(EquipmentItemsME.ORCISH_MAIL_COIF))
-                .add(EquipmentSlot.CHEST, Gear.pool()
-                    .add(EquipmentItemsME.MORIA_GOBLIN_SNAGA_CUIRASS, 2)
-                    .add(EquipmentItemsME.MORIA_GOBLIN_SNAGA_BELLY_PLATE)
-                    .add(EquipmentItemsME.ORCISH_MAIL_SHIRT)
-                    .add(EquipmentItemsME.ORCISH_MAIL_HAUBERK)
-                    .add(EquipmentItemsME.ORCISH_LEATHER_STRAP, colors(ALL_COLORS))
-                    .add(EquipmentItemsME.ORCISH_LEATHER_CHESTPLATE, colors(ALL_COLORS)))
+                .add(EquipmentSlot.CHEST, MILITIA_CHEST)
                 .add(EquipmentSlot.LEGS, Gear.pool()
                     .add(EquipmentItemsME.MORIA_GOBLIN_SNAGA_SKIRT, colors(ALL_COLORS))
                     .add(EquipmentItemsME.ORCISH_STRIP_LEATHER_SKIRT, colors(ALL_COLORS))
@@ -108,13 +111,7 @@ public class MoriaNpcClassPool {
                     .add(EquipmentItemsME.MORIA_GOBLIN_SNAGA_NASAL_HELMET)
                     .add(EquipmentItemsME.RUSTED_ORCISH_MAIL_COIF)
                     .add(EquipmentItemsME.ORCISH_MAIL_COIF))
-                .add(EquipmentSlot.CHEST, Gear.pool()
-                    .add(EquipmentItemsME.MORIA_GOBLIN_SNAGA_CUIRASS, 2)
-                    .add(EquipmentItemsME.MORIA_GOBLIN_SNAGA_BELLY_PLATE)
-                    .add(EquipmentItemsME.ORCISH_MAIL_SHIRT)
-                    .add(EquipmentItemsME.ORCISH_MAIL_HAUBERK)
-                    .add(EquipmentItemsME.ORCISH_LEATHER_STRAP, colors(ALL_COLORS))
-                    .add(EquipmentItemsME.ORCISH_LEATHER_CHESTPLATE, colors(ALL_COLORS)))
+                .add(EquipmentSlot.CHEST, MILITIA_CHEST)
                 .add(EquipmentSlot.LEGS, Gear.pool()
                     .add(EquipmentItemsME.MORIA_GOBLIN_SNAGA_SKIRT, colors(ALL_COLORS))
                     .add(EquipmentItemsME.MORIA_GOBLIN_CLOTH_COAT, colors(ALL_COLORS))

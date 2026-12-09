@@ -7,6 +7,7 @@ import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClassPool;
 import net.sevenstars.middleearth.features.npcs.classes.NpcRoutines;
 import net.sevenstars.middleearth.features.npcs.classes.data.Gear;
+import net.sevenstars.middleearth.features.npcs.classes.data.GearPool;
 import net.sevenstars.middleearth.item.EquipmentItemsME;
 import net.sevenstars.middleearth.item.ToolItemsME;
 import net.sevenstars.middleearth.item.WeaponItemsME;
@@ -28,6 +29,11 @@ public class RohirricNpcClassPool {
     private static final int DARK_BEIGE = 0x827052;
     private static final int LIGHT_BROWN = 0x69594d;
     private static final int DARK_BROWN = 0x44382f;
+
+    private static final GearPool FEET = Gear.pool()
+        .add(EquipmentItemsME.STURDY_BOOTS)
+        .add(EquipmentItemsME.TRAVELLING_BOOTS)
+        .add(EquipmentItemsME.HIGH_CUT_BOOTS);
 
     public static final RegistryKey<NpcClass> PEASANT = POOL.define("peasant", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.ROHAN_PEASANT)
             .gear(Gear.builder()
@@ -60,10 +66,7 @@ public class RohirricNpcClassPool {
                     .add(EquipmentItemsME.ROHIRRIC_REINFORCED_COAT, color(DARK_BEIGE))
                     .add(EquipmentItemsME.ROHIRRIC_REINFORCED_COAT, color(LIGHT_BROWN))
                     .add(EquipmentItemsME.ROHIRRIC_REINFORCED_COAT, color(DARK_BROWN)))
-                .add(EquipmentSlot.FEET, Gear.pool()
-                    .add(EquipmentItemsME.STURDY_BOOTS)
-                    .add(EquipmentItemsME.TRAVELLING_BOOTS)
-                    .add(EquipmentItemsME.HIGH_CUT_BOOTS))
+                .add(EquipmentSlot.FEET, FEET)
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
                     .add(WeaponItemsME.BRONZE_SPEAR, 4)
                     .add(WeaponItemsME.BRONZE_SWORD, 3)
@@ -106,10 +109,7 @@ public class RohirricNpcClassPool {
                     .add(EquipmentItemsME.ROHIRRIC_GAMBESON, color(DARK_BEIGE))
                     .add(EquipmentItemsME.ROHIRRIC_GAMBESON, color(LIGHT_BROWN))
                     .add(EquipmentItemsME.ROHIRRIC_GAMBESON, color(DARK_BROWN)))
-                .add(EquipmentSlot.FEET, Gear.pool()
-                    .add(EquipmentItemsME.STURDY_BOOTS)
-                    .add(EquipmentItemsME.TRAVELLING_BOOTS)
-                    .add(EquipmentItemsME.HIGH_CUT_BOOTS))
+                .add(EquipmentSlot.FEET, FEET)
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
                     .add(WeaponItemsME.ROHIRRIC_SPEAR, 3)
                     .add(WeaponItemsME.ROHIRRIC_SWORD)
@@ -145,10 +145,7 @@ public class RohirricNpcClassPool {
                     .add(EquipmentItemsME.ROHIRRIC_LEATHER_SCALE_VEST, color(DARK_RED))
                     .add(EquipmentItemsME.ROHIRRIC_LEATHER_VEST, color(LIGHT_RED))
                     .add(EquipmentItemsME.ROHIRRIC_LEATHER_VEST, color(DARK_RED)))
-                .add(EquipmentSlot.FEET, Gear.pool()
-                    .add(EquipmentItemsME.STURDY_BOOTS)
-                    .add(EquipmentItemsME.TRAVELLING_BOOTS)
-                    .add(EquipmentItemsME.HIGH_CUT_BOOTS))
+                .add(EquipmentSlot.FEET, FEET)
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
                     .add(WeaponItemsME.ROHIRRIC_SWORD)
                     .add(WeaponItemsME.ROHIRRIC_AXE)

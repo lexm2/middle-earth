@@ -7,8 +7,10 @@ import net.minecraft.item.ItemConvertible;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.collection.Weighted;
 import net.minecraft.util.collection.WeightedPool;
+import net.sevenstars.middleearth.item.EquipmentItemsME;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 // What one gear slot can hold. A row is the stacks an item's looks make, one is picked evenly
@@ -26,16 +28,24 @@ public class GearPool {
     }
 
     public GearPool add(ItemConvertible item, int weight, GearLook... looks) {
-        checkWeight(weight);
-        List<ItemStack> stacks = List.of(new ItemStack(item));
-        for(GearLook look : looks)
-            stacks = stacks.stream().flatMap(stack -> look.variants(stack).stream()).toList();
-        for(Weighted<List<ItemStack>> row : rows) {
-            if(ItemStack.stacksEqual(row.value(), stacks))
-                throw new IllegalArgumentException("Gear row for " + item + " is written twice, give it a weight instead");
+        return addRow(stacksOf(item, looks), weight, "Gear row for " + item);
+    }
+
+    // One row of weight 1 for each cape, after the other looks
+    public GearPool addEach(ItemConvertible item, List<GearLook> capes, GearLook... looks) {
+        for(GearLook cape : capes) {
+            GearLook[] withCape = Arrays.copyOf(looks, looks.length + 1);
+            withCape[looks.length] = cape;
+            add(item, withCape);
         }
-        rows.add(new Weighted<>(stacks, weight));
         return this;
+    }
+
+    // The legs the orcs share, in each of the given colours
+    public GearPool addOrcLegs(List<Integer> colors) {
+        return add(EquipmentItemsME.ORCISH_STRIP_LEATHER_SKIRT, GearLook.colors(colors))
+                .add(EquipmentItemsME.ORCISH_LEATHER_SKIRT, GearLook.colors(colors))
+                .add(EquipmentItemsME.ORCISH_LEG_BRACER, GearLook.colors(colors));
     }
 
     // Empty slot
@@ -44,12 +54,23 @@ public class GearPool {
     }
 
     public GearPool none(int weight) {
+        return addRow(EMPTY_ROW, weight, "Empty gear row");
+    }
+
+    private static List<ItemStack> stacksOf(ItemConvertible item, GearLook[] looks) {
+        List<ItemStack> stacks = List.of(new ItemStack(item));
+        for(GearLook look : looks)
+            stacks = stacks.stream().flatMap(stack -> look.variants(stack).stream()).toList();
+        return stacks;
+    }
+
+    private GearPool addRow(List<ItemStack> stacks, int weight, String what) {
         checkWeight(weight);
         for(Weighted<List<ItemStack>> row : rows) {
-            if(ItemStack.stacksEqual(row.value(), EMPTY_ROW))
-                throw new IllegalArgumentException("Empty gear row is written twice, give it a weight instead");
+            if(ItemStack.stacksEqual(row.value(), stacks))
+                throw new IllegalArgumentException(what + " is written twice, give it a weight instead");
         }
-        rows.add(new Weighted<>(EMPTY_ROW, weight));
+        rows.add(new Weighted<>(stacks, weight));
         return this;
     }
 

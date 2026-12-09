@@ -7,6 +7,8 @@ import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClassPool;
 import net.sevenstars.middleearth.features.npcs.classes.NpcRoutines;
 import net.sevenstars.middleearth.features.npcs.classes.data.Gear;
+import net.sevenstars.middleearth.features.npcs.classes.data.GearLook;
+import net.sevenstars.middleearth.features.npcs.classes.data.GearPool;
 import net.sevenstars.middleearth.item.EquipmentItemsME;
 import net.sevenstars.middleearth.item.ToolItemsME;
 import net.sevenstars.middleearth.item.WeaponItemsME;
@@ -30,6 +32,29 @@ public class BrigandNpcClassPool {
     private static final int DESATURATED_RED = 0x554c46;
     private static final List<Integer> ALL_COLORS = List.of(DEFAULT, DARK_BROWN, LIGHT_BROWN, DESATURATED_BROWN, DESATURATED_GREEN, DESATURATED_RED);
 
+    private static final List<GearLook> THUG_CAPES = List.of(cape(BackAttachmentsME.CAPE, DARK_BROWN), cape(BackAttachmentsME.SHOULDER_CAPE_LEFT, ALL_COLORS), cape(BackAttachmentsME.SHOULDER_CAPE_RIGHT, ALL_COLORS));
+
+    private static final GearPool BOOTS = Gear.pool()
+        .add(EquipmentItemsME.STURDY_BOOTS)
+        .add(EquipmentItemsME.TRAVELLING_BOOTS);
+
+    private static final GearPool MERCENARY_MAINHAND = Gear.pool()
+        .add(WeaponItemsME.STEEL_SWORD)
+        .add(WeaponItemsME.STEEL_SPEAR)
+        .add(ToolItemsME.STEEL_AXE)
+        .add(WeaponItemsME.GONDORIAN_SWORD)
+        .add(WeaponItemsME.EREBOR_SWORD)
+        .add(WeaponItemsME.DALISH_SWORD);
+
+    private static final GearPool MERCENARY_OFFHAND = Gear.pool()
+        .none(4)
+        .add(WeaponItemsME.ROUND_SHIELD, 3)
+        .add(WeaponItemsME.HEATER_SHIELD, 3)
+        .add(WeaponItemsME.MORDOR_WOODEN_SHIELD)
+        .add(WeaponItemsME.MORDOR_ROUND_SHIELD)
+        .add(WeaponItemsME.MORDOR_BRACED_SHIELD)
+        .add(WeaponItemsME.GUNDABAD_WOODEN_SHIELD);
+
     public static final RegistryKey<NpcClass> THUG = POOL.define("thug", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.BRIGAND_THUG)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
@@ -43,19 +68,13 @@ public class BrigandNpcClassPool {
                     .add(EquipmentItemsME.CAPE, colors(ALL_COLORS))
                     .add(EquipmentItemsME.SHOULDER_CAPE_LEFT, colors(ALL_COLORS))
                     .add(EquipmentItemsME.SHOULDER_CAPE_RIGHT, colors(ALL_COLORS))
-                    .add(EquipmentItemsME.LEATHER_VEST, cape(BackAttachmentsME.CAPE, DARK_BROWN))
-                    .add(EquipmentItemsME.LEATHER_VEST, cape(BackAttachmentsME.SHOULDER_CAPE_LEFT, ALL_COLORS))
-                    .add(EquipmentItemsME.LEATHER_VEST, cape(BackAttachmentsME.SHOULDER_CAPE_RIGHT, ALL_COLORS))
-                    .add(EquipmentItemsME.ARMING_COAT, cape(BackAttachmentsME.CAPE, DARK_BROWN))
-                    .add(EquipmentItemsME.ARMING_COAT, cape(BackAttachmentsME.SHOULDER_CAPE_LEFT, ALL_COLORS))
-                    .add(EquipmentItemsME.ARMING_COAT, cape(BackAttachmentsME.SHOULDER_CAPE_RIGHT, ALL_COLORS))
+                    .addEach(EquipmentItemsME.LEATHER_VEST, THUG_CAPES)
+                    .addEach(EquipmentItemsME.ARMING_COAT, THUG_CAPES)
                     .add(EquipmentItemsME.MAIL_HAUBERK)
                     .add(EquipmentItemsME.MAIL_SHIRT)
                     .add(EquipmentItemsME.MAIL_HAUBERK, cape(BackAttachmentsME.SURCOAT, ALL_COLORS))
                     .add(EquipmentItemsME.MAIL_SHIRT, cape(BackAttachmentsME.SURCOAT, ALL_COLORS)))
-                .add(EquipmentSlot.FEET, Gear.pool()
-                    .add(EquipmentItemsME.STURDY_BOOTS)
-                    .add(EquipmentItemsME.TRAVELLING_BOOTS))
+                .add(EquipmentSlot.FEET, BOOTS)
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
                     .add(WeaponItemsME.GONDORIAN_SWORD)
                     .add(WeaponItemsME.ROHIRRIC_AXE)
@@ -75,11 +94,8 @@ public class BrigandNpcClassPool {
                     .add(EquipmentItemsME.CAPE, colors(ALL_COLORS))
                     .add(EquipmentItemsME.SHOULDER_CAPE_LEFT, colors(ALL_COLORS))
                     .add(EquipmentItemsME.SHOULDER_CAPE_RIGHT, colors(ALL_COLORS))
-                    .add(EquipmentItemsME.ARMING_COAT, cape(BackAttachmentsME.CAPE, DARK_BROWN))
-                    .add(EquipmentItemsME.ARMING_COAT, cape(BackAttachmentsME.CLOAK, ALL_COLORS)))
-                .add(EquipmentSlot.FEET, Gear.pool()
-                    .add(EquipmentItemsME.STURDY_BOOTS)
-                    .add(EquipmentItemsME.TRAVELLING_BOOTS))
+                    .addEach(EquipmentItemsME.ARMING_COAT, List.of(cape(BackAttachmentsME.CAPE, DARK_BROWN), cape(BackAttachmentsME.CLOAK, ALL_COLORS))))
+                .add(EquipmentSlot.FEET, BOOTS)
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
                     .add(WeaponItemsME.IRON_DAGGER)
                     .add(WeaponItemsME.BRONZE_DAGGER))
@@ -115,21 +131,8 @@ public class BrigandNpcClassPool {
                 .add(EquipmentSlot.FEET, Gear.pool()
                     .add(EquipmentItemsME.SHOES)
                     .add(EquipmentItemsME.STURDY_BOOTS))
-                .add(EquipmentSlot.MAINHAND, Gear.pool()
-                    .add(WeaponItemsME.STEEL_SWORD)
-                    .add(WeaponItemsME.STEEL_SPEAR)
-                    .add(ToolItemsME.STEEL_AXE)
-                    .add(WeaponItemsME.GONDORIAN_SWORD)
-                    .add(WeaponItemsME.EREBOR_SWORD)
-                    .add(WeaponItemsME.DALISH_SWORD))
-                .add(EquipmentSlot.OFFHAND, Gear.pool()
-                    .none(4)
-                    .add(WeaponItemsME.ROUND_SHIELD, 3)
-                    .add(WeaponItemsME.HEATER_SHIELD, 3)
-                    .add(WeaponItemsME.MORDOR_WOODEN_SHIELD)
-                    .add(WeaponItemsME.MORDOR_ROUND_SHIELD)
-                    .add(WeaponItemsME.MORDOR_BRACED_SHIELD)
-                    .add(WeaponItemsME.GUNDABAD_WOODEN_SHIELD)))
+                .add(EquipmentSlot.MAINHAND, MERCENARY_MAINHAND)
+                .add(EquipmentSlot.OFFHAND, MERCENARY_OFFHAND))
             .experience(NpcClass.SOLDIER_XP)
             .routine(NpcRoutines.OUTLAW));
 
@@ -168,21 +171,8 @@ public class BrigandNpcClassPool {
                     .add(EquipmentItemsME.DWARVEN_REINFORCED_BOOTS)
                     .add(EquipmentItemsME.GONDORIAN_PLATE_BOOTS)
                     .add(EquipmentItemsME.GUNDABAD_HOBGOBLIN_PLATED_BOOTS))
-                .add(EquipmentSlot.MAINHAND, Gear.pool()
-                    .add(WeaponItemsME.STEEL_SWORD)
-                    .add(WeaponItemsME.STEEL_SPEAR)
-                    .add(ToolItemsME.STEEL_AXE)
-                    .add(WeaponItemsME.GONDORIAN_SWORD)
-                    .add(WeaponItemsME.EREBOR_SWORD)
-                    .add(WeaponItemsME.DALISH_SWORD))
-                .add(EquipmentSlot.OFFHAND, Gear.pool()
-                    .none(4)
-                    .add(WeaponItemsME.ROUND_SHIELD, 3)
-                    .add(WeaponItemsME.HEATER_SHIELD, 3)
-                    .add(WeaponItemsME.MORDOR_WOODEN_SHIELD)
-                    .add(WeaponItemsME.MORDOR_ROUND_SHIELD)
-                    .add(WeaponItemsME.MORDOR_BRACED_SHIELD)
-                    .add(WeaponItemsME.GUNDABAD_WOODEN_SHIELD)))
+                .add(EquipmentSlot.MAINHAND, MERCENARY_MAINHAND)
+                .add(EquipmentSlot.OFFHAND, MERCENARY_OFFHAND))
             .experience(NpcClass.KNIGHT_XP)
             .routine(NpcRoutines.DAY));
 }

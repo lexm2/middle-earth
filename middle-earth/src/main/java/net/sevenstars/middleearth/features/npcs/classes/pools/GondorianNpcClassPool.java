@@ -7,6 +7,7 @@ import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClassPool;
 import net.sevenstars.middleearth.features.npcs.classes.NpcRoutines;
 import net.sevenstars.middleearth.features.npcs.classes.data.Gear;
+import net.sevenstars.middleearth.features.npcs.classes.data.GearPool;
 import net.sevenstars.middleearth.item.EquipmentItemsME;
 import net.sevenstars.middleearth.item.ToolItemsME;
 import net.sevenstars.middleearth.item.WeaponItemsME;
@@ -32,6 +33,20 @@ public class GondorianNpcClassPool {
     private static final int DARK_GREEN = 0x262f2f;
     private static final int RANGER_GREEN = 0x2f4026;
     private static final int RANGER_BROWN = 0x4a3a28;
+
+    private static final GearPool MILITIA_FEET = Gear.pool()
+        .add(EquipmentItemsME.GONDORIAN_BOOTS)
+        .none(2);
+
+    private static final GearPool MILITIA_OFFHAND = Gear.pool()
+        .add(WeaponItemsME.KITE_SHIELD)
+        .add(WeaponItemsME.HEATER_SHIELD)
+        .add(WeaponItemsME.ROUND_SHIELD)
+        .none(5);
+
+    private static final GearPool NOBLE_MAINHAND = Gear.pool()
+        .add(WeaponItemsME.GONDORIAN_NOBLE_SWORD)
+        .add(WeaponItemsME.GONDORIAN_NOBLE_AXE);
 
     public static final RegistryKey<NpcClass> PEASANT = POOL.define("peasant", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.GONDOR_PEASANT)
             .gear(Gear.builder()
@@ -67,9 +82,7 @@ public class GondorianNpcClassPool {
                     .add(EquipmentItemsME.ARMING_SKIRT, color(DARK_ORANGE))
                     .add(EquipmentItemsME.ARMING_SKIRT, color(DARK_BEIGE))
                     .none(2))
-                .add(EquipmentSlot.FEET, Gear.pool()
-                    .add(EquipmentItemsME.GONDORIAN_BOOTS)
-                    .none(2))
+                .add(EquipmentSlot.FEET, MILITIA_FEET)
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
                     .add(WeaponItemsME.BRONZE_SPEAR, 4)
                     .add(WeaponItemsME.BRONZE_SWORD, 3)
@@ -77,11 +90,7 @@ public class GondorianNpcClassPool {
                     .add(Items.IRON_SPEAR, 2)
                     .add(Items.IRON_SWORD)
                     .add(Items.IRON_AXE))
-                .add(EquipmentSlot.OFFHAND, Gear.pool()
-                    .add(WeaponItemsME.KITE_SHIELD)
-                    .add(WeaponItemsME.HEATER_SHIELD)
-                    .add(WeaponItemsME.ROUND_SHIELD)
-                    .none(5)))
+                .add(EquipmentSlot.OFFHAND, MILITIA_OFFHAND))
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .add(EquipmentItemsME.KETTLE_HAT, 2)
@@ -106,9 +115,7 @@ public class GondorianNpcClassPool {
                     .add(EquipmentItemsME.ARMING_SKIRT, 4, color(DARK_GRAY))
                     .add(EquipmentItemsME.ARMING_SKIRT, 4, color(DARK_GREEN))
                     .none(7))
-                .add(EquipmentSlot.FEET, Gear.pool()
-                    .add(EquipmentItemsME.GONDORIAN_BOOTS)
-                    .none(2))
+                .add(EquipmentSlot.FEET, MILITIA_FEET)
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
                     .add(WeaponItemsME.BRONZE_SPEAR, 2)
                     .add(WeaponItemsME.BRONZE_SWORD)
@@ -116,11 +123,7 @@ public class GondorianNpcClassPool {
                     .add(Items.IRON_SPEAR, 2)
                     .add(Items.IRON_SWORD)
                     .add(Items.IRON_AXE))
-                .add(EquipmentSlot.OFFHAND, Gear.pool()
-                    .add(WeaponItemsME.KITE_SHIELD)
-                    .add(WeaponItemsME.HEATER_SHIELD)
-                    .add(WeaponItemsME.ROUND_SHIELD)
-                    .none(5)))
+                .add(EquipmentSlot.OFFHAND, MILITIA_OFFHAND))
             .experience(NpcClass.MILITIA_XP)
             .routine(NpcRoutines.SHIFTS));
 
@@ -208,9 +211,7 @@ public class GondorianNpcClassPool {
                 .add(EquipmentSlot.CHEST, EquipmentItemsME.GONDORIAN_PLATE_CHESTPLATE)
                 .add(EquipmentSlot.LEGS, EquipmentItemsME.GONDORIAN_PLATE_LEGGINGS)
                 .add(EquipmentSlot.FEET, EquipmentItemsME.GONDORIAN_PLATE_BOOTS)
-                .add(EquipmentSlot.MAINHAND, Gear.pool()
-                    .add(WeaponItemsME.GONDORIAN_NOBLE_SWORD)
-                    .add(WeaponItemsME.GONDORIAN_NOBLE_AXE))
+                .add(EquipmentSlot.MAINHAND, NOBLE_MAINHAND)
                 .add(EquipmentSlot.OFFHAND, Gear.pool()
                     .add(WeaponItemsME.GONDORIAN_HERO_SHIELD)
                     .none(2)))
@@ -233,9 +234,7 @@ public class GondorianNpcClassPool {
                 .add(EquipmentSlot.CHEST, EquipmentItemsME.GONDORIAN_CITADEL_GUARD_CHESTPLATE)
                 .add(EquipmentSlot.LEGS, EquipmentItemsME.GONDORIAN_CITADEL_GUARD_LEGGINGS)
                 .add(EquipmentSlot.FEET, EquipmentItemsME.GONDORIAN_CITADEL_GUARD_BOOTS)
-                .add(EquipmentSlot.MAINHAND, Gear.pool()
-                    .add(WeaponItemsME.GONDORIAN_NOBLE_SWORD)
-                    .add(WeaponItemsME.GONDORIAN_NOBLE_AXE))
+                .add(EquipmentSlot.MAINHAND, NOBLE_MAINHAND)
                 .add(EquipmentSlot.OFFHAND, WeaponItemsME.GONDORIAN_KNIGHT_SHIELD))
             .experience(NpcClass.VETERAN_XP)
             .routine(NpcRoutines.SHIFTS));
@@ -264,9 +263,7 @@ public class GondorianNpcClassPool {
                     .add(EquipmentItemsME.GONDORIAN_CITADEL_GUARD_CHESTPLATE, cape(BackAttachmentsME.GONDORIAN_HERO_CAPE)))
                 .add(EquipmentSlot.LEGS, EquipmentItemsME.GONDORIAN_KINGS_GUARD_LEGGINGS)
                 .add(EquipmentSlot.FEET, EquipmentItemsME.GONDORIAN_KINGS_GUARD_BOOTS)
-                .add(EquipmentSlot.MAINHAND, Gear.pool()
-                    .add(WeaponItemsME.GONDORIAN_NOBLE_SWORD)
-                    .add(WeaponItemsME.GONDORIAN_NOBLE_AXE))
+                .add(EquipmentSlot.MAINHAND, NOBLE_MAINHAND)
                 .add(EquipmentSlot.OFFHAND, Gear.pool()
                     .add(WeaponItemsME.GONDORIAN_HERO_SHIELD)
                     .add(WeaponItemsME.GONDORIAN_ORNAMENTED_KNIGHT_SHIELD)))
