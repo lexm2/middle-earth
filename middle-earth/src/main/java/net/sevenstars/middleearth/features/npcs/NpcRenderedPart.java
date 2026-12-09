@@ -6,26 +6,35 @@ import net.minecraft.util.StringIdentifiable;
 import net.sevenstars.middleearth.resources.datas.common.CharacterMaterialTypes;
 
 public enum NpcRenderedPart implements StringIdentifiable {
-    BODY(CharacterMaterialTypes.SKIN, "character/skins/"),
-    HEAD(CharacterMaterialTypes.SKIN, "character/skins/"),
-    FEET(CharacterMaterialTypes.SKIN, "character/skins/"),
-    EAR(CharacterMaterialTypes.SKIN, "character/skins/"),
-    NOSE(CharacterMaterialTypes.SKIN, "character/skins/"),
-    SCAR(CharacterMaterialTypes.SKIN, "character/skins/"),
-    EYE(CharacterMaterialTypes.EYE, "character/eyes/"),
-    EYE_EMISSIVE(null, "character/eyes/"),
-    HAIR(CharacterMaterialTypes.HAIR, "character/hairs/"),
-    HAIR_ADDON(null, "character/hairs/"),
-    EYEBROW(CharacterMaterialTypes.HAIR, "character/hairs/"),
-    BEARD(CharacterMaterialTypes.HAIR, "character/hairs/"),
-    BEARD_ADDON(null, "character/hairs/"),
-    CLOTHING_BASE(null, "character/clothes/base/"),
-    CLOTHING_OVER(null, "character/clothes/over/"),
-    CLOTHING_EXTRA(null, "character/clothes/extra/"),
-    SIMPLIFIED_SKIN(null, "character/simplified/"),
-    SIMPLIFIED_EAR(null, "character/simplified/"),
-    SIMPLIFIED_FEET(null, "character/simplified/"),
-    SIMPLIFIED_HAIR(null, "character/simplified/");
+    BODY(CharacterMaterialTypes.SKIN, Folder.SKINS),
+    HEAD(CharacterMaterialTypes.SKIN, Folder.SKINS),
+    FEET(CharacterMaterialTypes.SKIN, Folder.SKINS),
+    EAR(CharacterMaterialTypes.SKIN, Folder.SKINS),
+    NOSE(CharacterMaterialTypes.SKIN, Folder.SKINS),
+    SCAR(CharacterMaterialTypes.SKIN, Folder.SKINS),
+    EYE(CharacterMaterialTypes.EYE, Folder.EYES),
+    EYE_EMISSIVE(null, Folder.EYES),
+    HAIR(CharacterMaterialTypes.HAIR, Folder.HAIRS),
+    HAIR_ADDON(null, Folder.HAIRS),
+    EYEBROW(CharacterMaterialTypes.HAIR, Folder.HAIRS),
+    BEARD(CharacterMaterialTypes.HAIR, Folder.HAIRS),
+    BEARD_ADDON(null, Folder.HAIRS),
+    CLOTHING_BASE(null, Folder.CLOTHES + "base/"),
+    CLOTHING_OVER(null, Folder.CLOTHES + "over/"),
+    CLOTHING_EXTRA(null, Folder.CLOTHES + "extra/"),
+    SIMPLIFIED_SKIN(null, Folder.SIMPLIFIED),
+    SIMPLIFIED_EAR(null, Folder.SIMPLIFIED),
+    SIMPLIFIED_FEET(null, Folder.SIMPLIFIED),
+    SIMPLIFIED_HAIR(null, Folder.SIMPLIFIED);
+
+    // Sprite folders in the character atlas
+    private static final class Folder {
+        static final String SKINS = "character/skins/";
+        static final String EYES = "character/eyes/";
+        static final String HAIRS = "character/hairs/";
+        static final String CLOTHES = "character/clothes/";
+        static final String SIMPLIFIED = "character/simplified/";
+    }
 
     public static final Codec<NpcRenderedPart> CODEC = StringIdentifiable.createCodec(NpcRenderedPart::values);
 
