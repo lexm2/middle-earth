@@ -9,11 +9,18 @@ import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.datageneration.content.TranslationEntries;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.registries.content.factions.pools.*;
+import net.sevenstars.middleearth.resources.datas.common.AffinityLevel;
 import net.sevenstars.middleearth.resources.datas.factions.Faction;
+import net.sevenstars.middleearth.resources.datas.factions.data.InitialDiplomacy;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnDataHandler;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+
+import static net.sevenstars.middleearth.resources.datas.common.AffinityLevel.*;
 
 public class FactionRegistry {
     private static final RegistryKey<Registry<Faction>> FACTION_KEY = DynamicRegistriesME.FACTION;
@@ -35,6 +42,51 @@ public class FactionRegistry {
     public final static RegistryKey<Faction> BRIGAND =  DynamicRegistriesME.of(FACTION_KEY, MiddleEarth.id("brigand"));
     public final static RegistryKey<Faction> WILD_GOBLINS =  DynamicRegistriesME.of(FACTION_KEY, MiddleEarth.id("wild_goblins"));
 
+    private record Pair(RegistryKey<Faction> first, RegistryKey<Faction> second, AffinityLevel affinity) {
+    }
+
+    // Each pair stands once and holds both ways; a pair left out is neutral
+    private static final List<Pair> DIPLOMACY = new ArrayList<>();
+
+    static {
+        pairs(FRIENDLY, GONDOR, ROHAN, DALE, LONGBEARDS, LONGBEARDS_EREBOR, LOTHLORIEN, WOODLAND_REALM, SHIRE);
+        pairs(HOSTILE, GONDOR, MORDOR, HOBGOBLIN_TRIBES, HOBGOBLIN_TRIBES_GUNDABAD, GOBLIN_TOWN, MORIA, ISENGARD, BRIGAND, WILD_GOBLINS);
+        pairs(FRIENDLY, ROHAN, DALE, LONGBEARDS, LONGBEARDS_EREBOR, LOTHLORIEN, WOODLAND_REALM, SHIRE);
+        pairs(HOSTILE, ROHAN, MORDOR, HOBGOBLIN_TRIBES, HOBGOBLIN_TRIBES_GUNDABAD, GOBLIN_TOWN, MORIA, ISENGARD, BRIGAND, WILD_GOBLINS);
+        pairs(FRIENDLY, DALE, LONGBEARDS, LONGBEARDS_EREBOR, LOTHLORIEN, WOODLAND_REALM, SHIRE);
+        pairs(HOSTILE, DALE, MORDOR, HOBGOBLIN_TRIBES, HOBGOBLIN_TRIBES_GUNDABAD, GOBLIN_TOWN, MORIA, ISENGARD, BRIGAND, WILD_GOBLINS);
+        pairs(ALLY, LONGBEARDS, LONGBEARDS_EREBOR);
+        pairs(FRIENDLY, LONGBEARDS, LOTHLORIEN, WOODLAND_REALM, SHIRE);
+        pairs(HOSTILE, LONGBEARDS, MORDOR, HOBGOBLIN_TRIBES_GUNDABAD, GOBLIN_TOWN, MORIA, ISENGARD, BRIGAND, WILD_GOBLINS);
+        pairs(FRIENDLY, LONGBEARDS_EREBOR, LOTHLORIEN, WOODLAND_REALM, SHIRE);
+        pairs(HOSTILE, LONGBEARDS_EREBOR, MORDOR, HOBGOBLIN_TRIBES, HOBGOBLIN_TRIBES_GUNDABAD, GOBLIN_TOWN, MORIA, ISENGARD, BRIGAND, WILD_GOBLINS);
+        pairs(FRIENDLY, LOTHLORIEN, WOODLAND_REALM, SHIRE);
+        pairs(HOSTILE, LOTHLORIEN, MORDOR, HOBGOBLIN_TRIBES, HOBGOBLIN_TRIBES_GUNDABAD, GOBLIN_TOWN, MORIA, ISENGARD, BRIGAND, WILD_GOBLINS);
+        pairs(FRIENDLY, WOODLAND_REALM, SHIRE);
+        pairs(HOSTILE, WOODLAND_REALM, MORDOR, HOBGOBLIN_TRIBES, HOBGOBLIN_TRIBES_GUNDABAD, GOBLIN_TOWN, MORIA, ISENGARD, BRIGAND, WILD_GOBLINS);
+        pairs(FRIENDLY, MORDOR, HOBGOBLIN_TRIBES, HOBGOBLIN_TRIBES_GUNDABAD, GOBLIN_TOWN, MORIA, ISENGARD);
+        pairs(HOSTILE, MORDOR, SHIRE, BRIGAND, WILD_GOBLINS);
+        pairs(ALLY, HOBGOBLIN_TRIBES, HOBGOBLIN_TRIBES_GUNDABAD);
+        pairs(FRIENDLY, HOBGOBLIN_TRIBES, GOBLIN_TOWN, MORIA, ISENGARD);
+        pairs(HOSTILE, HOBGOBLIN_TRIBES, SHIRE, BRIGAND, WILD_GOBLINS);
+        pairs(FRIENDLY, HOBGOBLIN_TRIBES_GUNDABAD, GOBLIN_TOWN, MORIA, ISENGARD);
+        pairs(HOSTILE, HOBGOBLIN_TRIBES_GUNDABAD, SHIRE, BRIGAND, WILD_GOBLINS);
+        pairs(FRIENDLY, GOBLIN_TOWN, MORIA, ISENGARD);
+        pairs(HOSTILE, GOBLIN_TOWN, SHIRE, BRIGAND, WILD_GOBLINS);
+        pairs(FRIENDLY, MORIA, ISENGARD);
+        pairs(HOSTILE, MORIA, SHIRE, BRIGAND, WILD_GOBLINS);
+        pairs(HOSTILE, ISENGARD, SHIRE, BRIGAND, WILD_GOBLINS);
+        pairs(HOSTILE, SHIRE, BRIGAND, WILD_GOBLINS);
+        pairs(HOSTILE, BRIGAND, WILD_GOBLINS);
+    }
+
+    // The first faction against each of the others
+    @SafeVarargs
+    private static void pairs(AffinityLevel affinity, RegistryKey<Faction> first, RegistryKey<Faction>... others) {
+        for(RegistryKey<Faction> other : others)
+            DIPLOMACY.add(new Pair(first, other, affinity));
+    }
+
     public static void bootstrap(Registerable<Faction> context) {
         RegistryEntryLookup<Faction> registryEntryLookup = context.getRegistryLookup(FACTION_KEY);
 
@@ -55,7 +107,13 @@ public class FactionRegistry {
         factions.put(SHIRE, ShireFactionPool.SHIRE);
         factions.put(BRIGAND, BrigandFactionPool.BRIGAND);
         factions.put(WILD_GOBLINS, WildGoblinsFactionPool.WILD_GOBLIN);
-        Faction.verifyDiplomacy(factions.values());
+
+        Map<RegistryKey<Faction>, List<InitialDiplomacy>> diplomacy = new HashMap<>();
+        for(Pair pair : DIPLOMACY) {
+            diplomacy.computeIfAbsent(pair.first(), key -> new ArrayList<>()).add(new InitialDiplomacy(pair.second(), pair.affinity()));
+            diplomacy.computeIfAbsent(pair.second(), key -> new ArrayList<>()).add(new InitialDiplomacy(pair.first(), pair.affinity()));
+        }
+        factions.forEach((key, faction) -> faction.setInitialDiplomacies(diplomacy.getOrDefault(key, List.of())));
         factions.forEach((key, faction) -> register(context, registryEntryLookup, key, faction));
     }
 
