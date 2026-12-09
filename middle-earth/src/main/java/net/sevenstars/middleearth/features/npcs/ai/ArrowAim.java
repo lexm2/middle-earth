@@ -18,7 +18,6 @@ final class ArrowAim {
         Vec3d targetStart = new Vec3d(target.getX(), target.getBodyY(0.5), target.getZ());
         Vec3d targetMovement = movementOf(target);
 
-        double bestTicks = -1;
         double previousTicks = 0;
         double closestTicks = 1;
         double closestSpeedGap = Double.MAX_VALUE;
@@ -32,8 +31,7 @@ final class ArrowAim {
                     if (requiredLaunchVelocity(origin, targetStart, targetMovement, gravity, mid).length() <= speed) high = mid;
                     else low = mid;
                 }
-                bestTicks = high;
-                break;
+                return requiredLaunchVelocity(origin, targetStart, targetMovement, gravity, high);
             }
             if (speedGap < closestSpeedGap) {
                 closestSpeedGap = speedGap;
@@ -42,8 +40,7 @@ final class ArrowAim {
             previousTicks = ticks;
         }
 
-        double ticks = bestTicks > 0 ? bestTicks : closestTicks;
-        return requiredLaunchVelocity(origin, targetStart, targetMovement, gravity, ticks);
+        return requiredLaunchVelocity(origin, targetStart, targetMovement, gravity, closestTicks);
     }
 
     // Position change over the last tick

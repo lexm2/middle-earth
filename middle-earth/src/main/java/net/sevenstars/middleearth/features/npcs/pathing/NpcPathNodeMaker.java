@@ -73,7 +73,8 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
     // Vanilla's test of a diagonal node is not told which node the step is from
     @Override
     protected boolean isValidDiagonalSuccessor(PathNode diagonal) {
-        return super.isValidDiagonalSuccessor(diagonal) && canPassBetween(current, diagonal) && isCornerOpen(current, diagonal);
+        // The corner test needs level floors, which leaves nothing for clears to refuse
+        return super.isValidDiagonalSuccessor(diagonal) && !crossesFace(current, diagonal) && isCornerOpen(current, diagonal);
     }
 
     // Vanilla rounds a mob standing above half a block into the cell above it, which a low ceiling blocks; on a ladder the start is the ladder's own cell, not a floor beside it
@@ -142,8 +143,8 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
 
     // Between floors at different heights the body is at the higher one over both cells, so the lower cell needs the headroom for that
     private boolean clears(PathNode from, PathNode to) {
-        double fromFloor = floorY(context.getWorld(), probe.set(from.x, from.y, from.z), entity.getStepHeight());
-        double toFloor = floorY(context.getWorld(), probe.set(to.x, to.y, to.z), entity.getStepHeight());
+        double fromFloor = floorAt(from.x, from.y, from.z);
+        double toFloor = floorAt(to.x, to.y, to.z);
         PathNode low = fromFloor < toFloor ? from : to;
         return fromFloor == toFloor || from.x == to.x && from.z == to.z || headFits(context, low.x, low.y, low.z, entity, Math.max(fromFloor, toFloor));
     }
@@ -183,15 +184,13 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
     }
 
     private boolean crossesFace(PathNode from, PathNode to) {
-        int dx = Integer.signum(to.x - from.x);
-        int dz = Integer.signum(to.z - from.z);
-        for(Direction move : Direction.Type.HORIZONTAL) {
-            if(move.getOffsetX() == dx && dx != 0 || move.getOffsetZ() == dz && dz != 0) {
-                if(covers(from, move) || covers(to, move.getOpposite()))
-                    return true;
-            }
-        }
-        return false;
+        int dx = to.x - from.x;
+        int dz = to.z - from.z;
+        return dx != 0 && crossesFace(from, to, dx > 0 ? Direction.EAST : Direction.WEST) || dz != 0 && crossesFace(from, to, dz > 0 ? Direction.SOUTH : Direction.NORTH);
+    }
+
+    private boolean crossesFace(PathNode from, PathNode to, Direction move) {
+        return covers(from, move) || covers(to, move.getOpposite());
     }
 
     // Whether a block's own shape stands across that side of its cell anywhere up the walker's height, from a step up, leaving no room to walk past; a shut door or hatch is walked through to open it
