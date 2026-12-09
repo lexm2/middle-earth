@@ -20,13 +20,13 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.MiddleEarth;
-import net.sevenstars.middleearth.entity.EntitiesME;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.NpcHousehold;
 import net.sevenstars.middleearth.features.npcs.Refuge;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
+import net.sevenstars.middleearth.features.npcs.NpcEntityTypes;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -192,7 +192,7 @@ public class Residents {
         }
         // Beside the bed, as a waking sleeper: half the shipped beds have no headroom above them
         Direction facing = world.getBlockState(bed).get(BedBlock.FACING);
-        BlockPos stand = standBeside(world, bed, facing).orElseGet(() -> BedBlock.findWakeUpPosition(EntitiesME.NPC, world, bed, facing, 0).map(BlockPos::ofFloored).orElse(bed.up()));
+        BlockPos stand = standBeside(world, bed, facing).orElseGet(() -> BedBlock.findWakeUpPosition(NpcEntityTypes.NPC, world, bed, facing, 0).map(BlockPos::ofFloored).orElse(bed.up()));
         // Asked of vanilla once, never per tick
         StructureStart start = world.getStructureAccessor().getStructureContaining(bed, entry -> true);
         Optional<Refuge> refuge = start.hasChildren() ? Optional.of(Refuge.of(start, registries.getOrThrow(RegistryKeys.STRUCTURE))) : Optional.empty();

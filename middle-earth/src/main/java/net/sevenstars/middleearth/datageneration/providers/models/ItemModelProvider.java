@@ -28,7 +28,6 @@ import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.datageneration.content.CustomItemModels;
 import net.sevenstars.middleearth.datageneration.content.models.*;
-import net.sevenstars.middleearth.item.EggItemsME;
 import net.sevenstars.middleearth.item.ResourceItemsME;
 import net.sevenstars.middleearth.item.WeaponItemsME;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
@@ -38,6 +37,7 @@ import net.sevenstars.middleearth.item.items.weapons.CustomLongswordWeaponItem;
 import net.sevenstars.middleearth.features.smithing.item.HotComponentProperty;
 import net.sevenstars.middleearth.item.items.weapons.SneakAttackProperty;
 import net.sevenstars.middleearth.item.utils.SmithingTrimMaterialsME;
+import net.sevenstars.middleearth.features.npcs.NpcItems;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -183,10 +183,10 @@ public class ItemModelProvider extends FabricModelProvider {
         registerPalettedItem(ResourceItemsME.SHIELD_PLATE, itemModelGenerator);
 
         List<SelectItemModel.SwitchCase> eggs = new ArrayList<>();
-        registries.join().getOrThrow(DynamicRegistriesME.NPC_CLASS).streamKeys().map(EggItemsME::modelName).sorted().forEach(name -> eggs.add(eggCase(itemModelGenerator, name)));
-        eggs.add(eggCase(itemModelGenerator, EggItemsME.RANDOM_NPC_EGG));
-        ItemModel.Unbaked fallbackEgg = ItemModels.basic(itemModelGenerator.upload(EggItemsME.NPC_SPAWN_EGG, Models.GENERATED));
-        itemModelGenerator.output.accept(EggItemsME.NPC_SPAWN_EGG,
+        registries.join().getOrThrow(DynamicRegistriesME.NPC_CLASS).streamKeys().map(NpcItems::modelName).sorted().forEach(name -> eggs.add(eggCase(itemModelGenerator, name)));
+        eggs.add(eggCase(itemModelGenerator, NpcItems.RANDOM_NPC_EGG));
+        ItemModel.Unbaked fallbackEgg = ItemModels.basic(itemModelGenerator.upload(NpcItems.NPC_SPAWN_EGG, Models.GENERATED));
+        itemModelGenerator.output.accept(NpcItems.NPC_SPAWN_EGG,
                 new SelectItemModel.Unbaked(new SelectItemModel.UnbakedSwitch(new CustomModelDataStringProperty(0), eggs), Optional.of(fallbackEgg)));
     }
 

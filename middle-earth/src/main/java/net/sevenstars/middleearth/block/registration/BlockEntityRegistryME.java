@@ -10,7 +10,6 @@ import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.block.special.beds.CustomBedBlockEntity;
 import net.sevenstars.middleearth.block.special.fireBlocks.*;
 import net.sevenstars.middleearth.features.cooking.block.plate.PlateBlockEntity;
-import net.sevenstars.middleearth.features.npcs.settlement.MarkerBlockEntity;
 import net.sevenstars.middleearth.features.storage.block.reinforcedChest.ReinforcedChestBlockEntity;
 import net.sevenstars.middleearth.features.storage.block.sack.SackBlockEntity;
 import net.sevenstars.middleearth.block.special.skull.OldSkullBlockEntity;
@@ -42,8 +41,6 @@ public class BlockEntityRegistryME {
             DecorativeBlockRegistryME.BONFIRE);
     public static BlockEntityType<ChimneyBlockEntity> CHIMNEY = register("chimney", ChimneyBlockEntity::new,
             DecorativeBlockRegistryME.CHIMNEY);
-    public static BlockEntityType<MarkerBlockEntity> MARKER = register("structure_marker", MarkerBlockEntity::new,
-            DecorativeBlockRegistryME.STRUCTURE_MARKER);
     public static BlockEntityType<CustomBedBlockEntity> BED = register("bed", CustomBedBlockEntity::new,
             DecorativeBlockRegistryME.FANCY_BED,
             DecorativeBlockRegistryME.FUR_BED,

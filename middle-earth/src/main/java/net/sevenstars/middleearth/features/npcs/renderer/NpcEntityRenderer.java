@@ -21,7 +21,6 @@ import net.minecraft.util.Arm;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.config.ClientConfigME;
-import net.sevenstars.middleearth.entity.EntityModelLayersME;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.NpcRenderedPart;
 import net.sevenstars.middleearth.features.npcs.NpcTextureData;
@@ -54,11 +53,11 @@ public class NpcEntityRenderer extends BipedEntityRenderer<NpcEntity, NpcEntityR
         EquipmentModelData<BipedEntityModel<NpcEntityRenderState>> armor = EquipmentModelData.mapToEntityModel(
                 EntityModelLayers.PLAYER_EQUIPMENT, context.getEntityModels(), BipedEntityModel::new);
         addFeature(new ArmorFeatureRenderer<>(this, armor, armor, context.getEquipmentRenderer()));
-        addFeature(new NpcPartFeatureRenderer(this, atlas, partModel(context, EntityModelLayersME.NPC_HAIR), state -> state.detailed && state.canShowHair, NpcRenderedPart.HAIR_ADDON));
-        addFeature(new NpcPartFeatureRenderer(this, atlas, partModel(context, EntityModelLayersME.NPC_HAIR), state -> state.detailed && state.canShowBeard, NpcRenderedPart.BEARD_ADDON));
-        addFeature(new NpcPartFeatureRenderer(this, atlas, partModel(context, EntityModelLayersME.NPC_EAR), state -> state.detailed && state.canShowEars, NpcRenderedPart.EAR));
-        addFeature(new NpcPartFeatureRenderer(this, atlas, partModel(context, EntityModelLayersME.NPC_NOSE), state -> state.detailed, NpcRenderedPart.NOSE));
-        addFeature(new NpcPartFeatureRenderer(this, atlas, partModel(context, EntityModelLayersME.NPC_FEET), state -> state.detailed && state.canShowFeet, NpcRenderedPart.FEET));
+        addFeature(new NpcPartFeatureRenderer(this, atlas, partModel(context, NpcPartModels.NPC_HAIR), state -> state.detailed && state.canShowHair, NpcRenderedPart.HAIR_ADDON));
+        addFeature(new NpcPartFeatureRenderer(this, atlas, partModel(context, NpcPartModels.NPC_HAIR), state -> state.detailed && state.canShowBeard, NpcRenderedPart.BEARD_ADDON));
+        addFeature(new NpcPartFeatureRenderer(this, atlas, partModel(context, NpcPartModels.NPC_EAR), state -> state.detailed && state.canShowEars, NpcRenderedPart.EAR));
+        addFeature(new NpcPartFeatureRenderer(this, atlas, partModel(context, NpcPartModels.NPC_NOSE), state -> state.detailed, NpcRenderedPart.NOSE));
+        addFeature(new NpcPartFeatureRenderer(this, atlas, partModel(context, NpcPartModels.NPC_FEET), state -> state.detailed && state.canShowFeet, NpcRenderedPart.FEET));
     }
 
     private static BipedEntityModel<NpcEntityRenderState> partModel(EntityRendererFactory.Context context, EntityModelLayer layer) {

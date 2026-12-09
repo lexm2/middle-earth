@@ -13,7 +13,6 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.SpawnHelper;
 import net.minecraft.world.rule.GameRules;
-import net.sevenstars.middleearth.entity.EntitiesME;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
@@ -21,6 +20,7 @@ import net.sevenstars.middleearth.resources.datas.biome_events.BiomeEventDataLoo
 import net.sevenstars.middleearth.resources.datas.biome_events.data.WildSpawnEventData;
 import net.sevenstars.middleearth.utils.SpawnUtil;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
+import net.sevenstars.middleearth.features.npcs.NpcEntityTypes;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -69,7 +69,7 @@ public class WildFolk {
         BlockPos spot = new BlockPos(x, world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z), z);
         if(!standable(world, spot) || world.isPlayerInRange(x + 0.5, spot.getY(), z + 0.5, MIN_DISTANCE))
             return;
-        Optional<WildSpawnEventData> pick = BiomeEventDataLookup.pick(world, world.getBiome(spot), spot, EntitiesME.NPC, random);
+        Optional<WildSpawnEventData> pick = BiomeEventDataLookup.pick(world, world.getBiome(spot), spot, NpcEntityTypes.NPC, random);
         if(pick.isEmpty() || !world.getEntitiesByClass(NpcEntity.class, around(world, spot, RESIDENT_MARGIN), NpcEntity::isResident).isEmpty())
             return;
 
@@ -108,8 +108,8 @@ public class WildFolk {
     // Solid ground to stand on and room for an NPC
     private static boolean standable(ServerWorld world, BlockPos pos) {
         return SpawnUtil.canSpawn(pos, world, SpawnReason.EVENT)
-                && SpawnHelper.isClearForSpawn(world, pos, world.getBlockState(pos), world.getFluidState(pos), EntitiesME.NPC)
-                && SpawnHelper.isClearForSpawn(world, pos.up(), world.getBlockState(pos.up()), world.getFluidState(pos.up()), EntitiesME.NPC);
+                && SpawnHelper.isClearForSpawn(world, pos, world.getBlockState(pos), world.getFluidState(pos), NpcEntityTypes.NPC)
+                && SpawnHelper.isClearForSpawn(world, pos.up(), world.getBlockState(pos.up()), world.getFluidState(pos.up()), NpcEntityTypes.NPC);
     }
 
     private static Box around(ServerWorld world, BlockPos center, int reach) {

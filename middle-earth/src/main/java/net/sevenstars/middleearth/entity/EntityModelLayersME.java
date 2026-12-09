@@ -28,7 +28,6 @@ import net.sevenstars.middleearth.entity.beasts.trolls.stone.StoneTrollModel;
 import net.sevenstars.middleearth.entity.beasts.warg.WargModel;
 import net.sevenstars.middleearth.entity.beasts.warg.features.*;
 import net.sevenstars.middleearth.entity.spider.EnwebbedModel;
-import net.sevenstars.middleearth.features.npcs.renderer.NpcPartModels;
 import net.sevenstars.middleearth.entity.spider.larva.ShelobiteLarvaModel;
 import net.sevenstars.middleearth.entity.spider.scuttler.ShelobiteScuttlerModel;
 import net.sevenstars.middleearth.entity.spider.spawn.SpawnOfShelobModel;
@@ -36,10 +35,6 @@ import net.sevenstars.middleearth.entity.spider.spawn.SpawnOfShelobModel;
 @Environment(value= EnvType.CLIENT)
 public final class EntityModelLayersME {
     private static final String MAIN = "main";
-    public static final EntityModelLayer NPC_HAIR = EntityModelLayersME.registerEntityModelLayer("npc_hair", NpcPartModels.hair());
-    public static final EntityModelLayer NPC_EAR = EntityModelLayersME.registerEntityModelLayer("npc_ear", NpcPartModels.ear());
-    public static final EntityModelLayer NPC_NOSE = EntityModelLayersME.registerEntityModelLayer("npc_nose", NpcPartModels.nose());
-    public static final EntityModelLayer NPC_FEET = EntityModelLayersME.registerEntityModelLayer("npc_feet", NpcPartModels.feet());
     public static final EntityModelLayer BROADHOOF_GOAT = EntityModelLayersME.registerEntityModelLayer("broadhoof_goat", BroadhoofGoatModel.getTexturedModelData());
     public static final EntityModelLayer BROADHOOF_GOAT_ARMOR = EntityModelLayersME.registerEntityModelLayer("broadhoof_goat_armor", BroadhoofGoatArmorModel.getTexturedModelData());
     public static final EntityModelLayer BROADHOOF_GOAT_SADDLE = EntityModelLayersME.registerEntityModelLayer("broadhoof_goat_saddle", BroadhoofGoatSaddleModel.getTexturedModelData());
@@ -86,7 +81,7 @@ public final class EntityModelLayersME {
     /**
      * The modelData is used to know the UV map to use for the 3D model
      * **/
-    private static EntityModelLayer registerEntityModelLayer(String registryName, TexturedModelData modelData) {
+    public static EntityModelLayer registerEntityModelLayer(String registryName, TexturedModelData modelData) {
         EntityModelLayer entityModelLayer = new EntityModelLayer(Identifier.of(MiddleEarth.MOD_ID, registryName), MAIN);
         EntityModelLayerRegistry.registerModelLayer(entityModelLayer, () -> modelData);
         return entityModelLayer;

@@ -19,7 +19,7 @@ import net.sevenstars.middleearth.item.utils.armor.helmetAttachments.HelmetAttac
 import net.sevenstars.middleearth.registries.content.factions.FactionRegistry;
 import net.sevenstars.middleearth.registries.content.races.RacePools;
 import net.sevenstars.middleearth.registries.content.races.RaceRegistry;
-import net.sevenstars.middleearth.registries.content.texturepresets.TexturePresetsRegistry;
+import net.sevenstars.middleearth.features.npcs.texturepresets.TexturePresetsRegistry;
 
 import java.util.List;
 

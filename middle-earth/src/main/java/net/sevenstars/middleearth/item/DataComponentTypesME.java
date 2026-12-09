@@ -8,12 +8,7 @@ import net.sevenstars.middleearth.item.dataComponents.*;
 import net.minecraft.component.ComponentType;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.registry.entry.RegistryFixedCodec;
-import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.util.Identifier;
-import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
-import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.registries.RegistryAliasesME;
 
 import java.util.function.UnaryOperator;
@@ -83,11 +78,7 @@ public class DataComponentTypesME {
             "broadhoof_goat/variant", builder -> builder.codec(BroadhoofGoatColor.CODEC).packetCodec(BroadhoofGoatColor.PACKET_CODEC)
     );
 
-    public static final ComponentType<RegistryEntry<NpcClass>> NPC_CLASS = register("npc_class", builder -> {
-        return builder.codec(RegistryFixedCodec.of(DynamicRegistriesME.NPC_CLASS)).packetCodec(PacketCodecs.registryEntry(DynamicRegistriesME.NPC_CLASS));
-    });
-
-    private static <T> ComponentType<T> register(String id, UnaryOperator<ComponentType.Builder<T>> builderOperator) {
+    public static <T> ComponentType<T> register(String id, UnaryOperator<ComponentType.Builder<T>> builderOperator) {
         RegistryAliasesME.aliases.add(new RegistryAliasesME.Alias(Registries.DATA_COMPONENT_TYPE, id));
         return Registry.register(Registries.DATA_COMPONENT_TYPE, Identifier.of(MiddleEarth.MOD_ID, id), ((ComponentType.Builder)builderOperator.apply(ComponentType.builder())).build());
     }

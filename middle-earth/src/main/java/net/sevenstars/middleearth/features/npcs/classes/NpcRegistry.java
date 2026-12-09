@@ -23,7 +23,7 @@ import net.sevenstars.middleearth.features.npcs.classes.pools.WoodlandRealmNpcCl
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.resources.datas.factions.Faction;
 import net.sevenstars.middleearth.resources.datas.races.Race;
-import net.sevenstars.middleearth.resources.datas.texture_presets.TexturePresetDataPool;
+import net.sevenstars.middleearth.features.npcs.texturepresets.TexturePresetDataPool;
 
 import java.util.List;
 import java.util.Map;

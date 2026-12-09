@@ -10,8 +10,8 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
-import net.sevenstars.middleearth.entity.EntitiesME;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
+import net.sevenstars.middleearth.features.npcs.NpcEntityTypes;
 
 import java.util.List;
 import java.util.Optional;
@@ -123,14 +123,14 @@ public class WildSpawnEventData {
     }
 
     public WildSpawnEventData(RegistryKey<NpcClass> npcClass, List<PartyMember> party) {
-        this.entityType = Registries.ENTITY_TYPE.getId(EntitiesME.NPC);
+        this.entityType = Registries.ENTITY_TYPE.getId(NpcEntityTypes.NPC);
         this.npcClass = npcClass;
         this.party = List.copyOf(party);
     }
 
     // An NPC row names the class that leads, a beast row names none. Wild folk are only placed on the surface
     private DataResult<WildSpawnEventData> validate() {
-        boolean npc = entityType.equals(Registries.ENTITY_TYPE.getId(EntitiesME.NPC));
+        boolean npc = entityType.equals(Registries.ENTITY_TYPE.getId(NpcEntityTypes.NPC));
         if(npc != (npcClass != null))
             return DataResult.error(() -> "only a row for an NPC names a class, and it must: " + entityType);
         if(!npc && !party.isEmpty())

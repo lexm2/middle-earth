@@ -47,8 +47,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
-import net.sevenstars.middleearth.entity.EntitiesME;
-import net.sevenstars.middleearth.entity.TrackedDataHandlerRegistryME;
 import net.sevenstars.middleearth.features.npcs.ai.FleeGoal;
 import net.sevenstars.middleearth.features.npcs.ai.GoHomeGoal;
 import net.sevenstars.middleearth.features.npcs.ai.OpenGoal;
@@ -67,15 +65,13 @@ import net.sevenstars.middleearth.features.npcs.pathing.NpcMoveControl;
 import net.sevenstars.middleearth.features.npcs.pathing.NpcNavigation;
 import net.sevenstars.middleearth.features.npcs.pathing.Openable;
 import net.sevenstars.middleearth.features.npcs.settlement.Residents;
-import net.sevenstars.middleearth.item.DataComponentTypesME;
-import net.sevenstars.middleearth.item.EggItemsME;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.resources.datas.attributes.AttributeRoll;
 import net.sevenstars.middleearth.resources.datas.common.AffinityLevel;
 import net.sevenstars.middleearth.resources.datas.common.EntityCategories;
 import net.sevenstars.middleearth.resources.datas.factions.Faction;
 import net.sevenstars.middleearth.resources.datas.races.Race;
-import net.sevenstars.middleearth.resources.datas.texture_presets.TexturePresetDataPool;
+import net.sevenstars.middleearth.features.npcs.texturepresets.TexturePresetDataPool;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -84,8 +80,8 @@ import java.util.List;
 import java.util.Optional;
 
 public class NpcEntity extends PathAwareEntity {
-    private static final TrackedData<Optional<NpcIdentity>> IDENTITY = DataTracker.registerData(NpcEntity.class, TrackedDataHandlerRegistryME.NPC_IDENTITY);
-    private static final TrackedData<Optional<NpcTextureData>> TEXTURES = DataTracker.registerData(NpcEntity.class, TrackedDataHandlerRegistryME.NPC_TEXTURE_DATA);
+    private static final TrackedData<Optional<NpcIdentity>> IDENTITY = DataTracker.registerData(NpcEntity.class, NpcTrackedData.NPC_IDENTITY);
+    private static final TrackedData<Optional<NpcTextureData>> TEXTURES = DataTracker.registerData(NpcEntity.class, NpcTrackedData.NPC_TEXTURE_DATA);
     private static final String IDENTITY_KEY = "Identity";
     private static final String TEXTURES_KEY = "Textures";
     private static final String HOUSEHOLD_KEY = "Household";
@@ -193,7 +189,7 @@ public class NpcEntity extends PathAwareEntity {
 
     // Everything is set before it enters the world. With a bed it is a resident, and its home is set. A resident never rides
     public static @Nullable NpcEntity spawn(ServerWorld world, RegistryEntry<NpcClass> npcClass, Optional<RegistryEntry<NpcJob>> job, NpcHousehold household, BlockPos pos) {
-        return EntitiesME.NPC.spawn(world, npc -> {
+        return NpcEntityTypes.NPC.spawn(world, npc -> {
             npc.setUp(npcClass, job, household.bed().isEmpty());
             npc.setHousehold(household);
         }, pos, SpawnReason.EVENT, true, false);
@@ -205,7 +201,7 @@ public class NpcEntity extends PathAwareEntity {
 
     // Anchored where it was born, or at the anchor of the leader it comes with. The anchor is set before setUp, which spawns the mount and its passengers
     public static @Nullable NpcEntity spawnWild(ServerWorld world, RegistryEntry<NpcClass> npcClass, BlockPos pos, @Nullable NpcEntity leader) {
-        return EntitiesME.NPC.spawn(world, npc -> {
+        return NpcEntityTypes.NPC.spawn(world, npc -> {
             npc.wildHome = leader == null ? pos : leader.wildHome;
             npc.setUp(npcClass, Optional.empty(), true);
         }, pos, SpawnReason.EVENT, true, false);
@@ -325,7 +321,7 @@ public class NpcEntity extends PathAwareEntity {
     @Override
     protected void copyComponentsFrom(ComponentsAccess from) {
         super.copyComponentsFrom(from);
-        RegistryEntry<NpcClass> entry = from.get(DataComponentTypesME.NPC_CLASS);
+        RegistryEntry<NpcClass> entry = from.get(NpcComponents.NPC_CLASS);
         setUp(entry == null ? randomClass() : entry, Optional.empty(), true);
     }
 
@@ -475,7 +471,7 @@ public class NpcEntity extends PathAwareEntity {
 
     @Override
     public ItemStack getPickBlockStack() {
-        return getIdentity().map(identity -> EggItemsME.npcEgg(identity.npcClass())).orElse(ItemStack.EMPTY);
+        return getIdentity().map(identity -> NpcItems.npcEgg(identity.npcClass())).orElse(ItemStack.EMPTY);
     }
 
     @Override

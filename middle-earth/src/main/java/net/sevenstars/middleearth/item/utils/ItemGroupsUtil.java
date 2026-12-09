@@ -11,10 +11,10 @@ import net.minecraft.item.equipment.trim.ArmorTrimPattern;
 import net.minecraft.registry.*;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.sevenstars.middleearth.MiddleEarth;
-import net.sevenstars.middleearth.item.EggItemsME;
 import net.sevenstars.middleearth.item.ResourceItemsME;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.resources.datas.factions.Faction;
+import net.sevenstars.middleearth.features.npcs.NpcItems;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -23,10 +23,10 @@ import java.util.List;
 
 public class ItemGroupsUtil {
     public static void addNpcEggs(ItemGroup.Entries entries, RegistryWrapper.WrapperLookup lookup) {
-        entries.add(EggItemsME.randomNpcEgg());
+        entries.add(NpcItems.randomNpcEgg());
         lookup.getOrThrow(DynamicRegistriesME.NPC_CLASS).streamEntries()
                 .sorted(Comparator.comparing(entry -> entry.registryKey().getValue()))
-                .forEach(entry -> entries.add(EggItemsME.npcEgg(entry)));
+                .forEach(entry -> entries.add(NpcItems.npcEgg(entry)));
     }
 
     private static ItemStack addTrim(Item partItem, RegistryWrapper.WrapperLookup wrapper, RegistryKey<ArmorTrimMaterial> reference) {
