@@ -118,6 +118,11 @@ public class SpawnEventDataUtil {
     public static boolean isConsideredForSpawning(WildSpawnEventData data, Identifier id, World world, BlockPos blockPos) {
         if(!data.getEntityType().equals(id))
             return false;
+        return meetsConditions(data, world, blockPos) && meetEntityThresholdRequirements(data, world, blockPos);
+    }
+
+    // Everything but the scan for the same entity, which a beast row is bounded by and wild folk are not
+    public static boolean meetsConditions(WildSpawnEventData data, World world, BlockPos blockPos) {
         if(!meetLightLevelRequirement(data, world, blockPos))
             return false;
         if(!meetWorldHeightRequirement(data, blockPos))
@@ -126,12 +131,8 @@ public class SpawnEventDataUtil {
             return false;
         if(!meetEnvironmentRequirements(data, world, blockPos))
             return false;
-        if(!meetNightTimeRequirement(data, world))
-            return false;
-        if(!meetEntityThresholdRequirements(data, world, blockPos))
-            return false;
         // TODO hand: structure manager clearance check
-        return true;
+        return meetNightTimeRequirement(data, world);
     }
 
 }
