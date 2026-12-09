@@ -890,7 +890,6 @@ public class TranslationEntries {
             put("attribute.name.powdered_snow_immunity", "Powdered Snow Immunity");
             put("attribute.name.climbing_strength", "Climbing Strength");
             put("attribute.name.detection_range", "Detection Range");
-            put("attribute.name.width_scale", "Width Scale");
 
             put("attribute.modifiers." + RacePools.RaceAttributes.TOTAL_DAMAGE_MODIFIER.getPath(), "Add Total Damage Multiplied");
             put("attribute.modifiers.creative_mode_block_range", "Creative Mode Block Range");

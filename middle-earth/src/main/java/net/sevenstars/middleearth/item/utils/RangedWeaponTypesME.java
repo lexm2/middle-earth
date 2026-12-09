@@ -8,8 +8,8 @@ import net.sevenstars.middleearth.item.dataComponents.WeaponTypeDataComponent;
 
 public enum RangedWeaponTypesME implements StringIdentifiable {
 
-    // Draw ticks and arrow speed are what an npc shoots with, 0.8 of a player's full draw (3.0 and 5.0 for a bow, 3.15 for a crossbow).
-    // Vanilla loads a crossbow in 25 ticks, and an npc holds it loaded and aimed for the rest of its draw
+    // Arrow speed is 0.8 of a player's full draw (3.0 bow, 5.0 longbow, 3.15 crossbow)
+    // A crossbow loads in vanilla's 25 ticks and is held aimed for the rest of its draw
     BOW("bow", false, 512, 20, 2.4f),
     NOBLE_BOW("bow", false, 768, 20, 2.4f),
     LONGBOW("longbow", true, 384, 30, 4.0f),

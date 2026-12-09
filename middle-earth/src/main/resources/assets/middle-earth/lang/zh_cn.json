@@ -14832,7 +14832,6 @@
   "attribute.name.powdered_snow_immunity": "可在细雪上行走",
   "attribute.name.climbing_strength": "墙壁攀爬耐力",
   "attribute.name.detection_range": "被怪物发现度",
-  "attribute.name.width_scale": "体型宽度",
 
   "attribute.modifiers.creative_mode_block_range": "创造模式方块交互距离",
   "attribute.modifiers.creative_mode_entity_range": "创造模式实体交互距离",

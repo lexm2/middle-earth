@@ -95,7 +95,7 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
         PathNode above = getStart(feet.up());
         if(above.penalty >= 0 && Math.abs(floorAt(feet.getX(), feet.getY() + 1, feet.getZ()) - entity.getY()) < 0.01)
             return above;
-        // Pushed on to a sill into a window pane's cell, the search has a blocked cell to start from and finds nothing; the way out starts on a floor beside it, or one down, as long as nothing stands across the step out of the feet cell
+        // Pushed on to a sill, the feet cell is blocked: start from a clear floor beside it or one down
         for(Direction side : Direction.Type.HORIZONTAL) {
             BlockPos level = feet.offset(side);
             for(int down = 0; down <= 1; down++) {
