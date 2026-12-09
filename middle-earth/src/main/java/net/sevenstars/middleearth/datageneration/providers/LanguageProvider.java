@@ -60,14 +60,6 @@ public class LanguageProvider extends FabricLanguageProvider {
             translateBlock(translationBuilder, block);
         });
 
-        TranslationEntries.spawnEggEntries.forEach(spawnEgg -> {
-            var path = spawnEgg.getPath();
-            if(!path.contains("_spawn_egg"))
-                path += "_spawn_egg";
-
-            translationBuilder.add("item." + MiddleEarth.MOD_ID + "." + path, generateName(path));
-        });
-
         TranslationEntries.itemEntries.forEach(item -> {
             translationBuilder.add(item, generateName(Registries.ITEM.getId(item).getPath()));
         });

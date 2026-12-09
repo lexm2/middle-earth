@@ -3,7 +3,6 @@ package net.sevenstars.middleearth.datageneration.content;
 import net.minecraft.block.Block;
 import net.minecraft.entity.EntityType;
 import net.minecraft.item.Item;
-import net.minecraft.util.Identifier;
 import net.sevenstars.api.enums.LangCategory;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.registries.content.races.RacePools;
@@ -20,9 +19,6 @@ public class TranslationEntries {
     public static List<Item> itemEntries = new ArrayList<>() {
     };
 
-    public static List<Identifier> spawnEggEntries = new ArrayList<>() {
-    };
-
     public static List<EntityType<?>> entityEntries = new ArrayList<>() {
     };
 
@@ -35,7 +31,6 @@ public class TranslationEntries {
     };
     public static List<String> factionEntries = new ArrayList<>() {
     };
-    // TODO hand: structure manager data lang entries
     public static List<String> spawnEntries = new ArrayList<>() {
     };
 
