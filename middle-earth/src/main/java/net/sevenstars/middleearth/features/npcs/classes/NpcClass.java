@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.entry.RegistryFixedCodec;
 import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.util.math.intprovider.IntProvider;
 import net.minecraft.util.math.intprovider.UniformIntProvider;
@@ -42,6 +43,10 @@ public record NpcClass(
     public static final IntProvider KNIGHT_XP = UniformIntProvider.create(10, 16);
     public static final IntProvider VETERAN_XP = UniformIntProvider.create(13, 20);
     public static final IntProvider LEADER_XP = UniformIntProvider.create(15, 25);
+
+    // Written as a key, read through the registry so an unknown class fails the load
+    public static final Codec<RegistryKey<NpcClass>> KEY_CODEC = Codec.of(RegistryKey.createCodec(DynamicRegistriesME.NPC_CLASS),
+            RegistryFixedCodec.of(DynamicRegistriesME.NPC_CLASS).map(npcClass -> npcClass.getKey().orElseThrow()));
 
     public static final Codec<NpcClass> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             RegistryKey.createCodec(DynamicRegistriesME.RACE).fieldOf("race").forGetter(npcClass -> npcClass.race()),

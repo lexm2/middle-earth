@@ -1,20 +1,27 @@
 package net.sevenstars.middleearth.resources.datas.biome_events.data;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.entity.EntityType;
 import net.minecraft.registry.Registries;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.util.math.random.Random;
+import net.sevenstars.middleearth.entity.EntitiesME;
+import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 
+import java.util.List;
 import java.util.Optional;
 
 public class WildSpawnEventData {
     public static class Fields {
         public static final String ENTITY_TYPE = "entity_type";
+        public static final String NPC_CLASS = "npc_class";
+        public static final String PARTY = "party";
         public static final String WEIGHT = "weight";
 
         public static final String SAME_ENTITY_LIMITATION = "same_entity_limitation";
@@ -34,8 +41,20 @@ public class WildSpawnEventData {
         public static final String BROADCAST = "broadcast";
     }
 
-    public static final Codec<WildSpawnEventData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+    // Members of a band led by the row's class, each class rolled between min and max
+    public record PartyMember(RegistryKey<NpcClass> npcClass, int min, int max) {
+        public static final Codec<PartyMember> CODEC = RecordCodecBuilder.<PartyMember>create(instance -> instance.group(
+                NpcClass.KEY_CODEC.fieldOf(Fields.NPC_CLASS).forGetter(member -> member.npcClass()),
+                Codec.INT.fieldOf("min").forGetter(member -> member.min()),
+                Codec.INT.fieldOf("max").forGetter(member -> member.max())
+        ).apply(instance, (npcClass, min, max) -> new PartyMember(npcClass, min, max))).validate(member ->
+                member.min() >= 0 && member.min() <= member.max() ? DataResult.success(member) : DataResult.error(() -> "party member needs 0 <= min <= max"));
+    }
+
+    public static final Codec<WildSpawnEventData> CODEC = RecordCodecBuilder.<WildSpawnEventData>create(instance -> instance.group(
             Identifier.CODEC.fieldOf(Fields.ENTITY_TYPE).forGetter(WildSpawnEventData::getEntityType),
+            NpcClass.KEY_CODEC.optionalFieldOf(Fields.NPC_CLASS).forGetter(data -> Optional.ofNullable(data.npcClass)),
+            PartyMember.CODEC.listOf().optionalFieldOf(Fields.PARTY, List.of()).forGetter(data -> data.party),
             Codec.INT.optionalFieldOf(Fields.WEIGHT).forGetter(WildSpawnEventData::getOptionalWeight),
 
             EntityLimitationData.CODEC.optionalFieldOf(Fields.SAME_ENTITY_LIMITATION).forGetter(WildSpawnEventData::getSameEntityLimitation),
@@ -55,9 +74,11 @@ public class WildSpawnEventData {
             Codec.DOUBLE.optionalFieldOf(Fields.DISCARD_CHANCE).forGetter(WildSpawnEventData::getDiscardChances),
 
             BroadcastData.CODEC.optionalFieldOf(Fields.BROADCAST).forGetter(WildSpawnEventData::getBroadcast)
-    ).apply(instance, WildSpawnEventData::new));
+    ).apply(instance, WildSpawnEventData::new)).validate(WildSpawnEventData::validate);
 
     private final Identifier entityType;
+    private RegistryKey<NpcClass> npcClass = null;
+    private List<PartyMember> party = List.of();
     private Integer weight = null;
     private EntityLimitationData sameEntityLimitation = null;
     private Integer shouldSpawnBelow = null;
@@ -73,7 +94,9 @@ public class WildSpawnEventData {
 
 
     private WildSpawnEventData(
-            Identifier entityType, 
+            Identifier entityType,
+            Optional<RegistryKey<NpcClass>> npcClass,
+            List<PartyMember> party,
             Optional<Integer> weight,
             Optional<EntityLimitationData> sameEntityLimitation,
             Optional<Integer> shouldSpawnBelow,
@@ -87,6 +110,8 @@ public class WildSpawnEventData {
             Optional<Double> discardChance,
             Optional<BroadcastData> broadcastData) {
         this.entityType = entityType;
+        this.npcClass = npcClass.orElse(null);
+        this.party = List.copyOf(party);
         this.weight = weight.orElse(null);
         this.sameEntityLimitation = sameEntityLimitation.orElse(null);
         this.shouldSpawnBelow = shouldSpawnBelow.orElse(null);
@@ -105,7 +130,31 @@ public class WildSpawnEventData {
         this.entityType = Registries.ENTITY_TYPE.getId(entityType);
     }
 
-    // TODO hand: constructor for an NPC class spawn (entity type, class key, surface-only limit, sky)
+    public WildSpawnEventData(RegistryKey<NpcClass> npcClass, List<PartyMember> party) {
+        this.entityType = Registries.ENTITY_TYPE.getId(EntitiesME.NPC);
+        this.npcClass = npcClass;
+        this.party = List.copyOf(party);
+    }
+
+    // An NPC row names the class that leads, a beast row names none. Wild folk are only placed on the surface
+    private DataResult<WildSpawnEventData> validate() {
+        boolean npc = entityType.equals(Registries.ENTITY_TYPE.getId(EntitiesME.NPC));
+        if(npc != (npcClass != null))
+            return DataResult.error(() -> "only a row for an NPC names a class, and it must: " + entityType);
+        if(!npc && !party.isEmpty())
+            return DataResult.error(() -> "only a row for an NPC has a party: " + entityType);
+        if(npc && Boolean.TRUE.equals(requireUnderground))
+            return DataResult.error(() -> "wild folk are only placed on the surface, so an NPC row cannot require underground");
+        return DataResult.success(this);
+    }
+
+    public RegistryKey<NpcClass> getNpcClass() {
+        return npcClass;
+    }
+
+    public List<PartyMember> getParty() {
+        return party;
+    }
 
     public Identifier getEntityType() {
         return entityType;

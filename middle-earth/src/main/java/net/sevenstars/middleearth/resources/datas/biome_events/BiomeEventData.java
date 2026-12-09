@@ -6,16 +6,17 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.collection.Weighting;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.random.Random;
 import net.sevenstars.api.utils.IdentifierUtil;
+import net.sevenstars.middleearth.entity.EntitiesME;
 import net.sevenstars.middleearth.resources.datas.biome_events.data.SpawnEventDataUtil;
 import net.sevenstars.middleearth.resources.datas.biome_events.data.WildSpawnEventData;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
+import java.util.Optional;
 
 public class BiomeEventData {
     public static class Fields {
@@ -30,8 +31,6 @@ public class BiomeEventData {
 
     private Boolean shouldSpawnDefaultWhenUnmet;
     private List<WildSpawnEventData> wildSpawnEventDatas;
-
-    private static HashMap<ChunkPos, Long> disabledChunkSpawningCache = new HashMap<>();
 
     public BiomeEventData(boolean shouldSpawnDefaultWhenUnmet, List<WildSpawnEventData> wildNpcs){
         this(wildNpcs);
@@ -63,20 +62,17 @@ public class BiomeEventData {
         return shouldSpawnDefaultWhenUnmet;
     }
 
-    // TODO hand: pick an NPC class for a spawning NPC entity from the weighted wild spawns
+    // The NPC row a band is spawned by here, if any passes. Not bounded by a scan: the spawner's own count is
+    public Optional<WildSpawnEventData> pickNpc(ServerWorld world, BlockPos pos, Random random) {
+        Identifier npcId = Registries.ENTITY_TYPE.getId(EntitiesME.NPC);
+        List<WildSpawnEventData> rows = new ArrayList<>();
+        for(WildSpawnEventData data : getWildSpawnEventDatas())
+            if(data.getEntityType().equals(npcId) && SpawnEventDataUtil.meetsConditions(data, world, pos))
+                rows.add(data);
+        return Weighting.getRandom(random, rows, row -> row.getWeight(1)).filter(row -> !row.isDiscarded(random));
+    }
 
     public boolean canSpawn(EntityType<?> type, ServerWorld world, BlockPos pos, Random random) {
-        ChunkPos chunkPos = world.getChunk(pos).getPos();
-
-        Long expiredTick = disabledChunkSpawningCache.get(chunkPos);
-
-        if (expiredTick != null) {
-            if(world.getTime() >= expiredTick)
-                disabledChunkSpawningCache.remove(chunkPos);
-            else
-                return false;
-        }
-
         List<WildSpawnEventData> weightedData = new ArrayList<>();
         boolean containEntityType = false;
         for(WildSpawnEventData data : getWildSpawnEventDatas()){
@@ -93,23 +89,12 @@ public class BiomeEventData {
         }
         if(!containEntityType)
             return true;
-        if(weightedData.isEmpty()){
-            disableChunk(world, chunkPos);
+        if(weightedData.isEmpty())
             return false;
-        }
         WildSpawnEventData spawningData = weightedData.get(Random.create().nextInt(weightedData.size()));
-        if(spawningData.isDiscarded(random)){
-            disableChunk(world, chunkPos);
+        if(spawningData.isDiscarded(random))
             return false;
-        }
         spawningData.broadcastMessage(world, pos);
         return true;
-    }
-
-    private void disableChunk(ServerWorld world, ChunkPos chunkPos) {
-        if(disabledChunkSpawningCache == null)
-            disabledChunkSpawningCache = new HashMap<>();
-        disabledChunkSpawningCache.remove(chunkPos);
-        disabledChunkSpawningCache.put(chunkPos, world.getTime() + 20 * 5);
     }
 }
