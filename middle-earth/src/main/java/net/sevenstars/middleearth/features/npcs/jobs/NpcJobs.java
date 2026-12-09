@@ -8,8 +8,6 @@ import net.minecraft.registry.RegistryKey;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.features.npcs.classes.NpcRoutines;
 import net.sevenstars.middleearth.features.npcs.classes.data.Gear;
-import net.sevenstars.middleearth.features.npcs.classes.data.RoutineData;
-import net.sevenstars.middleearth.features.npcs.classes.data.RoutineData.Period;
 import net.sevenstars.middleearth.features.npcs.classes.data.StationKind;
 import net.sevenstars.middleearth.features.smithing.SmithingItems;
 import net.sevenstars.middleearth.item.WeaponItemsME;
@@ -67,7 +65,7 @@ public class NpcJobs {
     public static final RegistryKey<NpcJob> GATE_GUARD = define("gate_guard", NpcJob.duty(NpcRoutines.SHIFTS));
     public static final RegistryKey<NpcJob> PATROL = define("patrol", NpcJob.duty(NpcRoutines.SHIFTS));
     // Nowhere to go but the bed, and nothing in its hands
-    public static final RegistryKey<NpcJob> PRISONER = define("prisoner", NpcJob.duty(RoutineData.builder(Period.DAY).confined().build())
+    public static final RegistryKey<NpcJob> PRISONER = define("prisoner", NpcJob.duty(NpcRoutines.CONFINED)
             .gear(Gear.builder().none(EquipmentSlot.MAINHAND).none(EquipmentSlot.OFFHAND)));
 
     public static void bootstrap(Registerable<NpcJob> context) {

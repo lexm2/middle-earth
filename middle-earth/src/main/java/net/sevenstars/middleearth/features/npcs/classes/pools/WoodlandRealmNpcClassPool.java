@@ -4,8 +4,6 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.registry.RegistryKey;
-import net.minecraft.util.Identifier;
-import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.entity.EntitiesME;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClassPool;
@@ -19,6 +17,7 @@ import net.sevenstars.middleearth.item.WeaponItemsME;
 import net.sevenstars.middleearth.item.utils.armor.backAttachments.BackAttachmentsME;
 import net.sevenstars.middleearth.item.utils.armor.helmetAttachments.HelmetAttachmentsME;
 import net.sevenstars.middleearth.registries.content.factions.FactionRegistry;
+import net.sevenstars.middleearth.registries.content.races.RacePools;
 import net.sevenstars.middleearth.registries.content.races.RaceRegistry;
 import net.sevenstars.middleearth.registries.content.texturepresets.TexturePresetsRegistry;
 
@@ -29,7 +28,6 @@ import static net.sevenstars.middleearth.features.npcs.classes.data.GearLook.*;
 public class WoodlandRealmNpcClassPool {
     public static final NpcClassPool POOL = new NpcClassPool(FactionRegistry.WOODLAND_REALM);
 
-    private static final Identifier TOTAL_DAMAGE_MODIFIER = MiddleEarth.id("total_damage");
 
     private static final GearPool DAGGER_OFFHAND = Gear.pool()
         .none(5)
@@ -95,7 +93,7 @@ public class WoodlandRealmNpcClassPool {
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .none()
-                    .add(EquipmentItemsME.BRONZED_ELVEN_MAIL_COIF, hood(HelmetAttachmentsME.HOOD, 0x424733))
+                    .add(EquipmentItemsME.BRONZED_ELVEN_MAIL_COIF, hood(HelmetAttachmentsME.HOOD, List.of(0x424733)))
                     .add(EquipmentItemsME.WOODLAND_REALM_BRONZE_TRIMMED_RANGER_HELMET, 3))
                 .add(EquipmentSlot.CHEST, Gear.pool()
                     .add(EquipmentItemsME.WOODLAND_REALM_LEATHER_ARMING_COAT, color(0x424733), cape(BackAttachmentsME.CAPE, 0x3a261b))
@@ -239,7 +237,7 @@ public class WoodlandRealmNpcClassPool {
                     AttributeRoll.between(EntityAttributes.ARMOR, 10, 20),
                     // Does 1.5x damage, with 1 -> 2 base damage (strong)
                     AttributeRoll.between(EntityAttributes.ATTACK_DAMAGE, 1, 2)
-                            .modifier(TOTAL_DAMAGE_MODIFIER, 1.5, EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
+                            .modifier(RacePools.RaceAttributes.TOTAL_DAMAGE_MODIFIER, 1.5, EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
             )
             .experience(NpcClass.LEADER_XP)
             .routine(NpcRoutines.SHIFTS));

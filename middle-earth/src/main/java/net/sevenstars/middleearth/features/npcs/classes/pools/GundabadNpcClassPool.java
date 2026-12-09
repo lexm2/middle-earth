@@ -26,8 +26,7 @@ public class GundabadNpcClassPool {
     public static final NpcClassPool POOL = new NpcClassPool(FactionRegistry.HOBGOBLIN_TRIBES_GUNDABAD);
 
     private static final int DARK_PURPLE = 0x3c3135;
-    private static final int DARK_BROWN = 0x4a3c34;
-    private static final List<Integer> ALL_COLORS = List.of( DARK_PURPLE, DARK_BROWN );
+    private static final List<Integer> ALL_COLORS = List.of( DARK_PURPLE, ORC_DARK_BROWN );
 
     private static final List<GearLook> CAPES = List.of(cape(BackAttachmentsME.ORCISH_CAPE), cape(BackAttachmentsME.ORCISH_SHOULDERS, ALL_COLORS));
 

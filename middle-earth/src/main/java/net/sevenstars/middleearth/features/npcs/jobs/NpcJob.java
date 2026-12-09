@@ -11,6 +11,7 @@ import net.sevenstars.middleearth.features.npcs.classes.data.StationKind;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 // Comes from the nest or party, on top of the class. Without a routine the npc keeps its class's.
@@ -56,19 +57,14 @@ public record NpcJob(Category category, Optional<RoutineData> routine, Gear gear
 
     // A trade replaces the class name (Shire Baker), a duty keeps it (Gondor Knight)
     public enum Category implements StringIdentifiable {
-        TRADE("trade"),
-        DUTY("duty");
+        TRADE,
+        DUTY;
 
         public static final Codec<Category> CODEC = StringIdentifiable.<Category>createCodec(Category::values);
-        private final String name;
-
-        Category(String name) {
-            this.name = name;
-        }
 
         @Override
         public String asString() {
-            return name;
+            return name().toLowerCase(Locale.ROOT);
         }
     }
 }

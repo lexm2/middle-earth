@@ -26,9 +26,8 @@ public class GoblinTownNpcClassPool {
     public static final NpcClassPool POOL = new NpcClassPool(FactionRegistry.GOBLIN_TOWN);
 
     private static final int BROWN = 0x61554e;
-    private static final int DARK_BROWN = 0x4a3c34;
     private static final int BROWN_GOBLIN = 7628899;
-    private static final List<Integer> ALL_COLORS = List.of( BROWN, DARK_BROWN );
+    private static final List<Integer> ALL_COLORS = List.of( BROWN, ORC_DARK_BROWN );
 
     private static final GearPool LEGS = Gear.pool()
         .add(EquipmentItemsME.GOBLIN_TOWN_LEATHER_SKIRT, colors(ALL_COLORS))

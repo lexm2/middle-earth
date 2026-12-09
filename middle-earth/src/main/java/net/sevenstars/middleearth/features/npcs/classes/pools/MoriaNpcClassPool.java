@@ -25,8 +25,7 @@ public class MoriaNpcClassPool {
     public static final NpcClassPool POOL = new NpcClassPool(FactionRegistry.MORIA);
 
     private static final int DARK_RED = 0x2e2624;
-    private static final int DARK_BROWN = 0x4a3c34;
-    private static final List<Integer> ALL_COLORS = List.of( DARK_RED, DARK_BROWN );
+    private static final List<Integer> ALL_COLORS = List.of( DARK_RED, ORC_DARK_BROWN );
 
     private static final GearPool MILITIA_CHEST = Gear.pool()
         .add(EquipmentItemsME.MORIA_GOBLIN_SNAGA_CUIRASS, 2)

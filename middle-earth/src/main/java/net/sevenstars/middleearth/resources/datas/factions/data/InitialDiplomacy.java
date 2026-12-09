@@ -36,10 +36,6 @@ public class InitialDiplomacy {
         return this.affinity.toString();
     }
 
-    public Identifier getFactionId() {
-        return factionId;
-    }
-
     public boolean isAbout(Identifier faction) {
         return faction.equals(factionId);
     }

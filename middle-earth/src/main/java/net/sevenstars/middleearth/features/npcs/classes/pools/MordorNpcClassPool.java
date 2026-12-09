@@ -25,9 +25,8 @@ public class MordorNpcClassPool {
     public static final NpcClassPool POOL = new NpcClassPool(FactionRegistry.MORDOR);
 
     private static final int DARK_RED = 0x4f251d;
-    private static final int DARK_BROWN = 0x4a3c34;
     private static final int DARK = 0x1d1f1e;
-    private static final List<Integer> ALL_COLORS = List.of(DARK_RED, DARK_BROWN, DARK);
+    private static final List<Integer> ALL_COLORS = List.of(DARK_RED, ORC_DARK_BROWN, DARK);
 
     private static final List<GearLook> CAPE_SHOULDERS = List.of(cape(BackAttachmentsME.ORCISH_CAPE), cape(BackAttachmentsME.ORCISH_SHOULDERS, ALL_COLORS));
     private static final List<GearLook> CAPES_SHOULDERS = List.of(cape(BackAttachmentsME.ORCISH_CAPE), cape(BackAttachmentsME.ORCISH_LONG_CAPE), cape(BackAttachmentsME.CAPE, ALL_COLORS), cape(BackAttachmentsME.ORCISH_SHOULDERS, ALL_COLORS));

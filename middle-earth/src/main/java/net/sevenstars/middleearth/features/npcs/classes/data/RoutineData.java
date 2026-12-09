@@ -4,6 +4,8 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.util.StringIdentifiable;
 
+import java.util.Locale;
+
 // When an npc is out
 public record RoutineData(Period period, boolean timid, boolean confined) {
     public static final Codec<RoutineData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -12,51 +14,16 @@ public record RoutineData(Period period, boolean timid, boolean confined) {
             Codec.BOOL.optionalFieldOf("confined", false).forGetter(routineData -> routineData.confined())
     ).apply(instance, (period, timid, confined) -> new RoutineData(period, timid, confined)));
 
-    public static Builder builder(Period period) {
-        return new Builder(period);
-    }
-
     public enum Period implements StringIdentifiable {
-        DAY("day"),
-        SHIFTS("shifts"),
-        ALWAYS("always");
+        DAY,
+        SHIFTS,
+        ALWAYS;
 
         public static final Codec<Period> CODEC = StringIdentifiable.<Period>createCodec(Period::values);
-        private final String name;
-
-        Period(String name) {
-            this.name = name;
-        }
 
         @Override
         public String asString() {
-            return name;
-        }
-    }
-
-    public static class Builder {
-        private final Period period;
-        private boolean timid;
-        private boolean confined;
-
-        private Builder(Period period) {
-            this.period = period;
-        }
-
-        // Runs home from a fight and leaves it to the guards
-        public Builder timid() {
-            timid = true;
-            return this;
-        }
-
-        // Keeps to its bed, at any hour
-        public Builder confined() {
-            confined = true;
-            return this;
-        }
-
-        public RoutineData build() {
-            return new RoutineData(period, timid, confined);
+            return name().toLowerCase(Locale.ROOT);
         }
     }
 }
