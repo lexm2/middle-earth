@@ -3,7 +3,6 @@ package net.sevenstars.middleearth.features.npcs.settlement;
 import net.minecraft.registry.Registerable;
 import net.minecraft.registry.RegistryKey;
 import net.sevenstars.middleearth.MiddleEarth;
-import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.classes.pools.BrigandNpcClassPool;
 import net.sevenstars.middleearth.features.npcs.classes.pools.DalishNpcClassPool;
 import net.sevenstars.middleearth.features.npcs.classes.pools.EreborNpcClassPool;
@@ -107,17 +106,7 @@ public class PlaceRegistry {
                     .add(GondorianNpcClassPool.PEASANT, 2))
             .nest("prisoner", prisoners()));
 
-    public static final RegistryKey<Place> GUNDABAD_CAMP = define("gundabad_camp_pool", Place.builder()
-            .nest("orc", Nest.people()
-                    .add(GundabadNpcClassPool.GOBLIN, 1)
-                    .add(GundabadNpcClassPool.MILITIA, 1))
-            .nest("smith", Nest.people()
-                    .add(GundabadNpcClassPool.GOBLIN, 1))
-            .nest("soldier", Nest.people()
-                    .add(GundabadNpcClassPool.WARRIOR, 2)
-                    .add(GundabadNpcClassPool.SCOUT, 1))
-            .nest("elite", Nest.people()
-                    .add(GundabadNpcClassPool.VETERAN, 1)));
+    public static final RegistryKey<Place> GUNDABAD_CAMP = define("gundabad_camp_pool", goblins());
 
     public static final RegistryKey<Place> ISENGARD_CAMP = define("isengard_camp_pool", Place.builder()
             .nest("orc", Nest.people()
@@ -157,17 +146,7 @@ public class PlaceRegistry {
             .nest("chieftain", Nest.people()
                     .add(MordorNpcClassPool.WARRIOR, 1)));
 
-    public static final RegistryKey<Place> MORIA_HALL = define("moria_hall_pool", Place.builder()
-            .nest("orc", Nest.people()
-                    .add(GundabadNpcClassPool.GOBLIN, 1)
-                    .add(GundabadNpcClassPool.MILITIA, 1))
-            .nest("smith", Nest.people()
-                    .add(GundabadNpcClassPool.GOBLIN, 1))
-            .nest("soldier", Nest.people()
-                    .add(GundabadNpcClassPool.WARRIOR, 2)
-                    .add(GundabadNpcClassPool.SCOUT, 1))
-            .nest("elite", Nest.people()
-                    .add(GundabadNpcClassPool.VETERAN, 1)));
+    public static final RegistryKey<Place> MORIA_HALL = define("moria_hall_pool", goblins());
 
     public static final RegistryKey<Place> ROHAN_VILLAGE = define("rohan_village_pool", Place.builder()
             .nest("civilian", Nest.people()
@@ -241,8 +220,23 @@ public class PlaceRegistry {
         return key;
     }
 
+    // The nests of a goblin place, which Gundabad and Moria share
+    private static Place.Builder goblins() {
+        return Place.builder()
+                .nest("orc", Nest.people()
+                        .add(GundabadNpcClassPool.GOBLIN, 1)
+                        .add(GundabadNpcClassPool.MILITIA, 1))
+                .nest("smith", Nest.people()
+                        .add(GundabadNpcClassPool.GOBLIN, 1))
+                .nest("soldier", Nest.people()
+                        .add(GundabadNpcClassPool.WARRIOR, 2)
+                        .add(GundabadNpcClassPool.SCOUT, 1))
+                .nest("elite", Nest.people()
+                        .add(GundabadNpcClassPool.VETERAN, 1));
+    }
+
     // Who is held in a cell
-    private static Nest.Builder<RegistryKey<NpcClass>> prisoners() {
+    private static Nest.Builder prisoners() {
         return Nest.people()
                 .add(BrigandNpcClassPool.THIEF, 1)
                 .add(BrigandNpcClassPool.THUG, 1);

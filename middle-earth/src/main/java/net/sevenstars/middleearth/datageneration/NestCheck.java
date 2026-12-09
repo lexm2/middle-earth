@@ -9,12 +9,20 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtSizeTracker;
 import net.minecraft.registry.Registries;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.collection.Weighted;
 import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.features.npcs.NpcIdentity;
+import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.classes.NpcRegistry;
+import net.sevenstars.middleearth.features.npcs.classes.data.RoutineData.Period;
+import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJobs;
 import net.sevenstars.middleearth.features.npcs.settlement.BedTag;
 import net.sevenstars.middleearth.features.npcs.settlement.MarkerKind;
+import net.sevenstars.middleearth.features.npcs.settlement.Nest;
+import net.sevenstars.middleearth.features.npcs.settlement.Place;
 import net.sevenstars.middleearth.features.npcs.settlement.PlaceRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,6 +33,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Stream;
@@ -92,9 +101,36 @@ public class NestCheck {
                 continue;
             }
             BedTag tag = BedTag.CODEC.parse(NbtOps.INSTANCE, tagData).getOrThrow(message -> new IllegalStateException(name + ": " + message));
-            BedTag.problem(tag, PlaceRegistry.PLACES::get, NpcRegistry.CLASSES::get, NpcJobs::get, false).ifPresentOrElse(problem -> failures.add(at + problem),
-                    () -> BedTag.problem(tag, PlaceRegistry.PLACES::get, NpcRegistry.CLASSES::get, NpcJobs::get, true).ifPresent(problem -> strictFound.add(at + problem)));
+            bedProblems(tag, at, strictFound, failures);
         }
+    }
+
+    // Data the game cannot use fails; a watch that does not match the classes the nest can roll is strict. A host needs a watch exactly when it can roll
+    // a class that is not flagged and keeps shifts, since a flagged class keeps night hours and never reads one
+    private static void bedProblems(BedTag tag, String at, Set<String> strictFound, Set<String> failures) {
+        Place place = PlaceRegistry.PLACES.get(tag.place());
+        Nest nest = place == null ? null : place.nests().get(tag.word());
+        if(nest == null) {
+            failures.add(at + tag.place().getValue() + " has no nest " + tag.word());
+            return;
+        }
+        Optional<NpcJob> job = tag.job().map(NpcJobs::get);
+        if(tag.job().isPresent() && job.isEmpty()) {
+            failures.add(at + "job " + tag.job().get().getValue() + " is not defined");
+            return;
+        }
+        List<RegistryKey<NpcClass>> rolled = tag.npcClass().map(List::of).orElseGet(() -> nest.entries().getEntries().stream().map(Weighted::value).toList());
+        boolean shifts = false;
+        for(RegistryKey<NpcClass> key : rolled) {
+            NpcClass npcClass = NpcRegistry.CLASSES.get(key);
+            if(npcClass == null) {
+                failures.add(at + "class " + key.getValue() + " is not defined");
+                return;
+            }
+            shifts |= NpcIdentity.routine(npcClass, job).period() == Period.SHIFTS && !npcClass.shunsSun();
+        }
+        if(shifts != tag.watch().isPresent())
+            strictFound.add(at + (shifts ? "can roll a shift worker but has no watch" : "has a watch but cannot roll a shift worker that reads it"));
     }
 
     // A marker holds a kind and nothing else for now

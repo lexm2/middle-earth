@@ -13,7 +13,6 @@ import net.minecraft.world.attribute.timeline.TimelineEntry;
 import net.minecraft.world.attribute.timeline.TrackEvaluator;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
-import org.jetbrains.annotations.Nullable;
 import net.minecraft.util.math.BlockPos;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.features.npcs.NpcEntity.Stance;
@@ -29,10 +28,8 @@ import java.util.Optional;
 public class NpcSchedule {
     // Blocks round the bed that its resident keeps to when idle. First guess
     public static final int HOME_RADIUS = 32;
-    // Blocks round a link that count as being at it
+    // Blocks round a link, or a bed at rest, that count as being at it
     private static final int STATION_RADIUS = 2;
-    // Blocks round the bed that count as being at it when resting
-    private static final int BED_RADIUS = 2;
     // Ticks at one link before the next
     private static final int WORK_SPELL = 600;
     // Blocks round its home point in which a fighter takes on an enemy in view. At a post, where it stands in its own range, a smaller ring
@@ -49,8 +46,7 @@ public class NpcSchedule {
     private static final int SPREAD = 1500;
     private static final RegistryKey<Timeline> SCHEDULE = RegistryKey.of(RegistryKeys.TIMELINE, MiddleEarth.id("npc_schedule"));
 
-    // The timeline the evaluators were built from, which is another instance when a world or a datapack brings its own
-    private static @Nullable Timeline built;
+    // Built once at server start, by checkTimeline
     private static TrackEvaluator<Activity> day, watch;
     // Half the schedule's period: the second watch is the first read this much later
     private static int half;
@@ -60,16 +56,14 @@ public class NpcSchedule {
                 EnvironmentAttribute.builder(EnvironmentAttributeTypes.ACTIVITY).defaultValue(Activity.IDLE).build());
     }
 
-    // Called at mod init: the tracks must exist before the server reads the timeline
-    public static void register() {
-    }
-
-    // Refuses a timeline that lacks what the schedule reads, naming it, so that bad data fails at load and not in a resident's tick
+    // Reads the timeline's tracks into evaluators. Refuses one that lacks what the schedule reads, naming it, so that bad data fails at load and not in a resident's tick
     public static void checkTimeline(Registry<Timeline> timelines) {
         Timeline timeline = timelines.getValueOrThrow(SCHEDULE);
-        evaluator(timeline, DAY);
-        evaluator(timeline, WATCH);
-        period(timeline);
+        TrackEvaluator<Activity> newDay = evaluator(timeline, DAY);
+        TrackEvaluator<Activity> newWatch = evaluator(timeline, WATCH);
+        half = period(timeline) / 2;
+        day = newDay;
+        watch = newWatch;
     }
 
     private static int period(Timeline timeline) {
@@ -83,17 +77,6 @@ public class NpcSchedule {
             throw new IllegalStateException("Timeline " + SCHEDULE.getValue() + " has no track for " + attribute);
         // The track's interpolator as vanilla's own read passes it
         return entry.argumentTrack().createEvaluator(timeline.getPeriod(), entry.modifier().argumentKeyframeLerp(attribute));
-    }
-
-    // The evaluators of the world's timeline, built again when it is not the one they came from
-    private static void load(World world) {
-        Timeline timeline = world.getRegistryManager().getOrThrow(RegistryKeys.TIMELINE).getValueOrThrow(SCHEDULE);
-        if(timeline == built)
-            return;
-        day = evaluator(timeline, DAY);
-        watch = evaluator(timeline, WATCH);
-        half = period(timeline) / 2;
-        built = timeline;
     }
 
     // How far into the spread this bed sits, the same every night and after a reload
@@ -115,7 +98,6 @@ public class NpcSchedule {
             return Optional.of(Activity.IDLE);
         BlockPos head = bed.get();
         World world = npc.getEntityWorld();
-        load(world);
         long time = world.getTimeOfDay();
         if(night)
             return Optional.of(day.get(time + half - offset(head)));
@@ -163,7 +145,7 @@ public class NpcSchedule {
             home = link.get();
             radius = STATION_RADIUS;
         } else if(npc.getIdentity().get().routine().confined() || activity.get() == Activity.REST && Residents.tagged(npc.getEntityWorld(), home))
-            radius = BED_RADIUS;
+            radius = STATION_RADIUS;
         npc.setPositionTarget(home, radius);
     }
 

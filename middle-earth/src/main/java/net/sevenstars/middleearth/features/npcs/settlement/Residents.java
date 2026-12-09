@@ -182,7 +182,7 @@ public class Residents {
     private static void settle(ServerWorld world, BlockPos bed, BedTag tag) {
         DynamicRegistryManager registries = world.getRegistryManager();
         Place place = registries.getOrThrow(DynamicRegistriesME.PLACE).get(tag.place());
-        Nest<RegistryKey<NpcClass>> nest = place == null ? null : place.nests().get(tag.word());
+        Nest nest = place == null ? null : place.nests().get(tag.word());
         Optional<RegistryEntry.Reference<NpcClass>> npcClass = nest == null ? Optional.empty()
                 : registries.getOrThrow(DynamicRegistriesME.NPC_CLASS).getOptional(tag.npcClass().orElseGet(() -> nest.entries().get(world.random)));
         Optional<RegistryEntry<NpcJob>> job = tag.job().flatMap(registries.getOrThrow(DynamicRegistriesME.NPC_JOB)::getOptional);
@@ -197,7 +197,7 @@ public class Residents {
         StructureStart start = world.getStructureAccessor().getStructureContaining(bed, entry -> true);
         Optional<Refuge> refuge = start.hasChildren() ? Optional.of(Refuge.of(start, registries.getOrThrow(RegistryKeys.STRUCTURE))) : Optional.empty();
         NpcHousehold household = new NpcHousehold(Optional.of(bed), tag.links().stream().map(offset -> BedTag.resolve(bed, facing, offset)).toList(), refuge, nest.respawnDelay(), tag.watch());
-        NpcEntity npc = NpcEntity.spawn(world, npcClass.get(), job, Optional.of(household), stand);
+        NpcEntity npc = NpcEntity.spawn(world, npcClass.get(), job, household, stand);
         if(npc == null)
             return;
         LOG.debug("Resident {} at bed {}, refuge {}", npcClass.get().registryKey().getValue(), bed.toShortString(), refuge);

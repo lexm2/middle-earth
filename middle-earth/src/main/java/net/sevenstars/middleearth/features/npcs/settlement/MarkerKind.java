@@ -7,7 +7,7 @@ public enum MarkerKind implements StringIdentifiable {
     GUARD_POST("guard_post"),
     ENTRANCE("entrance"),
     SPAWN_NPC("spawn_npc"),
-    // What it faces is off limits to npcs: doors stay shut, seats and stores aren't features
+    // Inert: nothing reads it yet. Meant to mark what it faces as off limits to npcs
     OFF_LIMITS("off_limits");
 
     public static final Codec<MarkerKind> CODEC = StringIdentifiable.<MarkerKind>createCodec(MarkerKind::values);

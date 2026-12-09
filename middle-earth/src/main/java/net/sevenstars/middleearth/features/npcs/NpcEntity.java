@@ -193,16 +193,16 @@ public class NpcEntity extends PathAwareEntity {
                 .add(EntityAttributes.WATER_MOVEMENT_EFFICIENCY, 0.25);
     }
 
-    // Everything is set before it enters the world. With a household it is a resident, and its home is set. A resident never rides
-    public static @Nullable NpcEntity spawn(ServerWorld world, RegistryEntry<NpcClass> npcClass, Optional<RegistryEntry<NpcJob>> job, Optional<NpcHousehold> household, BlockPos pos) {
+    // Everything is set before it enters the world. With a bed it is a resident, and its home is set. A resident never rides
+    public static @Nullable NpcEntity spawn(ServerWorld world, RegistryEntry<NpcClass> npcClass, Optional<RegistryEntry<NpcJob>> job, NpcHousehold household, BlockPos pos) {
         return EntitiesME.NPC.spawn(world, npc -> {
-            npc.setUp(npcClass, job, household.isEmpty());
-            household.ifPresent(npc::setHousehold);
+            npc.setUp(npcClass, job, household.bed().isEmpty());
+            npc.setHousehold(household);
         }, pos, SpawnReason.EVENT, true, false);
     }
 
     public static @Nullable NpcEntity spawn(ServerWorld world, RegistryEntry<NpcClass> npcClass, BlockPos pos) {
-        return spawn(world, npcClass, Optional.empty(), Optional.empty(), pos);
+        return spawn(world, npcClass, Optional.empty(), NpcHousehold.EMPTY, pos);
     }
 
     // Anchored where it was born, or at the anchor of the leader it comes with. The anchor is set before setUp, which spawns the mount and its passengers

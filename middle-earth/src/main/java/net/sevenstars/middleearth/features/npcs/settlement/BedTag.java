@@ -5,17 +5,14 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.StringIdentifiable;
-import net.minecraft.util.collection.Weighted;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
-import net.sevenstars.middleearth.features.npcs.classes.data.RoutineData.Period;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Function;
 
 // Links are offsets from the bed head as if it pointed north.
 // No job means the class's own routine. A class replaces the nest's pool.
@@ -39,32 +36,6 @@ public record BedTag(RegistryKey<Place> place, String word, Optional<RegistryKey
             case WEST -> BlockRotation.COUNTERCLOCKWISE_90;
             default -> BlockRotation.NONE;
         }));
-    }
-
-    // Empty when the host's data is whole, otherwise what is wrong. Lookups return null for a key that names nothing.
-    // The watch rule is checked only when asked: a host needs a watch exactly when it can roll a class that is not
-    // flagged and keeps shifts, since a flagged class keeps night hours and never reads one
-    public static Optional<String> problem(BedTag tag, Function<RegistryKey<Place>, Place> places, Function<RegistryKey<NpcClass>, NpcClass> classes,
-                                           Function<RegistryKey<NpcJob>, NpcJob> jobs, boolean requireWatch) {
-        Place place = places.apply(tag.place());
-        Nest<RegistryKey<NpcClass>> nest = place == null ? null : place.nests().get(tag.word());
-        if(nest == null)
-            return Optional.of(tag.place().getValue() + " has no nest " + tag.word());
-        NpcJob job = tag.job().map(jobs).orElse(null);
-        if(tag.job().isPresent() && job == null)
-            return Optional.of("job " + tag.job().get().getValue() + " is not defined");
-        List<RegistryKey<NpcClass>> rolled = tag.npcClass().map(List::of).orElseGet(() -> nest.entries().getEntries().stream().map(Weighted::value).toList());
-        boolean shifts = false;
-        for(RegistryKey<NpcClass> key : rolled) {
-            NpcClass npcClass = classes.apply(key);
-            if(npcClass == null)
-                return Optional.of("class " + key.getValue() + " is not defined");
-            Period period = job != null && job.routine().isPresent() ? job.routine().get().period() : npcClass.routine().period();
-            shifts |= period == Period.SHIFTS && !npcClass.shunsSun();
-        }
-        if(requireWatch && shifts != tag.watch().isPresent())
-            return Optional.of(shifts ? "can roll a shift worker but has no watch" : "has a watch but cannot roll a shift worker that reads it");
-        return Optional.empty();
     }
 
     public enum Watch implements StringIdentifiable {

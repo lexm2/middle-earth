@@ -26,6 +26,10 @@ public record NpcIdentity(RegistryEntry<NpcClass> npcClass, EntityCategories cat
 
     // The job's if it has one, else the class's
     public RoutineData routine() {
-        return job.flatMap(taken -> taken.value().routine()).orElse(npcClass.value().routine());
+        return routine(npcClass.value(), job.map(RegistryEntry::value));
+    }
+
+    public static RoutineData routine(NpcClass npcClass, Optional<NpcJob> job) {
+        return job.flatMap(NpcJob::routine).orElse(npcClass.routine());
     }
 }
