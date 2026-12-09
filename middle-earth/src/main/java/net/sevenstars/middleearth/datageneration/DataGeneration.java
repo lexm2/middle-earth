@@ -50,7 +50,6 @@ public class DataGeneration implements DataGeneratorEntrypoint {
         isDataGen = true;
 
         HelpingGenerator.generateFiles();
-        NestCheck.run();
 
         var pack = fabricDataGenerator.createPack();
         // Custom Dynamic Registries
@@ -70,6 +69,7 @@ public class DataGeneration implements DataGeneratorEntrypoint {
         pack.addProvider(ArtisanTableGenericArmorRecipeProvider::new);
         pack.addProvider(DataWorldGenerator::new);
         pack.addProvider(LanguageProvider::new);
+        pack.addProvider(NestCheck::new);
         pack.addProvider(EnchantmentProvider::new);
     }
 

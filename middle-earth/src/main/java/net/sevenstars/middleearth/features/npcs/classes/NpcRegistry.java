@@ -25,14 +25,11 @@ import net.sevenstars.middleearth.resources.datas.factions.Faction;
 import net.sevenstars.middleearth.resources.datas.races.Race;
 import net.sevenstars.middleearth.resources.datas.texture_presets.TexturePresetDataPool;
 
-import java.util.Collections;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 public class NpcRegistry {
-    // Registration order, which translations follow.
-    // Make sure each pool is fully populated by the time collect() reads it
+    // Registration order, which translations follow
     private static final List<NpcClassPool> POOLS = List.of(
             BrigandNpcClassPool.POOL,
             WildGoblinNpcClassPool.POOL,
@@ -50,22 +47,8 @@ public class NpcRegistry {
             IsengardNpcClassPool.POOL
     );
 
-    // Every class, in registration order
-    public static final Map<RegistryKey<NpcClass>, NpcClass> CLASSES = collect();
-
-    private static Map<RegistryKey<NpcClass>, NpcClass> collect() {
-        Map<RegistryKey<NpcClass>, NpcClass> all = new LinkedHashMap<>();
-        for(NpcClassPool pool : POOLS) {
-            pool.classes().forEach((key, npcClass) -> {
-                if(all.put(key, npcClass) != null)
-                    throw new IllegalStateException("NPC class " + key.getValue() + " is in two pools");
-            });
-        }
-        return Collections.unmodifiableMap(all);
-    }
-
     public static void bootstrap(Registerable<NpcClass> context) {
-        CLASSES.forEach(context::register);
+        POOLS.forEach(pool -> pool.classes().forEach(context::register));
     }
 
     // A datapack can replace classes, and a key that names nothing would throw at the first spawn; one that replaces the schedule can lack a track.

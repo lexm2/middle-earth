@@ -9,10 +9,9 @@ import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.common.metal.MetalTypes;
 import net.sevenstars.middleearth.datageneration.content.TranslationEntries;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
-import net.sevenstars.middleearth.features.npcs.classes.NpcRegistry;
 import net.sevenstars.middleearth.item.EggItemsME;
+import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
-import net.sevenstars.middleearth.features.npcs.jobs.NpcJobs;
 import net.sevenstars.middleearth.item.utils.armor.backAttachments.BackAttachmentsME;
 import net.sevenstars.middleearth.item.utils.armor.helmetAttachments.HelmetAttachmentsME;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
@@ -99,12 +98,12 @@ public class LanguageProvider extends FabricLanguageProvider {
         });
 
         // The faction fills the %s
-        NpcJobs.all().forEach(job -> {
+        wrapperLookup.getOrThrow(DynamicRegistriesME.NPC_JOB).streamKeys().forEach(job -> {
             String path = job.getValue().getPath();
             translationBuilder.add(NpcJob.nameKey(job), "%s " + generateName(path));
         });
 
-        NpcRegistry.CLASSES.keySet().forEach(npcClass -> {
+        wrapperLookup.getOrThrow(DynamicRegistriesME.NPC_CLASS).streamKeys().forEach(npcClass -> {
             createNpcDataTranslation(translationBuilder, NpcClass.nameKey(npcClass), npcClass.getValue().getPath());
             translationBuilder.add(EggItemsME.translationKey(npcClass), generateName(npcClass.getValue().getPath() + "_spawn_egg"));
         });
