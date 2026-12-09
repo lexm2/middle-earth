@@ -7,12 +7,16 @@ import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClassPool;
 import net.sevenstars.middleearth.features.npcs.classes.NpcRoutines;
 import net.sevenstars.middleearth.features.npcs.classes.data.Gear;
+import net.sevenstars.middleearth.features.npcs.classes.data.GearLook;
+import net.sevenstars.middleearth.features.npcs.classes.data.GearPool;
 import net.sevenstars.middleearth.item.EquipmentItemsME;
 import net.sevenstars.middleearth.item.WeaponItemsME;
 import net.sevenstars.middleearth.item.utils.armor.backAttachments.BackAttachmentsME;
 import net.sevenstars.middleearth.registries.content.factions.FactionRegistry;
 import net.sevenstars.middleearth.registries.content.races.RaceRegistry;
 import net.sevenstars.middleearth.registries.content.texturepresets.TexturePresetsRegistry;
+
+import java.util.List;
 
 import static net.sevenstars.middleearth.features.npcs.classes.data.GearLook.*;
 
@@ -22,6 +26,42 @@ public class EreborNpcClassPool {
     private static final int LIGHT_BLUE = 0x4b6274;
     private static final int LIGHT_RED = 0x7f4442;
     private static final int DARK_RED = 0x56302d;
+
+    private static final List<GearLook> GUARD_CAPES = List.of(cape(BackAttachmentsME.EREBOR_CAPE), cape(BackAttachmentsME.SURCOAT, LIGHT_BLUE));
+
+    private static final GearPool SOLDIER_HEAD = Gear.pool()
+        .add(EquipmentItemsME.EREBOR_HELMET, 3)
+        .add(EquipmentItemsME.EREBOR_MAIL_COIF, 2)
+        .add(EquipmentItemsME.LONGBEARD_SEGMENTED_HELMET)
+        .add(EquipmentItemsME.EREBOR_LEATHER_HELMET)
+        .add(EquipmentItemsME.EREBOR_BRACED_LEATHER_HELMET)
+        .add(EquipmentItemsME.EREBOR_NASAL_LEATHER_HELMET)
+        .none();
+
+    private static final GearPool SOLDIER_CHEST = Gear.pool()
+        .addEach(EquipmentItemsME.EREBOR_PADDED_MAIL_HAUBERK, GUARD_CAPES)
+        .add(EquipmentItemsME.EREBOR_LONG_COAT, color(LIGHT_RED))
+        .add(EquipmentItemsME.EREBOR_LONG_COAT, color(LIGHT_RED), cape(BackAttachmentsME.SURCOAT, LIGHT_BLUE))
+        .add(EquipmentItemsME.EREBOR_BRAWLER_CHESTPLATE, color(LIGHT_BLUE))
+        .add(EquipmentItemsME.EREBOR_BRAWLER_CHESTPLATE, color(DARK_RED), cape(BackAttachmentsME.EREBOR_CAPE))
+        .add(EquipmentItemsME.EREBOR_REINFORCED_LEATHER_HAUBERK, color(LIGHT_BLUE))
+        .add(EquipmentItemsME.EREBOR_REINFORCED_COAT, color(LIGHT_BLUE), cape(BackAttachmentsME.SURCOAT, LIGHT_BLUE));
+
+    private static final GearPool SOLDIER_LEGS = Gear.pool()
+        .add(EquipmentItemsME.EREBOR_LEATHER_LEGGINGS, 5, color(LIGHT_RED))
+        .add(EquipmentItemsME.EREBOR_MAIL_COAT, 2)
+        .add(EquipmentItemsME.EREBOR_MAIL_LEGGINGS)
+        .add(EquipmentItemsME.LONGBEARD_LEATHER_LEGGINGS, color(LIGHT_RED));
+
+    private static final GearPool NOBLE_FEET = Gear.pool()
+        .add(EquipmentItemsME.DWARVEN_BOOTS, 3)
+        .add(EquipmentItemsME.EREBOR_PLATE_BOOTS);
+
+    private static final GearPool NOBLE_MAINHAND = Gear.pool()
+        .add(WeaponItemsME.EREBOR_NOBLE_SWORD, 3)
+        .add(WeaponItemsME.EREBOR_NOBLE_AXE, 3)
+        .add(WeaponItemsME.EREBOR_NOBLE_LONGSWORD)
+        .add(WeaponItemsME.EREBOR_NOBLE_SPEAR);
 
     public static final RegistryKey<NpcClass> PEASANT = POOL.define("peasant", NpcClass.builder(RaceRegistry.DWARF, TexturePresetsRegistry.LONGBEARDS_EREBOR_DWARF)
             .gear(Gear.builder()
@@ -66,28 +106,9 @@ public class EreborNpcClassPool {
 
     public static final RegistryKey<NpcClass> SOLDIER = POOL.define("soldier", NpcClass.builder(RaceRegistry.DWARF, TexturePresetsRegistry.LONGBEARDS_EREBOR_DWARF_SOLDIER)
             .gear(Gear.builder()
-                .add(EquipmentSlot.HEAD, Gear.pool()
-                    .add(EquipmentItemsME.EREBOR_HELMET, 3)
-                    .add(EquipmentItemsME.EREBOR_MAIL_COIF, 2)
-                    .add(EquipmentItemsME.LONGBEARD_SEGMENTED_HELMET)
-                    .add(EquipmentItemsME.EREBOR_LEATHER_HELMET)
-                    .add(EquipmentItemsME.EREBOR_BRACED_LEATHER_HELMET)
-                    .add(EquipmentItemsME.EREBOR_NASAL_LEATHER_HELMET)
-                    .none())
-                .add(EquipmentSlot.CHEST, Gear.pool()
-                    .add(EquipmentItemsME.EREBOR_PADDED_MAIL_HAUBERK, cape(BackAttachmentsME.EREBOR_CAPE))
-                    .add(EquipmentItemsME.EREBOR_PADDED_MAIL_HAUBERK, cape(BackAttachmentsME.SURCOAT, LIGHT_BLUE))
-                    .add(EquipmentItemsME.EREBOR_LONG_COAT, color(LIGHT_RED))
-                    .add(EquipmentItemsME.EREBOR_LONG_COAT, color(LIGHT_RED), cape(BackAttachmentsME.SURCOAT, LIGHT_BLUE))
-                    .add(EquipmentItemsME.EREBOR_BRAWLER_CHESTPLATE, color(LIGHT_BLUE))
-                    .add(EquipmentItemsME.EREBOR_BRAWLER_CHESTPLATE, color(DARK_RED), cape(BackAttachmentsME.EREBOR_CAPE))
-                    .add(EquipmentItemsME.EREBOR_REINFORCED_LEATHER_HAUBERK, color(LIGHT_BLUE))
-                    .add(EquipmentItemsME.EREBOR_REINFORCED_COAT, color(LIGHT_BLUE), cape(BackAttachmentsME.SURCOAT, LIGHT_BLUE)))
-                .add(EquipmentSlot.LEGS, Gear.pool()
-                    .add(EquipmentItemsME.EREBOR_LEATHER_LEGGINGS, 5, color(LIGHT_RED))
-                    .add(EquipmentItemsME.EREBOR_MAIL_COAT, 2)
-                    .add(EquipmentItemsME.EREBOR_MAIL_LEGGINGS)
-                    .add(EquipmentItemsME.LONGBEARD_LEATHER_LEGGINGS, color(LIGHT_RED)))
+                .add(EquipmentSlot.HEAD, SOLDIER_HEAD)
+                .add(EquipmentSlot.CHEST, SOLDIER_CHEST)
+                .add(EquipmentSlot.LEGS, SOLDIER_LEGS)
                 .add(EquipmentSlot.FEET, EquipmentItemsME.EREBOR_BOOTS)
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
                     .add(WeaponItemsME.EREBOR_SWORD)
@@ -103,28 +124,9 @@ public class EreborNpcClassPool {
 
     public static final RegistryKey<NpcClass> ARCHER = POOL.define("archer", NpcClass.builder(RaceRegistry.DWARF, TexturePresetsRegistry.LONGBEARDS_EREBOR_DWARF_SOLDIER)
             .gear(Gear.builder()
-                .add(EquipmentSlot.HEAD, Gear.pool()
-                    .add(EquipmentItemsME.EREBOR_HELMET, 3)
-                    .add(EquipmentItemsME.EREBOR_MAIL_COIF, 2)
-                    .add(EquipmentItemsME.LONGBEARD_SEGMENTED_HELMET)
-                    .add(EquipmentItemsME.EREBOR_LEATHER_HELMET)
-                    .add(EquipmentItemsME.EREBOR_BRACED_LEATHER_HELMET)
-                    .add(EquipmentItemsME.EREBOR_NASAL_LEATHER_HELMET)
-                    .none())
-                .add(EquipmentSlot.CHEST, Gear.pool()
-                    .add(EquipmentItemsME.EREBOR_PADDED_MAIL_HAUBERK, cape(BackAttachmentsME.EREBOR_CAPE))
-                    .add(EquipmentItemsME.EREBOR_PADDED_MAIL_HAUBERK, cape(BackAttachmentsME.SURCOAT, LIGHT_BLUE))
-                    .add(EquipmentItemsME.EREBOR_LONG_COAT, color(LIGHT_RED))
-                    .add(EquipmentItemsME.EREBOR_LONG_COAT, color(LIGHT_RED), cape(BackAttachmentsME.SURCOAT, LIGHT_BLUE))
-                    .add(EquipmentItemsME.EREBOR_BRAWLER_CHESTPLATE, color(LIGHT_BLUE))
-                    .add(EquipmentItemsME.EREBOR_BRAWLER_CHESTPLATE, color(DARK_RED), cape(BackAttachmentsME.EREBOR_CAPE))
-                    .add(EquipmentItemsME.EREBOR_REINFORCED_LEATHER_HAUBERK, color(LIGHT_BLUE))
-                    .add(EquipmentItemsME.EREBOR_REINFORCED_COAT, color(LIGHT_BLUE), cape(BackAttachmentsME.SURCOAT, LIGHT_BLUE)))
-                .add(EquipmentSlot.LEGS, Gear.pool()
-                    .add(EquipmentItemsME.EREBOR_LEATHER_LEGGINGS, 5, color(LIGHT_RED))
-                    .add(EquipmentItemsME.EREBOR_MAIL_COAT, 2)
-                    .add(EquipmentItemsME.EREBOR_MAIL_LEGGINGS)
-                    .add(EquipmentItemsME.LONGBEARD_LEATHER_LEGGINGS, color(LIGHT_RED)))
+                .add(EquipmentSlot.HEAD, SOLDIER_HEAD)
+                .add(EquipmentSlot.CHEST, SOLDIER_CHEST)
+                .add(EquipmentSlot.LEGS, SOLDIER_LEGS)
                 .add(EquipmentSlot.FEET, EquipmentItemsME.EREBOR_BOOTS)
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
                     .add(WeaponItemsME.EREBOR_CROSSBOW, 7)
@@ -149,14 +151,8 @@ public class EreborNpcClassPool {
                 .add(EquipmentSlot.LEGS, Gear.pool()
                     .add(EquipmentItemsME.EREBOR_LEATHER_LEGGINGS, color(DARK_RED))
                     .add(EquipmentItemsME.EREBOR_MAIL_LEGGINGS))
-                .add(EquipmentSlot.FEET, Gear.pool()
-                    .add(EquipmentItemsME.DWARVEN_BOOTS, 3)
-                    .add(EquipmentItemsME.EREBOR_PLATE_BOOTS))
-                .add(EquipmentSlot.MAINHAND, Gear.pool()
-                    .add(WeaponItemsME.EREBOR_NOBLE_SWORD, 3)
-                    .add(WeaponItemsME.EREBOR_NOBLE_AXE, 3)
-                    .add(WeaponItemsME.EREBOR_NOBLE_LONGSWORD)
-                    .add(WeaponItemsME.EREBOR_NOBLE_SPEAR))
+                .add(EquipmentSlot.FEET, NOBLE_FEET)
+                .add(EquipmentSlot.MAINHAND, NOBLE_MAINHAND)
                 .add(EquipmentSlot.OFFHAND, Gear.pool()
                     .add(WeaponItemsME.EREBOR_REINFORCED_TOWER_SHIELD)
                     .add(WeaponItemsME.EREBOR_REINFORCED_SHIELD, 5)
@@ -178,14 +174,8 @@ public class EreborNpcClassPool {
                 .add(EquipmentSlot.LEGS, Gear.pool()
                     .add(EquipmentItemsME.EREBOR_PLATE_LEGGINGS)
                     .add(EquipmentItemsME.EREBOR_SCALE_COAT))
-                .add(EquipmentSlot.FEET, Gear.pool()
-                    .add(EquipmentItemsME.DWARVEN_BOOTS, 3)
-                    .add(EquipmentItemsME.EREBOR_PLATE_BOOTS))
-                .add(EquipmentSlot.MAINHAND, Gear.pool()
-                    .add(WeaponItemsME.EREBOR_NOBLE_SWORD, 3)
-                    .add(WeaponItemsME.EREBOR_NOBLE_AXE, 3)
-                    .add(WeaponItemsME.EREBOR_NOBLE_LONGSWORD)
-                    .add(WeaponItemsME.EREBOR_NOBLE_SPEAR))
+                .add(EquipmentSlot.FEET, NOBLE_FEET)
+                .add(EquipmentSlot.MAINHAND, NOBLE_MAINHAND)
                 .add(EquipmentSlot.OFFHAND, Gear.pool()
                     .add(WeaponItemsME.EREBOR_REINFORCED_TOWER_SHIELD)
                     .add(WeaponItemsME.EREBOR_REINFORCED_SHIELD, 5)))
@@ -198,8 +188,7 @@ public class EreborNpcClassPool {
                     .add(EquipmentItemsME.EREBOR_GATEWARDEN_HELMET)
                     .none())
                 .add(EquipmentSlot.CHEST, Gear.pool()
-                    .add(EquipmentItemsME.EREBOR_GATEWARDEN_CHESTPLATE, cape(BackAttachmentsME.EREBOR_CAPE))
-                    .add(EquipmentItemsME.EREBOR_GATEWARDEN_CHESTPLATE, cape(BackAttachmentsME.SURCOAT, LIGHT_BLUE)))
+                    .addEach(EquipmentItemsME.EREBOR_GATEWARDEN_CHESTPLATE, GUARD_CAPES))
                 .add(EquipmentSlot.LEGS, EquipmentItemsME.EREBOR_GATEWARDEN_LEGGINGS)
                 .add(EquipmentSlot.FEET, EquipmentItemsME.EREBOR_GATEWARDEN_BOOTS)
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
@@ -220,8 +209,7 @@ public class EreborNpcClassPool {
                     .add(EquipmentItemsME.EREBOR_CAPTAIN_HELMET)
                     .none())
                 .add(EquipmentSlot.CHEST, Gear.pool()
-                    .add(EquipmentItemsME.EREBOR_PLATE_CHESTPLATE, cape(BackAttachmentsME.EREBOR_CAPE))
-                    .add(EquipmentItemsME.EREBOR_PLATE_CHESTPLATE, cape(BackAttachmentsME.SURCOAT, LIGHT_BLUE)))
+                    .addEach(EquipmentItemsME.EREBOR_PLATE_CHESTPLATE, GUARD_CAPES))
                 .add(EquipmentSlot.LEGS, Gear.pool()
                     .add(EquipmentItemsME.EREBOR_SCALE_COAT, 3)
                     .add(EquipmentItemsME.EREBOR_MAIL_COAT, 2)

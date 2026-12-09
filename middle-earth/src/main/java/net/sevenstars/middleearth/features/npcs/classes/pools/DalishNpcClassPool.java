@@ -7,6 +7,7 @@ import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClassPool;
 import net.sevenstars.middleearth.features.npcs.classes.NpcRoutines;
 import net.sevenstars.middleearth.features.npcs.classes.data.Gear;
+import net.sevenstars.middleearth.features.npcs.classes.data.GearPool;
 import net.sevenstars.middleearth.item.EquipmentItemsME;
 import net.sevenstars.middleearth.item.WeaponItemsME;
 import net.sevenstars.middleearth.item.utils.armor.backAttachments.BackAttachmentsME;
@@ -19,6 +20,14 @@ import static net.sevenstars.middleearth.features.npcs.classes.data.GearLook.*;
 
 public class DalishNpcClassPool {
     public static final NpcClassPool POOL = new NpcClassPool(FactionRegistry.DALE);
+
+    private static final GearPool MAIL_LEGS = Gear.pool()
+        .add(EquipmentItemsME.DALISH_MAIL_COAT)
+        .add(EquipmentItemsME.ARMING_SKIRT);
+
+    private static final GearPool HAUBERK_CHEST = Gear.pool()
+        .add(EquipmentItemsME.DALISH_MAIL_HAUBERK)
+        .add(EquipmentItemsME.DALISH_SCALE_HAUBERK, 2);
 
     public static final RegistryKey<NpcClass> PEASANT = POOL.define("peasant", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.DALE_PEASANT)
             .gear(Gear.builder()
@@ -75,9 +84,7 @@ public class DalishNpcClassPool {
                     .add(EquipmentItemsME.DALISH_HELMET_TAN_FUR)
                     .none(4))
                 .add(EquipmentSlot.CHEST, EquipmentItemsME.DALISH_MAIL_HAUBERK)
-                .add(EquipmentSlot.LEGS, Gear.pool()
-                    .add(EquipmentItemsME.DALISH_MAIL_COAT)
-                    .add(EquipmentItemsME.ARMING_SKIRT))
+                .add(EquipmentSlot.LEGS, MAIL_LEGS)
                 .add(EquipmentSlot.FEET, EquipmentItemsME.DALISH_BOOTS)
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
                     .add(WeaponItemsME.DALISH_SWORD)
@@ -102,9 +109,7 @@ public class DalishNpcClassPool {
                     .add(EquipmentItemsME.DALISH_ARMING_COAT_BROWN_FUR, cape(BackAttachmentsME.SURCOAT))
                     .add(EquipmentItemsME.DALISH_ARMING_COAT_BLACK_FUR, cape(BackAttachmentsME.SURCOAT))
                     .add(EquipmentItemsME.DALISH_ARMING_COAT_TAN_FUR, cape(BackAttachmentsME.SURCOAT)))
-                .add(EquipmentSlot.LEGS, Gear.pool()
-                    .add(EquipmentItemsME.DALISH_MAIL_COAT)
-                    .add(EquipmentItemsME.ARMING_SKIRT))
+                .add(EquipmentSlot.LEGS, MAIL_LEGS)
                 .add(EquipmentSlot.FEET, EquipmentItemsME.DALISH_BOOTS)
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
                     .add(WeaponItemsME.DALISH_LONGBOW)
@@ -122,12 +127,8 @@ public class DalishNpcClassPool {
                     .add(EquipmentItemsME.DALISH_HELMET_BLACK_FUR)
                     .add(EquipmentItemsME.DALISH_HELMET_TAN_FUR)
                     .none(4))
-                .add(EquipmentSlot.CHEST, Gear.pool()
-                    .add(EquipmentItemsME.DALISH_MAIL_HAUBERK)
-                    .add(EquipmentItemsME.DALISH_SCALE_HAUBERK, 2))
-                .add(EquipmentSlot.LEGS, Gear.pool()
-                    .add(EquipmentItemsME.DALISH_MAIL_COAT)
-                    .add(EquipmentItemsME.ARMING_SKIRT))
+                .add(EquipmentSlot.CHEST, HAUBERK_CHEST)
+                .add(EquipmentSlot.LEGS, MAIL_LEGS)
                 .add(EquipmentSlot.FEET, EquipmentItemsME.DALISH_BOOTS)
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
                     .add(WeaponItemsME.DALISH_NOBLE_SWORD)
@@ -149,12 +150,8 @@ public class DalishNpcClassPool {
                     .add(EquipmentItemsME.DALISH_HELMET_BLACK_FUR)
                     .add(EquipmentItemsME.DALISH_HELMET_TAN_FUR)
                     .none(2))
-                .add(EquipmentSlot.CHEST, Gear.pool()
-                    .add(EquipmentItemsME.DALISH_MAIL_HAUBERK)
-                    .add(EquipmentItemsME.DALISH_SCALE_HAUBERK, 2))
-                .add(EquipmentSlot.LEGS, Gear.pool()
-                    .add(EquipmentItemsME.DALISH_MAIL_COAT)
-                    .add(EquipmentItemsME.ARMING_SKIRT))
+                .add(EquipmentSlot.CHEST, HAUBERK_CHEST)
+                .add(EquipmentSlot.LEGS, MAIL_LEGS)
                 .add(EquipmentSlot.FEET, EquipmentItemsME.DALISH_BOOTS)
                 .add(EquipmentSlot.MAINHAND, WeaponItemsME.DALISH_NOBLE_LONGBOW))
             .experience(NpcClass.KNIGHT_XP)

@@ -3,12 +3,15 @@ package net.sevenstars.middleearth.features.npcs.jobs;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.util.StringIdentifiable;
 import net.sevenstars.middleearth.features.npcs.classes.data.Gear;
 import net.sevenstars.middleearth.features.npcs.classes.data.RoutineData;
 import net.sevenstars.middleearth.features.npcs.classes.data.StationKind;
+import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 // Comes from the nest or party, on top of the class. Without a routine the npc keeps its class's.
@@ -20,6 +23,10 @@ public record NpcJob(Category category, Optional<RoutineData> routine, Gear gear
             Gear.CODEC.optionalFieldOf("gear", Gear.EMPTY).forGetter(job -> job.gear()),
             StationKind.CODEC.listOf().optionalFieldOf("stations", List.of()).forGetter(job -> job.stations())
     ).apply(instance, (category, routine, gear, stations) -> new NpcJob(category, routine, gear, stations)));
+
+    public static String nameKey(RegistryKey<NpcJob> key) {
+        return key.getValue().toTranslationKey(DynamicRegistriesME.NPC_JOB.getValue().getPath());
+    }
 
     // A trade's tool goes in the main hand, or nothing if it has none
     private static final Gear NO_TOOL = Gear.builder().none(EquipmentSlot.MAINHAND).build();
@@ -50,19 +57,14 @@ public record NpcJob(Category category, Optional<RoutineData> routine, Gear gear
 
     // A trade replaces the class name (Shire Baker), a duty keeps it (Gondor Knight)
     public enum Category implements StringIdentifiable {
-        TRADE("trade"),
-        DUTY("duty");
+        TRADE,
+        DUTY;
 
         public static final Codec<Category> CODEC = StringIdentifiable.<Category>createCodec(Category::values);
-        private final String name;
-
-        Category(String name) {
-            this.name = name;
-        }
 
         @Override
         public String asString() {
-            return name;
+            return name().toLowerCase(Locale.ROOT);
         }
     }
 }

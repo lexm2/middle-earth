@@ -5,12 +5,10 @@ import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.entity.EntityTypeTagsME;
 import net.sevenstars.middleearth.item.utils.BannerPatternsME;
 import net.sevenstars.middleearth.registries.content.factions.FactionRegistry;
-import net.sevenstars.middleearth.resources.datas.common.AffinityLevel;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
 import net.sevenstars.middleearth.resources.datas.common.FactionType;
 import net.sevenstars.middleearth.resources.datas.factions.Faction;
 import net.sevenstars.middleearth.resources.datas.factions.data.BannerData;
-import net.sevenstars.middleearth.resources.datas.factions.data.InitialDiplomacy;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnDataHandler;
 import org.joml.Vector2d;
@@ -32,23 +30,6 @@ public class MoriaFactionPool {
                         new SpawnData(MiddleEarth.idAggregate("moria",  "west_gate"), new Vector2d(1465, 1143)),
                         new SpawnData(MiddleEarth.idAggregate("moria",  "goblin_camp"), new Vector2d(1546, 1115))
                 )), List.of(), List.of(),
-                List.of(
-                        new InitialDiplomacy(FactionRegistry.LOTHLORIEN, AffinityLevel.HOSTILE),
-                        new InitialDiplomacy(FactionRegistry.GONDOR, AffinityLevel.HOSTILE),
-                        new InitialDiplomacy(FactionRegistry.ROHAN, AffinityLevel.HOSTILE),
-                        new InitialDiplomacy(FactionRegistry.SHIRE, AffinityLevel.HOSTILE),
-                        new InitialDiplomacy(FactionRegistry.LONGBEARDS, AffinityLevel.HOSTILE),
-                        new InitialDiplomacy(FactionRegistry.LONGBEARDS_EREBOR, AffinityLevel.HOSTILE),
-                        new InitialDiplomacy(FactionRegistry.DALE, AffinityLevel.HOSTILE),
-                        new InitialDiplomacy(FactionRegistry.WOODLAND_REALM, AffinityLevel.HOSTILE),
-                        new InitialDiplomacy(FactionRegistry.HOBGOBLIN_TRIBES, AffinityLevel.FRIENDLY),
-                        new InitialDiplomacy(FactionRegistry.HOBGOBLIN_TRIBES_GUNDABAD, AffinityLevel.FRIENDLY),
-                        new InitialDiplomacy(FactionRegistry.GOBLIN_TOWN, AffinityLevel.FRIENDLY),
-                        new InitialDiplomacy(FactionRegistry.MORDOR, AffinityLevel.FRIENDLY),
-                        new InitialDiplomacy(FactionRegistry.ISENGARD, AffinityLevel.FRIENDLY),
-                        new InitialDiplomacy(FactionRegistry.WILD_GOBLINS, AffinityLevel.HOSTILE),
-                        new InitialDiplomacy(FactionRegistry.BRIGAND, AffinityLevel.HOSTILE)
-                ),
                 Optional.of(EntityTypeTagsME.SHADOW_BEASTS)
         );
 

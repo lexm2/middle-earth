@@ -70,7 +70,7 @@ public class Faction {
     private final Identifier parentFactionId;
     private final BannerData bannerData;
     private final SpawnDataHandler spawnDataHandler;
-    private final List<InitialDiplomacy> initialDiplomacies;
+    private List<InitialDiplomacy> initialDiplomacies;
     private final Optional<TagKey<EntityType<?>>> friendlyCreatures;
 
     private List<Identifier> subFactions = null;
@@ -117,7 +117,7 @@ public class Faction {
     public Faction(RegistryKey<Faction> faction, Boolean joinable, DispositionType dispositionType, FactionType factionType, Identifier parentFactionId,
                    List<Identifier> subFactions, BannerData bannerData, SpawnDataHandler spawnDataHandler,
                    List<String> joinCommand, List<String> leaveCommand,
-                   List<InitialDiplomacy> initialDiplomacies, Optional<TagKey<EntityType<?>>> friendlyCreatures)
+                   Optional<TagKey<EntityType<?>>> friendlyCreatures)
     {
         this.id = faction.getValue();
 
@@ -134,7 +134,7 @@ public class Faction {
             this.factionSelectionOrderIndex = initialIndex;
             FactionSelectionOrderIndexPerDisposition.put(dispositionType, List.of(initialIndex));
         }
-        this.initialDiplomacies = initialDiplomacies;
+        this.initialDiplomacies = List.of();
         this.friendlyCreatures = friendlyCreatures;
 
         this.translatableKey = "faction.".concat(this.id.toTranslationKey());
@@ -226,6 +226,10 @@ public class Faction {
 
     private List<InitialDiplomacy> getInitialDiplomaciesNbtList() {
         return initialDiplomacies;
+    }
+
+    public void setInitialDiplomacies(List<InitialDiplomacy> initialDiplomacies) {
+        this.initialDiplomacies = initialDiplomacies;
     }
 
     public Optional<List<String>> getJoinCommands() {
@@ -352,21 +356,5 @@ public class Faction {
 
     public AffinityLevel affinityToward(Identifier faction) {
         return initialDiplomacies.stream().filter(diplomacy -> diplomacy.isAbout(faction)).findFirst().map(InitialDiplomacy::getAffinity).orElse(AffinityLevel.NEUTRAL);
-    }
-
-    // Both sides of a pair declare the same standing; a missing entry counts as neutral
-    public static void verifyDiplomacy(Collection<Faction> factions) {
-        for(Faction faction : factions) {
-            for(InitialDiplomacy diplomacy : faction.initialDiplomacies) {
-                Identifier otherId = diplomacy.getFactionId();
-                if(otherId.equals(faction.id))
-                    throw new IllegalStateException(faction.id + " lists itself in its diplomacy");
-                Faction other = factions.stream().filter(candidate -> candidate.id.equals(otherId)).findFirst()
-                        .orElseThrow(() -> new IllegalStateException(faction.id + " lists " + otherId + ", which is not a faction"));
-                if(other.affinityToward(faction.id) != diplomacy.getAffinity())
-                    throw new IllegalStateException(faction.id + " is " + diplomacy.getAffinity() + " toward " + otherId
-                            + " but " + otherId + " is " + other.affinityToward(faction.id) + " toward it");
-            }
-        }
     }
 }

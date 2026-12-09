@@ -381,9 +381,9 @@ public class NpcEntity extends PathAwareEntity {
             // A trade replaces the class name and takes the faction's
             Optional<RegistryEntry<NpcJob>> trade = identity.job().filter(job -> job.value().category() == NpcJob.Category.TRADE);
             if(trade.isPresent())
-                return Text.translatable(trade.get().getKey().orElseThrow().getValue().toTranslationKey("npc_role"),
+                return Text.translatable(NpcJob.nameKey(trade.get().getKey().orElseThrow()),
                         Text.translatable(identity.npcClass().value().faction().getValue().toTranslationKey("faction")));
-            return Text.translatable(identity.npcClass().getKey().orElseThrow().getValue().toTranslationKey("npc_type"));
+            return Text.translatable(NpcClass.nameKey(identity.npcClass().getKey().orElseThrow()));
         }).orElseGet(super::getDefaultName);
     }
 

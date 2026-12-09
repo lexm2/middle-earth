@@ -36,48 +36,38 @@ public class ShireTexturePresetsPool {
     //region [PRESETS]
     static {
         BASE_PRESET = TexturePreset.BLANK
-            .withMaterials(CharacterMaterialTypes.SKIN, WeightedPool.of(
-                new Weighted<>(CharacterMaterialsRegistryME.Skin.PALE, 1),
-                new Weighted<>(CharacterMaterialsRegistryME.Skin.BEIGE, 1),
-                new Weighted<>(CharacterMaterialsRegistryME.Skin.TAN, 1)
-            ))
-            .withPatterns(NpcRenderedPart.EAR, WeightedPool.of(
-                new Weighted<>(CharacterPatternsRegistryME.Skins.Ear.SQUARE, 1),
-                new Weighted<>(CharacterPatternsRegistryME.Skins.Ear.NORMAL, 1)
-            ))
-            .withPatterns(NpcRenderedPart.FEET, WeightedPool.of(CharacterPatternsRegistryME.Skins.Feet.NORMAL))
-            .withPatterns(NpcRenderedPart.EYE, WeightedPool.of(CharacterPatternsRegistryME.Eyes.Eye.COMMON))
-            .withMaterials(CharacterMaterialTypes.EYE, WeightedPool.of(
-                new Weighted<>(CharacterMaterialsRegistryME.Eye.BLUE, 1),
-                new Weighted<>(CharacterMaterialsRegistryME.Eye.NAVY, 1),
-                new Weighted<>(CharacterMaterialsRegistryME.Eye.GREEN, 1),
-                new Weighted<>(CharacterMaterialsRegistryME.Eye.DARK_GREEN, 1),
-                new Weighted<>(CharacterMaterialsRegistryME.Eye.BLACK, 1),
-                new Weighted<>(CharacterMaterialsRegistryME.Eye.BROWN, 1)
-            ))
-            .withMaterials(CharacterMaterialTypes.HAIR, WeightedPool.of(
-                new Weighted<>(CharacterMaterialsRegistryME.Hair.BROWN_BEADS, 1),
-                new Weighted<>(CharacterMaterialsRegistryME.Hair.DARK_BROWN_BEADS, 1),
-                new Weighted<>(CharacterMaterialsRegistryME.Hair.DIRTY_BROWN_BEADS, 1),
-                new Weighted<>(CharacterMaterialsRegistryME.Hair.GREASY_BEADS, 1),
-                new Weighted<>(CharacterMaterialsRegistryME.Hair.DIRTY_BLONDE_BEADS, 1),
-                new Weighted<>(CharacterMaterialsRegistryME.Hair.BLONDE_BEADS, 1),
-                new Weighted<>(CharacterMaterialsRegistryME.Hair.GRAY_BEADS, 1)
-            ))
-            .withPatterns(NpcRenderedPart.EYEBROW, WeightedPool.of(CharacterPatternsRegistryME.Hairs.Eyebrow.BASIC));
+            .withMaterials(CharacterMaterialTypes.SKIN,
+                CharacterMaterialsRegistryME.Skin.PALE,
+                CharacterMaterialsRegistryME.Skin.BEIGE,
+                CharacterMaterialsRegistryME.Skin.TAN)
+            .withPatterns(NpcRenderedPart.EAR, CharacterPatternsRegistryME.Skins.Ear.SQUARE, CharacterPatternsRegistryME.Skins.Ear.NORMAL)
+            .withPatterns(NpcRenderedPart.FEET, CharacterPatternsRegistryME.Skins.Feet.NORMAL)
+            .withPatterns(NpcRenderedPart.EYE, CharacterPatternsRegistryME.Eyes.Eye.COMMON)
+            .withMaterials(CharacterMaterialTypes.EYE,
+                CharacterMaterialsRegistryME.Eye.BLUE,
+                CharacterMaterialsRegistryME.Eye.NAVY,
+                CharacterMaterialsRegistryME.Eye.GREEN,
+                CharacterMaterialsRegistryME.Eye.DARK_GREEN,
+                CharacterMaterialsRegistryME.Eye.BLACK,
+                CharacterMaterialsRegistryME.Eye.BROWN)
+            .withMaterials(CharacterMaterialTypes.HAIR,
+                CharacterMaterialsRegistryME.Hair.BROWN_BEADS,
+                CharacterMaterialsRegistryME.Hair.DARK_BROWN_BEADS,
+                CharacterMaterialsRegistryME.Hair.DIRTY_BROWN_BEADS,
+                CharacterMaterialsRegistryME.Hair.GREASY_BEADS,
+                CharacterMaterialsRegistryME.Hair.DIRTY_BLONDE_BEADS,
+                CharacterMaterialsRegistryME.Hair.BLONDE_BEADS,
+                CharacterMaterialsRegistryME.Hair.GRAY_BEADS)
+            .withPatterns(NpcRenderedPart.EYEBROW, CharacterPatternsRegistryME.Hairs.Eyebrow.BASIC);
 
         MALE_PRESET = TexturePreset.BLANK
-            .withPatterns(NpcRenderedPart.HEAD, WeightedPool.of(CharacterPatternsRegistryME.Skins.Head.MALE))
-            .withPatterns(NpcRenderedPart.FEET, WeightedPool.of(CharacterPatternsRegistryME.Skins.Feet.NORMAL))
-            .withPatterns(NpcRenderedPart.BODY, WeightedPool.of(
-                new Weighted<>(CharacterPatternsRegistryME.Skins.Body.FAT, 1),
-                new Weighted<>(CharacterPatternsRegistryME.Skins.Body.SLIM, 1)
-            ))
-            .withPatterns(NpcRenderedPart.EYEBROW, WeightedPool.of(
-                new Weighted<>(CharacterPatternsRegistryME.Hairs.Eyebrow.BASIC, 1),
-                new Weighted<>(CharacterPatternsRegistryME.Hairs.Eyebrow.LONG, 1),
-                new Weighted<>(CharacterPatternsRegistryME.Hairs.Eyebrow.THICK, 1)
-            ))
+            .withPatterns(NpcRenderedPart.HEAD, CharacterPatternsRegistryME.Skins.Head.MALE)
+            .withPatterns(NpcRenderedPart.FEET, CharacterPatternsRegistryME.Skins.Feet.NORMAL)
+            .withPatterns(NpcRenderedPart.BODY, CharacterPatternsRegistryME.Skins.Body.FAT, CharacterPatternsRegistryME.Skins.Body.SLIM)
+            .withPatterns(NpcRenderedPart.EYEBROW,
+                CharacterPatternsRegistryME.Hairs.Eyebrow.BASIC,
+                CharacterPatternsRegistryME.Hairs.Eyebrow.LONG,
+                CharacterPatternsRegistryME.Hairs.Eyebrow.THICK)
             .withPatterns(NpcRenderedPart.HAIR, WeightedPool.of(
                 new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.SHORT, 1),
                 new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.BOWL, 1),
@@ -85,14 +75,8 @@ public class ShireTexturePresetsPool {
                 new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.SHIRE_SHAG, 3)
             ))
             .withClothes(WeightedPool.of(new ClothingPreset(
-                        WeightedPool.of(
-                                new Weighted<>(CharacterClothesRegistryME.Base.SHORT_PANTS_BROWN, 1),
-                                new Weighted<>(CharacterClothesRegistryME.Base.SHORT_PANTS_TAN, 1)
-                        ),
-                        WeightedPool.of(
-                                new Weighted<>(CharacterClothesRegistryME.Over.SHORT_CHEMISE_WHITE, 1),
-                                new Weighted<>(CharacterClothesRegistryME.Over.SHORT_CHEMISE_BEIGE, 1)
-                        ),
+                        TexturePreset.even(CharacterClothesRegistryME.Base.SHORT_PANTS_BROWN, CharacterClothesRegistryME.Base.SHORT_PANTS_TAN),
+                        TexturePreset.even(CharacterClothesRegistryME.Over.SHORT_CHEMISE_WHITE, CharacterClothesRegistryME.Over.SHORT_CHEMISE_BEIGE),
                         WeightedPool.of(
                                 new Weighted<>(CharacterClothesRegistryME.Extra.OVERALLS_BROWN, 2),
                                 new Weighted<>(CharacterClothesRegistryME.Extra.OVERALLS_TAN, 2),
@@ -119,22 +103,17 @@ public class ShireTexturePresetsPool {
             ));
 
         FEMALE_PRESET = TexturePreset.BLANK
-                .withPatterns(NpcRenderedPart.HEAD, WeightedPool.of(CharacterPatternsRegistryME.Skins.Head.FEMALE))
-                .withPatterns(NpcRenderedPart.FEET, WeightedPool.of(CharacterPatternsRegistryME.Skins.Feet.NORMAL))
-                .withPatterns(NpcRenderedPart.BODY, WeightedPool.of(CharacterPatternsRegistryME.Skins.Body.FEMALE))
-                .withPatterns(NpcRenderedPart.HAIR, WeightedPool.of(
-                    new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.SHIRE_SHAG, 1),
-                    new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.SEMI_LONG, 1)
-                ))
+                .withPatterns(NpcRenderedPart.HEAD, CharacterPatternsRegistryME.Skins.Head.FEMALE)
+                .withPatterns(NpcRenderedPart.FEET, CharacterPatternsRegistryME.Skins.Feet.NORMAL)
+                .withPatterns(NpcRenderedPart.BODY, CharacterPatternsRegistryME.Skins.Body.FEMALE)
+                .withPatterns(NpcRenderedPart.HAIR,
+                    CharacterPatternsRegistryME.Hairs.Hair.SHIRE_SHAG,
+                    CharacterPatternsRegistryME.Hairs.Hair.SEMI_LONG)
                 .withClothes(WeightedPool.of(new ClothingPreset(
-                            WeightedPool.of(
-                                    new Weighted<>(CharacterClothesRegistryME.Base.SHORT_PANTS_BROWN, 1),
-                                    new Weighted<>(CharacterClothesRegistryME.Base.SHORT_PANTS_TAN, 1)
-                            ),
-                            WeightedPool.of(
-                                    new Weighted<>(CharacterClothesRegistryME.Over.SHORT_CHEMISE_WHITE, 1),
-                                    new Weighted<>(CharacterClothesRegistryME.Over.SHORT_CHEMISE_BEIGE, 1)
-                            ),
+                            TexturePreset.even(CharacterClothesRegistryME.Base.SHORT_PANTS_BROWN, CharacterClothesRegistryME.Base.SHORT_PANTS_TAN),
+                            TexturePreset.even(
+                                CharacterClothesRegistryME.Over.SHORT_CHEMISE_WHITE,
+                                CharacterClothesRegistryME.Over.SHORT_CHEMISE_BEIGE),
                             WeightedPool.of(
                                     new Weighted<>(CharacterClothesRegistryME.Extra.OVERALLS_BROWN, 2),
                                     new Weighted<>(CharacterClothesRegistryME.Extra.OVERALLS_TAN, 2),
@@ -164,20 +143,13 @@ public class ShireTexturePresetsPool {
 
         SHIRRIFF_PRESET = MALE_PRESET
             .withClothes(WeightedPool.of(new ClothingPreset(
-                        WeightedPool.of(
-                                new Weighted<>(CharacterClothesRegistryME.Base.SHORT_PANTS_BROWN, 1),
-                                new Weighted<>(CharacterClothesRegistryME.Base.SHORT_PANTS_TAN, 1)
-                        ),
-                        WeightedPool.of(
-                                new Weighted<>(CharacterClothesRegistryME.Over.SHORT_CHEMISE_WHITE, 1),
-                                new Weighted<>(CharacterClothesRegistryME.Over.SHORT_CHEMISE_BEIGE, 1)
-                        ),
-                        WeightedPool.of(
-                                new Weighted<>(CharacterClothesRegistryME.Extra.BROWN_TOWNSMAN_SHIRT_SHORT, 1),
-                                new Weighted<>(CharacterClothesRegistryME.Extra.GREEN_TOWNSMAN_SHIRT_SHORT, 1),
-                                new Weighted<>(CharacterClothesRegistryME.Extra.YELLOW_TOWNSMAN_SHIRT_SHORT, 1)
-                        ))))
-            .withPatterns(NpcRenderedPart.BODY, WeightedPool.of(CharacterPatternsRegistryME.Skins.Body.FAT));
+                        TexturePreset.even(CharacterClothesRegistryME.Base.SHORT_PANTS_BROWN, CharacterClothesRegistryME.Base.SHORT_PANTS_TAN),
+                        TexturePreset.even(CharacterClothesRegistryME.Over.SHORT_CHEMISE_WHITE, CharacterClothesRegistryME.Over.SHORT_CHEMISE_BEIGE),
+                        TexturePreset.even(
+                            CharacterClothesRegistryME.Extra.BROWN_TOWNSMAN_SHIRT_SHORT,
+                            CharacterClothesRegistryME.Extra.GREEN_TOWNSMAN_SHIRT_SHORT,
+                            CharacterClothesRegistryME.Extra.YELLOW_TOWNSMAN_SHIRT_SHORT))))
+            .withPatterns(NpcRenderedPart.BODY, CharacterPatternsRegistryME.Skins.Body.FAT);
     }
     // endregion
 
