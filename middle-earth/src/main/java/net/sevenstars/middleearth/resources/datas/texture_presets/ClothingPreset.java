@@ -6,7 +6,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.collection.WeightedPool;
 
 public record ClothingPreset(WeightedPool<Identifier> bases, WeightedPool<Identifier> overs, WeightedPool<Identifier> extras) {
-    private static final Codec<WeightedPool<Identifier>> POOL_CODEC = WeightedPool.createCodec(Identifier.CODEC);
+    static final Codec<WeightedPool<Identifier>> POOL_CODEC = WeightedPool.createCodec(Identifier.CODEC);
 
     public static final Codec<ClothingPreset> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             POOL_CODEC.fieldOf("bases").forGetter(ClothingPreset::bases),

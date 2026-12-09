@@ -33,25 +33,22 @@ public class GundabadTexturePresetsPool {
     //region [PRESETS]
     static {
         BASE_PRESET = TexturePreset.BLANK
-                .withMaterials(CharacterMaterialTypes.SKIN, WeightedPool.of(
-                    new Weighted<>(CharacterMaterialsRegistryME.Skin.PALE_WHITE, 1),
-                    new Weighted<>(CharacterMaterialsRegistryME.Skin.LIGHT_GREY, 1)
-                ))
-                .withPatterns(NpcRenderedPart.EAR, WeightedPool.of(
-                    new Weighted<>(CharacterPatternsRegistryME.Skins.Ear.LARGE_POINTY, 1),
-                    new Weighted<>(CharacterPatternsRegistryME.Skins.Ear.WIDE_POINTY, 1),
-                    new Weighted<>(CharacterPatternsRegistryME.Skins.Ear.SQUARE_POINTY, 1)
-                ))
-                .withMaterials(CharacterMaterialTypes.EYE, WeightedPool.of(CharacterMaterialsRegistryME.Eye.ICE))
+                .withMaterials(CharacterMaterialTypes.SKIN,
+                    CharacterMaterialsRegistryME.Skin.PALE_WHITE,
+                    CharacterMaterialsRegistryME.Skin.LIGHT_GREY)
+                .withPatterns(NpcRenderedPart.EAR,
+                    CharacterPatternsRegistryME.Skins.Ear.LARGE_POINTY,
+                    CharacterPatternsRegistryME.Skins.Ear.WIDE_POINTY,
+                    CharacterPatternsRegistryME.Skins.Ear.SQUARE_POINTY)
+                .withMaterials(CharacterMaterialTypes.EYE, CharacterMaterialsRegistryME.Eye.ICE)
                 .withEmissiveEyes(true)
-                .withMaterials(CharacterMaterialTypes.HAIR, WeightedPool.of(
-                    new Weighted<>(CharacterMaterialsRegistryME.Hair.GREASY_COPPER, 1),
-                    new Weighted<>(CharacterMaterialsRegistryME.Hair.GRAY_BEADS, 1),
-                    new Weighted<>(CharacterMaterialsRegistryME.Hair.GRAY_COPPER, 1)
-                ));
+                .withMaterials(CharacterMaterialTypes.HAIR,
+                    CharacterMaterialsRegistryME.Hair.GREASY_COPPER,
+                    CharacterMaterialsRegistryME.Hair.GRAY_BEADS,
+                    CharacterMaterialsRegistryME.Hair.GRAY_COPPER);
 
         GOBLIN_PRESET = TexturePreset.BLANK
-                .withPatterns(NpcRenderedPart.BODY, WeightedPool.of(CharacterPatternsRegistryME.Skins.Body.SLIM))
+                .withPatterns(NpcRenderedPart.BODY, CharacterPatternsRegistryME.Skins.Body.SLIM)
                 .withPatterns(NpcRenderedPart.HAIR, WeightedPool.of(
                     new Weighted<>(TexturePreset.EMPTY, 3),
                     new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.PONYTAIL_SHORT_ORNAMENTED, 1),
@@ -62,10 +59,7 @@ public class GundabadTexturePresetsPool {
         HOBGOBLIN_PRESET = GOBLIN_PRESET
                 .withPatterns(NpcRenderedPart.HEAD, WeightedPool.empty())
                 .withPatterns(NpcRenderedPart.EYE, WeightedPool.empty())
-                .withPatterns(NpcRenderedPart.BODY, WeightedPool.of(
-                    new Weighted<>(CharacterPatternsRegistryME.Skins.Body.MUSCULAR, 1),
-                    new Weighted<>(CharacterPatternsRegistryME.Skins.Body.FAT, 1)
-                ));
+                .withPatterns(NpcRenderedPart.BODY, CharacterPatternsRegistryME.Skins.Body.MUSCULAR, CharacterPatternsRegistryME.Skins.Body.FAT);
     }
     // endregion
 
@@ -74,34 +68,31 @@ public class GundabadTexturePresetsPool {
         GOBLIN = TexturePresetDataPool.build(BASE_PRESET, Map.of(
             EntityCategories.MALE, WeightedPool.of(
                     new Weighted<>(GOBLIN_PRESET
-                            .withPatterns(NpcRenderedPart.HEAD, WeightedPool.of(
-                                new Weighted<>(CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL_WISE, 1),
-                                new Weighted<>(CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL_THICK_BROW, 1)
-                            ))
-                            .withPatterns(NpcRenderedPart.EYE, WeightedPool.of(
-                                new Weighted<>(CharacterPatternsRegistryME.Eyes.Eye.SMALL_WIDE, 1),
-                                new Weighted<>(CharacterPatternsRegistryME.Eyes.Eye.COMMON, 1)
-                            )), 1),
+                            .withPatterns(NpcRenderedPart.HEAD,
+                                CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL_WISE,
+                                CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL_THICK_BROW)
+                            .withPatterns(NpcRenderedPart.EYE,
+                                CharacterPatternsRegistryME.Eyes.Eye.SMALL_WIDE,
+                                CharacterPatternsRegistryME.Eyes.Eye.COMMON), 1),
                     new Weighted<>(GOBLIN_PRESET
-                            .withPatterns(NpcRenderedPart.HEAD, WeightedPool.of(CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL))
-                            .withPatterns(NpcRenderedPart.EYE, WeightedPool.of(CharacterPatternsRegistryME.Eyes.Eye.SMALL)), 1),
+                            .withPatterns(NpcRenderedPart.HEAD, CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL)
+                            .withPatterns(NpcRenderedPart.EYE, CharacterPatternsRegistryME.Eyes.Eye.SMALL), 1),
                     new Weighted<>(GOBLIN_PRESET
-                            .withPatterns(NpcRenderedPart.HEAD, WeightedPool.of(CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL_VERY_WIDE))
-                            .withPatterns(NpcRenderedPart.EYE, WeightedPool.of(CharacterPatternsRegistryME.Eyes.Eye.SMALL_WIDE)), 1)
+                            .withPatterns(NpcRenderedPart.HEAD, CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL_VERY_WIDE)
+                            .withPatterns(NpcRenderedPart.EYE, CharacterPatternsRegistryME.Eyes.Eye.SMALL_WIDE), 1)
             )
         ));
 
         HOBGOBLIN = TexturePresetDataPool.build(BASE_PRESET, Map.of(
             EntityCategories.MALE, WeightedPool.of(
                     new Weighted<>(HOBGOBLIN_PRESET
-                            .withPatterns(NpcRenderedPart.HEAD, WeightedPool.of(CharacterPatternsRegistryME.Skins.Head.URUK_TALL_DUMB))
-                            .withPatterns(NpcRenderedPart.EYE, WeightedPool.of(CharacterPatternsRegistryME.Eyes.Eye.SMALL_VERY_HIGH_WIDE)), 1),
+                            .withPatterns(NpcRenderedPart.HEAD, CharacterPatternsRegistryME.Skins.Head.URUK_TALL_DUMB)
+                            .withPatterns(NpcRenderedPart.EYE, CharacterPatternsRegistryME.Eyes.Eye.SMALL_VERY_HIGH_WIDE), 1),
                     new Weighted<>(HOBGOBLIN_PRESET
-                            .withPatterns(NpcRenderedPart.HEAD, WeightedPool.of(CharacterPatternsRegistryME.Skins.Head.URUK_DUMB))
-                            .withPatterns(NpcRenderedPart.EYE, WeightedPool.of(
-                                new Weighted<>(CharacterPatternsRegistryME.Eyes.Eye.SMALL_HIGH_WIDE, 1),
-                                new Weighted<>(CharacterPatternsRegistryME.Eyes.Eye.COMMON_HIGH, 1)
-                            )), 1)
+                            .withPatterns(NpcRenderedPart.HEAD, CharacterPatternsRegistryME.Skins.Head.URUK_DUMB)
+                            .withPatterns(NpcRenderedPart.EYE,
+                                CharacterPatternsRegistryME.Eyes.Eye.SMALL_HIGH_WIDE,
+                                CharacterPatternsRegistryME.Eyes.Eye.COMMON_HIGH), 1)
             )
         ));
     }
