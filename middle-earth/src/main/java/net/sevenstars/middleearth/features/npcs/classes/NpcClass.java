@@ -48,6 +48,10 @@ public record NpcClass(
     public static final Codec<RegistryKey<NpcClass>> KEY_CODEC = Codec.of(RegistryKey.createCodec(DynamicRegistriesME.NPC_CLASS),
             RegistryFixedCodec.of(DynamicRegistriesME.NPC_CLASS).map(npcClass -> npcClass.getKey().orElseThrow()));
 
+    public static String nameKey(RegistryKey<NpcClass> key) {
+        return key.getValue().toTranslationKey(DynamicRegistriesME.NPC_CLASS.getValue().getPath());
+    }
+
     public static final Codec<NpcClass> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             RegistryKey.createCodec(DynamicRegistriesME.RACE).fieldOf("race").forGetter(npcClass -> npcClass.race()),
             RegistryKey.createCodec(DynamicRegistriesME.FACTION).fieldOf("faction").forGetter(npcClass -> npcClass.faction()),

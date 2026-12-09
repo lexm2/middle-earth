@@ -62,11 +62,16 @@ public class EggItemsME {
             (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesME.NPC)), new Item.Settings(), false);
 
     public static final String RANDOM_NPC_EGG = "npc_random_spawn_egg";
+    public static final String RANDOM_NPC_EGG_KEY = MiddleEarth.id(RANDOM_NPC_EGG).toTranslationKey("item");
+
+    public static String translationKey(RegistryKey<NpcClass> npcClass) {
+        return npcClass.getValue().withSuffixedPath("_spawn_egg").toTranslationKey("item");
+    }
 
     public static ItemStack npcEgg(RegistryEntry<NpcClass> entry) {
         RegistryKey<NpcClass> key = entry.getKey().orElseThrow();
         NpcClass npcClass = entry.value();
-        ItemStack egg = namedEgg(key.getValue().withSuffixedPath("_spawn_egg").toTranslationKey("item"), modelName(key));
+        ItemStack egg = namedEgg(translationKey(key), modelName(key));
         egg.set(DataComponentTypesME.NPC_CLASS, entry);
         egg.set(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(npcClass.faction()));
         egg.set(DataComponentTypesME.RACE_DATA, new RaceDataComponent(npcClass.race().getValue()));
@@ -74,7 +79,7 @@ public class EggItemsME {
     }
 
     public static ItemStack randomNpcEgg() {
-        return namedEgg(MiddleEarth.id(RANDOM_NPC_EGG).toTranslationKey("item"), RANDOM_NPC_EGG);
+        return namedEgg(RANDOM_NPC_EGG_KEY, RANDOM_NPC_EGG);
     }
 
     // The select model's case, and the texture, for a class egg
