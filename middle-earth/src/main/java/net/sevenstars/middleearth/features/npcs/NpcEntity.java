@@ -109,8 +109,6 @@ public class NpcEntity extends PathAwareEntity {
 
     public NpcEntity(EntityType<NpcEntity> type, World world) {
         super(type, world);
-        // A scale of exactly 1.0 never changes, so the width cap is not applied by itself
-        calculateDimensions();
         moveControl = new NpcMoveControl(this);
     }
 

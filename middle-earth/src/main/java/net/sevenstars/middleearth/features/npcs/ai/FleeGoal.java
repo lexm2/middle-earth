@@ -15,7 +15,7 @@ import java.util.EnumSet;
 import java.util.Optional;
 import java.util.function.ToDoubleFunction;
 
-// Away from the enemy, then back to the refuge. Vanilla's flee goal takes one spot and ends after one path: it has no refuge to return to, no cover to keep under, no cornering and no least gain
+// Away from the enemy, then back to the refuge. Vanilla's flee goal has no refuge, cover or cornering
 public class FleeGoal extends Goal {
     private static final double SPEED = 1.0;
     // Blocks from the enemy: within NEAR it hops away, beyond CLEAR it is clear
