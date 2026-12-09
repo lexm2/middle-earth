@@ -54,13 +54,13 @@ public class WildFolk {
                 attempt(world, player);
     }
 
-    public static void attempt(ServerWorld world, ServerPlayerEntity player) {
+    private static void attempt(ServerWorld world, ServerPlayerEntity player) {
         Random random = world.random;
         int count = world.getEntitiesByClass(NpcEntity.class, around(world, player.getBlockPos(), RANGE), NpcEntity::isWild).size();
         if(count >= LIMIT)
             return;
         double angle = random.nextDouble() * Math.PI * 2;
-        double distance = MIN_DISTANCE + random.nextInt(MAX_DISTANCE - MIN_DISTANCE + 1);
+        double distance = random.nextBetween(MIN_DISTANCE, MAX_DISTANCE);
         int x = player.getBlockX() + (int) Math.round(Math.cos(angle) * distance);
         int z = player.getBlockZ() + (int) Math.round(Math.sin(angle) * distance);
         // The members' ground has to be there too, and the height of a column that is not loaded would load it
@@ -69,17 +69,18 @@ public class WildFolk {
         BlockPos spot = new BlockPos(x, world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z), z);
         if(!standable(world, spot) || world.isPlayerInRange(x + 0.5, spot.getY(), z + 0.5, MIN_DISTANCE))
             return;
-        Optional<WildSpawnEventData> row = BiomeEventDataLookup.pickNpc(world, world.getBiome(spot), spot, random);
-        if(row.isEmpty() || !world.getEntitiesByClass(NpcEntity.class, around(world, spot, RESIDENT_MARGIN), NpcEntity::isResident).isEmpty())
+        Optional<WildSpawnEventData> pick = BiomeEventDataLookup.pick(world, world.getBiome(spot), spot, EntitiesME.NPC, random);
+        if(pick.isEmpty() || !world.getEntitiesByClass(NpcEntity.class, around(world, spot, RESIDENT_MARGIN), NpcEntity::isResident).isEmpty())
             return;
 
         // The band is spawned whole or not at all
         Registry<NpcClass> classes = world.getRegistryManager().getOrThrow(DynamicRegistriesME.NPC_CLASS);
-        RegistryEntry<NpcClass> leaderClass = classes.getOrThrow(row.get().getNpcClass());
+        WildSpawnEventData row = pick.get();
+        RegistryEntry<NpcClass> leaderClass = classes.getOrThrow(row.getNpcClass());
         List<RegistryEntry<NpcClass>> members = new ArrayList<>();
-        for(WildSpawnEventData.PartyMember member : row.get().getParty()) {
+        for(WildSpawnEventData.PartyMember member : row.getParty()) {
             RegistryEntry<NpcClass> memberClass = classes.getOrThrow(member.npcClass());
-            for(int i = member.min() + random.nextInt(member.max() - member.min() + 1); i > 0; i--)
+            for(int i = random.nextBetween(member.min(), member.max()); i > 0; i--)
                 members.add(memberClass);
         }
         int size = seats(leaderClass);
@@ -96,7 +97,7 @@ public class WildFolk {
             at = new BlockPos(at.getX(), world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ()), at.getZ());
             NpcEntity.spawnWild(world, member, standable(world, at) ? at : spot, leader);
         }
-        row.get().broadcastMessage(world, spot);
+        row.broadcastMessage(world, spot);
     }
 
     // The NPC and the riders its mount carries
