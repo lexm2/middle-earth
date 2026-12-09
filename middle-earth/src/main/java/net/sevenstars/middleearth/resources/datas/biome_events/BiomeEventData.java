@@ -9,8 +9,6 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.collection.Weighting;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
-import net.sevenstars.api.utils.IdentifierUtil;
-import net.sevenstars.middleearth.entity.EntitiesME;
 import net.sevenstars.middleearth.resources.datas.biome_events.data.SpawnEventDataUtil;
 import net.sevenstars.middleearth.resources.datas.biome_events.data.WildSpawnEventData;
 
@@ -62,39 +60,22 @@ public class BiomeEventData {
         return shouldSpawnDefaultWhenUnmet;
     }
 
-    // The NPC row a band is spawned by here, if any passes. Not bounded by a scan: the spawner's own count is
-    public Optional<WildSpawnEventData> pickNpc(ServerWorld world, BlockPos pos, Random random) {
-        Identifier npcId = Registries.ENTITY_TYPE.getId(EntitiesME.NPC);
+    // A row of the given type whose conditions hold, picked by weight. A scan also bounds it by the count of its own type
+    public Optional<WildSpawnEventData> pick(EntityType<?> type, boolean scan, ServerWorld world, BlockPos pos, Random random) {
+        Identifier id = Registries.ENTITY_TYPE.getId(type);
         List<WildSpawnEventData> rows = new ArrayList<>();
         for(WildSpawnEventData data : getWildSpawnEventDatas())
-            if(data.getEntityType().equals(npcId) && SpawnEventDataUtil.meetsConditions(data, world, pos))
+            if(data.getEntityType().equals(id) && SpawnEventDataUtil.meetsConditions(data, world, pos) && (!scan || SpawnEventDataUtil.meetEntityThresholdRequirements(data, world, pos)))
                 rows.add(data);
         return Weighting.getRandom(random, rows, row -> row.getWeight(1)).filter(row -> !row.isDiscarded(random));
     }
 
     public boolean canSpawn(EntityType<?> type, ServerWorld world, BlockPos pos, Random random) {
-        List<WildSpawnEventData> weightedData = new ArrayList<>();
-        boolean containEntityType = false;
-        for(WildSpawnEventData data : getWildSpawnEventDatas()){
-            Identifier entityId = Registries.ENTITY_TYPE.getId(type);
-            if(!containEntityType && IdentifierUtil.compareId(data.getEntityType(), entityId))
-                containEntityType = true;
-            if(SpawnEventDataUtil.isConsideredForSpawning(data, entityId, world, pos))
-            {
-                int weightAmount = data.getWeight(1);
-                for(int i = 0; i < weightAmount; i ++){
-                    weightedData.add(data);
-                }
-            }
-        }
-        if(!containEntityType)
+        Identifier id = Registries.ENTITY_TYPE.getId(type);
+        if(getWildSpawnEventDatas().stream().noneMatch(data -> data.getEntityType().equals(id)))
             return true;
-        if(weightedData.isEmpty())
-            return false;
-        WildSpawnEventData spawningData = weightedData.get(Random.create().nextInt(weightedData.size()));
-        if(spawningData.isDiscarded(random))
-            return false;
-        spawningData.broadcastMessage(world, pos);
-        return true;
+        Optional<WildSpawnEventData> row = pick(type, true, world, pos, random);
+        row.ifPresent(data -> data.broadcastMessage(world, pos));
+        return row.isPresent();
     }
 }
