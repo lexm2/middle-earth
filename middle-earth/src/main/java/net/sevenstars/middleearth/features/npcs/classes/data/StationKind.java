@@ -17,7 +17,9 @@ public enum StationKind implements StringIdentifiable {
     GRINDSTONE,
     TARGET,
     // Worked where it lies, not at a bench
-    FIELD;
+    FIELD,
+    // The open cell an animal stands in. Its floor is what is worked
+    STALL;
 
     public static final Codec<StationKind> CODEC = StringIdentifiable.<StationKind>createCodec(StationKind::values);
 

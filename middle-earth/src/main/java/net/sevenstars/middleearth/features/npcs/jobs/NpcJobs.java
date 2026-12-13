@@ -77,7 +77,7 @@ public class NpcJobs {
         context.register(TRAVELLER, NpcJob.trade());
         context.register(BEEKEEPER, tradeAt(StationKind.HIVE));
         context.register(INNKEEPER, tradeAt(StationKind.HEARTH, StationKind.OVEN));
-        context.register(STABLES_MASTER, NpcJob.trade(NpcRoutines.TIMID_DAY));
+        context.register(STABLES_MASTER, tradeAt(StationKind.STALL));
         context.register(LORD, NpcJob.duty());
         context.register(GATE_GUARD, NpcJob.duty(NpcRoutines.SHIFTS));
         context.register(PATROL, NpcJob.duty(NpcRoutines.SHIFTS));
