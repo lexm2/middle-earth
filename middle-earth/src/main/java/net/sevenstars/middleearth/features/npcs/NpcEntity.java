@@ -199,10 +199,12 @@ public class NpcEntity extends PathAwareEntity {
         return spawn(world, npcClass, Optional.empty(), NpcHousehold.EMPTY, pos);
     }
 
-    // Anchored where it was born, or at the anchor of the leader it comes with. The anchor is set before setUp, which spawns the mount and its passengers
+    // Anchored where it was born, or at the anchor of the leader it comes with, whose party it joins. Both are set before setUp, which spawns the mount and its passengers
     public static @Nullable NpcEntity spawnWild(ServerWorld world, RegistryEntry<NpcClass> npcClass, BlockPos pos, @Nullable NpcEntity leader) {
         return NpcEntityTypes.NPC.spawn(world, npc -> {
             npc.wildHome = leader == null ? pos : leader.wildHome;
+            if(leader != null)
+                npc.party.follow(leader);
             npc.setUp(npcClass, Optional.empty(), true);
         }, pos, SpawnReason.EVENT, true, false);
     }

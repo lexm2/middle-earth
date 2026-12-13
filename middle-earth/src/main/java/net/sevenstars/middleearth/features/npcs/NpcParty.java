@@ -23,8 +23,11 @@ public class NpcParty {
         return leader == null ? self.getUuid() : leader.getUuid();
     }
 
+    // A follower's follower joins the same party: a band member's mount carries passengers that follow the band's leader, not the rider.
+    // The leader's own leader is read now and not again, so a leader is linked before anything follows it
     public void follow(NpcEntity newLeader) {
-        leader = LazyEntityReference.of(newLeader);
+        LazyEntityReference<NpcEntity> above = newLeader.party().leader;
+        leader = above != null ? above : LazyEntityReference.of(newLeader);
     }
 
     public void write(WriteView view) {
