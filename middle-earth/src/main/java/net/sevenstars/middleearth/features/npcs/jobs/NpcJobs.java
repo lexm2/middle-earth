@@ -64,7 +64,7 @@ public class NpcJobs {
                 .gear(holding(Items.FISHING_ROD)));
         context.register(HUNTER, NpcJob.trade(NpcRoutines.DAY)
                 .gear(Gear.builder()
-                    .add(EquipmentSlot.MAINHAND, Gear.pool().add(Items.BOW).add(Items.CROSSBOW))
+                    .anyOf(EquipmentSlot.MAINHAND, Items.BOW, Items.CROSSBOW)
                     .add(EquipmentSlot.OFFHAND, WeaponItemsME.IRON_DAGGER)
                     .none(EquipmentSlot.HEAD)
                     .none(EquipmentSlot.CHEST)

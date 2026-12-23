@@ -2,6 +2,7 @@ package net.sevenstars.middleearth.features.npcs.renderer;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.entity.feature.FeatureRenderer;
@@ -25,8 +26,9 @@ public class NpcPartFeatureRenderer extends FeatureRenderer<NpcEntityRenderState
     private final Predicate<NpcEntityRenderState> visible;
     private final List<NpcRenderedPart> parts;
 
-    public NpcPartFeatureRenderer(FeatureRendererContext<NpcEntityRenderState, BipedEntityModel<NpcEntityRenderState>> context, SpriteAtlasTexture atlas,
-                                  BipedEntityModel<NpcEntityRenderState> model, Predicate<NpcEntityRenderState> visible, NpcRenderedPart... parts) {
+    public NpcPartFeatureRenderer(
+            FeatureRendererContext<NpcEntityRenderState, BipedEntityModel<NpcEntityRenderState>> context, SpriteAtlasTexture atlas,
+            BipedEntityModel<NpcEntityRenderState> model, Predicate<NpcEntityRenderState> visible, NpcRenderedPart... parts) {
         super(context);
         this.atlas = atlas;
         this.model = model;
@@ -35,14 +37,20 @@ public class NpcPartFeatureRenderer extends FeatureRenderer<NpcEntityRenderState
     }
 
     @Override
-    public void render(MatrixStack matrices, OrderedRenderCommandQueue queue, int light, NpcEntityRenderState state, float limbAngle, float limbDistance) {
+    public void render(
+            MatrixStack matrices, OrderedRenderCommandQueue queue, int light, NpcEntityRenderState state, float limbAngle,
+            float limbDistance) {
         if(!visible.test(state))
             return;
         int overlay = LivingEntityRenderer.getOverlay(state, 0f);
         for(NpcRenderedPart part : parts) {
             Identifier id = state.id(part);
-            if(id != null)
-                RenderUtil.renderAtlasTexture(atlas, model, state, matrices, queue, part.emissive() ? TexturedRenderLayersME.getCharacterTexturesEmissiveRenderLayer() : TexturedRenderLayersME.getCharacterTexturesRenderLayer(), id, light, overlay);
+            if(id == null)
+                continue;
+            RenderLayer layer = part.emissive()
+                    ? TexturedRenderLayersME.getCharacterTexturesEmissiveRenderLayer()
+                    : TexturedRenderLayersME.getCharacterTexturesRenderLayer();
+            RenderUtil.renderAtlasTexture(atlas, model, state, matrices, queue, layer, id, light, overlay);
         }
     }
 }

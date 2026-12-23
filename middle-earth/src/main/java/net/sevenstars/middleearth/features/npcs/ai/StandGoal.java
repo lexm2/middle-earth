@@ -7,11 +7,11 @@ import net.sevenstars.middleearth.features.npcs.NpcEntity;
 
 import java.util.EnumSet;
 
-// A cornered commoner stands its ground: it faces an enemy that is close and strikes one within reach, and never walks at it. Vanilla's melee goal chases
+// A cornered commoner faces and strikes but never chases
 public class StandGoal extends Goal {
-    // Blocks within which the threat holds it where it stands; further off it goes about its day
+    // Blocks within which the threat holds it
     private static final double CLOSE = 8;
-    // Ticks between blows, as vanilla's melee goal
+    // Ticks between blows, as vanilla
     private static final int INTERVAL = 20;
 
     private final NpcEntity npc;

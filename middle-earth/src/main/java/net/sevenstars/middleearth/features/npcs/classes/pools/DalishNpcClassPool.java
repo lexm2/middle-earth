@@ -7,6 +7,7 @@ import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClassPool;
 import net.sevenstars.middleearth.features.npcs.classes.NpcRoutines;
 import net.sevenstars.middleearth.features.npcs.classes.data.Gear;
+import net.sevenstars.middleearth.features.npcs.classes.data.GearLook;
 import net.sevenstars.middleearth.features.npcs.classes.data.GearPool;
 import net.sevenstars.middleearth.item.EquipmentItemsME;
 import net.sevenstars.middleearth.item.WeaponItemsME;
@@ -21,20 +22,26 @@ import static net.sevenstars.middleearth.features.npcs.classes.data.GearLook.*;
 public class DalishNpcClassPool {
     public static final NpcClassPool POOL = new NpcClassPool(FactionRegistry.DALE);
 
+    private static final int CLOAK_BROWN = 0x45392f;
+
     private static final GearPool MAIL_LEGS = Gear.pool()
-        .add(EquipmentItemsME.DALISH_MAIL_COAT)
-        .add(EquipmentItemsME.ARMING_SKIRT);
+        .addAll(EquipmentItemsME.DALISH_MAIL_COAT, EquipmentItemsME.ARMING_SKIRT);
 
     private static final GearPool HAUBERK_CHEST = Gear.pool()
         .add(EquipmentItemsME.DALISH_MAIL_HAUBERK)
         .add(EquipmentItemsME.DALISH_SCALE_HAUBERK, 2);
 
+    private static final GearPool FUR_HELMETS = Gear.pool()
+        .addAll(EquipmentItemsME.DALISH_HELMET_BROWN_FUR, EquipmentItemsME.DALISH_HELMET_BLACK_FUR, EquipmentItemsME.DALISH_HELMET_TAN_FUR);
+
+    private static final GearPool NOBLE_BLADES = Gear.pool()
+        .addAll(WeaponItemsME.DALISH_NOBLE_SWORD, WeaponItemsME.DALISH_NOBLE_AXE, WeaponItemsME.DALISH_LONGSWORD);
+
     public static final RegistryKey<NpcClass> PEASANT = POOL.define("peasant", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.DALE_PEASANT)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .add(EquipmentItemsME.BAGGY_HAT, 2)
-                    .add(EquipmentItemsME.STRAW_HAT)
-                    .add(EquipmentItemsME.LEATHER_SKULLCAP)
+                    .addAll(EquipmentItemsME.STRAW_HAT, EquipmentItemsME.LEATHER_SKULLCAP)
                     .none(10))
                 .add(EquipmentSlot.FEET, EquipmentItemsME.DALISH_BOOTS)
                 .none(EquipmentSlot.MAINHAND), 10)
@@ -44,7 +51,7 @@ public class DalishNpcClassPool {
                     .add(EquipmentItemsME.GRAY_FUR_HOOD, hoodDown(HelmetAttachmentsME.GRAY_FUR_HOOD))
                     .add(EquipmentItemsME.BROWN_FUR_HOOD, hoodDown(HelmetAttachmentsME.BROWN_FUR_HOOD))
                     .none())
-                .add(EquipmentSlot.CHEST, EquipmentItemsME.CLOAK, color(4536623))
+                .add(EquipmentSlot.CHEST, EquipmentItemsME.CLOAK, color(CLOAK_BROWN))
                 .add(EquipmentSlot.FEET, EquipmentItemsME.DALISH_BOOTS)
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
                     .add(WeaponItemsME.DALISH_DAGGER, 2)
@@ -55,45 +62,32 @@ public class DalishNpcClassPool {
     public static final RegistryKey<NpcClass> MILITIA = POOL.define("militia", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.DALE_PEASANT)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
-                    .add(EquipmentItemsME.DALISH_HELMET)
-                    .add(EquipmentItemsME.LEATHER_SKULLCAP)
+                    .addAll(EquipmentItemsME.DALISH_HELMET, EquipmentItemsME.LEATHER_SKULLCAP)
                     .none(2))
-                .add(EquipmentSlot.CHEST, Gear.pool()
-                    .add(EquipmentItemsME.DALISH_ARMING_COAT_BROWN_FUR)
-                    .add(EquipmentItemsME.DALISH_ARMING_COAT_BLACK_FUR)
-                    .add(EquipmentItemsME.DALISH_ARMING_COAT_TAN_FUR))
+                .add(EquipmentSlot.CHEST, armingCoats())
                 .add(EquipmentSlot.LEGS, EquipmentItemsME.ARMING_SKIRT)
                 .add(EquipmentSlot.FEET, EquipmentItemsME.DALISH_BOOTS)
-                .add(EquipmentSlot.MAINHAND, Gear.pool()
-                    .add(Items.IRON_SWORD)
-                    .add(Items.IRON_SPEAR))
-                .add(EquipmentSlot.OFFHAND, Gear.pool()
-                    .add(WeaponItemsME.ROUND_SHIELD)
-                    .add(Items.SHIELD)))
+                .anyOf(EquipmentSlot.MAINHAND, Items.IRON_SWORD, Items.IRON_SPEAR)
+                .anyOf(EquipmentSlot.OFFHAND, WeaponItemsME.ROUND_SHIELD, Items.SHIELD))
             .experience(NpcClass.MILITIA_XP)
             .routine(NpcRoutines.SHIFTS));
 
     public static final RegistryKey<NpcClass> SOLDIER = POOL.define("soldier", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.DALE_SOLDIER)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
-                    .add(EquipmentItemsME.KETTLE_HAT)
-                    .add(EquipmentItemsME.KETTLE_HAT_WITH_CLOSED_COIF)
-                    .add(EquipmentItemsME.DALISH_HELMET)
-                    .add(EquipmentItemsME.DALISH_HELMET_BROWN_FUR)
-                    .add(EquipmentItemsME.DALISH_HELMET_BLACK_FUR)
-                    .add(EquipmentItemsME.DALISH_HELMET_TAN_FUR)
+                    .addAll(EquipmentItemsME.KETTLE_HAT,
+                            EquipmentItemsME.KETTLE_HAT_WITH_CLOSED_COIF,
+                            EquipmentItemsME.DALISH_HELMET)
+                    .include(FUR_HELMETS)
                     .none(4))
                 .add(EquipmentSlot.CHEST, EquipmentItemsME.DALISH_MAIL_HAUBERK)
                 .add(EquipmentSlot.LEGS, MAIL_LEGS)
                 .add(EquipmentSlot.FEET, EquipmentItemsME.DALISH_BOOTS)
-                .add(EquipmentSlot.MAINHAND, Gear.pool()
-                    .add(WeaponItemsME.DALISH_SWORD)
-                    .add(WeaponItemsME.DALISH_AXE)
-                    .add(Items.IRON_SPEAR)
-                    .add(WeaponItemsME.DALISH_SPEAR))
-                .add(EquipmentSlot.OFFHAND, Gear.pool()
-                    .add(WeaponItemsME.DALISH_BLUE_OVAL_SHIELD)
-                    .add(WeaponItemsME.DALISH_BLUE_BRACED_SHIELD)))
+                .anyOf(EquipmentSlot.MAINHAND, WeaponItemsME.DALISH_SWORD,
+                        WeaponItemsME.DALISH_AXE,
+                        Items.IRON_SPEAR,
+                        WeaponItemsME.DALISH_SPEAR)
+                .anyOf(EquipmentSlot.OFFHAND, WeaponItemsME.DALISH_BLUE_OVAL_SHIELD, WeaponItemsME.DALISH_BLUE_BRACED_SHIELD))
             .experience(NpcClass.SOLDIER_XP)
             .routine(NpcRoutines.SHIFTS));
 
@@ -101,19 +95,12 @@ public class DalishNpcClassPool {
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .add(EquipmentItemsME.DALISH_HELMET)
-                    .add(EquipmentItemsME.DALISH_HELMET_BROWN_FUR)
-                    .add(EquipmentItemsME.DALISH_HELMET_BLACK_FUR)
-                    .add(EquipmentItemsME.DALISH_HELMET_TAN_FUR)
+                    .include(FUR_HELMETS)
                     .none(4))
-                .add(EquipmentSlot.CHEST, Gear.pool()
-                    .add(EquipmentItemsME.DALISH_ARMING_COAT_BROWN_FUR, cape(BackAttachmentsME.SURCOAT))
-                    .add(EquipmentItemsME.DALISH_ARMING_COAT_BLACK_FUR, cape(BackAttachmentsME.SURCOAT))
-                    .add(EquipmentItemsME.DALISH_ARMING_COAT_TAN_FUR, cape(BackAttachmentsME.SURCOAT)))
+                .add(EquipmentSlot.CHEST, armingCoats(cape(BackAttachmentsME.SURCOAT)))
                 .add(EquipmentSlot.LEGS, MAIL_LEGS)
                 .add(EquipmentSlot.FEET, EquipmentItemsME.DALISH_BOOTS)
-                .add(EquipmentSlot.MAINHAND, Gear.pool()
-                    .add(WeaponItemsME.DALISH_LONGBOW)
-                    .add(Items.BOW))
+                .anyOf(EquipmentSlot.MAINHAND, WeaponItemsME.DALISH_LONGBOW, Items.BOW)
                 .none(EquipmentSlot.OFFHAND))
             .experience(NpcClass.SOLDIER_XP)
             .routine(NpcRoutines.SHIFTS));
@@ -121,34 +108,25 @@ public class DalishNpcClassPool {
     public static final RegistryKey<NpcClass> KNIGHT = POOL.define("knight", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.DALE_SOLDIER)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
-                    .add(EquipmentItemsME.KETTLE_HAT_WITH_CLOSED_COIF)
-                    .add(EquipmentItemsME.DALISH_BURGONET)
-                    .add(EquipmentItemsME.DALISH_HELMET_BROWN_FUR)
-                    .add(EquipmentItemsME.DALISH_HELMET_BLACK_FUR)
-                    .add(EquipmentItemsME.DALISH_HELMET_TAN_FUR)
+                    .addAll(EquipmentItemsME.KETTLE_HAT_WITH_CLOSED_COIF, EquipmentItemsME.DALISH_BURGONET)
+                    .include(FUR_HELMETS)
                     .none(4))
                 .add(EquipmentSlot.CHEST, HAUBERK_CHEST)
                 .add(EquipmentSlot.LEGS, MAIL_LEGS)
                 .add(EquipmentSlot.FEET, EquipmentItemsME.DALISH_BOOTS)
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
-                    .add(WeaponItemsME.DALISH_NOBLE_SWORD)
-                    .add(WeaponItemsME.DALISH_NOBLE_AXE)
-                    .add(WeaponItemsME.DALISH_LONGSWORD)
-                    .add(WeaponItemsME.DALISH_NOBLE_LONGSWORD)
-                    .add(WeaponItemsME.DALISH_SPEAR))
+                    .include(NOBLE_BLADES)
+                    .addAll(WeaponItemsME.DALISH_NOBLE_LONGSWORD, WeaponItemsME.DALISH_SPEAR))
                 .add(EquipmentSlot.OFFHAND, Gear.pool()
                     .none()
-                    .add(WeaponItemsME.DALISH_BARDING_OVAL_SHIELD)
-                    .add(WeaponItemsME.DALISH_BARDING_BRACED_SHIELD)))
+                    .addAll(WeaponItemsME.DALISH_BARDING_OVAL_SHIELD, WeaponItemsME.DALISH_BARDING_BRACED_SHIELD)))
             .experience(NpcClass.KNIGHT_XP)
             .routine(NpcRoutines.SHIFTS));
 
     public static final RegistryKey<NpcClass> ELITE_ARCHER = POOL.define("elite_archer", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.DALE_SOLDIER)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
-                    .add(EquipmentItemsME.DALISH_HELMET_BROWN_FUR)
-                    .add(EquipmentItemsME.DALISH_HELMET_BLACK_FUR)
-                    .add(EquipmentItemsME.DALISH_HELMET_TAN_FUR)
+                    .include(FUR_HELMETS)
                     .none(2))
                 .add(EquipmentSlot.CHEST, HAUBERK_CHEST)
                 .add(EquipmentSlot.LEGS, MAIL_LEGS)
@@ -160,29 +138,22 @@ public class DalishNpcClassPool {
     public static final RegistryKey<NpcClass> VETERAN = POOL.define("veteran", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.DALE_LORD)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
-                    .add(EquipmentItemsME.BARDING_SOLDIER_HELMET)
-                    .add(EquipmentItemsME.DALISH_BURGONET)
+                    .addAll(EquipmentItemsME.BARDING_SOLDIER_HELMET, EquipmentItemsME.DALISH_BURGONET)
                     .none())
                 .add(EquipmentSlot.CHEST, Gear.pool()
-                    .add(EquipmentItemsME.BARDING_SOLDIER_CHESTPLATE)
-                    .add(EquipmentItemsME.DALISH_SCALE_HAUBERK)
+                    .addAll(EquipmentItemsME.BARDING_SOLDIER_CHESTPLATE, EquipmentItemsME.DALISH_SCALE_HAUBERK)
                     .add(EquipmentItemsME.BARDING_SOLDIER_CHESTPLATE, cape(BackAttachmentsME.BARDING_SURCOAT))
                     .add(EquipmentItemsME.DALISH_SCALE_HAUBERK, cape(BackAttachmentsME.BARDING_SURCOAT)))
-                .add(EquipmentSlot.LEGS, Gear.pool()
-                    .add(EquipmentItemsME.DALISH_MAIL_COAT)
-                    .add(EquipmentItemsME.BARDING_MAIL_SKIRT))
+                .anyOf(EquipmentSlot.LEGS, EquipmentItemsME.DALISH_MAIL_COAT, EquipmentItemsME.BARDING_MAIL_SKIRT)
                 .add(EquipmentSlot.FEET, EquipmentItemsME.BARDING_PLATED_BOOTS)
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
-                    .add(WeaponItemsME.DALISH_NOBLE_SWORD)
-                    .add(WeaponItemsME.DALISH_NOBLE_AXE)
-                    .add(WeaponItemsME.DALISH_LONGSWORD)
-                    .add(WeaponItemsME.DALISH_NOBLE_LONGSWORD)
-                    .add(WeaponItemsME.DALISH_NOBLE_SPEAR))
+                    .include(NOBLE_BLADES)
+                    .addAll(WeaponItemsME.DALISH_NOBLE_LONGSWORD, WeaponItemsME.DALISH_NOBLE_SPEAR))
                 .add(EquipmentSlot.OFFHAND, Gear.pool()
                     .none()
-                    .add(WeaponItemsME.DALISH_BARDING_BRACED_SHIELD)
-                    .add(WeaponItemsME.DALISH_BARDING_OVAL_SHIELD)
-                    .add(WeaponItemsME.DALISH_BARDING_HEAVY_SHIELD)))
+                    .addAll(WeaponItemsME.DALISH_BARDING_BRACED_SHIELD,
+                            WeaponItemsME.DALISH_BARDING_OVAL_SHIELD,
+                            WeaponItemsME.DALISH_BARDING_HEAVY_SHIELD)))
             .experience(NpcClass.VETERAN_XP)
             .routine(NpcRoutines.SHIFTS));
 
@@ -197,15 +168,19 @@ public class DalishNpcClassPool {
                     .add(EquipmentItemsME.BARDING_SOLDIER_CHESTPLATE, cape(BackAttachmentsME.BARDING_SERGEANT_CAPE)))
                 .add(EquipmentSlot.LEGS, EquipmentItemsME.BARDING_MAIL_SKIRT)
                 .add(EquipmentSlot.FEET, EquipmentItemsME.BARDING_PLATED_BOOTS)
-                .add(EquipmentSlot.MAINHAND, Gear.pool()
-                    .add(WeaponItemsME.DALISH_NOBLE_SWORD)
-                    .add(WeaponItemsME.DALISH_NOBLE_AXE)
-                    .add(WeaponItemsME.DALISH_LONGSWORD))
+                .add(EquipmentSlot.MAINHAND, NOBLE_BLADES)
                 .add(EquipmentSlot.OFFHAND, Gear.pool()
                     .none()
-                    .add(WeaponItemsME.DALISH_ROYAL_HEAVY_SHIELD)
-                    .add(WeaponItemsME.DALISH_ROYAL_ROUND_SHIELD)
-                    .add(WeaponItemsME.DALISH_BARDING_HEAVY_SHIELD)))
+                    .addAll(WeaponItemsME.DALISH_ROYAL_HEAVY_SHIELD,
+                            WeaponItemsME.DALISH_ROYAL_ROUND_SHIELD,
+                            WeaponItemsME.DALISH_BARDING_HEAVY_SHIELD)))
             .experience(NpcClass.LEADER_XP)
             .routine(NpcRoutines.DAY));
+
+    private static GearPool armingCoats(GearLook... looks) {
+        return Gear.pool()
+            .add(EquipmentItemsME.DALISH_ARMING_COAT_BROWN_FUR, looks)
+            .add(EquipmentItemsME.DALISH_ARMING_COAT_BLACK_FUR, looks)
+            .add(EquipmentItemsME.DALISH_ARMING_COAT_TAN_FUR, looks);
+    }
 }

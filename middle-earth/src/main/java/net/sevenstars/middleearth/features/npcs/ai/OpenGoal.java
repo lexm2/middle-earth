@@ -5,7 +5,6 @@ import net.minecraft.block.BlockState;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.pathing.Path;
-import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
@@ -15,20 +14,20 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-// Opens the next shut door, large door, gate or hatch on the path and shuts it again once the npc has been through
+// Opens what is shut on the path and shuts it behind the npc
 public class OpenGoal extends Goal {
     private static final Logger LOG = LoggerFactory.getLogger("OpenGoal");
 
-    // Further than this from the cell it entered, the npc has turned away
+    // Blocks from the entered cell that count as turned away
     private static final double GONE_DISTANCE = 2.5;
 
     private final NpcEntity npc;
-    // The shut thing's cell, found by canStart
+    // Set by canStart
     private BlockPos next;
-    // What this goal opened, null when nothing
+    // Null when nothing is open
     private @Nullable Opening opening;
 
-    // A large door by its origin, with the cell the path entered and whether the npc has been in it
+    // Origin is the large door's, entered is the cell on the path
     private record Opening(BlockPos origin, Openable kind, Block block, BlockPos entered, boolean been) {
         Opening beenIn() {
             return new Opening(origin, kind, block, entered, true);
@@ -50,7 +49,7 @@ public class OpenGoal extends Goal {
         return path == null || path.isFinished() ? null : shutAhead(path);
     }
 
-    // The next node's, or the one the npc stands in: started in a doorway, the walk is past the door's node with the leaf shut on the far side
+    // Also the last node: a walk started in a doorway is past it with the leaf still shut
     private BlockPos shutAhead(Path path) {
         int index = path.getCurrentNodeIndex();
         if(isShut(path, index))
@@ -62,10 +61,10 @@ public class OpenGoal extends Goal {
         BlockPos at = path.getNodePos(index);
         World world = npc.getEntityWorld();
         BlockState state = world.getBlockState(at);
-        Openable kind = Openable.of(state, world.getBlockState(at.down()));
-        if(kind == null || state.get(Properties.OPEN))
+        Openable kind = Openable.of(world, at);
+        if(kind == null || Openable.isOpen(state))
             return false;
-        // A hatch is opened to climb up through it or to step down onto the ladder under it, not to walk across
+        // A hatch is opened to climb through, not to walk across
         return kind != Openable.HATCH || index > 0 && path.getNodePos(index - 1).equals(at.down()) || index + 1 < path.getLength() && path.getNodePos(index + 1).equals(at.down());
     }
 
@@ -83,14 +82,14 @@ public class OpenGoal extends Goal {
     public void start() {
         World world = npc.getEntityWorld();
         BlockState state = world.getBlockState(next);
-        Openable thing = Openable.of(state, world.getBlockState(next.down()));
+        Openable thing = Openable.of(world, next);
         if(!thing.setOpen(npc, world, state, next, true))
             return;
         LOG.debug("opened {} at {}", state.getBlock(), next);
         opening = new Opening(thing.anchor(next, state), thing, state.getBlock(), next, false);
     }
 
-    // Shuts it once the npc has been in the opening and is out of it again, or its walk is over or it has gone off elsewhere, or the walk now waits at another shut one, as at the other leaf of a pair
+    // Also shuts when the walk waits at another one, as at the other leaf of a pair
     @Override
     public void tick() {
         if(opening == null)
@@ -119,16 +118,15 @@ public class OpenGoal extends Goal {
         return npc.getEntityPos().squaredDistanceTo(entered.getX() + 0.5, entered.getY() + 0.5, entered.getZ() + 0.5) > GONE_DISTANCE * GONE_DISTANCE;
     }
 
-    // Where the shut thing stands, null when what was opened is no longer there or no longer open
+    // Null when the opened thing is gone or shut
     private @Nullable Box area() {
         BlockState state = npc.getEntityWorld().getBlockState(opening.origin());
-        if(state.getBlock() != opening.block() || !state.get(Properties.OPEN))
+        if(state.getBlock() != opening.block() || !Openable.isOpen(state))
             return null;
         return opening.kind().shutBox(opening.origin(), state);
     }
 
-    // Shuts it unless someone stands in the opening; keeps trying while the npc is near, leaves it open once the npc is gone or the goal is over.
-    // With no area what was opened is gone, and so is the opening
+    // Retries while someone is in the way and the npc is near, else leaves it open
     private void shut(@Nullable Box area, boolean ending) {
         if(area != null) {
             World world = npc.getEntityWorld();

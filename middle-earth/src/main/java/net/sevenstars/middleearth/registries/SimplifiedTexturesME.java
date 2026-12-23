@@ -2,38 +2,30 @@ package net.sevenstars.middleearth.registries;
 
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.features.npcs.NpcRenderedPart;
 
-public class SimplifiedTexturesME {
-    public class Shire {
-        public static final Identifier MALE_A = MiddleEarth.idFilePath("shire", "male", "ma");
-        public static final Identifier MALE_A_EAR = MiddleEarth.idFilePath("shire", "male", "ma_ear");
-        public static final Identifier MALE_A_FEET = MiddleEarth.idFilePath("shire", "male", "ma_feet");
+import java.util.Arrays;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
-        public static final Identifier MALE_B = MiddleEarth.idFilePath("shire", "male", "mb");
-        public static final Identifier MALE_B_EAR = MiddleEarth.idFilePath("shire", "male", "mb_ear");
-        public static final Identifier MALE_B_FEET = MiddleEarth.idFilePath("shire", "male", "mb_feet");
-
-        public static final Identifier FEMALE_A = MiddleEarth.idFilePath("shire", "female", "fa");
-        public static final Identifier FEMALE_A_EAR = MiddleEarth.idFilePath("shire", "female", "fa_ear");
-        public static final Identifier FEMALE_A_FEET = MiddleEarth.idFilePath("shire", "female", "fa_feet");
-        public static final Identifier FEMALE_A_HAIR = MiddleEarth.idFilePath("shire", "female", "fa_hair");
-
-        public static final Identifier FEMALE_B = MiddleEarth.idFilePath("shire", "female", "fb");
-        public static final Identifier FEMALE_B_EAR = MiddleEarth.idFilePath("shire", "female", "fb_ear");
-        public static final Identifier FEMALE_B_FEET = MiddleEarth.idFilePath("shire", "female", "fb_feet");
-        public static final Identifier FEMALE_B_HAIR = MiddleEarth.idFilePath("shire", "female", "fb_hair");
+public final class SimplifiedTexturesME {
+    private SimplifiedTexturesME() {
     }
 
-    public class Gondor {
-        public static final Identifier MALE_A = MiddleEarth.idFilePath("gondor", "male", "ma");
-
-        public static final Identifier MALE_B = MiddleEarth.idFilePath("gondor", "male", "mb");
-
-        public static final Identifier FEMALE_A = MiddleEarth.idFilePath("gondor", "female", "fa");
-        public static final Identifier FEMALE_A_HAIR = MiddleEarth.idFilePath("gondor", "female", "fa_hair");
-
-        public static final Identifier FEMALE_B = MiddleEarth.idFilePath("gondor", "female", "fb");
-        public static final Identifier FEMALE_B_HAIR = MiddleEarth.idFilePath("gondor", "female", "fb_hair");
+    // The textures of one simplified look, e.g. shire/female/fa and shire/female/fa_hair
+    public static Map<NpcRenderedPart, Identifier> simplified(String folk, String sex, String name, NpcRenderedPart... parts) {
+        return Arrays.stream(parts).collect(Collectors.toUnmodifiableMap(
+                Function.identity(), part -> MiddleEarth.idFilePath(folk, sex, name + suffix(part))));
     }
 
+    private static String suffix(NpcRenderedPart part) {
+        return switch(part) {
+            case SIMPLIFIED_SKIN -> "";
+            case SIMPLIFIED_EAR -> "_ear";
+            case SIMPLIFIED_FEET -> "_feet";
+            case SIMPLIFIED_HAIR -> "_hair";
+            default -> throw new IllegalArgumentException(part + " has no simplified texture");
+        };
+    }
 }

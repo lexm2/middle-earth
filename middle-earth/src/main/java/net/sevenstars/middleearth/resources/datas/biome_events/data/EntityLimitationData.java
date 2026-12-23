@@ -31,26 +31,14 @@ public class EntityLimitationData {
         this.sameEntitySurfaceOnly = sameEntitySurfaceOnly.orElse(null);
     }
 
-    public EntityLimitationData()
-    {
-        this.sameEntityLimitDistance = null;
-        this.sameEntityLimitAmount = null;
-        this.sameEntitySurfaceOnly = null;
+    public EntityLimitationData() {
     }
 
     public Optional<Integer> getEntityLimitDistance() {
         return Optional.ofNullable(sameEntityLimitDistance);
     }
-    public EntityLimitationData withEntityLimitDistance(int newSameEntityLimitDistance) {
-        this.sameEntityLimitDistance = newSameEntityLimitDistance;
-        return this;
-    }
     public Optional<Integer> getEntityLimitAmount() {
         return Optional.ofNullable(sameEntityLimitAmount);
-    }
-    public EntityLimitationData withEntityLimitAmount(int newSameEntityLimitAmount) {
-        this.sameEntityLimitAmount = newSameEntityLimitAmount;
-        return this;
     }
     public EntityLimitationData withEntity(int maxAmount, int distance) {
         this.sameEntityLimitDistance = distance;

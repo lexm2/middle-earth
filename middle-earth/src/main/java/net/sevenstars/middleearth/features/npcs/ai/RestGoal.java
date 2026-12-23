@@ -11,11 +11,10 @@ import net.sevenstars.middleearth.features.npcs.NpcSchedule;
 import net.sevenstars.middleearth.features.npcs.settlement.Residents;
 
 import java.util.EnumSet;
-import java.util.Optional;
 
-// Holds move, look and jump while it runs: vanilla's goals go on running under a sleeper
+// Holds move, look and jump as vanilla's goals run on under a sleeper
 public class RestGoal extends Goal {
-    // Blocks from the bed's middle at which it lies down: the walk ends beside the bed, or on its other half
+    // Blocks from the bed's middle to lie down, beside it or on its other half
     private static final double REACH = 2.5;
 
     private final NpcEntity npc;
@@ -25,31 +24,29 @@ public class RestGoal extends Goal {
         setControls(EnumSet.of(Control.MOVE, Control.LOOK, Control.JUMP));
     }
 
-    // Not while it has someone to fight
     private boolean resting() {
-        return npc.getTarget() == null && NpcSchedule.activity(npc).equals(Optional.of(Activity.REST));
+        return npc.getTarget() == null && NpcSchedule.isDoing(npc, Activity.REST);
     }
 
     private boolean near(BlockPos bed) {
         return npc.getEntityPos().squaredDistanceTo(Vec3d.ofCenter(bed)) < REACH * REACH;
     }
 
-    // Not taken by someone else, and still its own: a bed a player has put in the place of it is not slept in
+    // Untaken and tagged, not a player's bed put in its place
     private boolean free(BlockPos bed) {
         BlockState state = npc.getEntityWorld().getBlockState(bed);
         return state.getBlock() instanceof BedBlock && !state.get(BedBlock.OCCUPIED) && Residents.tagged(npc.getEntityWorld(), bed);
     }
 
-    // Asleep also when loaded that way: the sleep outlives the goal
+    // A sleeper loaded from disk is still asleep with no goal running, so take it over
     @Override
     public boolean canStart() {
         if(npc.isSleeping())
             return true;
-        // Resting means it has a bed
         if(!resting())
             return false;
         BlockPos bed = npc.household().bed().orElseThrow();
-        // Not for 40 ticks after a blow, which woke it
+        // Not for 40 ticks after a blow
         return npc.getRecentDamageSource() == null && near(bed) && free(bed);
     }
 
@@ -72,7 +69,7 @@ public class RestGoal extends Goal {
             npc.wakeUp();
     }
 
-    // A fight can push this goal aside before it has woken the sleeper
+    // A fight can push this aside before it woke the sleeper
     @Override
     public void stop() {
         if(npc.isSleeping())

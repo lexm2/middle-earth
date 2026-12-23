@@ -12,6 +12,7 @@ import org.slf4j.LoggerFactory;
 import java.util.Optional;
 
 public class MarkerBlockEntity extends BlockEntity {
+    public static final String KIND_KEY = "kind";
     private static final Logger LOG = LoggerFactory.getLogger("MarkerBlockEntity");
 
     // Empty for data that has no known kind, which leaves the marker inert
@@ -28,7 +29,7 @@ public class MarkerBlockEntity extends BlockEntity {
     @Override
     protected void readData(ReadView view) {
         super.readData(view);
-        kind = view.read("kind", MarkerKind.CODEC);
+        kind = view.read(KIND_KEY, MarkerKind.CODEC);
         if(kind.isEmpty())
             LOG.debug("Marker at {} has no known kind", pos.toShortString());
     }
@@ -36,6 +37,6 @@ public class MarkerBlockEntity extends BlockEntity {
     @Override
     protected void writeData(WriteView view) {
         super.writeData(view);
-        kind.ifPresent(value -> view.put("kind", MarkerKind.CODEC, value));
+        kind.ifPresent(value -> view.put(KIND_KEY, MarkerKind.CODEC, value));
     }
 }

@@ -8,11 +8,11 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.shape.VoxelShape;
 
-// Vanilla hops whenever the feet are in a block with a shape above them, which on a ladder is a climb up even when the way is down or aside; this one climbs by its own jump
+// Vanilla's hop climbs a ladder even when the way is down or aside, so this climbs by its own jump
 public class NpcMoveControl extends MoveControl {
-    // Half speed stepping off a ledge, or it carries on past the ladder it steps onto
+    // Half speed off a ledge, or it overshoots the ladder
     private static final double SLOW = 0.5;
-    // Off the ground a walk counts for a fiftieth, and vanilla stops any speed under 0.003 a tick: a slow walker would never drift off a ladder's top
+    // Airborne, input counts 1/50 and vanilla zeroes speeds under 0.003: a slow walker would stay on a ladder top
     private static final float DRIFT = 0.2f;
 
     public NpcMoveControl(MobEntity entity) {
@@ -26,7 +26,7 @@ public class NpcMoveControl extends MoveControl {
             jumpOntoRise();
             boolean climbing = entity.isClimbing();
             boolean dropping = targetY < entity.getY() - entity.getStepHeight();
-            // On a ladder, or stepping down more than a step (a 9/16 bed is a step), the walk goes without the hop
+            // No hop on a ladder or down more than a step (a 9/16 bed is a step)
             if(climbing || dropping) {
                 walkWithoutHop(climbing, dropping);
                 return;
@@ -35,9 +35,19 @@ public class NpcMoveControl extends MoveControl {
         super.tick();
     }
 
-    // Vanilla reads the target, and the navigation sets it again each tick
+    private BlockPos targetCell() {
+        return BlockPos.ofFloored(targetX, targetY, targetZ);
+    }
+
+    private double squaredDistanceAcross() {
+        double dx = targetX - entity.getX();
+        double dz = targetZ - entity.getZ();
+        return dx * dx + dz * dz;
+    }
+
+    // Safe to move the target, the navigation sets it again each tick
     private void aimAtRoomMiddle() {
-        BlockPos cell = BlockPos.ofFloored(targetX, targetY, targetZ);
+        BlockPos cell = targetCell();
         VoxelShape shape = entity.getEntityWorld().getBlockState(cell).getCollisionShape(entity.getEntityWorld(), cell);
         if(!shape.isEmpty()) {
             targetX = roomMiddle(targetX, shape.getMin(Direction.Axis.X), shape.getMax(Direction.Axis.X));
@@ -45,7 +55,7 @@ public class NpcMoveControl extends MoveControl {
         }
     }
 
-    // The middle of the room a block leaves in its cell when it lies against one side, not the middle of the cell: a body 0.6 wide fits beside a thin panel with 0.0125 to spare
+    // Middle of the room left beside a thin block, a 0.6 body fits with 0.0125 to spare
     private static double roomMiddle(double target, double min, double max) {
         double cell = Math.floor(target);
         if(min > 0.5)
@@ -53,27 +63,28 @@ public class NpcMoveControl extends MoveControl {
         return max < 0.5 ? cell + (max + 1) / 2 : target;
     }
 
-    // Vanilla measures the rise against the node's whole-number y, which a layer on a block hides
+    // Vanilla measures against the node's whole y, which a layer on a block hides
     private void jumpOntoRise() {
-        if(entity.isOnGround() && !entity.isClimbing() && NpcPathNodeMaker.floorY(entity.getEntityWorld(), BlockPos.ofFloored(targetX, targetY, targetZ), entity.getStepHeight()) - entity.getY() > entity.getStepHeight()
-                && Math.pow(targetX - entity.getX(), 2) + Math.pow(targetZ - entity.getZ(), 2) < Math.max(1, entity.getWidth()))
+        if(entity.isOnGround() && !entity.isClimbing() && NpcPathNodeMaker.floorY(entity.getEntityWorld(), targetCell(), entity.getStepHeight()) - entity.getY() > entity.getStepHeight()
+                && squaredDistanceAcross() < Math.max(1, entity.getWidth()))
             entity.getJumpControl().setActive();
     }
 
-    // Vanilla's walk without its hop, and without its vertical term in the arrival test: a walker above its target is there when it is over it
+    // Without the hop and the vertical arrival test
     private void walkWithoutHop(boolean climbing, boolean dropping) {
         state = State.WAIT;
-        // Up a ladder it climbs by jumping, and steers to the middle of the shaft meanwhile: off to one side its head catches on the floor beside the hole
+        // Steers to the shaft middle while climbing, or the head catches beside the hole
         if(climbing && targetY > entity.getY())
             entity.getJumpControl().setActive();
         double dx = targetX - entity.getX();
         double dz = targetZ - entity.getZ();
-        if(dx * dx + dz * dz < 2.5E-7) {
+        double across = squaredDistanceAcross();
+        if(across < 2.5E-7) {
             entity.setForwardSpeed(0);
             return;
         }
         entity.setYaw(wrapDegrees(entity.getYaw(), (float) (MathHelper.atan2(dz, dx) * 180 / Math.PI) - 90, 90));
-        entity.setMovementSpeed((float) (speed * (entity.isOnGround() && dropping && dx * dx + dz * dz < 1 ? SLOW : 1) * entity.getAttributeValue(EntityAttributes.MOVEMENT_SPEED)));
+        entity.setMovementSpeed((float) (speed * (entity.isOnGround() && dropping && across < 1 ? SLOW : 1) * entity.getAttributeValue(EntityAttributes.MOVEMENT_SPEED)));
         if(!entity.isOnGround())
             entity.setForwardSpeed(Math.max(entity.forwardSpeed, DRIFT));
     }

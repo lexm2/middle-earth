@@ -17,8 +17,6 @@ import java.util.function.BiConsumer;
 // A way a gear item can look, given along with the item. Every colour or hood state it names becomes its own stack
 public interface GearLook {
     List<Integer> UNDYED = List.of(DyedColorComponent.DEFAULT_COLOR);
-    // The leather colour the orcs share
-    int ORC_DARK_BROWN = 0x4a3c34;
 
     List<ItemStack> variants(ItemStack stack);
 

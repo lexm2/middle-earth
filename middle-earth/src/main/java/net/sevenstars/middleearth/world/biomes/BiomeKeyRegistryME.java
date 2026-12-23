@@ -7,9 +7,14 @@ import net.minecraft.util.Identifier;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeKeys;
 import net.sevenstars.middleearth.datageneration.content.TranslationEntries;
-import net.sevenstars.middleearth.registries.content.biomevents.BiomeEventRegistryUtil;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class BiomeKeyRegistryME extends BiomeKeys {
+    // Stays first, the keys below add themselves
+    public static final List<RegistryKey<Biome>> ALL = new ArrayList<>();
+
     // region SURFACE
     public static final RegistryKey<Biome> ANDUIN_VALES = register("anduin_vales");
     public static final RegistryKey<Biome> ANDUIN_VALES_FOREST = register("anduin_vales_forest");
@@ -293,7 +298,7 @@ public class BiomeKeyRegistryME extends BiomeKeys {
         TranslationEntries.biomeEntries.add(name);
         Identifier biomeId = MiddleEarth.id(name);
         RegistryKey<Biome> biome = RegistryKey.of(RegistryKeys.BIOME, biomeId);
-        BiomeEventRegistryUtil.addBiomeEntry(biome);
+        ALL.add(biome);
         return biome;
     }
 

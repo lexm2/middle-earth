@@ -27,33 +27,18 @@ public class BiomeEventData {
             Codec.list(WildSpawnEventData.CODEC).fieldOf(Fields.WILD_SPAWNS).forGetter(BiomeEventData::getWildSpawnEventDatas)
     ).apply(instance, BiomeEventData::new));
 
-    private Boolean shouldSpawnDefaultWhenUnmet;
-    private List<WildSpawnEventData> wildSpawnEventDatas;
+    public static final BiomeEventData EMPTY = new BiomeEventData(false, List.of());
+
+    private final boolean shouldSpawnDefaultWhenUnmet;
+    private final List<WildSpawnEventData> wildSpawnEventDatas;
 
     public BiomeEventData(boolean shouldSpawnDefaultWhenUnmet, List<WildSpawnEventData> wildNpcs){
-        this(wildNpcs);
         this.shouldSpawnDefaultWhenUnmet = shouldSpawnDefaultWhenUnmet;
+        this.wildSpawnEventDatas = wildNpcs;
     }
-
-    public BiomeEventData withMoreWildSpawns(List<WildSpawnEventData> wildNpcs){
-
-        List<WildSpawnEventData> newWildSpawns = new ArrayList<>();
-        if(wildSpawnEventDatas != null)
-            newWildSpawns.addAll(wildSpawnEventDatas);
-        newWildSpawns.addAll(wildNpcs);
-        this.wildSpawnEventDatas = newWildSpawns;
-        return this;
-    }
-
-
 
     private List<WildSpawnEventData> getWildSpawnEventDatas() {
         return this.wildSpawnEventDatas;
-    }
-
-    public BiomeEventData(List<WildSpawnEventData> wildNpcs){
-        this.wildSpawnEventDatas = wildNpcs;
-        this.shouldSpawnDefaultWhenUnmet = false;
     }
 
     public Boolean getSpawnDefaultWhenUnmet(){

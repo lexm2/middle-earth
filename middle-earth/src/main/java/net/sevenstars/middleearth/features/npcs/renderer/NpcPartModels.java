@@ -28,9 +28,7 @@ public final class NpcPartModels {
                 .uv(0, 0).cuboid(-4.0f, 0.0f, -4.0f, 8, 11, 8, Dilation.NONE)
                 .uv(32, 0).cuboid(-4.0f, 1.0f, -4.0f, 8, 11, 8, Dilation.NONE.add(0.5f))
                 .uv(37, 37).cuboid(-6.5f, -3.5f, -4.1f, 14.0f, 25.0f, -0.5f, Dilation.NONE.add(0.25f));
-        ModelData data = skeleton();
-        data.getRoot().addChild("head", head, ModelTransform.NONE);
-        return TexturedModelData.of(data, 64, 64);
+        return onHead(head, 64);
     }
 
     public static TexturedModelData ear() {
@@ -50,9 +48,7 @@ public final class NpcPartModels {
                 .uv(0, 6).cuboid(-1.0f, -4.0f, -6.0f, 2, 4, 2)
                 .uv(11, 0).cuboid(-2.0f, -6.0f, -5.0f, 4, 3, 1)
                 .uv(11, 5).cuboid(-2.0f, -5.0f, -5.0f, 4, 3, 1);
-        ModelData data = skeleton();
-        data.getRoot().addChild("head", head, ModelTransform.NONE);
-        return TexturedModelData.of(data, 32, 32);
+        return onHead(head, 32);
     }
 
     public static TexturedModelData feet() {
@@ -63,6 +59,12 @@ public final class NpcPartModels {
         root.addChild("right_leg", rightLeg, ModelTransform.origin(-1.9f, 12.0f, 0.0f));
         root.addChild("left_leg", leftLeg, ModelTransform.origin(1.9f, 12.0f, 0.0f));
         return TexturedModelData.of(data, 16, 16);
+    }
+
+    private static TexturedModelData onHead(ModelPartBuilder head, int textureSize) {
+        ModelData data = skeleton();
+        data.getRoot().addChild("head", head, ModelTransform.NONE);
+        return TexturedModelData.of(data, textureSize, textureSize);
     }
 
     private static ModelData skeleton() {

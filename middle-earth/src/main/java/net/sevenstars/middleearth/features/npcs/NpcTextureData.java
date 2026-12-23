@@ -41,12 +41,12 @@ public record NpcTextureData(Map<NpcRenderedPart, Identifier> parts, boolean emi
         }
         preset.simplified().getOrEmpty(random).ifPresent(parts::putAll);
 
-        // The atlas has an addon sprite for some hairs and beards only, the renderer skips an id it lacks
+        // Only some hairs and beards have an addon sprite, the renderer skips missing ids
         Optional<Identifier> eyeMaterial = materials.get(NpcRenderedPart.EYE.material());
         Optional<Identifier> hairMaterial = materials.get(NpcRenderedPart.HAIR.material());
-        put(parts, NpcRenderedPart.EYE_EMISSIVE, id(patterns.get(NpcRenderedPart.EYE).map(pattern -> MiddleEarth.appendSuffix(pattern, "_emissive")), eyeMaterial));
-        put(parts, NpcRenderedPart.HAIR_ADDON, id(patterns.get(NpcRenderedPart.HAIR).map(pattern -> MiddleEarth.appendSuffix(pattern, "_addon")), hairMaterial));
-        put(parts, NpcRenderedPart.BEARD_ADDON, id(patterns.get(NpcRenderedPart.BEARD).map(pattern -> MiddleEarth.appendSuffix(pattern, "_addon")), hairMaterial));
+        putVariant(parts, NpcRenderedPart.EYE_EMISSIVE, patterns.get(NpcRenderedPart.EYE), "_emissive", eyeMaterial);
+        putVariant(parts, NpcRenderedPart.HAIR_ADDON, patterns.get(NpcRenderedPart.HAIR), "_addon", hairMaterial);
+        putVariant(parts, NpcRenderedPart.BEARD_ADDON, patterns.get(NpcRenderedPart.BEARD), "_addon", hairMaterial);
 
         preset.clothes().getOrEmpty(random).ifPresent(clothing -> {
             put(parts, NpcRenderedPart.CLOTHING_BASE, TexturePreset.pick(clothing.bases(), random));
@@ -68,6 +68,10 @@ public record NpcTextureData(Map<NpcRenderedPart, Identifier> parts, boolean emi
 
     private static Optional<Identifier> id(Optional<Identifier> pattern, Optional<Identifier> material) {
         return pattern.flatMap(p -> material.map(m -> MiddleEarth.id(p.getPath() + "_" + m.getPath())));
+    }
+
+    private static void putVariant(Map<NpcRenderedPart, Identifier> parts, NpcRenderedPart part, Optional<Identifier> pattern, String suffix, Optional<Identifier> material) {
+        put(parts, part, id(pattern.map(p -> MiddleEarth.appendSuffix(p, suffix)), material));
     }
 
     private static void put(Map<NpcRenderedPart, Identifier> parts, NpcRenderedPart part, Optional<Identifier> id) {

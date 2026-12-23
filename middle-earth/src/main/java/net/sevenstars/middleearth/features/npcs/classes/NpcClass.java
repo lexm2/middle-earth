@@ -53,17 +53,16 @@ public record NpcClass(
     }
 
     public static final Codec<NpcClass> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            RegistryKey.createCodec(DynamicRegistriesME.RACE).fieldOf("race").forGetter(npcClass -> npcClass.race()),
-            RegistryKey.createCodec(DynamicRegistriesME.FACTION).fieldOf("faction").forGetter(npcClass -> npcClass.faction()),
-            RegistryKey.createCodec(DynamicRegistriesME.TEXTURE_PRESETS).fieldOf("texture").forGetter(npcClass -> npcClass.texture()),
-            WeightedPool.createNonEmptyCodec(Gear.CODEC).fieldOf("gear").forGetter(npcClass -> npcClass.gear()),
-            AttributeRoll.CODEC.listOf().optionalFieldOf("attributes", COMMON_ATTRIBUTES).forGetter(npcClass -> npcClass.attributes()),
-            Mount.CODEC.optionalFieldOf("mount").forGetter(npcClass -> npcClass.mount()),
-            IntProvider.NON_NEGATIVE_CODEC.fieldOf("experience").forGetter(npcClass -> npcClass.experience()),
-            RoutineData.CODEC.fieldOf("routine").forGetter(npcClass -> npcClass.routine()),
-            Codec.BOOL.optionalFieldOf("shuns_sun", false).forGetter(npcClass -> npcClass.shunsSun())
-    ).apply(instance, (race, faction, texture, gear, attributes, mount, experience, routine, shunsSun) ->
-            new NpcClass(race, faction, texture, gear, attributes, mount, experience, routine, shunsSun)));
+            RegistryKey.createCodec(DynamicRegistriesME.RACE).fieldOf("race").forGetter(NpcClass::race),
+            RegistryKey.createCodec(DynamicRegistriesME.FACTION).fieldOf("faction").forGetter(NpcClass::faction),
+            RegistryKey.createCodec(DynamicRegistriesME.TEXTURE_PRESETS).fieldOf("texture").forGetter(NpcClass::texture),
+            WeightedPool.createNonEmptyCodec(Gear.CODEC).fieldOf("gear").forGetter(NpcClass::gear),
+            AttributeRoll.CODEC.listOf().optionalFieldOf("attributes", COMMON_ATTRIBUTES).forGetter(NpcClass::attributes),
+            Mount.CODEC.optionalFieldOf("mount").forGetter(NpcClass::mount),
+            IntProvider.NON_NEGATIVE_CODEC.fieldOf("experience").forGetter(NpcClass::experience),
+            RoutineData.CODEC.fieldOf("routine").forGetter(NpcClass::routine),
+            Codec.BOOL.optionalFieldOf("shuns_sun", false).forGetter(NpcClass::shunsSun)
+    ).apply(instance, NpcClass::new));
 
     public NpcClass {
         attributes = List.copyOf(attributes);
@@ -81,7 +80,7 @@ public record NpcClass(
         private List<AttributeRoll> attributes = COMMON_ATTRIBUTES;
         private Optional<Mount> mount = Optional.empty();
         private IntProvider experience;
-        private RoutineData routine;
+        private RoutineData routine = NpcRoutines.SHIFTS;
         private boolean shunsSun;
 
         private Builder(RegistryKey<Race> race, RegistryKey<TexturePresetDataPool> texture) {
@@ -129,8 +128,6 @@ public record NpcClass(
                 throw new IllegalStateException("NPC class " + key.getValue() + " has no gear");
             if(experience == null)
                 throw new IllegalStateException("NPC class " + key.getValue() + " has no experience");
-            if(routine == null)
-                throw new IllegalStateException("NPC class " + key.getValue() + " has no routine");
             return new NpcClass(race, faction, texture, outfits, attributes, mount, experience, routine, shunsSun);
         }
     }

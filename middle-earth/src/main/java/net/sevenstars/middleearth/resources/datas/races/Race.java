@@ -98,10 +98,6 @@ public class Race {
         AttributeRoll.apply(baseAttributes, playerEntity);
     }
 
-    public void reverseAttributes(PlayerEntity playerEntity){
-        AttributeRoll.reverse(playerEntity);
-    }
-
     public String getTranslatableKey() {
         return translatableKey;
     }

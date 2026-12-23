@@ -1,11 +1,14 @@
 package net.sevenstars.middleearth.features.npcs.renderer;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.state.BipedEntityRenderState;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.features.npcs.NpcRenderedPart;
 
 import java.util.Map;
 
+@Environment(EnvType.CLIENT)
 public class NpcEntityRenderState extends BipedEntityRenderState {
     // The atlas sprite of each part
     public Map<NpcRenderedPart, Identifier> sprites = Map.of();

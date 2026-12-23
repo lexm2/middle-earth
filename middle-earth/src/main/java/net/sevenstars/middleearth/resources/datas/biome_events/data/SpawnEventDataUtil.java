@@ -1,24 +1,14 @@
 package net.sevenstars.middleearth.resources.datas.biome_events.data;
 
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.registry.Registries;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
-import net.sevenstars.api.utils.IdentifierUtil;
 
 
 public class SpawnEventDataUtil {
-    // # Comparators
-    static boolean compareEntitiesByType(LivingEntity entity, Identifier entityType) {
-        if(entity == null)
-            return false;
-        return IdentifierUtil.compareId(Registries.ENTITY_TYPE.getId(entity.getType()), entityType);
-    }
-
     // Conditions
     public static boolean meetEntityThresholdRequirements(WildSpawnEventData data, World world, BlockPos pos) {
         EntityType<?> targetEntityType = Registries.ENTITY_TYPE.get(data.getEntityType());
@@ -79,20 +69,14 @@ public class SpawnEventDataUtil {
     }
 
     public static boolean isSurface(World world, BlockPos pos) {
-        int surfaceY = world.getTopY(
-                Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,
-                pos.getX(),
-                pos.getZ()
-        );
+        int surfaceY = surfaceY(world, pos);
         return pos.getY() >= surfaceY - 1 && pos.getY() <= surfaceY + 2;
     }
     public static boolean isUnderground(World world, BlockPos pos) {
-        int surfaceY = world.getTopY(
-                Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,
-                pos.getX(),
-                pos.getZ()
-        );
-        return pos.getY() < surfaceY - 2;
+        return pos.getY() < surfaceY(world, pos) - 2;
+    }
+    private static int surfaceY(World world, BlockPos pos) {
+        return world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ());
     }
 
     static boolean meetNightTimeRequirement(WildSpawnEventData data, World world) {

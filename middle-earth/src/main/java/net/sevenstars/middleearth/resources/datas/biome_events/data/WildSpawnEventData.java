@@ -15,6 +15,7 @@ import net.sevenstars.middleearth.features.npcs.NpcEntityTypes;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 public class WildSpawnEventData {
     public static class Fields {
@@ -171,55 +172,27 @@ public class WildSpawnEventData {
 
     // #Region [Same Entity]
     public Optional<Integer> getSameEntityLimitDistance() {
-        EntityLimitationData data = getSameEntityLimitation().orElse(null);
-        if(data == null) return Optional.empty();
-        return data.getEntityLimitDistance();
-    }
-    public WildSpawnEventData withSameEntityLimitDistance(int newDistance) {
-        EntityLimitationData data = getSameEntityLimitation().orElse(null);
-        if(data == null) data = new EntityLimitationData();
-        data.withEntityLimitDistance(newDistance);
-        this.sameEntityLimitation = data;
-        return this;
+        return getSameEntityLimitation().flatMap(EntityLimitationData::getEntityLimitDistance);
     }
     public Optional<Integer> getSameEntityLimitAmount() {
-        EntityLimitationData data = getSameEntityLimitation().orElse(null);
-        if(data == null) return Optional.empty();
-        return data.getEntityLimitAmount();
-    }
-    public WildSpawnEventData withSameEntityLimitAmount(int newLimitAmount) {
-        EntityLimitationData data = getSameEntityLimitation().orElse(null);
-        if(data == null) data = new EntityLimitationData();
-        data.withEntityLimitAmount(newLimitAmount);
-        this.sameEntityLimitation = data;
-        return this;
-    }
-    public WildSpawnEventData withSameEntity(int maxAmount, int distance) {
-        EntityLimitationData data = getSameEntityLimitation().orElse(null);
-        if(data == null) data = new EntityLimitationData();
-        data.withEntityLimitAmount(maxAmount);
-        data.withEntityLimitDistance(distance);
-        this.sameEntityLimitation = data;
-        return this;
+        return getSameEntityLimitation().flatMap(EntityLimitationData::getEntityLimitAmount);
     }
     public Optional<Boolean> getSameEntitySurfaceOnly() {
-        EntityLimitationData data = getSameEntityLimitation().orElse(null);
-        if(data == null) return Optional.empty();
-        return data.getEntitySurfaceOnly();
+        return getSameEntityLimitation().flatMap(EntityLimitationData::getEntitySurfaceOnly);
     }
-
+    public WildSpawnEventData withSameEntity(int maxAmount, int distance) {
+        return limit(data -> data.withEntity(maxAmount, distance));
+    }
     public WildSpawnEventData withEntitySurfaceOnly() {
-        EntityLimitationData data = getSameEntityLimitation().orElse(null);
-        if(data == null) data = new EntityLimitationData();
-        data.withEntitySurfaceOnly();
-        this.sameEntityLimitation = data;
-        return this;
+        return limit(EntityLimitationData::withEntitySurfaceOnly);
     }
     public WildSpawnEventData withoutEntitySurfaceOnly() {
-        EntityLimitationData data = getSameEntityLimitation().orElse(null);
-        if(data == null) data = new EntityLimitationData();
-        data.withoutEntitySurfaceOnly();
-        this.sameEntityLimitation = data;
+        return limit(EntityLimitationData::withoutEntitySurfaceOnly);
+    }
+    private WildSpawnEventData limit(Consumer<EntityLimitationData> change) {
+        if(sameEntityLimitation == null)
+            sameEntityLimitation = new EntityLimitationData();
+        change.accept(sameEntityLimitation);
         return this;
     }
     // #endregion
@@ -227,24 +200,8 @@ public class WildSpawnEventData {
     public Optional<Integer> getLightLevelMaximum() {
         return Optional.ofNullable(lightLevelMaximum);
     }
-    public WildSpawnEventData lightShouldBeAtMost(int lightLevel){
-        if(lightLevel <= 0){
-            this.lightLevelMaximum = null;
-            return this;
-        }
-        this.lightLevelMaximum = lightLevel;
-        return this;
-    }
     public Optional<Integer> getLightLevelMinimum() {
         return Optional.ofNullable(lightLevelMinimum);
-    }
-    public WildSpawnEventData lightShouldBeAtLeast(int lightLevel){
-        if(lightLevel <= 0){
-            this.lightLevelMinimum = null;
-            return this;
-        }
-        this.lightLevelMinimum = lightLevel;
-        return this;
     }
     public WildSpawnEventData lightShouldBeBetween(int minimumLevel, int maximumLevel){
         if(minimumLevel <= 0 || maximumLevel > 15)
@@ -282,11 +239,6 @@ public class WildSpawnEventData {
     public Optional<Boolean> getSkyRequirement() {
         return Optional.ofNullable(requireSky);
     }
-
-    public WildSpawnEventData withoutSkyRequirement() {
-        this.requireSky = null;
-        return this;
-    }
     public WildSpawnEventData requireSky(){
         this.requireSky = true;
         return this;
@@ -294,20 +246,12 @@ public class WildSpawnEventData {
     public Optional<Boolean> getUndergroundRequirement() {
         return Optional.ofNullable(requireUnderground);
     }
-    public WildSpawnEventData withoutUndergroundRequirement() {
-        this.requireUnderground = null;
-        return this;
-    }
     public WildSpawnEventData requireUnderground(){
         this.requireUnderground = true;
         return this;
     }
     public Optional<Boolean> getNightRequirement() {
         return Optional.ofNullable(requireNight);
-    }
-    public WildSpawnEventData withoutNightRequirement() {
-        this.requireNight = null;
-        return this;
     }
     public WildSpawnEventData requireNight(){
         this.requireNight = true;

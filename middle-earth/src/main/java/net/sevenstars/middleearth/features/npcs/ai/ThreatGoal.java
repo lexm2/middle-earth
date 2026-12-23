@@ -7,11 +7,11 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 
-// A commoner's target is its threat, an enemy that is after it, where a fighter's is any enemy in view
+// For commoners, whose target is only an enemy after them
 public class ThreatGoal extends ActiveTargetGoal<LivingEntity> {
     // In blocks
     private static final double RANGE = 16;
-    // A player's intent is not known, so it counts when this close
+    // A player counts when this close, its intent unknown
     private static final double PLAYER_RANGE = 8;
     // One try in this many, so about once a second
     private static final int CHANCE = 20;
@@ -23,13 +23,13 @@ public class ThreatGoal extends ActiveTargetGoal<LivingEntity> {
         this.npc = npc;
     }
 
-    // A sleeper looks for nothing: a blow wakes it and names its threat
+    // A blow wakes a sleeper and names its threat
     @Override
     public boolean canStart() {
         return !npc.isFighter() && npc.getTarget() == null && !npc.isSleeping() && super.canStart();
     }
 
-    // Let go once it is after someone else, or the player has moved off
+    // Dropped once it targets someone else, or the player moves off
     @Override
     public boolean shouldContinue() {
         LivingEntity threat = npc.getTarget();
@@ -37,7 +37,7 @@ public class ThreatGoal extends ActiveTargetGoal<LivingEntity> {
         return after && super.shouldContinue();
     }
 
-    // Whose target it is costs a field read, so that comes first; vanilla's predicate then asks the relations and, last, the sight ray
+    // Cheapest check first, the sight ray is last
     @Override
     protected void findClosestTarget() {
         ServerWorld world = getServerWorld(npc);

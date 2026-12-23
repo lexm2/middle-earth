@@ -4,8 +4,14 @@ import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
 
 // Palette names of the character atlas
-public class CharacterMaterialsRegistryME {
-    public record Skin(){
+public final class CharacterMaterialsRegistryME {
+    private CharacterMaterialsRegistryME() {
+    }
+
+    public static final class Skin {
+        private Skin() {
+        }
+
         public final static Identifier BEIGE = MiddleEarth.id("beige");
         public final static Identifier BROWN = MiddleEarth.id("brown");
         public final static Identifier DARK_BEIGE = MiddleEarth.id("dark_beige");
@@ -31,7 +37,10 @@ public class CharacterMaterialsRegistryME {
         public final static Identifier YELLOWISH_GREEN = MiddleEarth.id("yellowish_green");
     }
 
-    public record Eye() {
+    public static final class Eye {
+        private Eye() {
+        }
+
         public final static Identifier BLACK = MiddleEarth.id("black");
         public final static Identifier BLUE = MiddleEarth.id("blue");
         public final static Identifier BROWN = MiddleEarth.id("brown");
@@ -44,7 +53,10 @@ public class CharacterMaterialsRegistryME {
         public final static Identifier RED = MiddleEarth.id("red");
         public final static Identifier YELLOW = MiddleEarth.id("yellow");
     }
-    public record Hair() {
+    public static final class Hair {
+        private Hair() {
+        }
+
         public final static Identifier BLACK_ALMANDINE = MiddleEarth.id("black_and_almandine");
         public final static Identifier BLACK_BEADS = MiddleEarth.id("black_and_beads");
         public final static Identifier BLACK_COPPER = MiddleEarth.id("black_and_copper");

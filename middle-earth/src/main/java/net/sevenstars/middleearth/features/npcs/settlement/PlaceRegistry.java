@@ -36,35 +36,28 @@ public class PlaceRegistry {
 
     public static void bootstrap(Registerable<Place> context) {
         context.register(BRIGAND_DUNGEON, Place.builder()
-                .nest("cook", Nest.people()
-                        .add(BrigandNpcClassPool.THUG, 1))
+                .nest("cook", BrigandNpcClassPool.THUG)
                 .nest("bandit", Nest.people()
                         .add(BrigandNpcClassPool.THIEF, 3)
                         .add(BrigandNpcClassPool.THUG, 2)
                         .add(BrigandNpcClassPool.MERCENARY, 1))
                 .nest("prisoner", prisoners())
-                .nest("mercenary", Nest.people()
-                        .add(BrigandNpcClassPool.MERCENARY, 1))
-                .nest("chief", Nest.people()
-                        .add(BrigandNpcClassPool.CHIEFTAIN, 1)).build());
+                .nest("mercenary", BrigandNpcClassPool.MERCENARY)
+                .nest("chief", BrigandNpcClassPool.CHIEFTAIN).build());
 
         context.register(DALE_VILLAGE, Place.builder()
                 .nest("civilian", Nest.people()
                         .add(DalishNpcClassPool.PEASANT, 3)
                         .add(DalishNpcClassPool.MILITIA, 1))
-                .nest("baker", Nest.people()
-                        .add(DalishNpcClassPool.PEASANT, 1))
-                .nest("lumber", Nest.people()
-                        .add(DalishNpcClassPool.PEASANT, 1))
-                .nest("smith", Nest.people()
-                        .add(DalishNpcClassPool.PEASANT, 1)).build());
+                .nest("baker", DalishNpcClassPool.PEASANT)
+                .nest("lumber", DalishNpcClassPool.PEASANT)
+                .nest("smith", DalishNpcClassPool.PEASANT).build());
 
         context.register(DALE_KEEP, Place.builder()
                 .nest("captain", Nest.people()
                         .add(DalishNpcClassPool.VETERAN, 1)
                         .add(DalishNpcClassPool.SERGEANT, 2))
-                .nest("stables_master", Nest.people()
-                        .add(DalishNpcClassPool.PEASANT, 2))
+                .nest("stables_master", DalishNpcClassPool.PEASANT, 2)
                 .nest("small_prisoner_cell", prisoners())
                 .nest("large_prisoner_cell", prisoners())
                 .nest("soldier", Nest.people()
@@ -77,8 +70,7 @@ public class PlaceRegistry {
                         .add(DalishNpcClassPool.SOLDIER, 2)).build());
 
         context.register(EREBOR_GENERIC, Place.builder()
-                .nest("captain", Nest.people()
-                        .add(EreborNpcClassPool.LEADER, 1))
+                .nest("captain", EreborNpcClassPool.LEADER)
                 .nest("guard", Nest.people()
                         .add(EreborNpcClassPool.VETERAN, 1)
                         .add(EreborNpcClassPool.GATEWARDEN, 1)
@@ -87,26 +79,20 @@ public class PlaceRegistry {
                         .add(EreborNpcClassPool.SOLDIER, 3)
                         .add(EreborNpcClassPool.ARCHER, 2)
                         .add(EreborNpcClassPool.MILITIA, 5))
-                .nest("worker", Nest.people()
-                        .add(EreborNpcClassPool.PEASANT, 5))
-                .nest("smith", Nest.people()
-                        .add(EreborNpcClassPool.PEASANT, 2))
+                .nest("worker", EreborNpcClassPool.PEASANT, 5)
+                .nest("smith", EreborNpcClassPool.PEASANT, 2)
                 .nest("prisoner", prisoners()).build());
 
         context.register(GONDOR_VILLAGE, Place.builder()
                 .nest("peasant", Nest.people()
                         .add(GondorianNpcClassPool.PEASANT, 3)
                         .add(GondorianNpcClassPool.MILITIA, 1))
-                .nest("lumber", Nest.people()
-                        .add(GondorianNpcClassPool.PEASANT, 2))
-                .nest("potter", Nest.people()
-                        .add(GondorianNpcClassPool.PEASANT, 2))
-                .nest("smith", Nest.people()
-                        .add(GondorianNpcClassPool.PEASANT, 2)).build());
+                .nest("lumber", GondorianNpcClassPool.PEASANT, 2)
+                .nest("potter", GondorianNpcClassPool.PEASANT, 2)
+                .nest("smith", GondorianNpcClassPool.PEASANT, 2).build());
 
         context.register(GONDOR_LORD, Place.builder()
-                .nest("lord", Nest.people()
-                        .add(GondorianNpcClassPool.LEADER, 1))
+                .nest("lord", GondorianNpcClassPool.LEADER)
                 .nest("guard", Nest.people()
                         .add(GondorianNpcClassPool.VETERAN, 1)
                         .add(GondorianNpcClassPool.KNIGHT, 1))
@@ -114,8 +100,7 @@ public class PlaceRegistry {
                         .add(GondorianNpcClassPool.VETERAN, 2)
                         .add(GondorianNpcClassPool.SOLDIER, 3)
                         .add(GondorianNpcClassPool.MILITIA, 5))
-                .nest("workers", Nest.people()
-                        .add(GondorianNpcClassPool.PEASANT, 2))
+                .nest("workers", GondorianNpcClassPool.PEASANT, 2)
                 .nest("prisoner", prisoners()).build());
 
         context.register(GUNDABAD_CAMP, goblins().build());
@@ -124,8 +109,7 @@ public class PlaceRegistry {
                 .nest("orc", Nest.people()
                         .add(IsengardNpcClassPool.SNAGA, 1)
                         .add(IsengardNpcClassPool.WARRIOR, 1))
-                .nest("smith", Nest.people()
-                        .add(IsengardNpcClassPool.SNAGA, 1))
+                .nest("smith", IsengardNpcClassPool.SNAGA)
                 .nest("soldier", Nest.people()
                         .add(IsengardNpcClassPool.WARRIOR, 1)
                         .add(IsengardNpcClassPool.URUK_HAI_SCOUT, 1)
@@ -133,30 +117,24 @@ public class PlaceRegistry {
                 .nest("elite", Nest.people()
                         .add(IsengardNpcClassPool.URUK_HAI_BERSERKER, 1)
                         .add(IsengardNpcClassPool.URUK_HAI_VETERAN, 1))
-                .nest("orthanc_guard", Nest.people()
-                        .add(IsengardNpcClassPool.ORTHANC_GUARD, 1)).build());
+                .nest("orthanc_guard", IsengardNpcClassPool.ORTHANC_GUARD).build());
 
         context.register(LOTHLORIEN_HAMLET, Place.builder()
                 .nest("civilian", Nest.people()
                         .add(LorienNpcClassPool.CIVILIAN, 4)
                         .add(LorienNpcClassPool.SENTINEL, 2)
                         .add(LorienNpcClassPool.RANGER, 1))
-                .nest("innkeeper", Nest.people()
-                        .add(LorienNpcClassPool.CIVILIAN, 1))
-                .nest("smith", Nest.people()
-                        .add(LorienNpcClassPool.WARRIOR, 1)).build());
+                .nest("innkeeper", LorienNpcClassPool.CIVILIAN)
+                .nest("smith", LorienNpcClassPool.WARRIOR).build());
 
         context.register(MORDOR_CAMP, Place.builder()
                 .nest("orc", Nest.people()
                         .add(MordorNpcClassPool.SNAGA, 1)
                         .add(MordorNpcClassPool.SCOUT, 1)
                         .add(MordorNpcClassPool.MILITIA, 1))
-                .nest("smith", Nest.people()
-                        .add(MordorNpcClassPool.SNAGA, 1))
-                .nest("warrior", Nest.people()
-                        .add(MordorNpcClassPool.WARRIOR, 1))
-                .nest("chieftain", Nest.people()
-                        .add(MordorNpcClassPool.WARRIOR, 1)).build());
+                .nest("smith", MordorNpcClassPool.SNAGA)
+                .nest("warrior", MordorNpcClassPool.WARRIOR)
+                .nest("chieftain", MordorNpcClassPool.WARRIOR).build());
 
         context.register(MORIA_HALL, goblins().build());
 
@@ -164,39 +142,20 @@ public class PlaceRegistry {
                 .nest("civilian", Nest.people()
                         .add(RohirricNpcClassPool.PEASANT, 3)
                         .add(RohirricNpcClassPool.MILITIA, 1))
-                .nest("farmer", Nest.people()
-                        .add(RohirricNpcClassPool.PEASANT, 1))
-                .nest("beekeeper", Nest.people()
-                        .add(RohirricNpcClassPool.PEASANT, 1))
-                .nest("stables_master", Nest.people()
-                        .add(RohirricNpcClassPool.PEASANT, 1))
-                .nest("smith", Nest.people()
-                        .add(RohirricNpcClassPool.PEASANT, 1)).build());
+                .nest("farmer", RohirricNpcClassPool.PEASANT)
+                .nest("beekeeper", RohirricNpcClassPool.PEASANT)
+                .nest("stables_master", RohirricNpcClassPool.PEASANT)
+                .nest("smith", RohirricNpcClassPool.PEASANT).build());
 
         context.register(ROHAN_MILITARY, Place.builder()
                 .nest("soldier", Nest.people()
                         .add(RohirricNpcClassPool.SOLDIER, 3)
                         .add(RohirricNpcClassPool.KNIGHT, 1))
-                .nest("guard", Nest.people()
-                        .add(RohirricNpcClassPool.ROYAL_GUARD, 1))
-                .nest("marshal", Nest.people()
-                        .add(RohirricNpcClassPool.EORLING_MARSHAL, 1)).build());
+                .nest("guard", RohirricNpcClassPool.ROYAL_GUARD)
+                .nest("marshal", RohirricNpcClassPool.EORLING_MARSHAL).build());
 
         context.register(SHIRE_VILLAGE, Place.builder()
-                .nest("poor_civilian", Nest.people()
-                        .add(ShireNpcClassPool.PEASANT, 1))
-                .nest("civilian", Nest.people()
-                        .add(ShireNpcClassPool.PEASANT, 1))
-                .nest("rich_civilian", Nest.people()
-                        .add(ShireNpcClassPool.PEASANT, 1))
-                .nest("baker", Nest.people()
-                        .add(ShireNpcClassPool.PEASANT, 1))
-                .nest("beekeeper", Nest.people()
-                        .add(ShireNpcClassPool.PEASANT, 1))
-                .nest("innkeeper", Nest.people()
-                        .add(ShireNpcClassPool.PEASANT, 1))
-                .nest("smith", Nest.people()
-                        .add(ShireNpcClassPool.PEASANT, 1))
+                .nests(ShireNpcClassPool.PEASANT, "poor_civilian", "civilian", "rich_civilian", "baker", "beekeeper", "innkeeper", "smith")
                 .nest("shirriff", Nest.people()
                         .add(ShireNpcClassPool.SHIRRIFF, 1)
                         .add(ShireNpcClassPool.MILITIA, 1)).build());
@@ -205,16 +164,12 @@ public class PlaceRegistry {
                 .nest("civilian", Nest.people()
                         .add(WoodlandRealmNpcClassPool.RANGER, 1)
                         .add(WoodlandRealmNpcClassPool.ARTISAN, 2))
-                .nest("innkeeper", Nest.people()
-                        .add(WoodlandRealmNpcClassPool.ARTISAN, 1)).build());
+                .nest("innkeeper", WoodlandRealmNpcClassPool.ARTISAN).build());
 
         context.register(WOODLAND_REALM_HALL, Place.builder()
-                .nest("lord", Nest.people()
-                        .add(WoodlandRealmNpcClassPool.COMMANDER, 1))
-                .nest("civilian", Nest.people()
-                        .add(WoodlandRealmNpcClassPool.ARTISAN, 1))
-                .nest("stables_master", Nest.people()
-                        .add(WoodlandRealmNpcClassPool.ARTISAN, 1))
+                .nest("lord", WoodlandRealmNpcClassPool.COMMANDER)
+                .nest("civilian", WoodlandRealmNpcClassPool.ARTISAN)
+                .nest("stables_master", WoodlandRealmNpcClassPool.ARTISAN)
                 .nest("prisoner_cell", prisoners())
                 .nest("soldier", Nest.people()
                         .add(WoodlandRealmNpcClassPool.WARRIOR, 3)
@@ -237,13 +192,11 @@ public class PlaceRegistry {
                 .nest("orc", Nest.people()
                         .add(GundabadNpcClassPool.GOBLIN, 1)
                         .add(GundabadNpcClassPool.MILITIA, 1))
-                .nest("smith", Nest.people()
-                        .add(GundabadNpcClassPool.GOBLIN, 1))
+                .nest("smith", GundabadNpcClassPool.GOBLIN)
                 .nest("soldier", Nest.people()
                         .add(GundabadNpcClassPool.WARRIOR, 2)
                         .add(GundabadNpcClassPool.SCOUT, 1))
-                .nest("elite", Nest.people()
-                        .add(GundabadNpcClassPool.VETERAN, 1));
+                .nest("elite", GundabadNpcClassPool.VETERAN);
     }
 
     // Who is held in a cell

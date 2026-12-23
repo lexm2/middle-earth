@@ -14,7 +14,6 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
-import net.sevenstars.middleearth.features.npcs.NpcIdentity;
 import net.sevenstars.middleearth.features.npcs.NpcSchedule;
 import net.sevenstars.middleearth.features.npcs.classes.data.StationKind;
 import org.jetbrains.annotations.Nullable;
@@ -23,19 +22,19 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 
-// At its station in work hours it faces the block and works it, a stroke on an interval, and only for a job with station kinds. Nothing is made.
-// A stall is linked by the cell its animal was put in: the stables master faces that cell and works the floor under it, while an animal is still about
-// A goal and not a look set once a second: the look control turns back to the body after two ticks
+// Faces its station and strokes it in work hours, only for jobs with station kinds. Nothing is made
+// A stall is linked by its animal's cell: the floor under it is worked while an animal is about
+// A goal since the look control turns back after two ticks
 public class WorkGoal extends Goal {
-    // Ticks a bout lasts, and between one stroke and the next
+    // Ticks
     private static final int BOUT = 100, BOUT_SPREAD = 100;
     private static final int STROKE = 30, STROKE_SPREAD = 10;
-    // A stall with no animal this near its cell is not worked
+    // Blocks from a stall in which an animal counts
     private static final int STALL_REACH = 3;
 
     private final NpcEntity npc;
     private @Nullable BlockPos link;
-    // The block the strokes fall on: the link, or the floor of a stall
+    // Block struck: the link, or a stall's floor
     private @Nullable BlockPos block;
     private long end, next;
 
@@ -44,21 +43,21 @@ public class WorkGoal extends Goal {
         setControls(EnumSet.of(Control.MOVE, Control.LOOK));
     }
 
-    // Once a second, and one try in three: a pause between bouts of a few seconds, in which it can glance at someone passing
+    // One try in three, leaving pauses to glance at passers-by
     @Override
     public boolean canStart() {
-        if((npc.age + npc.getId()) % 20 != 0 || npc.getRandom().nextInt(3) != 0 || npc.getTarget() != null || npc.hasVehicle())
+        if(!npc.isOncePerSecondTick() || npc.getRandom().nextInt(3) != 0 || npc.getTarget() != null || npc.hasVehicle())
             return false;
-        // The anchor is the link only once setHome has moved it there
+        // The anchor is the link only once setHome moved it
         Optional<BlockPos> current = NpcSchedule.link(npc);
         if(current.isEmpty() || !npc.getPositionTarget().equals(current.get()) || !npc.isInPositionTargetRange())
             return false;
-        List<StationKind> stations = npc.getIdentity().flatMap(NpcIdentity::job).map(job -> job.value().stations()).orElse(List.of());
+        List<StationKind> stations = npc.getJob().map(job -> job.value().stations()).orElse(List.of());
         if(stations.isEmpty())
             return false;
         link = current.get();
         World world = npc.getEntityWorld();
-        // The job says it is a stall, the link does not: a cell with nothing to bump into is one, air or water or grass
+        // A stall is a cell with no collision, air or water or grass
         boolean stall = stations.contains(StationKind.STALL) && world.getBlockState(link).getCollisionShape(world, link).isEmpty();
         if(stall && world.getEntitiesByClass(AnimalEntity.class, new Box(link).expand(STALL_REACH), Entity::isAlive).isEmpty())
             return false;
@@ -75,7 +74,7 @@ public class WorkGoal extends Goal {
     @Override
     public void start() {
         npc.getNavigation().stop();
-        // Turned to the block at once, the head and the body, and then held by the look control
+        // Head and body turn at once
         npc.lookAt(EntityAnchor.EYES, Vec3d.ofCenter(link));
         npc.setBodyYaw(npc.getYaw());
         long now = npc.getEntityWorld().getTime();
@@ -83,7 +82,7 @@ public class WorkGoal extends Goal {
         next = now + STROKE;
     }
 
-    // Every second tick, so the time is the world's and not a count of goal ticks
+    // World time, as goal ticks are every second tick
     @Override
     public void tick() {
         Vec3d at = Vec3d.ofCenter(link);
@@ -95,7 +94,7 @@ public class WorkGoal extends Goal {
         npc.swingHand(Hand.MAIN_HAND);
         BlockState state = world.getBlockState(block);
         BlockSoundGroup sound = state.getSoundGroup();
-        // As vanilla's hit while mining
+        // As vanilla's mining hit
         world.playSound(null, block, sound.getHitSound(), SoundCategory.BLOCKS, (sound.getVolume() + 1) / 8, sound.getPitch() * 0.5f);
     }
 }

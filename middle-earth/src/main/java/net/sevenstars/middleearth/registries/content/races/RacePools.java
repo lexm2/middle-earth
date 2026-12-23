@@ -69,7 +69,7 @@ public class RacePools {
         HOBBIT = new Race(MiddleEarth.id("hobbit"), RaceType.HOBBIT,
             List.of(
                 AttributeRoll.of(EntityAttributes.MAX_HEALTH, 14.0),
-                AttributeRoll.of(EntityAttributes.ATTACK_DAMAGE, 1.0).modifier(RaceAttributes.TOTAL_DAMAGE_MODIFIER, -0.2, EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL),
+                weakenedAttack(-0.2),
                 AttributeRoll.of(EntityAttributes.ENTITY_INTERACTION_RANGE, 2.5),
                 AttributeRoll.of(EntityAttributes.MOVEMENT_SPEED, 0.1),
                 AttributeRoll.of(EntityAttributes.SNEAKING_SPEED, 0.435),
@@ -135,7 +135,7 @@ public class RacePools {
                 List.of(
                         AttributeRoll.of(EntityAttributes.SCALE, 0.75),
                         AttributeRoll.of(EntityAttributes.MAX_HEALTH, 14.0),
-                        AttributeRoll.of(EntityAttributes.ATTACK_DAMAGE, 1.0).modifier(RaceAttributes.TOTAL_DAMAGE_MODIFIER, -0.1, EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL),
+                        weakenedAttack(-0.1),
                         AttributeRoll.of(EntityAttributes.ENTITY_INTERACTION_RANGE, 2.5),
                         AttributeRoll.of(EntityAttributes.MOVEMENT_SPEED, 0.105),
                         AttributeRoll.of(EntityAttributes.MINING_EFFICIENCY, 0.2),
@@ -154,7 +154,7 @@ public class RacePools {
                 List.of(
                         AttributeRoll.of(EntityAttributes.SCALE, 0.71),
                         AttributeRoll.of(EntityAttributes.MAX_HEALTH, 12.0),
-                        AttributeRoll.of(EntityAttributes.ATTACK_DAMAGE, 1.0).modifier(RaceAttributes.TOTAL_DAMAGE_MODIFIER, -0.2, EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL),
+                        weakenedAttack(-0.2),
                         AttributeRoll.of(EntityAttributes.ENTITY_INTERACTION_RANGE, 2.5),
                         AttributeRoll.of(EntityAttributes.BLOCK_INTERACTION_RANGE, 5.5),
                         AttributeRoll.of(EntityAttributes.MOVEMENT_SPEED, 0.105)),
@@ -165,5 +165,10 @@ public class RacePools {
                             AttributeRoll.between(EntityAttributes.SCALE, 0.68, 0.72))
                 ),
                 List.of(), List.of(), Race.Intelligence.RECKLESS);
+    }
+
+    private static AttributeRoll weakenedAttack(double totalDamageChange) {
+        return AttributeRoll.of(EntityAttributes.ATTACK_DAMAGE, 1.0)
+                .modifier(RaceAttributes.TOTAL_DAMAGE_MODIFIER, totalDamageChange, EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
     }
 }

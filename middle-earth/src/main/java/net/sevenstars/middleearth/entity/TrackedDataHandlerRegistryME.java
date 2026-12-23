@@ -18,8 +18,9 @@ public class TrackedDataHandlerRegistryME {
         of("great_horn_variant", GREAT_HORN_VARIANT);
     }
 
-    private static void of(String name, TrackedDataHandler<?> dataHandler) {
+    public static <T> TrackedDataHandler<T> of(String name, TrackedDataHandler<T> dataHandler) {
         FabricTrackedDataRegistry.register(Identifier.of(MiddleEarth.MOD_ID, name), dataHandler);
+        return dataHandler;
     }
 
     static {

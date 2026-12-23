@@ -66,7 +66,7 @@ public class WildFolk {
         // The members' ground has to be there too, and the height of a column that is not loaded would load it
         if(!world.isRegionLoaded(x - SCATTER - 1, z - SCATTER - 1, x + SCATTER + 1, z + SCATTER + 1))
             return;
-        BlockPos spot = new BlockPos(x, world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+        BlockPos spot = top(world, x, z);
         if(!standable(world, spot) || world.isPlayerInRange(x + 0.5, spot.getY(), z + 0.5, MIN_DISTANCE))
             return;
         Optional<WildSpawnEventData> pick = BiomeEventDataLookup.pick(world, world.getBiome(spot), spot, NpcEntityTypes.NPC, random);
@@ -93,11 +93,16 @@ public class WildFolk {
         if(leader == null)
             return;
         for(RegistryEntry<NpcClass> member : members) {
-            BlockPos at = spot.add(random.nextBetween(-SCATTER, SCATTER), 0, random.nextBetween(-SCATTER, SCATTER));
-            at = new BlockPos(at.getX(), world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ()), at.getZ());
+            int memberX = x + random.nextBetween(-SCATTER, SCATTER);
+            int memberZ = z + random.nextBetween(-SCATTER, SCATTER);
+            BlockPos at = top(world, memberX, memberZ);
             NpcEntity.spawnWild(world, member, standable(world, at) ? at : spot, leader);
         }
         row.broadcastMessage(world, spot);
+    }
+
+    private static BlockPos top(ServerWorld world, int x, int z) {
+        return new BlockPos(x, world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z), z);
     }
 
     // The NPC and the riders its mount carries

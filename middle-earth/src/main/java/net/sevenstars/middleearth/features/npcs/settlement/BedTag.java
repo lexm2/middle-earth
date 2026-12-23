@@ -14,9 +14,8 @@ import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import java.util.List;
 import java.util.Optional;
 
-// Links are offsets from the bed head as if it pointed north.
-// No job means the class's own routine. A class replaces the nest's pool.
-// The watch says which of the two shifts it keeps, for a host that can roll a shift worker that reads it
+// Links are offsets from a north facing bed head
+// No job keeps the class's routine, a class replaces the nest's pool, watch is the shift a shift worker keeps
 public record BedTag(RegistryKey<Place> place, String word, Optional<RegistryKey<NpcJob>> job, Optional<RegistryKey<NpcClass>> npcClass,
                      List<BlockPos> links, Optional<Watch> watch) {
     public static final Codec<BedTag> CODEC = RecordCodecBuilder.create(instance -> instance.group(

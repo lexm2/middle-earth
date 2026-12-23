@@ -1,6 +1,7 @@
 package net.sevenstars.middleearth.features.npcs.classes.pools;
 
 import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.item.ItemConvertible;
 import net.minecraft.item.Items;
 import net.minecraft.registry.RegistryKey;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
@@ -31,29 +32,40 @@ public class BrigandNpcClassPool {
     private static final int DESATURATED_GREEN = 0x515546;
     private static final int DESATURATED_RED = 0x554c46;
     private static final List<Integer> ALL_COLORS = List.of(DEFAULT, DARK_BROWN, LIGHT_BROWN, DESATURATED_BROWN, DESATURATED_GREEN, DESATURATED_RED);
+    private static final GearLook PLAIN_CLOAK = cape(BackAttachmentsME.CLOAK, DEFAULT);
+    private static final GearLook PLAIN_CAPE = cape(BackAttachmentsME.CAPE, DEFAULT);
+    private static final GearLook DYED_CAPE = cape(BackAttachmentsME.CAPE, ALL_COLORS);
+    private static final GearLook DYED = colors(ALL_COLORS);
 
     private static final List<GearLook> THUG_CAPES = List.of(cape(BackAttachmentsME.CAPE, DARK_BROWN), cape(BackAttachmentsME.SHOULDER_CAPE_LEFT, ALL_COLORS), cape(BackAttachmentsME.SHOULDER_CAPE_RIGHT, ALL_COLORS));
 
+    private static final GearPool CAPE_WEAR = Gear.pool()
+        .add(EquipmentItemsME.CAPE, DYED)
+        .add(EquipmentItemsME.SHOULDER_CAPE_LEFT, DYED)
+        .add(EquipmentItemsME.SHOULDER_CAPE_RIGHT, DYED);
+
+    private static final GearPool DAGGERS = Gear.pool()
+        .addAll(WeaponItemsME.IRON_DAGGER, WeaponItemsME.BRONZE_DAGGER);
+
     private static final GearPool BOOTS = Gear.pool()
-        .add(EquipmentItemsME.STURDY_BOOTS)
-        .add(EquipmentItemsME.TRAVELLING_BOOTS);
+        .addAll(EquipmentItemsME.STURDY_BOOTS, EquipmentItemsME.TRAVELLING_BOOTS);
 
     private static final GearPool MERCENARY_MAINHAND = Gear.pool()
-        .add(WeaponItemsME.STEEL_SWORD)
-        .add(WeaponItemsME.STEEL_SPEAR)
-        .add(ToolItemsME.STEEL_AXE)
-        .add(WeaponItemsME.GONDORIAN_SWORD)
-        .add(WeaponItemsME.EREBOR_SWORD)
-        .add(WeaponItemsME.DALISH_SWORD);
+        .addAll(WeaponItemsME.STEEL_SWORD,
+                WeaponItemsME.STEEL_SPEAR,
+                ToolItemsME.STEEL_AXE,
+                WeaponItemsME.GONDORIAN_SWORD,
+                WeaponItemsME.EREBOR_SWORD,
+                WeaponItemsME.DALISH_SWORD);
 
     private static final GearPool MERCENARY_OFFHAND = Gear.pool()
         .none(4)
         .add(WeaponItemsME.ROUND_SHIELD, 3)
         .add(WeaponItemsME.HEATER_SHIELD, 3)
-        .add(WeaponItemsME.MORDOR_WOODEN_SHIELD)
-        .add(WeaponItemsME.MORDOR_ROUND_SHIELD)
-        .add(WeaponItemsME.MORDOR_BRACED_SHIELD)
-        .add(WeaponItemsME.GUNDABAD_WOODEN_SHIELD);
+        .addAll(WeaponItemsME.MORDOR_WOODEN_SHIELD,
+                WeaponItemsME.MORDOR_ROUND_SHIELD,
+                WeaponItemsME.MORDOR_BRACED_SHIELD,
+                WeaponItemsME.GUNDABAD_WOODEN_SHIELD);
 
     public static final RegistryKey<NpcClass> THUG = POOL.define("thug", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.BRIGAND_THUG)
             .gear(Gear.builder()
@@ -65,22 +77,18 @@ public class BrigandNpcClassPool {
                     .add(EquipmentItemsME.LEATHER_SKULLCAP, color(DARK_BROWN))
                     .add(EquipmentItemsME.ROHIRRIC_LEATHER_HELMET))
                 .add(EquipmentSlot.CHEST, Gear.pool()
-                    .add(EquipmentItemsME.CAPE, colors(ALL_COLORS))
-                    .add(EquipmentItemsME.SHOULDER_CAPE_LEFT, colors(ALL_COLORS))
-                    .add(EquipmentItemsME.SHOULDER_CAPE_RIGHT, colors(ALL_COLORS))
+                    .include(CAPE_WEAR)
                     .addEach(EquipmentItemsME.LEATHER_VEST, THUG_CAPES)
                     .addEach(EquipmentItemsME.ARMING_COAT, THUG_CAPES)
-                    .add(EquipmentItemsME.MAIL_HAUBERK)
-                    .add(EquipmentItemsME.MAIL_SHIRT)
+                    .addAll(EquipmentItemsME.MAIL_HAUBERK, EquipmentItemsME.MAIL_SHIRT)
                     .add(EquipmentItemsME.MAIL_HAUBERK, cape(BackAttachmentsME.SURCOAT, ALL_COLORS))
                     .add(EquipmentItemsME.MAIL_SHIRT, cape(BackAttachmentsME.SURCOAT, ALL_COLORS)))
                 .add(EquipmentSlot.FEET, BOOTS)
-                .add(EquipmentSlot.MAINHAND, Gear.pool()
-                    .add(WeaponItemsME.GONDORIAN_SWORD)
-                    .add(WeaponItemsME.ROHIRRIC_AXE)
-                    .add(Items.IRON_SWORD)
-                    .add(Items.STONE_AXE)
-                    .add(WeaponItemsME.IRON_DAGGER)))
+                .anyOf(EquipmentSlot.MAINHAND, WeaponItemsME.GONDORIAN_SWORD,
+                        WeaponItemsME.ROHIRRIC_AXE,
+                        Items.IRON_SWORD,
+                        Items.STONE_AXE,
+                        WeaponItemsME.IRON_DAGGER))
             .experience(NpcClass.CIVILIAN_XP)
             .routine(NpcRoutines.OUTLAW));
 
@@ -88,49 +96,29 @@ public class BrigandNpcClassPool {
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .none(4)
-                    .add(EquipmentItemsME.HOOD)
-                    .add(EquipmentItemsME.TALL_HOOD))
+                    .addAll(EquipmentItemsME.HOOD, EquipmentItemsME.TALL_HOOD))
                 .add(EquipmentSlot.CHEST, Gear.pool()
-                    .add(EquipmentItemsME.CAPE, colors(ALL_COLORS))
-                    .add(EquipmentItemsME.SHOULDER_CAPE_LEFT, colors(ALL_COLORS))
-                    .add(EquipmentItemsME.SHOULDER_CAPE_RIGHT, colors(ALL_COLORS))
+                    .include(CAPE_WEAR)
                     .addEach(EquipmentItemsME.ARMING_COAT, List.of(cape(BackAttachmentsME.CAPE, DARK_BROWN), cape(BackAttachmentsME.CLOAK, ALL_COLORS))))
                 .add(EquipmentSlot.FEET, BOOTS)
-                .add(EquipmentSlot.MAINHAND, Gear.pool()
-                    .add(WeaponItemsME.IRON_DAGGER)
-                    .add(WeaponItemsME.BRONZE_DAGGER))
-                .add(EquipmentSlot.OFFHAND, Gear.pool()
-                    .add(WeaponItemsME.IRON_DAGGER)
-                    .add(WeaponItemsME.BRONZE_DAGGER)))
+                .add(EquipmentSlot.MAINHAND, DAGGERS)
+                .add(EquipmentSlot.OFFHAND, DAGGERS))
             .experience(NpcClass.MILITIA_XP)
             .routine(NpcRoutines.OUTLAW));
 
     public static final RegistryKey<NpcClass> MERCENARY = POOL.define("mercenary", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.BRIGAND_MERCENARY)
             .gear(Gear.builder()
-                .add(EquipmentSlot.HEAD, Gear.pool()
-                    .add(EquipmentItemsME.RUSTED_ORCISH_MAIL_COIF)
-                    .add(EquipmentItemsME.KETTLE_HAT)
-                    .add(EquipmentItemsME.OPEN_FACE_HELMET)
-                    .add(EquipmentItemsME.KETTLE_HAT_WITH_COIF))
+                .anyOf(EquipmentSlot.HEAD, EquipmentItemsME.RUSTED_ORCISH_MAIL_COIF,
+                        EquipmentItemsME.KETTLE_HAT,
+                        EquipmentItemsME.OPEN_FACE_HELMET,
+                        EquipmentItemsME.KETTLE_HAT_WITH_COIF)
                 .add(EquipmentSlot.CHEST, Gear.pool()
-                    .add(EquipmentItemsME.ROHIRRIC_LEATHER_VEST, 3, color(DARK_BROWN), cape(BackAttachmentsME.CAPE, ALL_COLORS))
-                    .add(EquipmentItemsME.ROHIRRIC_LEATHER_VEST, 2, color(LIGHT_BROWN), cape(BackAttachmentsME.CAPE, ALL_COLORS))
-                    .add(EquipmentItemsME.ROHIRRIC_LEATHER_VEST, cape(BackAttachmentsME.CAPE, ALL_COLORS))
-                    .add(EquipmentItemsME.ROHIRRIC_LEATHER_SCALE_VEST, 3, color(DARK_BROWN), cape(BackAttachmentsME.CAPE, ALL_COLORS))
-                    .add(EquipmentItemsME.ROHIRRIC_LEATHER_SCALE_VEST, 2, color(LIGHT_BROWN), cape(BackAttachmentsME.CAPE, ALL_COLORS))
-                    .add(EquipmentItemsME.ROHIRRIC_LEATHER_SCALE_VEST, cape(BackAttachmentsME.CAPE, ALL_COLORS))
-                    .add(EquipmentItemsME.GUNDABAD_LEATHER_SCALE_COAT, 3, color(DARK_BROWN), cape(BackAttachmentsME.CAPE, ALL_COLORS))
-                    .add(EquipmentItemsME.GUNDABAD_LEATHER_SCALE_COAT, 2, color(LIGHT_BROWN), cape(BackAttachmentsME.CAPE, ALL_COLORS))
-                    .add(EquipmentItemsME.GUNDABAD_LEATHER_SCALE_COAT, cape(BackAttachmentsME.CAPE, ALL_COLORS))
-                    .add(EquipmentItemsME.GUNDABAD_LEATHER_SCALE_COAT, 3, color(DARK_BROWN), cape(BackAttachmentsME.TAN_FUR, ALL_COLORS))
-                    .add(EquipmentItemsME.GUNDABAD_LEATHER_SCALE_COAT, 2, color(LIGHT_BROWN), cape(BackAttachmentsME.TAN_FUR, ALL_COLORS))
-                    .add(EquipmentItemsME.GUNDABAD_LEATHER_SCALE_COAT, cape(BackAttachmentsME.BLACK_FUR, ALL_COLORS))
-                    .add(EquipmentItemsME.ORCISH_LEATHER_CHESTPLATE, 3, color(DARK_BROWN), cape(BackAttachmentsME.CAPE, ALL_COLORS))
-                    .add(EquipmentItemsME.ORCISH_LEATHER_CHESTPLATE, 2, color(LIGHT_BROWN), cape(BackAttachmentsME.CAPE, ALL_COLORS))
-                    .add(EquipmentItemsME.ORCISH_LEATHER_CHESTPLATE, cape(BackAttachmentsME.CAPE, ALL_COLORS)))
-                .add(EquipmentSlot.FEET, Gear.pool()
-                    .add(EquipmentItemsME.SHOES)
-                    .add(EquipmentItemsME.STURDY_BOOTS))
+                    .include(brownShades(EquipmentItemsME.ROHIRRIC_LEATHER_VEST, DYED_CAPE))
+                    .include(brownShades(EquipmentItemsME.ROHIRRIC_LEATHER_SCALE_VEST, DYED_CAPE))
+                    .include(brownShades(EquipmentItemsME.GUNDABAD_LEATHER_SCALE_COAT, DYED_CAPE))
+                    .include(brownShades(EquipmentItemsME.GUNDABAD_LEATHER_SCALE_COAT, cape(BackAttachmentsME.TAN_FUR, ALL_COLORS), cape(BackAttachmentsME.BLACK_FUR, ALL_COLORS)))
+                    .include(brownShades(EquipmentItemsME.ORCISH_LEATHER_CHESTPLATE, DYED_CAPE)))
+                .anyOf(EquipmentSlot.FEET, EquipmentItemsME.SHOES, EquipmentItemsME.STURDY_BOOTS)
                 .add(EquipmentSlot.MAINHAND, MERCENARY_MAINHAND)
                 .add(EquipmentSlot.OFFHAND, MERCENARY_OFFHAND))
             .experience(NpcClass.SOLDIER_XP)
@@ -144,35 +132,34 @@ public class BrigandNpcClassPool {
                     .add(EquipmentItemsME.SALLET, 3)
                     .add(EquipmentItemsME.ORCISH_BRACED_HELMET, 3)
                     .add(EquipmentItemsME.KETTLE_HAT_WITH_CLOSED_COIF, 4)
-                    .add(EquipmentItemsME.GUNDABAD_SEEKER_HELMET, 2, color(DARK_BROWN))
-                    .add(EquipmentItemsME.GUNDABAD_SEEKER_HELMET, 2, color(LIGHT_BROWN))
-                    .add(EquipmentItemsME.GUNDABAD_SEEKER_HELMET, colors(ALL_COLORS))
+                    .addColorRows(EquipmentItemsME.GUNDABAD_SEEKER_HELMET, 2, List.of(DARK_BROWN, LIGHT_BROWN))
+                    .add(EquipmentItemsME.GUNDABAD_SEEKER_HELMET, DYED)
                     .add(EquipmentItemsME.EREBOR_NASAL_LEATHER_HELMET, color(DEFAULT)))
                 .add(EquipmentSlot.CHEST, Gear.pool()
-                    .add(EquipmentItemsME.ORCISH_LEATHER_SCALE_VEST, 3, color(DARK_BROWN), cape(BackAttachmentsME.ORCISH_TAN_FUR_SURCOAT_WITH_BONE, DEFAULT))
-                    .add(EquipmentItemsME.ORCISH_LEATHER_SCALE_VEST, 2, color(LIGHT_BROWN), cape(BackAttachmentsME.ORCISH_TAN_FUR_SURCOAT_WITH_BONE, DEFAULT))
-                    .add(EquipmentItemsME.ORCISH_LEATHER_SCALE_VEST, cape(BackAttachmentsME.ORCISH_BLACK_FUR_SURCOAT_WITH_BONE, DEFAULT))
-                    .add(EquipmentItemsME.GUNDABAD_LEATHER_SCALE_COAT, 3, color(DARK_BROWN), cape(BackAttachmentsME.ORCISH_TAN_FUR_SURCOAT_WITH_BONE, ALL_COLORS))
-                    .add(EquipmentItemsME.GUNDABAD_LEATHER_SCALE_COAT, 2, color(LIGHT_BROWN), cape(BackAttachmentsME.ORCISH_TAN_FUR_SURCOAT_WITH_BONE, ALL_COLORS))
-                    .add(EquipmentItemsME.GUNDABAD_LEATHER_SCALE_COAT, cape(BackAttachmentsME.ORCISH_BLACK_FUR_SURCOAT_WITH_BONE, ALL_COLORS)))
+                    .include(brownShades(EquipmentItemsME.ORCISH_LEATHER_SCALE_VEST, cape(BackAttachmentsME.ORCISH_TAN_FUR_SURCOAT_WITH_BONE, DEFAULT), cape(BackAttachmentsME.ORCISH_BLACK_FUR_SURCOAT_WITH_BONE, DEFAULT)))
+                    .include(brownShades(EquipmentItemsME.GUNDABAD_LEATHER_SCALE_COAT, cape(BackAttachmentsME.ORCISH_TAN_FUR_SURCOAT_WITH_BONE, ALL_COLORS), cape(BackAttachmentsME.ORCISH_BLACK_FUR_SURCOAT_WITH_BONE, ALL_COLORS))))
                 .add(EquipmentSlot.LEGS, Gear.pool()
-                    .add(EquipmentItemsME.MAIL_SKIRT)
-                    .add(EquipmentItemsME.DWARVEN_MAIL_COAT)
-                    .add(EquipmentItemsME.ARMING_SKIRT, 3, color(DARK_BROWN), cape(BackAttachmentsME.CAPE, DEFAULT))
-                    .add(EquipmentItemsME.ARMING_SKIRT, 2, color(LIGHT_BROWN), cape(BackAttachmentsME.CAPE, DEFAULT))
-                    .add(EquipmentItemsME.ARMING_SKIRT, cape(BackAttachmentsME.CLOAK, DEFAULT))
-                    .add(EquipmentItemsME.ORCISH_REINFORCED_LEATHER_SKIRT, 3, color(DARK_BROWN), cape(BackAttachmentsME.CAPE, DEFAULT))
-                    .add(EquipmentItemsME.ORCISH_REINFORCED_LEATHER_SKIRT, 2, color(LIGHT_BROWN), cape(BackAttachmentsME.CAPE, DEFAULT))
-                    .add(EquipmentItemsME.ORCISH_REINFORCED_LEATHER_SKIRT, cape(BackAttachmentsME.CLOAK, DEFAULT))
-                    .add(EquipmentItemsME.GUNDABAD_LEATHER_LEGGINGS, 3, color(DARK_BROWN), cape(BackAttachmentsME.CAPE, DEFAULT))
-                    .add(EquipmentItemsME.GUNDABAD_LEATHER_LEGGINGS, 2, color(LIGHT_BROWN), cape(BackAttachmentsME.CAPE, DEFAULT))
-                    .add(EquipmentItemsME.GUNDABAD_LEATHER_LEGGINGS, cape(BackAttachmentsME.CLOAK, DEFAULT)))
-                .add(EquipmentSlot.FEET, Gear.pool()
-                    .add(EquipmentItemsME.DWARVEN_REINFORCED_BOOTS)
-                    .add(EquipmentItemsME.GONDORIAN_PLATE_BOOTS)
-                    .add(EquipmentItemsME.GUNDABAD_HOBGOBLIN_PLATED_BOOTS))
+                    .addAll(EquipmentItemsME.MAIL_SKIRT, EquipmentItemsME.DWARVEN_MAIL_COAT)
+                    .include(brownShades(EquipmentItemsME.ARMING_SKIRT, PLAIN_CAPE, PLAIN_CLOAK))
+                    .include(brownShades(EquipmentItemsME.ORCISH_REINFORCED_LEATHER_SKIRT, PLAIN_CAPE, PLAIN_CLOAK))
+                    .include(brownShades(EquipmentItemsME.GUNDABAD_LEATHER_LEGGINGS, PLAIN_CAPE, PLAIN_CLOAK)))
+                .anyOf(EquipmentSlot.FEET, EquipmentItemsME.DWARVEN_REINFORCED_BOOTS,
+                        EquipmentItemsME.GONDORIAN_PLATE_BOOTS,
+                        EquipmentItemsME.GUNDABAD_HOBGOBLIN_PLATED_BOOTS)
                 .add(EquipmentSlot.MAINHAND, MERCENARY_MAINHAND)
                 .add(EquipmentSlot.OFFHAND, MERCENARY_OFFHAND))
             .experience(NpcClass.KNIGHT_XP)
             .routine(NpcRoutines.DAY));
+
+    private static GearPool brownShades(ItemConvertible item, GearLook cape) {
+        return brownShades(item, cape, cape);
+    }
+
+    // Dyed dark or light more often than left undyed
+    private static GearPool brownShades(ItemConvertible item, GearLook dyedCape, GearLook undyedCape) {
+        return Gear.pool()
+            .add(item, 3, color(DARK_BROWN), dyedCape)
+            .add(item, 2, color(LIGHT_BROWN), dyedCape)
+            .add(item, undyedCape);
+    }
 }

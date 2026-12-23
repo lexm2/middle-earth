@@ -7,20 +7,9 @@ import net.sevenstars.middleearth.resources.datas.biome_events.data.WildSpawnEve
 import java.util.List;
 
 public class GenericHostilesBiomeEventPool {
-    public final static List<WildSpawnEventData> WILD_BRIGANDS_EASY;
-
     public final static BiomeEventData CAVE;
-    public final static BiomeEventData BRIGANDS;
-    public final static BiomeEventData ANDUIN;
-    public final static BiomeEventData EMPTY;
 
     static {
-        WILD_BRIGANDS_EASY = List.of();
-
-        BRIGANDS = new BiomeEventData(false, WILD_BRIGANDS_EASY);
-
-        ANDUIN = new BiomeEventData( false, List.of());
-
         CAVE = new BiomeEventData(false, List.of(
             // Higher Levels
                 //Creatures
@@ -69,7 +58,5 @@ public class GenericHostilesBiomeEventPool {
                     .requireUnderground()
                     .withoutEntitySurfaceOnly()
                 ));
-
-        EMPTY = new BiomeEventData(false, List.of());
     }
 }

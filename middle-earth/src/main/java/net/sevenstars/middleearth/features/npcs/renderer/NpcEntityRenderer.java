@@ -30,6 +30,7 @@ import net.sevenstars.middleearth.utils.ItemTagsME;
 
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.function.Predicate;
 
 @Environment(EnvType.CLIENT)
 public class NpcEntityRenderer extends BipedEntityRenderer<NpcEntity, NpcEntityRenderState, BipedEntityModel<NpcEntityRenderState>> {
@@ -48,20 +49,24 @@ public class NpcEntityRenderer extends BipedEntityRenderer<NpcEntity, NpcEntityR
         SpriteAtlasTexture atlas = context.getSpriteAtlasTexture(AtlasesME.CHARACTER_TEXTURES);
         // Drawn in the order given, over one another
         features.addFirst(new NpcPartFeatureRenderer(this, atlas, getModel(), state -> true,
-                NpcRenderedPart.BODY, NpcRenderedPart.HEAD, NpcRenderedPart.EYE, NpcRenderedPart.EYEBROW, NpcRenderedPart.SCAR, NpcRenderedPart.BEARD,
-                NpcRenderedPart.CLOTHING_BASE, NpcRenderedPart.CLOTHING_OVER, NpcRenderedPart.CLOTHING_EXTRA, NpcRenderedPart.HAIR, NpcRenderedPart.EYE_EMISSIVE));
+                NpcRenderedPart.BODY, NpcRenderedPart.HEAD, NpcRenderedPart.EYE, NpcRenderedPart.EYEBROW, NpcRenderedPart.SCAR,
+                NpcRenderedPart.BEARD, NpcRenderedPart.CLOTHING_BASE, NpcRenderedPart.CLOTHING_OVER, NpcRenderedPart.CLOTHING_EXTRA,
+                NpcRenderedPart.HAIR, NpcRenderedPart.EYE_EMISSIVE));
         EquipmentModelData<BipedEntityModel<NpcEntityRenderState>> armor = EquipmentModelData.mapToEntityModel(
                 EntityModelLayers.PLAYER_EQUIPMENT, context.getEntityModels(), BipedEntityModel::new);
         addFeature(new ArmorFeatureRenderer<>(this, armor, armor, context.getEquipmentRenderer()));
-        addFeature(new NpcPartFeatureRenderer(this, atlas, partModel(context, NpcPartModels.NPC_HAIR), state -> state.detailed && state.canShowHair, NpcRenderedPart.HAIR_ADDON));
-        addFeature(new NpcPartFeatureRenderer(this, atlas, partModel(context, NpcPartModels.NPC_HAIR), state -> state.detailed && state.canShowBeard, NpcRenderedPart.BEARD_ADDON));
-        addFeature(new NpcPartFeatureRenderer(this, atlas, partModel(context, NpcPartModels.NPC_EAR), state -> state.detailed && state.canShowEars, NpcRenderedPart.EAR));
-        addFeature(new NpcPartFeatureRenderer(this, atlas, partModel(context, NpcPartModels.NPC_NOSE), state -> state.detailed, NpcRenderedPart.NOSE));
-        addFeature(new NpcPartFeatureRenderer(this, atlas, partModel(context, NpcPartModels.NPC_FEET), state -> state.detailed && state.canShowFeet, NpcRenderedPart.FEET));
+        addPart(context, atlas, NpcPartModels.NPC_HAIR, state -> state.canShowHair, NpcRenderedPart.HAIR_ADDON);
+        addPart(context, atlas, NpcPartModels.NPC_HAIR, state -> state.canShowBeard, NpcRenderedPart.BEARD_ADDON);
+        addPart(context, atlas, NpcPartModels.NPC_EAR, state -> state.canShowEars, NpcRenderedPart.EAR);
+        addPart(context, atlas, NpcPartModels.NPC_NOSE, state -> true, NpcRenderedPart.NOSE);
+        addPart(context, atlas, NpcPartModels.NPC_FEET, state -> state.canShowFeet, NpcRenderedPart.FEET);
     }
 
-    private static BipedEntityModel<NpcEntityRenderState> partModel(EntityRendererFactory.Context context, EntityModelLayer layer) {
-        return new BipedEntityModel<>(context.getPart(layer));
+    // A part with a model of its own, only drawn up close
+    private void addPart(EntityRendererFactory.Context context, SpriteAtlasTexture atlas, EntityModelLayer layer,
+                         Predicate<NpcEntityRenderState> visible, NpcRenderedPart part) {
+        addFeature(new NpcPartFeatureRenderer(this, atlas, new BipedEntityModel<>(context.getPart(layer)),
+                state -> state.detailed && visible.test(state), part));
     }
 
     @Override
@@ -75,7 +80,8 @@ public class NpcEntityRenderer extends BipedEntityRenderer<NpcEntity, NpcEntityR
         NpcTextureData textures = npc.getTextures().orElse(null);
         state.sprites = textures == null ? Map.of() : sprites.computeIfAbsent(textures, NpcTextureData::sprites);
         state.simplified = ClientConfigME.ENABLE_SIMPLIFIED_CHARACTER_RENDERING && state.sprites.containsKey(NpcRenderedPart.SIMPLIFIED_SKIN);
-        state.emissiveEyes = textures != null && textures.emissiveEyes() && npc.getEntityWorld().getLightLevel(npc.getBlockPos()) <= EMISSIVE_EYES_LIGHT;
+        state.emissiveEyes = textures != null && textures.emissiveEyes()
+                && npc.getEntityWorld().getLightLevel(npc.getBlockPos()) <= EMISSIVE_EYES_LIGHT;
         state.blinking = npc.age % BLINK_INTERVAL >= BLINK_INTERVAL - BLINK_DURATION;
         state.detailed = state.within(ClientConfigME.LOD_NPC_FEATURES_DISTANCE);
 

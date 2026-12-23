@@ -15,27 +15,26 @@ import java.util.EnumSet;
 import java.util.Optional;
 import java.util.function.ToDoubleFunction;
 
-// Away from the enemy, then back to the refuge. Vanilla's flee goal has no refuge, cover or cornering
+// Away then back to the refuge. Vanilla's flee goal has no refuge, cover or cornering
 public class FleeGoal extends Goal {
-    private static final double SPEED = 1.0;
-    // Blocks from the enemy: within NEAR it hops away, beyond CLEAR it is clear
+    // Blocks from the enemy: hops within NEAR, clear beyond CLEAR
     private static final double NEAR = 16;
     private static final double CLEAR = 24;
-    // Blocks one hop may reach across and up or down, as vanilla's flee goal
+    // Blocks a hop reaches across and vertically
     private static final int HOP = 16;
     private static final int HOP_Y = 7;
-    // Blocks a hop's path must gain: vanilla hands back a path to the nearest point it can reach
+    // Blocks a hop must gain, vanilla returns partial paths
     private static final double GAIN = 3;
     private static final int TRIES = 5;
-    // Ticks of hops finding nowhere, with the enemy near, that count as cornered: a few misses by chance are not
+    // Ticks of failed hops near the enemy that count as cornered
     private static final int CORNER_TICKS = 40;
-    // Ticks between tries while it stands with nowhere picked
+    // Ticks between tries while standing
     private static final int RETRY_INTERVAL = 5;
 
     private final NpcEntity npc;
-    // Ticks to the next try for a hop once the last is walked
+    // Ticks to the next try
     private int retry;
-    // World time of the first of the hops in a row that found nowhere, -1 when the last found a way
+    // World time of the first failed hop in a row, or -1
     private long missingSince = -1;
 
     public FleeGoal(NpcEntity npc) {
@@ -66,7 +65,6 @@ public class FleeGoal extends Goal {
         return true;
     }
 
-    // A hop is walked to its end before the next, as vanilla's flee goal does
     @Override
     public void tick() {
         if(--retry <= 0 && npc.getNavigation().isIdle() && footed())
@@ -91,7 +89,7 @@ public class FleeGoal extends Goal {
         return npc.household().refuge().map(refuge -> refuge.holds(npc)).orElse(true);
     }
 
-    // In the air it has no path to judge: knocked back by a blow, or on a hop
+    // No path can be judged in the air
     private boolean footed() {
         return npc.isOnGround() || npc.isTouchingWater() || npc.isClimbing();
     }
@@ -99,13 +97,15 @@ public class FleeGoal extends Goal {
     private void hop() {
         retry = RETRY_INTERVAL;
         LivingEntity enemy = npc.getTarget();
+        if(enemy == null)
+            return;
         Optional<Refuge> refuge = npc.household().refuge();
         boolean goesBack = refuge.isPresent() && !near(enemy) && !refuge.get().holds(npc);
         Path path = goesBack ? back(enemy, refuge.get()) : away(enemy, refuge);
         long now = npc.getEntityWorld().getTime();
         if(path != null) {
             missingSince = -1;
-            npc.getNavigation().startMovingAlong(path, SPEED);
+            npc.getNavigation().startMovingAlong(path, NpcEntity.RUN_SPEED);
         } else if(!near(enemy))
             missingSince = -1;
         else if(missingSince < 0)
@@ -119,7 +119,7 @@ public class FleeGoal extends Goal {
         return path != null && distance(path, enemy.getEntityPos()) >= npc.distanceTo(enemy) + GAIN ? path : null;
     }
 
-    // Nearest the middle, clear of the enemy
+    // Nearest the refuge middle, clear of the enemy
     private @Nullable Path back(LivingEntity enemy, Refuge refuge) {
         Path path = pathTo(pos -> onItsSide(pos, enemy) && refuge.keeps(npc, pos) && pos.getSquaredDistance(enemy.getEntityPos()) >= NEAR * NEAR
                 ? -pos.getSquaredDistance(refuge.centre()) : Double.NEGATIVE_INFINITY);
@@ -131,7 +131,7 @@ public class FleeGoal extends Goal {
         return pos.getSquaredDistance(npc.getEntityPos()) < pos.getSquaredDistance(enemy.getEntityPos());
     }
 
-    // Vanilla's picker never keeps a spot scored minus infinity, and misses often. A spot is at most HOP away, so a way twice that is a detour not worth taking
+    // FuzzyTargeting never keeps a spot scored -infinity, and often misses. A path over twice HOP is a detour
     private @Nullable Path pathTo(ToDoubleFunction<BlockPos> score) {
         Vec3d spot = null;
         for(int i = 0; i < TRIES && spot == null; i++)

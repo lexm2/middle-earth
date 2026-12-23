@@ -15,6 +15,8 @@ import net.sevenstars.middleearth.registries.content.factions.FactionRegistry;
 import net.sevenstars.middleearth.registries.content.races.RaceRegistry;
 import net.sevenstars.middleearth.features.npcs.texturepresets.TexturePresetsRegistry;
 
+import java.util.List;
+
 import static net.sevenstars.middleearth.features.npcs.classes.data.GearLook.*;
 
 public class ShireNpcClassPool {
@@ -24,6 +26,7 @@ public class ShireNpcClassPool {
     private static final int DARK_GREEN = 0x336339;
     private static final int BROWN = 0x59341e;
     private static final int DARK = 0x342c27;
+    private static final List<Integer> COAT_COLORS = List.of(DARK, DARK_BEIGE, BROWN);
 
     public static final RegistryKey<NpcClass> PEASANT = POOL.define("peasant", NpcClass.builder(RaceRegistry.HOBBIT, TexturePresetsRegistry.SHIRE_PEASANT)
             .gear(Gear.builder()
@@ -43,16 +46,9 @@ public class ShireNpcClassPool {
                     .add(EquipmentItemsME.BYCOCKET, 2, color(BROWN))
                     .add(EquipmentItemsME.KETTLE_HAT))
                 .add(EquipmentSlot.CHEST, Gear.pool()
-                    .add(EquipmentItemsME.GAMBESON, color(DARK))
-                    .add(EquipmentItemsME.GAMBESON, color(DARK_BEIGE))
-                    .add(EquipmentItemsME.GAMBESON, color(BROWN))
-                    .add(EquipmentItemsME.ARMING_COAT, color(DARK), cape(BackAttachmentsME.CLOAK, DARK))
-                    .add(EquipmentItemsME.ARMING_COAT, color(DARK_BEIGE), cape(BackAttachmentsME.CLOAK, DARK))
-                    .add(EquipmentItemsME.ARMING_COAT, color(BROWN), cape(BackAttachmentsME.CLOAK, DARK)))
-                .add(EquipmentSlot.MAINHAND, Gear.pool()
-                    .add(WeaponItemsME.BRONZE_SWORD)
-                    .add(Items.IRON_SWORD)
-                    .add(WeaponItemsME.STEEL_SWORD))
+                    .addColorRows(EquipmentItemsME.GAMBESON, COAT_COLORS)
+                    .addColorRows(EquipmentItemsME.ARMING_COAT, COAT_COLORS, cape(BackAttachmentsME.CLOAK, DARK)))
+                .anyOf(EquipmentSlot.MAINHAND, WeaponItemsME.BRONZE_SWORD, Items.IRON_SWORD, WeaponItemsME.STEEL_SWORD)
                 .add(EquipmentSlot.OFFHAND, Gear.pool()
                     .none(3)
                     .add(WeaponItemsME.ROUND_SHIELD)))
@@ -62,8 +58,7 @@ public class ShireNpcClassPool {
     public static final RegistryKey<NpcClass> BOUNDER = POOL.define("bounder", NpcClass.builder(RaceRegistry.HOBBIT, TexturePresetsRegistry.SHIRE_MILITIA)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
-                    .add(EquipmentItemsME.BYCOCKET, 2, color(DARK_GREEN))
-                    .add(EquipmentItemsME.BYCOCKET, 2, color(BROWN))
+                    .addColorRows(EquipmentItemsME.BYCOCKET, 2, List.of(DARK_GREEN, BROWN))
                     .add(EquipmentItemsME.CHAPERON)
                     .none(2))
                 .add(EquipmentSlot.CHEST, Gear.pool()
@@ -72,8 +67,7 @@ public class ShireNpcClassPool {
                     .add(EquipmentItemsME.ARMING_COAT, color(DARK_BEIGE), cape(BackAttachmentsME.CLOAK, DARK_GREEN)))
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
                     .add(Items.BOW, 3)
-                    .add(WeaponItemsME.BRONZE_SWORD)
-                    .add(Items.IRON_SWORD))
+                    .addAll(WeaponItemsME.BRONZE_SWORD, Items.IRON_SWORD))
                 .none(EquipmentSlot.OFFHAND))
             .experience(NpcClass.SOLDIER_XP)
             .routine(NpcRoutines.SHIFTS));
@@ -82,15 +76,13 @@ public class ShireNpcClassPool {
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, EquipmentItemsME.SHIRRIFF_HAT)
                 .add(EquipmentSlot.CHEST, Gear.pool()
-                    .add(EquipmentItemsME.SURCOAT, color(DARK_BEIGE))
-                    .add(EquipmentItemsME.SURCOAT, color(DARK_GREEN)))
+                    .addColorRows(EquipmentItemsME.SURCOAT, List.of(DARK_BEIGE, DARK_GREEN)))
                 .add(EquipmentSlot.MAINHAND, WeaponItemsME.STEEL_SWORD)
                 .add(EquipmentSlot.OFFHAND, Gear.pool()
                     .none(3)
                     .add(ToolItemsME.PIPE, 3)
                     .add(ToolItemsME.CLAY_PIPE, 2)
-                    .add(ToolItemsME.BRIMMINGBEND_PIPE)
-                    .add(Items.BOOK)))
+                    .addAll(ToolItemsME.BRIMMINGBEND_PIPE, Items.BOOK)))
             .experience(NpcClass.VETERAN_XP)
             .routine(NpcRoutines.SHIFTS));
 }

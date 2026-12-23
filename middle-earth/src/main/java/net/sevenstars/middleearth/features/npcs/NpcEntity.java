@@ -1,6 +1,5 @@
 package net.sevenstars.middleearth.features.npcs;
 
-import net.minecraft.block.BlockState;
 import net.minecraft.component.ComponentsAccess;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.AttackRangeComponent;
@@ -11,17 +10,11 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.ai.TargetPredicate;
-import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.EscapeDangerGoal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
-import net.minecraft.entity.ai.goal.MeleeAttackGoal;
-import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
-import net.minecraft.entity.ai.goal.WanderAroundFarGoal;
 import net.minecraft.entity.ai.pathing.EntityNavigation;
-import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathNodeType;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
@@ -34,12 +27,12 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.RangedWeaponItem;
 import net.minecraft.registry.DynamicRegistryManager;
+import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.state.property.Properties;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
 import net.minecraft.text.Text;
@@ -49,11 +42,15 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.features.npcs.ai.FleeGoal;
 import net.sevenstars.middleearth.features.npcs.ai.GoHomeGoal;
+import net.sevenstars.middleearth.features.npcs.ai.MeleeGoal;
 import net.sevenstars.middleearth.features.npcs.ai.OpenGoal;
 import net.sevenstars.middleearth.features.npcs.ai.RangedGoal;
 import net.sevenstars.middleearth.features.npcs.ai.RestGoal;
+import net.sevenstars.middleearth.features.npcs.ai.RetaliateGoal;
 import net.sevenstars.middleearth.features.npcs.ai.ShieldGoal;
+import net.sevenstars.middleearth.features.npcs.ai.SightTargetGoal;
 import net.sevenstars.middleearth.features.npcs.ai.StandGoal;
+import net.sevenstars.middleearth.features.npcs.ai.StrollGoal;
 import net.sevenstars.middleearth.features.npcs.ai.ThreatGoal;
 import net.sevenstars.middleearth.features.npcs.ai.WorkGoal;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
@@ -78,6 +75,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
+import java.util.function.Function;
 
 public class NpcEntity extends PathAwareEntity {
     private static final TrackedData<Optional<NpcIdentity>> IDENTITY = DataTracker.registerData(NpcEntity.class, NpcTrackedData.NPC_IDENTITY);
@@ -87,17 +86,19 @@ public class NpcEntity extends PathAwareEntity {
     private static final String HOUSEHOLD_KEY = "Household";
     private static final String WILD_HOME_KEY = "WildHome";
 
+    // Goal speeds, multiplied with the speed attribute
+    public static final double WALK_SPEED = 0.6;
+    public static final double RUN_SPEED = 1.0;
+
     // Tall races stay narrow enough for ladders and doors
     private static final float MAXIMUM_WIDTH = 0.6f;
-    // Blocks a stroll's search may cover: half the navigation's, since a way longer than this is a detour to another floor
-    private static final int STROLL_LENGTH = 32;
 
     private final NpcAlarm alarm = new NpcAlarm();
     private final NpcParty party = new NpcParty();
     private NpcHousehold household = NpcHousehold.EMPTY;
-    // Where it was born wild, null for an NPC from an egg, a summon or a household
+    // Born wild here, null for an egg, summon or household NPC
     private @Nullable BlockPos wildHome;
-    // Stood against from then on
+    // Enemy it stands against once cornered
     private @Nullable LivingEntity cornered;
     private Race.Intelligence band = Race.Intelligence.RASH;
 
@@ -115,68 +116,27 @@ public class NpcEntity extends PathAwareEntity {
 
     @Override
     protected void initGoals() {
-        // Villager's set and order with a fight put before the day, speeds scaled up for the lower speed attribute
+        // Villager's goals with a fight put before the day, speeds scaled for the lower speed attribute
         goalSelector.add(0, new SwimGoal(this));
-        // Out of fire and the like. Nobody runs from a blow by this goal
+        // Out of fire and the like, never from a blow
         goalSelector.add(1, new EscapeDangerGoal(this, 1.25, DamageTypeTags.PANIC_ENVIRONMENTAL_CAUSES));
-        // A commoner flees an enemy; an archer never strikes with its bow or crossbow; a cornered commoner stands its ground
+        // Flee and stand are for commoners, ranged for archers and crossbows
         goalSelector.add(2, new FleeGoal(this));
         goalSelector.add(3, new RangedGoal(this));
-        // The off-hand shield goes up against a shooter and down within reach, beside the melee goal
+        // Shield runs beside the melee goal
         goalSelector.add(4, new ShieldGoal(this));
-        // At its own movement speed. Not pausing when idle: that setting ends a fight with an enemy outside the home radius
-        goalSelector.add(4, new MeleeAttackGoal(this, 1.0, false) {
-            @Override
-            public boolean canStart() {
-                return stance() == Stance.FIGHT && super.canStart();
-            }
-        });
+        goalSelector.add(4, new MeleeGoal(this));
         goalSelector.add(4, new StandGoal(this));
         goalSelector.add(4, new OpenGoal(this));
         goalSelector.add(5, new RestGoal(this));
         goalSelector.add(6, new GoHomeGoal(this));
         goalSelector.add(6, new WorkGoal(this));
-        goalSelector.add(7, new WanderAroundFarGoal(this, 0.6) {
-            // Vanilla checks the range and then lifts a spot inside a wall to the top of it, onto the floor above
-            @Override
-            protected Vec3d getWanderTarget() {
-                Vec3d target = super.getWanderTarget();
-                return target == null || isInPositionTargetRange(BlockPos.ofFloored(target)) ? target : null;
-            }
-
-            // Vanilla walks a path that stops short as far as it goes, which climbs a ladder toward a cell it cannot reach and slides back
-            @Override
-            public void start() {
-                Path path = getNavigation().findPathTo(BlockPos.ofFloored(targetX, targetY, targetZ), 1, STROLL_LENGTH);
-                if(path != null && path.reachesTarget())
-                    getNavigation().startMovingAlong(path, speed);
-            }
-        });
+        goalSelector.add(7, new StrollGoal(this));
         goalSelector.add(7, new LookAtEntityGoal(this, PlayerEntity.class, 8.0f));
         goalSelector.add(8, new LookAroundGoal(this));
-        targetSelector.add(1, new RevengeGoal(this) {
-            // Vanilla also wants the attacker inside the home radius, which would tie a fighter to its post
-            @Override
-            protected boolean canTrack(@Nullable LivingEntity target, TargetPredicate predicate) {
-                return target != null && predicate.test(getServerWorld(mob), mob, target);
-            }
-        });
+        targetSelector.add(1, new RetaliateGoal(this));
         targetSelector.add(2, new ThreatGoal(this));
-        // Vanilla's goal never asks the home point: this one keeps to the sight ring round it. A sleeper wakes only to a blow or a call
-        targetSelector.add(2, new ActiveTargetGoal<>(this, LivingEntity.class, true, (target, world) -> NpcSchedule.inSight(this, target)) {
-            @Override
-            public boolean canStart() {
-                return isFighter() && !isSleeping() && super.canStart();
-            }
-
-            // Kept when something else clears it, and for as long out of sight, as vanilla's revenge goal does: the safe way round can hide the enemy
-            @Override
-            public void start() {
-                super.start();
-                target = targetEntity;
-                maxTimeWithoutVisibility = 300;
-            }
-        });
+        targetSelector.add(2, new SightTargetGoal(this));
     }
 
     public static DefaultAttributeContainer.Builder setAttributes() {
@@ -187,26 +147,30 @@ public class NpcEntity extends PathAwareEntity {
                 .add(EntityAttributes.WATER_MOVEMENT_EFFICIENCY, 0.25);
     }
 
-    // Everything is set before it enters the world. With a bed it is a resident, and its home is set. A resident never rides
+    private static @Nullable NpcEntity create(ServerWorld world, BlockPos pos, Consumer<NpcEntity> setUp) {
+        return NpcEntityTypes.NPC.spawn(world, setUp, pos, SpawnReason.EVENT, true, false);
+    }
+
+    // Set up before it enters the world. A resident has a bed and never rides
     public static @Nullable NpcEntity spawn(ServerWorld world, RegistryEntry<NpcClass> npcClass, Optional<RegistryEntry<NpcJob>> job, NpcHousehold household, BlockPos pos) {
-        return NpcEntityTypes.NPC.spawn(world, npc -> {
+        return create(world, pos, npc -> {
             npc.setUp(npcClass, job, household.bed().isEmpty());
             npc.setHousehold(household);
-        }, pos, SpawnReason.EVENT, true, false);
+        });
     }
 
     public static @Nullable NpcEntity spawn(ServerWorld world, RegistryEntry<NpcClass> npcClass, BlockPos pos) {
         return spawn(world, npcClass, Optional.empty(), NpcHousehold.EMPTY, pos);
     }
 
-    // Anchored where it was born, or at the anchor of the leader it comes with, whose party it joins. Both are set before setUp, which spawns the mount and its passengers
+    // Anchor and party are set before setUp, which spawns the mount and passengers
     public static @Nullable NpcEntity spawnWild(ServerWorld world, RegistryEntry<NpcClass> npcClass, BlockPos pos, @Nullable NpcEntity leader) {
-        return NpcEntityTypes.NPC.spawn(world, npc -> {
+        return create(world, pos, npc -> {
             npc.wildHome = leader == null ? pos : leader.wildHome;
             if(leader != null)
                 npc.party.follow(leader);
             npc.setUp(npcClass, Optional.empty(), true);
-        }, pos, SpawnReason.EVENT, true, false);
+        });
     }
 
     public NpcAlarm alarm() {
@@ -225,12 +189,11 @@ public class NpcEntity extends PathAwareEntity {
         return wildHome != null;
     }
 
-    // It belongs to a bed
     public boolean isResident() {
         return household.bed().isPresent();
     }
 
-    // No longer a resident: wild where it stands, so it loiters there and goes like any wild NPC. The next setHome anchors it there
+    // Turns wild where it stands, the next setHome anchors it there
     public void leave() {
         household = NpcHousehold.EMPTY;
         wildHome = getBlockPos();
@@ -242,7 +205,7 @@ public class NpcEntity extends PathAwareEntity {
 
     public void setHousehold(NpcHousehold household) {
         this.household = household;
-        NpcSchedule.setHome(this);
+        NpcTerritory.setHome(this);
     }
 
     public Optional<NpcIdentity> getIdentity() {
@@ -276,15 +239,27 @@ public class NpcEntity extends PathAwareEntity {
     }
 
     public boolean isPrisoner() {
-        return getIdentity().flatMap(NpcIdentity::job).filter(job -> job.matchesKey(NpcJobs.PRISONER)).isPresent();
+        return getJob().filter(job -> job.matchesKey(NpcJobs.PRISONER)).isPresent();
+    }
+
+    public Optional<RegistryEntry<NpcClass>> getNpcClass() {
+        return getIdentity().map(NpcIdentity::npcClass);
+    }
+
+    public Optional<RegistryEntry<NpcJob>> getJob() {
+        return getIdentity().flatMap(NpcIdentity::job);
     }
 
     public Optional<Race> getRace() {
-        return getIdentity().map(identity -> getRegistryManager().getOrThrow(DynamicRegistriesME.RACE).getOrThrow(identity.npcClass().value().race()).value());
+        return fromClass(DynamicRegistriesME.RACE, NpcClass::race);
     }
 
     public Optional<Faction> getFaction() {
-        return getIdentity().map(identity -> getRegistryManager().getOrThrow(DynamicRegistriesME.FACTION).getOrThrow(identity.npcClass().value().faction()).value());
+        return fromClass(DynamicRegistriesME.FACTION, NpcClass::faction);
+    }
+
+    private <T> Optional<T> fromClass(RegistryKey<Registry<T>> registry, Function<NpcClass, RegistryKey<T>> key) {
+        return getNpcClass().map(entry -> getRegistryManager().getOrThrow(registry).getOrThrow(key.apply(entry.value())).value());
     }
 
     private RegistryEntry<NpcClass> randomClass() {
@@ -337,21 +312,24 @@ public class NpcEntity extends PathAwareEntity {
     @Override
     protected void mobTick(ServerWorld world) {
         super.mobTick(world);
-        // Once a second, staggered
-        if((age + getId()) % 20 == 0) {
+        if(isOncePerSecondTick()) {
             Residents.check(world, this);
-            NpcSchedule.setHome(this);
+            NpcTerritory.setHome(this);
         }
+    }
+
+    // Once a second, staggered between NPCs
+    public boolean isOncePerSecondTick() {
+        return (age + getId()) % 20 == 0;
     }
 
     // Vanilla lets an open trapdoor over a vanilla ladder be climbed; this also takes the mod's ladders
     @Override
     public boolean isClimbing() {
-        BlockState state = getBlockStateAtPos();
-        return super.isClimbing() || Openable.of(state, getEntityWorld().getBlockState(getBlockPos().down())) == Openable.HATCH && state.get(Properties.OPEN);
+        return super.isClimbing() || Openable.of(getEntityWorld(), getBlockPos()) == Openable.HATCH && Openable.isOpen(getBlockStateAtPos());
     }
 
-    // A bare summon has no class yet. A resident's is gone from the data: the bed is due at once and rolls the next one from its own nest
+    // A bare summon has no class yet. A resident's class gone from data frees the bed for a new roll
     @Override
     public void tick() {
         super.tick();
@@ -383,7 +361,7 @@ public class NpcEntity extends PathAwareEntity {
         }).orElseGet(super::getDefaultName);
     }
 
-    // A commoner, whose routine is timid, runs from its enemy where a fighter goes for it
+    // Commoners have a timid routine
     public boolean isFighter() {
         return getIdentity().filter(identity -> !identity.routine().timid()).isPresent();
     }
@@ -401,25 +379,24 @@ public class NpcEntity extends PathAwareEntity {
         judgeRisk();
     }
 
-    // Calls the site's fighters whichever goal took the enemy; the home point is kept as the chase ring's centre with the first target and set again with the last
+    // Home is set on the first target and the last. Allies are called whichever goal took it
     @Override
     public void setTarget(@Nullable LivingEntity target) {
         boolean fighting = getTarget() != null;
         super.setTarget(target);
         judgeRisk();
         if(fighting != (target != null))
-            NpcSchedule.setHome(this);
+            NpcTerritory.setHome(this);
         if(target != null && getEntityWorld() instanceof ServerWorld world)
             alarm.call(world, this, target);
     }
 
     @Override
     public boolean canTarget(LivingEntity target) {
-        return NpcSchedule.withinReach(this, target) && NpcRelations.regards(this, target) == AffinityLevel.HOSTILE && super.canTarget(target);
+        return NpcTerritory.withinReach(this, target) && NpcRelations.regards(this, target) == AffinityLevel.HOSTILE && super.canTarget(target);
     }
 
-    // What it will walk into, set with the target so that the path maker's calls per node are a field read: its race's band
-    // only while it fights, careful while it flees or stands, and with no target, or no class yet, rash
+    // Cached for the path maker. Race band only while fighting, careful when fleeing, rash with no target
     private void judgeRisk() {
         band = getTarget() == null ? Race.Intelligence.RASH
                 : stance() == Stance.FIGHT ? getRace().map(Race::getIntelligence).orElse(Race.Intelligence.RASH)
@@ -444,14 +421,22 @@ public class NpcEntity extends PathAwareEntity {
         };
     }
 
-    // Arrows are never short. Vanilla loads a crossbow only from this, and a mob has no quiver to look in
-    @Override
-    public ItemStack getProjectileType(ItemStack weapon) {
-        return weapon.getItem() instanceof RangedWeaponItem ? new ItemStack(Items.ARROW) : ItemStack.EMPTY;
+    public static boolean isRanged(ItemStack stack) {
+        return stack.getItem() instanceof RangedWeaponItem;
     }
 
-    // A weapon's minimum reach, a spear's, is for a player's jab: a mob walks right up to its enemy and could never strike.
-    // The main hand's, not the item in use: a raised shield in the off hand does not shorten it
+    public boolean holdsRanged() {
+        return isRanged(getMainHandStack());
+    }
+
+    // Infinite arrows, vanilla loads a crossbow only from this
+    @Override
+    public ItemStack getProjectileType(ItemStack weapon) {
+        return isRanged(weapon) ? new ItemStack(Items.ARROW) : ItemStack.EMPTY;
+    }
+
+    // A spear's minimum reach is for players, a mob walks right up and could never strike
+    // Main hand, so a raised shield does not shorten it
     @Override
     public boolean isInAttackRange(LivingEntity entity) {
         AttackRangeComponent range = getMainHandStack().get(DataComponentTypes.ATTACK_RANGE);
@@ -463,7 +448,7 @@ public class NpcEntity extends PathAwareEntity {
         return NpcRelations.regards(this, other).isFriendly();
     }
 
-    // Vanilla forgets the attacker after 5 seconds, a grudge lasts longer. Friends are forgiven
+    // Grudges outlast vanilla memory, friends are forgiven
     @Override
     public void setAttacker(@Nullable LivingEntity attacker) {
         super.setAttacker(attacker);
@@ -473,22 +458,21 @@ public class NpcEntity extends PathAwareEntity {
 
     @Override
     public ItemStack getPickBlockStack() {
-        return getIdentity().map(identity -> NpcItems.npcEgg(identity.npcClass())).orElse(ItemStack.EMPTY);
+        return getNpcClass().map(NpcItems::npcEgg).orElse(ItemStack.EMPTY);
     }
 
     @Override
     protected int getExperienceToDrop(ServerWorld world) {
-        return getIdentity().map(identity -> identity.npcClass().value().experience().get(random)).orElse(0);
+        return getNpcClass().map(entry -> entry.value().experience().get(random)).orElse(0);
     }
 
-    // Only a player who is an enemy or has no faction is paid for the kill
     @Override
     protected void drop(ServerWorld world, DamageSource source) {
         if(source.getAttacker() instanceof PlayerEntity player && NpcRelations.rewards(this, player))
             super.drop(world, source);
     }
 
-    // An axe's blow knocks a blocking shield down for its seconds, as vanilla does for a player alone
+    // Vanilla disables a shield by axe for players alone
     @Override
     protected void takeShieldHit(ServerWorld world, LivingEntity attacker) {
         super.takeShieldHit(world, attacker);
@@ -498,11 +482,11 @@ public class NpcEntity extends PathAwareEntity {
             shield.get(DataComponentTypes.BLOCKS_ATTACKS).applyShieldCooldown(world, this, seconds, shield);
     }
 
-    // The class's id names its table: middle-earth:dale.peasant rolls middle-earth:entities/dale.peasant
+    // middle-earth:dale.peasant rolls middle-earth:entities/dale.peasant
     @Override
     protected void dropLoot(ServerWorld world, DamageSource source, boolean causedByPlayer) {
-        getIdentity().ifPresent(identity -> dropLoot(world, source, causedByPlayer,
-                RegistryKey.of(RegistryKeys.LOOT_TABLE, identity.npcClass().getKey().orElseThrow().getValue().withPrefixedPath("entities/"))));
+        getNpcClass().ifPresent(entry -> dropLoot(world, source, causedByPlayer,
+                RegistryKey.of(RegistryKeys.LOOT_TABLE, entry.getKey().orElseThrow().getValue().withPrefixedPath("entities/"))));
     }
 
     // Worn gear never drops
@@ -517,19 +501,18 @@ public class NpcEntity extends PathAwareEntity {
         super.onDeath(source);
     }
 
-    // Killed or discarded
     @Override
     protected void onRemoval(ServerWorld world, RemovalReason reason) {
         super.onRemoval(world, reason);
-        // A discard does not wake a sleeper, and the bed would stay taken
+        // A discard does not wake a sleeper, leaving the bed taken
         if(isSleeping())
             wakeUp();
-        // Only the rider takes its mount, which is tame and would otherwise stay for good. A passenger on its back leaves it
+        // Only the rider takes its tame mount, which would otherwise stay for good
         if(reason == RemovalReason.DISCARDED && isWild() && getVehicle() instanceof MobEntity mount && mount.getControllingPassenger() == this)
             mount.discard();
     }
 
-    // Beside the bed where there is room now, not vanilla's pick of a crate top
+    // Beside the bed, not vanilla's pick of a crate top
     @Override
     public void wakeUp() {
         BlockPos bed = getSleepingPosition().orElse(null);
@@ -539,8 +522,7 @@ public class NpcEntity extends PathAwareEntity {
             Residents.standBeside(getEntityWorld(), bed, facing).ifPresent(stand -> setPosition(Vec3d.ofBottomCenter(stand)));
     }
 
-    // The bed's next resident is due after the delay when this one dies, is discarded or leaves the world. Unloading with its chunk changes nothing.
-    // A dimension change reaches neither onRemoval nor death, so it is caught here
+    // Not on chunk unload. A dimension change reaches neither onRemoval nor death
     @Override
     public void onRemove(RemovalReason reason) {
         super.onRemove(reason);
@@ -560,7 +542,7 @@ public class NpcEntity extends PathAwareEntity {
         return true;
     }
 
-    // The one despawn rule: only a wild NPC goes, as a wild mob does. Vanilla's, which keeps anything riding, would keep a wild rider for good and let an egg NPC walk off the world
+    // Only wild NPCs go. Vanilla's rule would keep wild riders and lose egg NPCs
     @Override
     public boolean cannotDespawn() {
         return !isWild();
@@ -577,7 +559,7 @@ public class NpcEntity extends PathAwareEntity {
         return false;
     }
 
-    // Boats and minecarts pick up passengers with the plain call. A forced call, as Mount makes, skips this
+    // Stops boats and minecarts picking it up, Mount forces past this
     @Override
     protected boolean canStartRiding(Entity entity) {
         return false;

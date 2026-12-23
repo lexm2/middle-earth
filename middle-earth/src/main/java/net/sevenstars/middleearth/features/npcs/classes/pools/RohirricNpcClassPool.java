@@ -1,20 +1,21 @@
 package net.sevenstars.middleearth.features.npcs.classes.pools;
 
 import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.item.Items;
 import net.minecraft.registry.RegistryKey;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClassPool;
 import net.sevenstars.middleearth.features.npcs.classes.NpcRoutines;
 import net.sevenstars.middleearth.features.npcs.classes.data.Gear;
+import net.sevenstars.middleearth.features.npcs.classes.data.GearLook;
 import net.sevenstars.middleearth.features.npcs.classes.data.GearPool;
 import net.sevenstars.middleearth.item.EquipmentItemsME;
-import net.sevenstars.middleearth.item.ToolItemsME;
 import net.sevenstars.middleearth.item.WeaponItemsME;
 import net.sevenstars.middleearth.item.utils.armor.backAttachments.BackAttachmentsME;
 import net.sevenstars.middleearth.registries.content.factions.FactionRegistry;
 import net.sevenstars.middleearth.registries.content.races.RaceRegistry;
 import net.sevenstars.middleearth.features.npcs.texturepresets.TexturePresetsRegistry;
+
+import java.util.List;
 
 import static net.sevenstars.middleearth.features.npcs.classes.data.GearLook.*;
 
@@ -29,17 +30,26 @@ public class RohirricNpcClassPool {
     private static final int DARK_BEIGE = 0x827052;
     private static final int LIGHT_BROWN = 0x69594d;
     private static final int DARK_BROWN = 0x44382f;
+    private static final List<Integer> REDS = List.of(LIGHT_RED, DARK_RED);
+    private static final List<Integer> EARTH_COLORS = List.of(LIGHT_GREEN, DARK_GREEN, LIGHT_BEIGE, DARK_BEIGE, LIGHT_BROWN, DARK_BROWN);
+
+    private static final GearLook ROHAN_CAPE = cape(BackAttachmentsME.ROHIRRIC_CAPE);
 
     private static final GearPool FEET = Gear.pool()
-        .add(EquipmentItemsME.STURDY_BOOTS)
-        .add(EquipmentItemsME.TRAVELLING_BOOTS)
-        .add(EquipmentItemsME.HIGH_CUT_BOOTS);
+        .addAll(EquipmentItemsME.STURDY_BOOTS, EquipmentItemsME.TRAVELLING_BOOTS, EquipmentItemsME.HIGH_CUT_BOOTS);
+
+    private static final GearPool SHIELDS = Gear.pool()
+        .add(WeaponItemsME.ROHIRRIC_SHIELD, 3)
+        .addAll(WeaponItemsME.ROHIRRIC_BUCKING_HORSE_SHIELD,
+                WeaponItemsME.ROHIRRIC_GALLOPING_HORSE_SHIELD,
+                WeaponItemsME.ROHIRRIC_HORSE_HEAD_SHIELD,
+                WeaponItemsME.ROHIRRIC_PLAINSMAN_SHIELD,
+                WeaponItemsME.ROHIRRIC_TWIN_HORSES_SHIELD);
 
     public static final RegistryKey<NpcClass> PEASANT = POOL.define("peasant", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.ROHAN_PEASANT)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
-                    .add(EquipmentItemsME.STRAW_HAT)
-                    .add(EquipmentItemsME.BYCOCKET)
+                    .addAll(EquipmentItemsME.STRAW_HAT, EquipmentItemsME.BYCOCKET)
                     .none(5))
                 .add(EquipmentSlot.FEET, EquipmentItemsME.WORK_SHOES)
                 .none(EquipmentSlot.MAINHAND))
@@ -54,31 +64,12 @@ public class RohirricNpcClassPool {
                     .add(EquipmentItemsME.ROHIRRIC_REINFORCED_LEATHER_HELMET, 3)
                     .add(EquipmentItemsME.ROHIRRIC_ORNAMENTED_LEATHER_HELMET))
                 .add(EquipmentSlot.CHEST, Gear.pool()
-                    .add(EquipmentItemsME.ARMING_COAT, 4, cape(BackAttachmentsME.ROHIRRIC_CAPE), color(LIGHT_GREEN))
-                    .add(EquipmentItemsME.ARMING_COAT, 4, cape(BackAttachmentsME.ROHIRRIC_CAPE), color(DARK_GREEN))
-                    .add(EquipmentItemsME.ARMING_COAT, 4, cape(BackAttachmentsME.ROHIRRIC_CAPE), color(LIGHT_BROWN))
-                    .add(EquipmentItemsME.ARMING_COAT, 4, cape(BackAttachmentsME.ROHIRRIC_CAPE), color(DARK_BROWN))
-                    .add(EquipmentItemsME.ARMING_COAT, 2, cape(BackAttachmentsME.ROHIRRIC_CAPE), color(LIGHT_BEIGE))
-                    .add(EquipmentItemsME.ARMING_COAT, 2, cape(BackAttachmentsME.ROHIRRIC_CAPE), color(DARK_BEIGE))
-                    .add(EquipmentItemsME.ROHIRRIC_REINFORCED_COAT, color(LIGHT_GREEN))
-                    .add(EquipmentItemsME.ROHIRRIC_REINFORCED_COAT, color(DARK_GREEN))
-                    .add(EquipmentItemsME.ROHIRRIC_REINFORCED_COAT, color(LIGHT_BEIGE))
-                    .add(EquipmentItemsME.ROHIRRIC_REINFORCED_COAT, color(DARK_BEIGE))
-                    .add(EquipmentItemsME.ROHIRRIC_REINFORCED_COAT, color(LIGHT_BROWN))
-                    .add(EquipmentItemsME.ROHIRRIC_REINFORCED_COAT, color(DARK_BROWN)))
+                    .addColorRows(EquipmentItemsME.ARMING_COAT, 4, List.of(LIGHT_GREEN, DARK_GREEN, LIGHT_BROWN, DARK_BROWN), ROHAN_CAPE)
+                    .addColorRows(EquipmentItemsME.ARMING_COAT, 2, List.of(LIGHT_BEIGE, DARK_BEIGE), ROHAN_CAPE)
+                    .addColorRows(EquipmentItemsME.ROHIRRIC_REINFORCED_COAT, EARTH_COLORS))
                 .add(EquipmentSlot.FEET, FEET)
-                .add(EquipmentSlot.MAINHAND, Gear.pool()
-                    .add(WeaponItemsME.BRONZE_SPEAR, 4)
-                    .add(WeaponItemsME.BRONZE_SWORD, 3)
-                    .add(ToolItemsME.BRONZE_AXE, 3)
-                    .add(Items.IRON_SPEAR, 2)
-                    .add(Items.IRON_SWORD)
-                    .add(Items.IRON_AXE))
-                .add(EquipmentSlot.OFFHAND, Gear.pool()
-                    .add(WeaponItemsME.KITE_SHIELD)
-                    .add(WeaponItemsME.HEATER_SHIELD)
-                    .add(WeaponItemsME.ROUND_SHIELD)
-                    .none(5)))
+                .add(EquipmentSlot.MAINHAND, CommonGear.MILITIA_MAINHAND)
+                .add(EquipmentSlot.OFFHAND, CommonGear.MILITIA_SHIELDS))
             .experience(NpcClass.MILITIA_XP)
             .routine(NpcRoutines.SHIFTS));
 
@@ -91,36 +82,15 @@ public class RohirricNpcClassPool {
                     .add(EquipmentItemsME.ROHIRRIC_REINFORCED_MILITIA_HELMET, 3)
                     .add(EquipmentItemsME.ROHIRRIC_ORNAMENTED_MILITIA_HELMET))
                 .add(EquipmentSlot.CHEST, Gear.pool()
-                    .add(EquipmentItemsME.ROHIRRIC_LEATHER_VEST, color(LIGHT_GREEN))
-                    .add(EquipmentItemsME.ROHIRRIC_LEATHER_VEST, color(DARK_GREEN))
-                    .add(EquipmentItemsME.ROHIRRIC_LEATHER_VEST, color(LIGHT_BEIGE))
-                    .add(EquipmentItemsME.ROHIRRIC_LEATHER_VEST, color(DARK_BEIGE))
-                    .add(EquipmentItemsME.ROHIRRIC_LEATHER_VEST, color(LIGHT_BROWN))
-                    .add(EquipmentItemsME.ROHIRRIC_LEATHER_VEST, color(DARK_BROWN))
-                    .add(EquipmentItemsME.ROHIRRIC_LEATHER_SCALE_VEST, color(LIGHT_GREEN))
-                    .add(EquipmentItemsME.ROHIRRIC_LEATHER_SCALE_VEST, color(DARK_GREEN))
-                    .add(EquipmentItemsME.ROHIRRIC_LEATHER_SCALE_VEST, color(LIGHT_BEIGE))
-                    .add(EquipmentItemsME.ROHIRRIC_LEATHER_SCALE_VEST, color(DARK_BEIGE))
-                    .add(EquipmentItemsME.ROHIRRIC_LEATHER_SCALE_VEST, color(LIGHT_BROWN))
-                    .add(EquipmentItemsME.ROHIRRIC_LEATHER_SCALE_VEST, color(DARK_BROWN))
-                    .add(EquipmentItemsME.ROHIRRIC_GAMBESON, color(LIGHT_GREEN))
-                    .add(EquipmentItemsME.ROHIRRIC_GAMBESON, color(DARK_GREEN))
-                    .add(EquipmentItemsME.ROHIRRIC_GAMBESON, color(LIGHT_BEIGE))
-                    .add(EquipmentItemsME.ROHIRRIC_GAMBESON, color(DARK_BEIGE))
-                    .add(EquipmentItemsME.ROHIRRIC_GAMBESON, color(LIGHT_BROWN))
-                    .add(EquipmentItemsME.ROHIRRIC_GAMBESON, color(DARK_BROWN)))
+                    .addColorRows(EquipmentItemsME.ROHIRRIC_LEATHER_VEST, EARTH_COLORS)
+                    .addColorRows(EquipmentItemsME.ROHIRRIC_LEATHER_SCALE_VEST, EARTH_COLORS)
+                    .addColorRows(EquipmentItemsME.ROHIRRIC_GAMBESON, EARTH_COLORS))
                 .add(EquipmentSlot.FEET, FEET)
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
                     .add(WeaponItemsME.ROHIRRIC_SPEAR, 3)
-                    .add(WeaponItemsME.ROHIRRIC_SWORD)
-                    .add(WeaponItemsME.ROHIRRIC_AXE))
+                    .addAll(WeaponItemsME.ROHIRRIC_SWORD, WeaponItemsME.ROHIRRIC_AXE))
                 .add(EquipmentSlot.OFFHAND, Gear.pool()
-                    .add(WeaponItemsME.ROHIRRIC_SHIELD, 3)
-                    .add(WeaponItemsME.ROHIRRIC_BUCKING_HORSE_SHIELD)
-                    .add(WeaponItemsME.ROHIRRIC_GALLOPING_HORSE_SHIELD)
-                    .add(WeaponItemsME.ROHIRRIC_HORSE_HEAD_SHIELD)
-                    .add(WeaponItemsME.ROHIRRIC_PLAINSMAN_SHIELD)
-                    .add(WeaponItemsME.ROHIRRIC_TWIN_HORSES_SHIELD)
+                    .include(SHIELDS)
                     .none(10)))
             .experience(NpcClass.SOLDIER_XP)
             .routine(NpcRoutines.SHIFTS));
@@ -132,31 +102,19 @@ public class RohirricNpcClassPool {
                     .add(EquipmentItemsME.ROHIRRIC_MILITIA_HELMET, 6)
                     .add(EquipmentItemsME.ROHIRRIC_BRACED_MILITIA_HELMET, 3)
                     .add(EquipmentItemsME.ROHIRRIC_REINFORCED_MILITIA_HELMET, 3)
-                    .add(EquipmentItemsME.ROHIRRIC_ORNAMENTED_MILITIA_HELMET)
-                    .add(EquipmentItemsME.ROHIRRIC_ORNAMENTED_SOLDIER_HELMET))
+                    .addAll(EquipmentItemsME.ROHIRRIC_ORNAMENTED_MILITIA_HELMET,
+                            EquipmentItemsME.ROHIRRIC_ORNAMENTED_SOLDIER_HELMET))
                 .add(EquipmentSlot.CHEST, Gear.pool()
-                    .add(EquipmentItemsME.ROHIRRIC_REINFORCED_LEATHER_VEST, color(LIGHT_RED))
-                    .add(EquipmentItemsME.ROHIRRIC_REINFORCED_LEATHER_VEST, color(DARK_RED))
-                    .add(EquipmentItemsME.ROHIRRIC_REINFORCED_LEATHER_SCALE_VEST, color(LIGHT_RED))
-                    .add(EquipmentItemsME.ROHIRRIC_REINFORCED_LEATHER_SCALE_VEST, color(DARK_RED))
-                    .add(EquipmentItemsME.ROHIRRIC_BRACED_MAIL_SHIRT, color(LIGHT_RED))
-                    .add(EquipmentItemsME.ROHIRRIC_BRACED_MAIL_SHIRT, color(DARK_RED))
-                    .add(EquipmentItemsME.ROHIRRIC_LEATHER_SCALE_VEST, color(LIGHT_RED))
-                    .add(EquipmentItemsME.ROHIRRIC_LEATHER_SCALE_VEST, color(DARK_RED))
-                    .add(EquipmentItemsME.ROHIRRIC_LEATHER_VEST, color(LIGHT_RED))
-                    .add(EquipmentItemsME.ROHIRRIC_LEATHER_VEST, color(DARK_RED)))
+                    .addColorRows(EquipmentItemsME.ROHIRRIC_REINFORCED_LEATHER_VEST, REDS)
+                    .addColorRows(EquipmentItemsME.ROHIRRIC_REINFORCED_LEATHER_SCALE_VEST, REDS)
+                    .addColorRows(EquipmentItemsME.ROHIRRIC_BRACED_MAIL_SHIRT, REDS)
+                    .addColorRows(EquipmentItemsME.ROHIRRIC_LEATHER_SCALE_VEST, REDS)
+                    .addColorRows(EquipmentItemsME.ROHIRRIC_LEATHER_VEST, REDS))
                 .add(EquipmentSlot.FEET, FEET)
-                .add(EquipmentSlot.MAINHAND, Gear.pool()
-                    .add(WeaponItemsME.ROHIRRIC_SWORD)
-                    .add(WeaponItemsME.ROHIRRIC_AXE)
-                    .add(WeaponItemsME.ROHIRRIC_SPEAR))
-                .add(EquipmentSlot.OFFHAND, Gear.pool()
-                    .add(WeaponItemsME.ROHIRRIC_SHIELD, 3)
-                    .add(WeaponItemsME.ROHIRRIC_BUCKING_HORSE_SHIELD)
-                    .add(WeaponItemsME.ROHIRRIC_GALLOPING_HORSE_SHIELD)
-                    .add(WeaponItemsME.ROHIRRIC_HORSE_HEAD_SHIELD)
-                    .add(WeaponItemsME.ROHIRRIC_PLAINSMAN_SHIELD)
-                    .add(WeaponItemsME.ROHIRRIC_TWIN_HORSES_SHIELD)))
+                .anyOf(EquipmentSlot.MAINHAND, WeaponItemsME.ROHIRRIC_SWORD,
+                        WeaponItemsME.ROHIRRIC_AXE,
+                        WeaponItemsME.ROHIRRIC_SPEAR)
+                .add(EquipmentSlot.OFFHAND, SHIELDS))
             .experience(NpcClass.KNIGHT_XP)
             .routine(NpcRoutines.SHIFTS));
 
@@ -177,10 +135,8 @@ public class RohirricNpcClassPool {
 
     public static final RegistryKey<NpcClass> EORLING_MARSHAL = POOL.define("eorling_marshal", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.ROHAN_LORD)
             .gear(Gear.builder()
-                .add(EquipmentSlot.HEAD, EquipmentItemsME.EORLING_MARSHAL_HELMET)
-                .add(EquipmentSlot.CHEST, EquipmentItemsME.EORLING_MARSHAL_CHESTPLATE)
-                .add(EquipmentSlot.LEGS, EquipmentItemsME.EORLING_MARSHAL_LEGGINGS)
-                .add(EquipmentSlot.FEET, EquipmentItemsME.EORLING_MARSHAL_BOOTS)
+                .armor(EquipmentItemsME.EORLING_MARSHAL_HELMET, EquipmentItemsME.EORLING_MARSHAL_CHESTPLATE,
+                        EquipmentItemsME.EORLING_MARSHAL_LEGGINGS, EquipmentItemsME.EORLING_MARSHAL_BOOTS)
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
                     .add(WeaponItemsME.ROHIRRIC_NOBLE_SWORD, 3)
                     .add(WeaponItemsME.ROHIRRIC_NOBLE_SPEAR))
@@ -192,10 +148,8 @@ public class RohirricNpcClassPool {
 
     public static final RegistryKey<NpcClass> HORSE_LORD = POOL.define("horse_lord", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.ROHAN_LORD)
             .gear(Gear.builder()
-                .add(EquipmentSlot.HEAD, EquipmentItemsME.HORSE_LORD_HELMET)
-                .add(EquipmentSlot.CHEST, EquipmentItemsME.HORSE_LORD_CHESTPLATE)
-                .add(EquipmentSlot.LEGS, EquipmentItemsME.HORSE_LORD_LEGGINGS)
-                .add(EquipmentSlot.FEET, EquipmentItemsME.HORSE_LORD_BOOTS)
+                .armor(EquipmentItemsME.HORSE_LORD_HELMET, EquipmentItemsME.HORSE_LORD_CHESTPLATE,
+                        EquipmentItemsME.HORSE_LORD_LEGGINGS, EquipmentItemsME.HORSE_LORD_BOOTS)
                 .add(EquipmentSlot.MAINHAND, WeaponItemsME.ROHIRRIC_NOBLE_SWORD)
                 .add(EquipmentSlot.OFFHAND, Gear.pool()
                     .add(WeaponItemsME.ROHIRRIC_ORNAMENTED_SHIELD)

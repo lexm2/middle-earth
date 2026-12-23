@@ -28,10 +28,10 @@ import java.util.Optional;
 
 public record Mount(EntityType<?> type, Optional<ItemStack> armor, List<Passenger> passengers) {
     public static final Codec<Mount> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Registries.ENTITY_TYPE.getCodec().fieldOf("type").forGetter(mount -> mount.type()),
-            ItemStack.CODEC.optionalFieldOf("armor").forGetter(mount -> mount.armor()),
-            Passenger.CODEC.listOf().optionalFieldOf("passengers", List.of()).forGetter(mount -> mount.passengers())
-    ).apply(instance, (type, armor, passengers) -> new Mount(type, armor, passengers)));
+            Registries.ENTITY_TYPE.getCodec().fieldOf("type").forGetter(Mount::type),
+            ItemStack.CODEC.optionalFieldOf("armor").forGetter(Mount::armor),
+            Passenger.CODEC.listOf().optionalFieldOf("passengers", List.of()).forGetter(Mount::passengers)
+    ).apply(instance, Mount::new));
 
     public Mount {
         passengers = List.copyOf(passengers);
@@ -99,9 +99,9 @@ public record Mount(EntityType<?> type, Optional<ItemStack> armor, List<Passenge
     // Rides along with the chance, otherwise the seat stays empty
     public record Passenger(RegistryKey<NpcClass> npcClass, float chance) {
         public static final Codec<Passenger> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                RegistryKey.createCodec(DynamicRegistriesME.NPC_CLASS).fieldOf("npc_class").forGetter(passenger -> passenger.npcClass()),
-                Codec.floatRange(0, 1).optionalFieldOf("chance", 1f).forGetter(passenger -> passenger.chance())
-        ).apply(instance, (npcClass, chance) -> new Passenger(npcClass, chance)));
+                RegistryKey.createCodec(DynamicRegistriesME.NPC_CLASS).fieldOf("npc_class").forGetter(Passenger::npcClass),
+                Codec.floatRange(0, 1).optionalFieldOf("chance", 1f).forGetter(Passenger::chance)
+        ).apply(instance, Passenger::new));
 
         // A null key means the class is declared further down, or in a pool that has not loaded yet
         public Passenger {

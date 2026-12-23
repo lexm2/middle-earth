@@ -9,10 +9,10 @@ import java.util.Locale;
 // When an npc is out
 public record RoutineData(Period period, boolean timid, boolean confined) {
     public static final Codec<RoutineData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Period.CODEC.fieldOf("period").forGetter(routineData -> routineData.period()),
-            Codec.BOOL.optionalFieldOf("timid", false).forGetter(routineData -> routineData.timid()),
-            Codec.BOOL.optionalFieldOf("confined", false).forGetter(routineData -> routineData.confined())
-    ).apply(instance, (period, timid, confined) -> new RoutineData(period, timid, confined)));
+            Period.CODEC.fieldOf("period").forGetter(RoutineData::period),
+            Codec.BOOL.optionalFieldOf("timid", false).forGetter(RoutineData::timid),
+            Codec.BOOL.optionalFieldOf("confined", false).forGetter(RoutineData::confined)
+    ).apply(instance, RoutineData::new));
 
     public enum Period implements StringIdentifiable {
         DAY,

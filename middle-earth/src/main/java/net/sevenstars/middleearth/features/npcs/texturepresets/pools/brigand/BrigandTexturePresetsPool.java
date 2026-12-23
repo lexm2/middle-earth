@@ -1,159 +1,64 @@
 package net.sevenstars.middleearth.features.npcs.texturepresets.pools.brigand;
 
+import net.minecraft.util.Identifier;
 import net.minecraft.util.collection.Weighted;
 import net.minecraft.util.collection.WeightedPool;
-import net.sevenstars.middleearth.registries.CharacterClothesRegistryME;
-import net.sevenstars.middleearth.features.npcs.texturepresets.TexturePresetsRegistry;
-import net.sevenstars.middleearth.registries.CharacterMaterialsRegistryME;
-import net.sevenstars.middleearth.registries.CharacterPatternsRegistryME;
-import net.sevenstars.middleearth.resources.datas.common.CharacterMaterialTypes;
 import net.sevenstars.middleearth.features.npcs.NpcRenderedPart;
+import net.sevenstars.middleearth.features.npcs.texturepresets.PresetRegistrar;
 import net.sevenstars.middleearth.features.npcs.texturepresets.TexturePreset;
-import net.sevenstars.middleearth.features.npcs.texturepresets.ClothingPreset;
-import net.sevenstars.middleearth.features.npcs.texturepresets.TexturePresetDataPool;
-import net.sevenstars.middleearth.resources.datas.common.EntityCategories;
+import net.sevenstars.middleearth.features.npcs.texturepresets.TexturePresetsRegistry;
+import net.sevenstars.middleearth.features.npcs.texturepresets.pools.CommonPresets;
+import net.sevenstars.middleearth.features.npcs.texturepresets.pools.HumanPresets;
+import net.sevenstars.middleearth.registries.CharacterMaterialsRegistryME;
+import net.sevenstars.middleearth.registries.CharacterMaterialsRegistryME.Skin;
+import net.sevenstars.middleearth.registries.CharacterPatternsRegistryME.Hairs;
+import net.sevenstars.middleearth.registries.CharacterPatternsRegistryME.Hairs.Beard;
+import net.sevenstars.middleearth.registries.CharacterPatternsRegistryME.Hairs.Eyebrow;
+import net.sevenstars.middleearth.registries.CharacterPatternsRegistryME.Skins.Scar;
+import net.sevenstars.middleearth.resources.datas.common.CharacterMaterialTypes;
 
-import java.util.List;
-import java.util.Map;
-
-public class BrigandTexturePresetsPool {
-    private final static TexturePreset BASE_PRESET;
-    private final static TexturePreset MALE_PRESET;
-    private final static TexturePreset FEMALE_PRESET;
-    private final static TexturePreset CHIEF_PRESET;
-
-    public final static TexturePresetDataPool THUG;
-    public final static TexturePresetDataPool MERCENARY;
-    public final static TexturePresetDataPool CHIEF;
-
-    public static List<TexturePresetsRegistry.RegisterableNpcTextureData> fetchAll() {
-        return List.of(
-                new TexturePresetsRegistry.RegisterableNpcTextureData(TexturePresetsRegistry.BRIGAND_THUG, THUG),
-                new TexturePresetsRegistry.RegisterableNpcTextureData(TexturePresetsRegistry.BRIGAND_MERCENARY, MERCENARY),
-                new TexturePresetsRegistry.RegisterableNpcTextureData(TexturePresetsRegistry.BRIGAND_CHIEF, CHIEF)
-        );
-    }
-
-    //region [PRESETS]
-    static {
-        BASE_PRESET = TexturePreset.BLANK
-                .withMaterials(CharacterMaterialTypes.SKIN,
-                    CharacterMaterialsRegistryME.Skin.PALE,
-                    CharacterMaterialsRegistryME.Skin.BEIGE,
-                    CharacterMaterialsRegistryME.Skin.TAN_DESATURATED,
-                    CharacterMaterialsRegistryME.Skin.DARK_BEIGE)
-                .withPatterns(NpcRenderedPart.EAR, CharacterPatternsRegistryME.Skins.Ear.SQUARE, CharacterPatternsRegistryME.Skins.Ear.NORMAL)
-                .withPatterns(NpcRenderedPart.EYE, CharacterPatternsRegistryME.Eyes.Eye.COMMON)
-                .withMaterials(CharacterMaterialTypes.EYE,
-                    CharacterMaterialsRegistryME.Eye.GREEN,
-                    CharacterMaterialsRegistryME.Eye.DARK_GREEN,
-                    CharacterMaterialsRegistryME.Eye.BLACK,
-                    CharacterMaterialsRegistryME.Eye.BROWN)
-                .withMaterials(CharacterMaterialTypes.HAIR,
-                    CharacterMaterialsRegistryME.Hair.DIRTY_BROWN_SILVER,
-                    CharacterMaterialsRegistryME.Hair.GREASY_SILVER,
-                    CharacterMaterialsRegistryME.Hair.GRAY_BEADS,
-                    CharacterMaterialsRegistryME.Hair.BROWN_SILVER,
-                    CharacterMaterialsRegistryME.Hair.BROWN_BEADS,
-                    CharacterMaterialsRegistryME.Hair.DARK_BROWN_SILVER,
-                    CharacterMaterialsRegistryME.Hair.BLACK_SILVER,
+public final class BrigandTexturePresetsPool {
+    private static final TexturePreset BASE = HumanPresets.BASE
+            .withMaterials(CharacterMaterialTypes.SKIN, Skin.PALE, Skin.BEIGE, Skin.TAN_DESATURATED, Skin.DARK_BEIGE)
+            .withMaterials(
+                    CharacterMaterialTypes.EYE, CharacterMaterialsRegistryME.Eye.GREEN, CharacterMaterialsRegistryME.Eye.DARK_GREEN,
+                    CharacterMaterialsRegistryME.Eye.BLACK, CharacterMaterialsRegistryME.Eye.BROWN)
+            .withMaterials(CharacterMaterialTypes.HAIR, CharacterMaterialsRegistryME.Hair.DIRTY_BROWN_SILVER,
+                    CharacterMaterialsRegistryME.Hair.GREASY_SILVER, CharacterMaterialsRegistryME.Hair.GRAY_BEADS,
+                    CharacterMaterialsRegistryME.Hair.BROWN_SILVER, CharacterMaterialsRegistryME.Hair.BROWN_BEADS,
+                    CharacterMaterialsRegistryME.Hair.DARK_BROWN_SILVER, CharacterMaterialsRegistryME.Hair.BLACK_SILVER,
                     CharacterMaterialsRegistryME.Hair.COLD_BLACK_SILVER)
-                .withPatterns(NpcRenderedPart.EYEBROW, CharacterPatternsRegistryME.Hairs.Eyebrow.BASIC)
-                .withClothes(WeightedPool.of(new ClothingPreset(
-                            TexturePreset.even(
-                                CharacterClothesRegistryME.Base.PANTS_DARK_BROWN,
-                                CharacterClothesRegistryME.Base.PANTS_BROWN,
-                                CharacterClothesRegistryME.Base.PANTS_BEIGE),
-                            TexturePreset.even(CharacterClothesRegistryME.Over.SHIRT_BURGUNDY, CharacterClothesRegistryME.Over.SHIRT_BEIGE),
-                            TexturePreset.even(CharacterClothesRegistryME.Extra.SCARF_DARK_BROWN, CharacterClothesRegistryME.Extra.SCARF_BROWN)
-                    )));
+            .withClothes(CommonPresets.ROUGH_CLOTHES);
 
-        MALE_PRESET = TexturePreset.BLANK
-                .withPatterns(NpcRenderedPart.HEAD, CharacterPatternsRegistryME.Skins.Head.MALE)
-                .withPatterns(NpcRenderedPart.BODY,
-                    CharacterPatternsRegistryME.Skins.Body.MUSCULAR,
-                    CharacterPatternsRegistryME.Skins.Body.FAT,
-                    CharacterPatternsRegistryME.Skins.Body.SKIN_TO_BONE)
-                .withPatterns(NpcRenderedPart.EYEBROW,
-                    CharacterPatternsRegistryME.Hairs.Eyebrow.UNI,
-                    CharacterPatternsRegistryME.Hairs.Eyebrow.LONG,
-                    CharacterPatternsRegistryME.Hairs.Eyebrow.THICK)
-                .withPatterns(NpcRenderedPart.HAIR,
-                    TexturePreset.EMPTY,
-                    CharacterPatternsRegistryME.Hairs.Hair.SHORT,
-                    CharacterPatternsRegistryME.Hairs.Hair.BALD_SIDES,
-                    CharacterPatternsRegistryME.Hairs.Hair.TOP_BALDING,
-                    CharacterPatternsRegistryME.Hairs.Hair.SIDE_BALDING,
-                    CharacterPatternsRegistryME.Hairs.Hair.BOWL)
-                .withPatterns(NpcRenderedPart.BEARD, WeightedPool.of(
-                        new Weighted<>(TexturePreset.EMPTY, 3),
-                        new Weighted<>(CharacterPatternsRegistryME.Hairs.Beard.SHORT, 1)
-                ));
+    private static final TexturePreset MALE = HumanPresets.MALE
+            .withPatterns(NpcRenderedPart.EYEBROW, Eyebrow.UNI, Eyebrow.LONG, Eyebrow.THICK)
+            .withPatterns(NpcRenderedPart.HAIR, TexturePreset.EMPTY, Hairs.Hair.SHORT, Hairs.Hair.BALD_SIDES, Hairs.Hair.TOP_BALDING,
+                    Hairs.Hair.SIDE_BALDING, Hairs.Hair.BOWL)
+            .withPatterns(NpcRenderedPart.BEARD, TexturePreset.orNone(3, Beard.SHORT));
 
-        FEMALE_PRESET = TexturePreset.BLANK
-                .withPatterns(NpcRenderedPart.HEAD, CharacterPatternsRegistryME.Skins.Head.FEMALE)
-                .withPatterns(NpcRenderedPart.BODY, CharacterPatternsRegistryME.Skins.Body.SLIM, CharacterPatternsRegistryME.Skins.Body.SKIN_TO_BONE)
-                .withPatterns(NpcRenderedPart.HAIR,
-                    CharacterPatternsRegistryME.Hairs.Hair.LONG,
-                    CharacterPatternsRegistryME.Hairs.Hair.UNCUT,
-                    CharacterPatternsRegistryME.Hairs.Hair.SEMI_LONG);
-
-        CHIEF_PRESET = MALE_PRESET
-                .withPatterns(NpcRenderedPart.BODY, CharacterPatternsRegistryME.Skins.Body.MUSCULAR, CharacterPatternsRegistryME.Skins.Body.FAT)
-                .withPatterns(NpcRenderedPart.HEAD, CharacterPatternsRegistryME.Skins.Head.MALE)
-                .withMaterials(CharacterMaterialTypes.HAIR,
-                    CharacterMaterialsRegistryME.Hair.DIRTY_BROWN_GOLD,
-                    CharacterMaterialsRegistryME.Hair.GREASY_GOLD,
-                    CharacterMaterialsRegistryME.Hair.GRAY_GOLD,
-                    CharacterMaterialsRegistryME.Hair.BROWN_GOLD,
-                    CharacterMaterialsRegistryME.Hair.DARK_BROWN_GOLD,
-                    CharacterMaterialsRegistryME.Hair.BLACK_GOLD,
-                    CharacterMaterialsRegistryME.Hair.COLD_BLACK_GOLD,
+    private static final TexturePreset CHIEF = CommonPresets.burly(MALE)
+            .withMaterials(CharacterMaterialTypes.HAIR, CharacterMaterialsRegistryME.Hair.DIRTY_BROWN_GOLD,
+                    CharacterMaterialsRegistryME.Hair.GREASY_GOLD, CharacterMaterialsRegistryME.Hair.GRAY_GOLD,
+                    CharacterMaterialsRegistryME.Hair.BROWN_GOLD, CharacterMaterialsRegistryME.Hair.DARK_BROWN_GOLD,
+                    CharacterMaterialsRegistryME.Hair.BLACK_GOLD, CharacterMaterialsRegistryME.Hair.COLD_BLACK_GOLD,
                     CharacterMaterialsRegistryME.Hair.WHITE_GOLD)
-                .withPatterns(NpcRenderedPart.HAIR, WeightedPool.of(
-                    new Weighted<>(TexturePreset.EMPTY, 5),
-                    new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.SHORT, 1),
-                    new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.BALD_SIDES, 1),
-                    new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.TOP_BALDING, 1),
-                    new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.SIDE_BALDING, 1)
-                ))
-                .withPatterns(NpcRenderedPart.SCAR, WeightedPool.of(
-                    new Weighted<>(TexturePreset.EMPTY, 2),
-                    new Weighted<>(CharacterPatternsRegistryME.Skins.Scar.EYE_LEFT, 1),
-                    new Weighted<>(CharacterPatternsRegistryME.Skins.Scar.EYE_RIGHT, 1)
-                ));
+            .withPatterns(NpcRenderedPart.HAIR, TexturePreset.orNone(5, Hairs.Hair.SHORT, Hairs.Hair.BALD_SIDES, Hairs.Hair.TOP_BALDING,
+                    Hairs.Hair.SIDE_BALDING))
+            .withPatterns(NpcRenderedPart.SCAR, CommonPresets.eyeScars(2));
+
+    private BrigandTexturePresetsPool() {
     }
-    // endregion
 
-    // region [DATAS]
-    static {
-        THUG = TexturePresetDataPool.build(BASE_PRESET, Map.of(
-            EntityCategories.MALE, WeightedPool.of(MALE_PRESET),
-            EntityCategories.FEMALE, WeightedPool.of(FEMALE_PRESET)
-        ));
-
-        MERCENARY = TexturePresetDataPool.build(BASE_PRESET, Map.of(
-            EntityCategories.MALE, WeightedPool.of(MALE_PRESET),
-            EntityCategories.FEMALE, WeightedPool.of(FEMALE_PRESET)
-        ));
-
-        CHIEF = TexturePresetDataPool.build(BASE_PRESET, Map.of(
-            EntityCategories.MALE, WeightedPool.of(
-                    new Weighted<>(CHIEF_PRESET, 1),
-                    new Weighted<>(CHIEF_PRESET
-                            .withPatterns(NpcRenderedPart.EYE, CharacterPatternsRegistryME.Eyes.Eye.BLIND_LEFT)
-                            .withPatterns(NpcRenderedPart.SCAR, WeightedPool.of(
-                                    new Weighted<>(TexturePreset.EMPTY, 2),
-                                    new Weighted<>(CharacterPatternsRegistryME.Skins.Scar.EYE_LEFT, 2),
-                                    new Weighted<>(CharacterPatternsRegistryME.Skins.Scar.EYE_RIGHT, 1))), 1),
-                    new Weighted<>(CHIEF_PRESET
-                            .withPatterns(NpcRenderedPart.EYE, CharacterPatternsRegistryME.Eyes.Eye.BLIND_RIGHT)
-                            .withPatterns(NpcRenderedPart.SCAR, WeightedPool.of(
-                                    new Weighted<>(TexturePreset.EMPTY, 2),
-                                    new Weighted<>(CharacterPatternsRegistryME.Skins.Scar.EYE_LEFT, 1),
-                                    new Weighted<>(CharacterPatternsRegistryME.Skins.Scar.EYE_RIGHT, 2))), 1)
-            )
-        ));
+    public static void register(PresetRegistrar registrar) {
+        registrar.bothSexes(TexturePresetsRegistry.BRIGAND_THUG, BASE, MALE, HumanPresets.FEMALE);
+        registrar.bothSexes(TexturePresetsRegistry.BRIGAND_MERCENARY, BASE, MALE, HumanPresets.FEMALE);
+        registrar.males(TexturePresetsRegistry.BRIGAND_CHIEF, BASE, HumanPresets.blinded(CHIEF, 1, chiefScars(2, 1), chiefScars(1, 2)));
     }
-    // endregion
+
+    private static WeightedPool<Identifier> chiefScars(int leftWeight, int rightWeight) {
+        return WeightedPool.of(
+                new Weighted<>(TexturePreset.EMPTY, 2),
+                new Weighted<>(Scar.EYE_LEFT, leftWeight),
+                new Weighted<>(Scar.EYE_RIGHT, rightWeight));
+    }
 }

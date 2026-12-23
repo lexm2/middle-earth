@@ -7,14 +7,14 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class NpcNavigation extends MobNavigation {
-    // Round a house to its door or loft is longer than the default follow range
+    // A way round a house to its door or loft exceeds the default
     private static final float FOLLOW_RANGE = 64;
-    // Node budget is range * 16 * multiplier, 1024 * 2
+    // Node budget is range * 16 * multiplier
     private static final float RANGE_MULTIPLIER = 2;
-    // Blocks from the walker or its home point within which a block change may open or close its way
+    // Blocks from walker or home within which a block change may affect its way
     private static final int NEARBY = 16;
 
-    // World time of the last such change that was not a door or gate
+    // World time of the last such change, doors and gates aside
     private long changedNearby;
 
     public NpcNavigation(MobEntity mob, World world) {
@@ -34,8 +34,8 @@ public class NpcNavigation extends MobNavigation {
         return changedNearby;
     }
 
-    // A walker opens a door or gate that is shut when it gets there, so one changing on its way does not make it plan again. A hatch does: its open leaf and the step onto the ladder under it are part of the way
-    // Vanilla asks every loaded mob before its own tests, which is the one place to see a change near a walker that has no path to plan again
+    // Doors and gates are opened on arrival so need no replan, hatches are part of the way
+    // Vanilla asks every loaded mob here, even one with no path, so a change near it can be noted
     @Override
     public boolean shouldRecalculatePath(BlockPos pos) {
         boolean replan = super.shouldRecalculatePath(pos);

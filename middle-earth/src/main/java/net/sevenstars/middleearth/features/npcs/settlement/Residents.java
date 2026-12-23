@@ -77,33 +77,36 @@ public class Residents {
         ServerTickEvents.END_WORLD_TICK.register(Residents::tick);
     }
 
-    public static Map<BlockPos, Either<UUID, Long>> record(ServerWorld world) {
-        Map<BlockPos, Either<UUID, Long>> writes = world.getAttachedOrCreate(PENDING).writes;
-        return writes == null ? world.getAttachedOrElse(RECORD, Map.of()) : writes;
+    private static Map<BlockPos, Either<UUID, Long>> record(ServerWorld world) {
+        Map<BlockPos, Either<UUID, Long>> writes = pending(world).writes;
+        return writes == null ? saved(world) : writes;
     }
 
     // The first write of a tick copies the saved record; the rest of the tick's writes change that copy
     private static Map<BlockPos, Either<UUID, Long>> writes(ServerWorld world) {
-        Pending pending = world.getAttachedOrCreate(PENDING);
+        Pending pending = pending(world);
         if(pending.writes == null)
-            pending.writes = new HashMap<>(world.getAttachedOrElse(RECORD, Map.of()));
+            pending.writes = new HashMap<>(saved(world));
         return pending.writes;
+    }
+
+    private static Map<BlockPos, Either<UUID, Long>> saved(ServerWorld world) {
+        return world.getAttachedOrElse(RECORD, Map.of());
+    }
+
+    private static Pending pending(ServerWorld world) {
+        return world.getAttachedOrCreate(PENDING);
     }
 
     // The chunk is still being set up and a placed template has not given the bed its tag yet, so a bed is only queued
     public static void load(BlockEntity blockEntity, ServerWorld world) {
         if(blockEntity.getCachedState().getBlock() instanceof BedBlock)
-            world.getAttachedOrCreate(PENDING).queued.add(blockEntity.getPos());
-    }
-
-    // Read by the test that an overdue bed in an unloaded chunk does not keep the tick walking
-    public static long earliest(ServerWorld world) {
-        return world.getAttachedOrCreate(PENDING).earliest;
+            pending(world).queued.add(blockEntity.getPos());
     }
 
     public static void set(ServerWorld world, BlockPos bed, Either<UUID, Long> entry) {
         writes(world).put(bed, entry);
-        Pending pending = world.getAttachedOrCreate(PENDING);
+        Pending pending = pending(world);
         entry.ifRight(due -> pending.earliest = Math.min(pending.earliest, due));
     }
 
@@ -143,7 +146,7 @@ public class Residents {
     }
 
     private static void tick(ServerWorld world) {
-        Pending pending = world.getAttachedOrCreate(PENDING);
+        Pending pending = pending(world);
         long now = world.getTime();
         if(now >= pending.earliest) {
             pending.earliest = Long.MAX_VALUE;
@@ -164,19 +167,14 @@ public class Residents {
             BedTag tag = blockEntity == null ? null : blockEntity.getAttached(BED_TAG);
             if(tag != null && (entry == null || entry.right().filter(due -> due <= now).isPresent()))
                 settle(world, bed, tag);
-            // A resident outlives its bed, and its death makes the entry due
+            // Nobody is due for a bed that is gone or untagged. A resident outlives its bed, and its death makes the entry due
             else if(tag == null && entry != null && entry.right().isPresent())
-                forget(world, bed);
+                writes(world).remove(bed);
         }
         if(pending.writes != null) {
             world.setAttached(RECORD, pending.writes);
             pending.writes = null;
         }
-    }
-
-    // Nobody is due for a bed that is gone or no longer tagged
-    private static void forget(ServerWorld world, BlockPos bed) {
-        writes(world).remove(bed);
     }
 
     private static void settle(ServerWorld world, BlockPos bed, BedTag tag) {

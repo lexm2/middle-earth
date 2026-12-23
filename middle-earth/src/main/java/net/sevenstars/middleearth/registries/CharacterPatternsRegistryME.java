@@ -4,9 +4,18 @@ import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
 
 // Ids of the pattern sprites in the character atlas
-public class CharacterPatternsRegistryME {
-    public record Skins() {
-        public record Body(){
+public final class CharacterPatternsRegistryME {
+    private CharacterPatternsRegistryME() {
+    }
+
+    public static final class Skins {
+        private Skins() {
+        }
+
+        public static final class Body {
+            private Body() {
+            }
+
             public final static Identifier FAT                          = MiddleEarth.id("body_fat");
             public final static Identifier FEMALE                       = MiddleEarth.id("body_female");
             public final static Identifier MUSCULAR                     = MiddleEarth.id("body_muscular");
@@ -14,11 +23,17 @@ public class CharacterPatternsRegistryME {
             public final static Identifier SLIM                         = MiddleEarth.id("body_slim");
         }
 
-        public record Feet(){
+        public static final class Feet {
+            private Feet() {
+            }
+
             public final static Identifier NORMAL                       = MiddleEarth.id("feet_normal");
         }
 
-        public record Head(){
+        public static final class Head {
+            private Head() {
+            }
+
             ///  Eyes Level : 4 <br> Type : Normal
             public final static Identifier FEMALE                       = MiddleEarth.id("head_female");
             ///  Eyes Level : 4 <br> Type : Normal
@@ -39,7 +54,10 @@ public class CharacterPatternsRegistryME {
             public final static Identifier URUK_TALL_DUMB               = MiddleEarth.id("head_uruk_tall_dumb");
         }
 
-        public record Ear(){
+        public static final class Ear {
+            private Ear() {
+            }
+
             public final static Identifier LARGE_POINTY                 = MiddleEarth.id("ear_large_pointy");
             public final static Identifier NORMAL                       = MiddleEarth.id("ear_normal");
             public final static Identifier POINTY                       = MiddleEarth.id("ear_pointy");
@@ -50,21 +68,33 @@ public class CharacterPatternsRegistryME {
             public final static Identifier WIDE_POINTY                  = MiddleEarth.id("ear_wide_pointy");
         }
 
-        public record Nose(){
+        public static final class Nose {
+            private Nose() {
+            }
+
             public final static Identifier CUBE                         = MiddleEarth.id("nose_cube");
             public final static Identifier VILLAGER                     = MiddleEarth.id("nose_villager");
             public final static Identifier LARGE_CUBE_CENTER            = MiddleEarth.id("nose_large_center");
             public final static Identifier LARGE_CUBE_HIGH              = MiddleEarth.id("nose_large_high");
         }
 
-        public record Scar(){
+        public static final class Scar {
+            private Scar() {
+            }
+
             public final static Identifier EYE_RIGHT                    = MiddleEarth.id("scar_eye_right");
             public final static Identifier EYE_LEFT                     = MiddleEarth.id("scar_eye_left");
         }
     }
 
-    public record Eyes() {
-        public record Eye() {
+    public static final class Eyes {
+        private Eyes() {
+        }
+
+        public static final class Eye {
+            private Eye() {
+            }
+
             ///  Eyes Level : 4 <br> Type : Normal
             public final static Identifier BLIND_LEFT                   = MiddleEarth.id("eye_blind_left");
             ///  Eyes Level : 4 <br> Type : Normal
@@ -84,8 +114,14 @@ public class CharacterPatternsRegistryME {
         }
     }
 
-    public record Hairs() {
-        public class Hair {
+    public static final class Hairs {
+        private Hairs() {
+        }
+
+        public static final class Hair {
+            private Hair() {
+            }
+
             public final static Identifier BALD_DREADLOCKS_ORNAMENTED   = MiddleEarth.id("hair_bald_dreadlocks_ornamented");
             public final static Identifier BALD_SIDES                   = MiddleEarth.id("hair_bald_sides");
             public final static Identifier BALD_SMALL_DREADLOCKS        = MiddleEarth.id("hair_bald_small_dreadlocks");
@@ -104,7 +140,10 @@ public class CharacterPatternsRegistryME {
             public final static Identifier SHIRE_SHAG                   = MiddleEarth.id("hair_shire_shag");
         }
 
-        public record Beard() {
+        public static final class Beard {
+            private Beard() {
+            }
+
             public final static Identifier BROAD                        = MiddleEarth.id("beard_broad");
             public final static Identifier CHUNKY_BRAIDS                = MiddleEarth.id("beard_chunky_braids");
             public final static Identifier CLEAN                        = MiddleEarth.id("beard_clean");
@@ -123,7 +162,10 @@ public class CharacterPatternsRegistryME {
             public final static Identifier SEMI_LONG                    = MiddleEarth.id("beard_semi_long");
         }
 
-        public record Eyebrow() {
+        public static final class Eyebrow {
+            private Eyebrow() {
+            }
+
             public final static Identifier BASIC                        = MiddleEarth.id("eyebrow_basic");
             public final static Identifier LONG                         = MiddleEarth.id("eyebrow_long");
             public final static Identifier SHORT                        = MiddleEarth.id("eyebrow_short");

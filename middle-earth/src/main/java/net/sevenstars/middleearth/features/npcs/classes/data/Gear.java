@@ -20,7 +20,7 @@ import java.util.Map;
 public record Gear(Map<EquipmentSlot, WeightedPool<List<ItemStack>>> slots) {
     // Optional codec: an empty stack is a weighted "nothing"
     public static final Codec<Gear> CODEC = Codec.unboundedMap(EquipmentSlot.CODEC, WeightedPool.createNonEmptyCodec(Codecs.nonEmptyList(ItemStack.OPTIONAL_CODEC.listOf())))
-            .<Gear>xmap(slots -> new Gear(slots), gear -> gear.slots());
+            .<Gear>xmap(Gear::new, Gear::slots);
 
     // No slots
     public static final Gear EMPTY = new Gear(Map.of());
@@ -69,8 +69,21 @@ public record Gear(Map<EquipmentSlot, WeightedPool<List<ItemStack>>> slots) {
             return add(slot, pool().add(item, looks));
         }
 
+        // One of the items, evenly
+        public Builder anyOf(EquipmentSlot slot, ItemConvertible... items) {
+            return add(slot, pool().addAll(items));
+        }
+
         public Builder none(EquipmentSlot slot) {
             return add(slot, pool().none());
+        }
+
+        // One piece in each of the four armour slots
+        public Builder armor(ItemConvertible head, ItemConvertible chest, ItemConvertible legs, ItemConvertible feet) {
+            return add(EquipmentSlot.HEAD, head)
+                    .add(EquipmentSlot.CHEST, chest)
+                    .add(EquipmentSlot.LEGS, legs)
+                    .add(EquipmentSlot.FEET, feet);
         }
 
         public Builder add(EquipmentSlot slot, GearPool pool) {

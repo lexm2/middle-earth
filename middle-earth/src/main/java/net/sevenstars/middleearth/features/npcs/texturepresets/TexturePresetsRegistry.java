@@ -1,7 +1,6 @@
 package net.sevenstars.middleearth.features.npcs.texturepresets;
 
 import net.minecraft.registry.Registerable;
-import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryEntryLookup;
 import net.minecraft.registry.RegistryKey;
 import net.sevenstars.middleearth.MiddleEarth;
@@ -11,7 +10,7 @@ import net.sevenstars.middleearth.features.npcs.texturepresets.pools.brigand.Bri
 import net.sevenstars.middleearth.features.npcs.texturepresets.pools.dale.DaleTexturePresetsPool;
 import net.sevenstars.middleearth.features.npcs.texturepresets.pools.goblintown.GoblinTownTexturePresetsPool;
 import net.sevenstars.middleearth.features.npcs.texturepresets.pools.gondor.GondorTexturePresetsPool;
-import net.sevenstars.middleearth.features.npcs.texturepresets.pools.hobgoblintribes.GundabadTexturePresetsPool.GundabadTexturePresetsPool;
+import net.sevenstars.middleearth.features.npcs.texturepresets.pools.hobgoblintribes.gundabad.GundabadTexturePresetsPool;
 import net.sevenstars.middleearth.features.npcs.texturepresets.pools.isengard.IsengardTexturePresetsPool;
 import net.sevenstars.middleearth.features.npcs.texturepresets.pools.longbeards.erebor.EreborTexturePresetsPool;
 import net.sevenstars.middleearth.features.npcs.texturepresets.pools.lothlorien.LothlorienTexturePresetsPool;
@@ -23,13 +22,7 @@ import net.sevenstars.middleearth.features.npcs.texturepresets.pools.wildgoblin.
 import net.sevenstars.middleearth.features.npcs.texturepresets.pools.woodlandrealm.WoodlandRealmTexturePresetsPool;
 import net.sevenstars.middleearth.resources.datas.factions.Faction;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-
 public class TexturePresetsRegistry {
-    private static final RegistryKey<Registry<TexturePresetDataPool>> NPC_TEXTURE_DATA_KEY = DynamicRegistriesME.TEXTURE_PRESETS;
-
     /* [BRIGAND] */
     public final static RegistryKey<TexturePresetDataPool> BRIGAND_THUG        = of(FactionRegistry.BRIGAND, "thug");
     public final static RegistryKey<TexturePresetDataPool> BRIGAND_MERCENARY   = of(FactionRegistry.BRIGAND, "mercenary");
@@ -100,47 +93,28 @@ public class TexturePresetsRegistry {
 
 
     public static void bootstrap(Registerable<TexturePresetDataPool> context) {
-        RegistryEntryLookup<TexturePresetDataPool> registryEntryLookup = context.getRegistryLookup(NPC_TEXTURE_DATA_KEY);
+        RegistryEntryLookup<TexturePresetDataPool> lookup = context.getRegistryLookup(DynamicRegistriesME.TEXTURE_PRESETS);
+        PresetRegistrar registrar = (key, pool) -> DynamicRegistriesME.register(context, lookup, key, pool);
 
         /* [ADD ALL POOLS BELOW] */
-        registerAll(context, registryEntryLookup, BrigandTexturePresetsPool.fetchAll());
-        registerAll(context, registryEntryLookup, WildGoblinTexturePresetsPool.fetchAll());
-        registerAll(context, registryEntryLookup, EreborTexturePresetsPool.fetchAll());
-        registerAll(context, registryEntryLookup, DaleTexturePresetsPool.fetchAll());
-        registerAll(context, registryEntryLookup, GondorTexturePresetsPool.fetchAll());
-        registerAll(context, registryEntryLookup, RohanTexturePresetsPool.fetchAll());
-        registerAll(context, registryEntryLookup, ShireTexturePresetsPool.fetchAll());
-        registerAll(context, registryEntryLookup, LothlorienTexturePresetsPool.fetchAll());
-        registerAll(context, registryEntryLookup, WoodlandRealmTexturePresetsPool.fetchAll());
+        BrigandTexturePresetsPool.register(registrar);
+        WildGoblinTexturePresetsPool.register(registrar);
+        EreborTexturePresetsPool.register(registrar);
+        DaleTexturePresetsPool.register(registrar);
+        GondorTexturePresetsPool.register(registrar);
+        RohanTexturePresetsPool.register(registrar);
+        ShireTexturePresetsPool.register(registrar);
+        LothlorienTexturePresetsPool.register(registrar);
+        WoodlandRealmTexturePresetsPool.register(registrar);
 
-        registerAll(context, registryEntryLookup, MordorTexturePresetsPool.fetchAll());
-        registerAll(context, registryEntryLookup, GundabadTexturePresetsPool.fetchAll());
-        registerAll(context, registryEntryLookup, GoblinTownTexturePresetsPool.fetchAll());
-        registerAll(context, registryEntryLookup, MoriaTexturePresetsPool.fetchAll());
-        registerAll(context, registryEntryLookup, IsengardTexturePresetsPool.fetchAll());
+        MordorTexturePresetsPool.register(registrar);
+        GundabadTexturePresetsPool.register(registrar);
+        GoblinTownTexturePresetsPool.register(registrar);
+        MoriaTexturePresetsPool.register(registrar);
+        IsengardTexturePresetsPool.register(registrar);
     }
 
-    private static void registerAll(Registerable<TexturePresetDataPool> context, RegistryEntryLookup<TexturePresetDataPool> registryEntryLookup, List<RegisterableNpcTextureData> npcTextureDatas) {
-        for(RegisterableNpcTextureData registerable : npcTextureDatas){
-            register(context, registryEntryLookup, registerable.npcTextureDataRegistryKey, registerable.content);
-        }
+    private static RegistryKey<TexturePresetDataPool> of(RegistryKey<Faction> faction, String name) {
+        return RegistryKey.of(DynamicRegistriesME.TEXTURE_PRESETS, MiddleEarth.idAggregate(faction.getValue().getPath(), name));
     }
-
-    private static void register(Registerable<TexturePresetDataPool> context, RegistryEntryLookup<TexturePresetDataPool> registryEntryLookup, RegistryKey<TexturePresetDataPool> registryKey, TexturePresetDataPool element){
-        DynamicRegistriesME.register(context, registryEntryLookup, registryKey, element);
-        // [LANG datagen]
-        // N/A
-    }
-
-    private static RegistryKey<TexturePresetDataPool> of(RegistryKey<Faction> base, String... names) {
-
-        ArrayList<String> aggregateNames = new ArrayList<String>();
-        aggregateNames.add(base.getValue().getPath());
-        aggregateNames.addAll(Arrays.stream(names).toList());
-
-        String[] stringArray = aggregateNames.toArray(new String[0]);
-        return RegistryKey.of(DynamicRegistriesME.TEXTURE_PRESETS, MiddleEarth.idAggregate(stringArray));
-    }
-
-    public record RegisterableNpcTextureData (RegistryKey<TexturePresetDataPool> npcTextureDataRegistryKey, TexturePresetDataPool content){ }
 }

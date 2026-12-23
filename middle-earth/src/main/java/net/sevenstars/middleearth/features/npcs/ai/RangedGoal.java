@@ -13,7 +13,6 @@ import net.minecraft.entity.projectile.ProjectileUtil;
 import net.minecraft.item.CrossbowItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.RangedWeaponItem;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Hand;
@@ -27,26 +26,25 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
 
-// Vanilla's BowAttackGoal for an npc with any bow or crossbow, aiming with a lead: the stock goals take only a hostile mob holding the vanilla one.
-// A crossbow is loaded by vanilla as it is drawn, and loosed here as a bow is, so that it is never worn down
+// Vanilla's bow and crossbow goals take only a hostile mob with the vanilla weapon. This takes any, and leads
+// A crossbow is shot as a bow is, vanilla's own shooting would wear it down
 // TODO swap to a melee weapon when the enemy closes in
 public class RangedGoal extends Goal {
-    private static final double SPEED = 1.0;
     // In blocks
     private static final float RANGE = 16;
     private static final float SQUARED_RANGE = RANGE * RANGE;
     // Ticks between shots, as a skeleton's
     private static final int INTERVAL = 40;
     private static final int INTERVAL_HARD = 20;
-    // Blocks past a friend's side that still count as in the line: vanilla's 0.3 for any arrow hit, then 0.5 for the spread
+    // Blocks of margin for a friend in the line: vanilla's 0.3 hit, then 0.5 spread
     private static final double PADDING = 0.8;
     // Ticks between looks along the line while a friend is in it
     private static final int HOLD_INTERVAL = 5;
-    // Ticks between searches while it closes in, and the wait added after one that does not reach. A target moves, so the wait does not grow
+    // Ticks between searches while closing in, plus a wait after one that falls short
     private static final int REPATH = 25;
     private static final int REPATH_SPREAD = 10;
     private static final int UNREACHED = 20;
-    // Blocks a search may cover: the follow range of 32 it targets within, and room for a way round
+    // Blocks a search may cover: follow range 32 and room to go round
     private static final int LENGTH = 48;
 
     private final NpcEntity npc;
@@ -55,7 +53,7 @@ public class RangedGoal extends Goal {
     private boolean movingToLeft;
     private boolean backward;
     private int combatTicks = -1;
-    // Ticks to the next look along the line, above zero while a friend was in it at the last look
+    // Ticks to the next look along the line, above zero while a friend is in it
     private int held;
     // Ticks to the next search for a way closer
     private int repath;
@@ -65,18 +63,18 @@ public class RangedGoal extends Goal {
         setControls(EnumSet.of(Control.MOVE, Control.LOOK));
     }
 
-    static boolean holdsRanged(NpcEntity npc) {
-        return npc.getMainHandStack().getItem() instanceof RangedWeaponItem;
+    private boolean fightsAtRange() {
+        return npc.holdsRanged() && npc.stance() == NpcEntity.Stance.FIGHT;
     }
 
     @Override
     public boolean canStart() {
-        return npc.getTarget() != null && holdsRanged(npc) && npc.stance() == NpcEntity.Stance.FIGHT;
+        return npc.getTarget() != null && fightsAtRange();
     }
 
     @Override
     public boolean shouldContinue() {
-        return (canStart() || !npc.getNavigation().isIdle()) && holdsRanged(npc);
+        return (npc.getTarget() != null || !npc.getNavigation().isIdle()) && fightsAtRange();
     }
 
     @Override
@@ -91,6 +89,9 @@ public class RangedGoal extends Goal {
         cooldown = -1;
         held = 0;
         repath = 0;
+        combatTicks = -1;
+        backward = false;
+        movingToLeft = false;
         npc.clearActiveItem();
     }
 
@@ -121,7 +122,7 @@ public class RangedGoal extends Goal {
             combatTicks = -1;
         }
         if(combatTicks >= 20) {
-            // Held for a friend, it keeps circling one way to find a clear line
+            // Held for a friend, keeps circling one way
             if(held <= 0 && npc.getRandom().nextFloat() < 0.3)
                 movingToLeft = !movingToLeft;
             if(npc.getRandom().nextFloat() < 0.3)
@@ -134,7 +135,7 @@ public class RangedGoal extends Goal {
             else if(squaredDistance < SQUARED_RANGE * 0.25f)
                 backward = true;
             npc.getMoveControl().strafeTo(backward ? -0.5f : 0.5f, movingToLeft ? 0.5f : -0.5f);
-            // The strafe is steered by the mount's heading, not the rider's
+            // The strafe follows the mount's heading
             if(npc.getControllingVehicle() instanceof MobEntity mount)
                 mount.lookAtEntity(target, 30, 30);
             npc.lookAtEntity(target, 30, 30);
@@ -164,7 +165,7 @@ public class RangedGoal extends Goal {
             npc.setCurrentHand(Hand.MAIN_HAND);
     }
 
-    // Between searches the navigation walks the path it has. A search that finds none, as when it is knocked into the air, leaves that path be
+    // A failed search, as when knocked into the air, keeps the old path
     private void closeIn(LivingEntity target) {
         EntityNavigation navigation = npc.getNavigation();
         Path path = navigation.findPathTo(target.getBlockPos(), 1, LENGTH);
@@ -172,11 +173,11 @@ public class RangedGoal extends Goal {
             repath = 1;
             return;
         }
-        navigation.startMovingAlong(path, SPEED);
+        navigation.startMovingAlong(path, NpcEntity.RUN_SPEED);
         repath = REPATH + npc.getRandom().nextInt(REPATH_SPREAD) + (path.reachesTarget() ? 0 : UNREACHED);
     }
 
-    // Near the straight line to the target's middle, the arc not followed. Its own mount or rider is never in the way
+    // Arc ignored. Own mount and rider never count
     private @Nullable LivingEntity friendInTheWay(Vec3d from, Vec3d ahead, LivingEntity target) {
         Box line = new Box(from, from.add(ahead)).expand(PADDING);
         for(LivingEntity other : getServerWorld(npc).getEntitiesByClass(LivingEntity.class, line, other -> other != npc && other != target
@@ -187,13 +188,13 @@ public class RangedGoal extends Goal {
         return null;
     }
 
-    // The point of the line nearest its middle, inside its padded box. Its whole box is not cast against: one beside the target would take in the line's end
+    // Not a box cast: one beside the target would take in the line's end
     private static boolean inTheLine(LivingEntity other, Vec3d from, Vec3d ahead) {
         double along = other.getBoundingBox().getCenter().subtract(from).dotProduct(ahead) / ahead.lengthSquared();
         return along > 0 && along < 1 && other.getBoundingBox().expand(PADDING).contains(from.add(ahead.multiply(along)));
     }
 
-    // A skeleton's spread on easy and normal, none on hard
+    // Skeleton spread
     private void shoot(LivingEntity target, float speed) {
         ServerWorld world = getServerWorld(npc);
         boolean hard = world.getDifficulty() == Difficulty.HARD;
@@ -202,7 +203,7 @@ public class RangedGoal extends Goal {
         Vec3d aim = ArrowAim.solve(projectile.getEntityPos(), target, speed, projectile.getFinalGravity());
         ProjectileEntity.spawnWithVelocity(projectile, world, arrow, aim.x, aim.y, aim.z, speed, hard ? 0 : 14 - world.getDifficulty().getId() * 4);
         ItemStack weapon = npc.getMainHandStack();
-        // The bolt a crossbow was loaded with is spent as it looses
+        // Spends the loaded bolt
         if(CrossbowItem.isCharged(weapon)) {
             weapon.set(DataComponentTypes.CHARGED_PROJECTILES, ChargedProjectilesComponent.DEFAULT);
             npc.playSound(SoundEvents.ITEM_CROSSBOW_SHOOT, 1, 1 / (npc.getRandom().nextFloat() * 0.5f + 1.8f) + 0.53f);

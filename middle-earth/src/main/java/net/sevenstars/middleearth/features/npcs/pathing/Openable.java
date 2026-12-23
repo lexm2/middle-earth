@@ -12,16 +12,17 @@ import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
 import net.sevenstars.middleearth.block.special.LargeDoorBlock;
 import org.jetbrains.annotations.Nullable;
 
-// What an NPC may open, for the path rules and the open goal alike. All four kinds are open or shut by Properties.OPEN
+// What an NPC may open, all open or shut by Properties.OPEN
 public enum Openable {
     DOOR, LARGE_DOOR, GATE, HATCH;
 
-    // The kinds that do not depend on what is under them, whether shut or open; null for anything else, an iron door among it
+    // Null for anything else, iron doors included. Hatches need the block below
     @Nullable
     public static Openable of(BlockState state) {
         Block block = state.getBlock();
@@ -32,7 +33,7 @@ public enum Openable {
         return block instanceof FenceGateBlock ? GATE : null;
     }
 
-    // As above, and a wooden trapdoor right above a ladder it lines up with is a hatch: the ladder goes on through it when it is open
+    // A hatch is a wooden trapdoor on a ladder it lines up with
     @Nullable
     public static Openable of(BlockState state, BlockState below) {
         Openable kind = of(state);
@@ -43,12 +44,22 @@ public enum Openable {
         return hatch ? HATCH : null;
     }
 
-    // The cell the thing is opened and shut at: a large door's origin, else where it stands
+    @Nullable
+    public static Openable of(BlockView world, BlockPos pos) {
+        return of(world.getBlockState(pos), world.getBlockState(pos.down()));
+    }
+
+    // Only for the state of an openable
+    public static boolean isOpen(BlockState state) {
+        return state.get(Properties.OPEN);
+    }
+
+    // A large door opens at its origin
     public BlockPos anchor(BlockPos pos, BlockState state) {
         return this == LARGE_DOOR ? ((LargeDoorBlock) state.getBlock()).getOrigin(pos, state) : pos;
     }
 
-    // The cells it fills when shut, a door's upper half included
+    // Includes a door's upper half
     public Box shutBox(BlockPos anchor, BlockState state) {
         return switch(this) {
             case LARGE_DOOR -> ((LargeDoorBlock) state.getBlock()).getShutBox(anchor, state);
@@ -57,7 +68,7 @@ public enum Openable {
         };
     }
 
-    // Does what the block's own use does for the opener. False when a large door has no room to swing; a hatch is flipped, so its state has to differ
+    // False when a large door has no room. A hatch is flipped, so its state must differ
     public boolean setOpen(Entity opener, World world, BlockState state, BlockPos pos, boolean open) {
         Block block = state.getBlock();
         switch(this) {
@@ -67,7 +78,7 @@ public enum Openable {
             case DOOR -> ((DoorBlock) block).setOpen(opener, world, state, pos, open);
             case HATCH -> ((TrapdoorBlock) block).flip(state, world, pos, null);
             case GATE -> {
-                // Opened it swings away from the opener
+                // Swings away from the opener
                 Direction facing = opener.getHorizontalFacing();
                 BlockState set = state.with(Properties.OPEN, open);
                 if(open && state.get(FenceGateBlock.FACING) == facing.getOpposite())

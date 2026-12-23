@@ -11,12 +11,12 @@ public enum RangedWeaponTypesME implements StringIdentifiable {
     // Arrow speed is 0.8 of a player's full draw (3.0 bow, 5.0 longbow, 3.15 crossbow)
     // A crossbow loads in vanilla's 25 ticks and is held aimed for the rest of its draw
     BOW("bow", false, 512, 20, 2.4f),
-    NOBLE_BOW("bow", false, 768, 20, 2.4f),
+    NOBLE_BOW(BOW, 768),
     LONGBOW("longbow", true, 384, 30, 4.0f),
-    NOBLE_LONGBOW("longbow", true, 512, 30, 4.0f),
+    NOBLE_LONGBOW(LONGBOW, 512),
 
     CROSSBOW("crossbow", false, 512, 40, 2.5f),
-    NOBLE_CROSSBOW("crossbow", false, 768, 40, 2.5f),
+    NOBLE_CROSSBOW(CROSSBOW, 768),
     ;
 
     public final String name;
@@ -33,6 +33,11 @@ public enum RangedWeaponTypesME implements StringIdentifiable {
         this.durability = durability;
         this.drawTicks = drawTicks;
         this.arrowSpeed = arrowSpeed;
+    }
+
+    // A sturdier make of the same weapon
+    RangedWeaponTypesME(RangedWeaponTypesME base, int durability){
+        this(base.name, base.twoHanded, durability, base.drawTicks, base.arrowSpeed);
     }
 
     // The type a stack's weapon type data names. One with none is vanilla's or a crossbow, and draws as its kind

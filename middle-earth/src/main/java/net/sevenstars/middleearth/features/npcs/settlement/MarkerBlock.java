@@ -26,8 +26,7 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.tick.ScheduledTickView;
 
-// Says what blocks cannot, such as where a guard stands. Invisible, no collision and replaceable like a light block,
-// and only outlined for a player holding it
+// Invisible like a light block, only outlined while held
 public class MarkerBlock extends BlockWithEntity implements Waterloggable {
     public static final EnumProperty<Direction> FACING = Properties.HORIZONTAL_FACING;
     public static final BooleanProperty WATERLOGGED = Properties.WATERLOGGED;

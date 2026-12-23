@@ -8,8 +8,6 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 
 public class BroadcastData {
@@ -19,55 +17,31 @@ public class BroadcastData {
     }
 
     public static final Codec<BroadcastData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Codec.INT.optionalFieldOf(BroadcastData.Fields.DISTANCE).forGetter(BroadcastData::getBroadcastMessageDistance),
-            Identifier.CODEC.optionalFieldOf(BroadcastData.Fields.LANG_KEY).forGetter(BroadcastData::getBroadcastMessageLangKey)
+            Codec.INT.optionalFieldOf(BroadcastData.Fields.DISTANCE).forGetter(data -> data.distance),
+            Identifier.CODEC.optionalFieldOf(BroadcastData.Fields.LANG_KEY).forGetter(data -> data.langKey)
     ).apply(instance, BroadcastData::new));
 
-    private Integer broadcastDistance = null;
-    private Identifier broadcastLangKey = null;
+    private static final int DEFAULT_DISTANCE = 200;
 
-    private BroadcastData(
-            Optional<Integer> broadcastDistance,
-            Optional<Identifier> broadcastLangKey) {
-        this.broadcastDistance = broadcastDistance.orElse(null);
-        this.broadcastLangKey = broadcastLangKey.orElse(null);
+    private final Optional<Integer> distance;
+    private final Optional<Identifier> langKey;
+
+    private BroadcastData(Optional<Integer> distance, Optional<Identifier> langKey) {
+        this.distance = distance;
+        this.langKey = langKey;
     }
 
-    public BroadcastData(Integer broadcastDistance, Identifier broadcastLangKey) {
-        this.broadcastDistance = broadcastDistance;
-        this.broadcastLangKey = broadcastLangKey;
-    }
-
-    private Optional<Integer> getBroadcastMessageDistance() {
-        return Optional.ofNullable(broadcastDistance);
-    }
-
-    public BroadcastData withBroadcastMessageDistance(int distance) {
-        this.broadcastDistance = distance;
-        return this;
-    }
-
-
-    private Optional<Identifier> getBroadcastMessageLangKey() {
-        return Optional.ofNullable(broadcastLangKey);
-    }
-
-    public BroadcastData withBroadcastMessageLangKey(Identifier langKey) {
-        this.broadcastLangKey = langKey;
-        return this;
+    public static BroadcastData of(int distance, Identifier langKey) {
+        return new BroadcastData(Optional.of(distance), Optional.of(langKey));
     }
 
     public void broadcastMessage(ServerWorld world, BlockPos pos){
-        if(broadcastLangKey == null)
+        if(langKey.isEmpty())
             return;
-        int distanceToBroadcast =  getBroadcastMessageDistance().orElse(200);
-        List<ServerPlayerEntity> playerNearby = new ArrayList<>();
+        Text message = Text.translatable(langKey.get().toTranslationKey("biome_event"));
         for(ServerPlayerEntity player : world.getPlayers()) {
-            if(pos.isWithinDistance(player.getEntityPos(), distanceToBroadcast))
-                playerNearby.add(player);
-        }
-        for(ServerPlayerEntity player : playerNearby){
-            player.sendMessage(Text.translatable(broadcastLangKey.toTranslationKey("biome_event")) ,true);
+            if(pos.isWithinDistance(player.getEntityPos(), distance.orElse(DEFAULT_DISTANCE)))
+                player.sendMessage(message, true);
         }
     }
 }

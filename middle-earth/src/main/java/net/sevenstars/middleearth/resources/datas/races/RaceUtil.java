@@ -9,20 +9,10 @@ import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
 public class RaceUtil {
 
     public static void updateRace(PlayerEntity player, Race race, boolean shouldHeal){
-        Race previousRace = PlayerDataService.getPlayerRace(player, player.getEntityWorld());
-        boolean havePreviousRace =  previousRace != null;
-        boolean raceExists = race != null;
-
-        // [RESET]
-        if(havePreviousRace){
-            previousRace.reverseAttributes(player);
-            PlayerDataService.setRace(player, player.getEntityWorld(), null);
-        }
-
         reset(player);
 
         // [SET]
-        if(raceExists){
+        if(race != null){
             PlayerDataService.setRace(player, player.getEntityWorld(), race.getId());
         }
 
