@@ -8,7 +8,7 @@ import net.minecraft.entity.SpawnRestriction;
 import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.world.Heightmap;
 import net.sevenstars.of_beasts_and_wild_things.entity.EntitiesWT;
-import net.sevenstars.of_beasts_and_wild_things.entity.raven.RavenEntity;
+import net.sevenstars.of_beasts_and_wild_things.entity.bird.FlyingBirdEntity;
 import net.sevenstars.of_beasts_and_wild_things.entity.waterfowl.WaterfowlEntity;
 import net.sevenstars.of_beasts_and_wild_things.utils.BiomeTagsWT;
 
@@ -51,10 +51,10 @@ public class EntitySpawnsWT {
         BiomeModifications.addSpawn(BiomeSelectors.tag(BiomeTagsWT.THRUSH_SPAWNS), SpawnGroup.CREATURE, EntitiesWT.THRUSH, 2, 1, 1);
         BiomeModifications.addSpawn(BiomeSelectors.tag(BiomeTagsWT.HERON_SPAWNS), SpawnGroup.CREATURE, EntitiesWT.HERON, 3, 1, 1);
         SpawnRestriction.register(EntitiesWT.RAVEN, SpawnLocationTypes.ON_GROUND,
-                Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, RavenEntity::canSpawn);
+                Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, FlyingBirdEntity::canSpawn);
         SpawnRestriction.register(EntitiesWT.THRUSH, SpawnLocationTypes.ON_GROUND,
-                Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, RavenEntity::canSpawn);
+                Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, FlyingBirdEntity::canSpawn);
         SpawnRestriction.register(EntitiesWT.HERON, SpawnLocationTypes.ON_GROUND,
-                Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, RavenEntity::canSpawn);
+                Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, FlyingBirdEntity::canSpawn);
     }
 }
