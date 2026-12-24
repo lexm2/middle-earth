@@ -77,13 +77,20 @@ public class SwanBrain {
         ));
     }
 
+    // keep an eye out for a nest, and otherwise wander, paddle and rest
+    private static RandomTask<SwanEntity> wanderWithoutHome() {
+        return new RandomTask<>(ImmutableMap.of(MemoryModuleType.HOME, MemoryModuleState.VALUE_ABSENT), ImmutableList.of(
+                Pair.of(SearchForHomeTask.create(BlocksWT.BIRD_NEST), 2),
+                Pair.of(StrollTask.create(1.0F), 1),
+                Pair.of(StrollInWaterTask.create(10, 0.7f), 3),
+                Pair.of(new WaitTask(20, 100), 3)
+        ));
+    }
+
     private static void addIdleActivities(Brain<SwanEntity> brain) {
         brain.setTaskList(Activity.IDLE, ImmutableList.of(
                 Pair.of(0, new BreedTask(EntitiesWT.SWAN)),
-                Pair.of(1, new RandomTask(ImmutableMap.of(MemoryModuleType.HOME, MemoryModuleState.VALUE_ABSENT), ImmutableList.of(
-                        Pair.of(SearchForHomeTask.create(BlocksWT.BIRD_NEST), 2),
-                        Pair.of(StrollTask.create(1.0F), 1)
-                ))),
+                Pair.of(1, wanderWithoutHome()),
                 Pair.of(2, new RandomTask(ImmutableMap.of(MemoryModuleType.HOME, MemoryModuleState.VALUE_PRESENT), ImmutableList.of(
                         Pair.of(StrollAroundHomeTask.create(0.7f, 20, true), 1),
                         Pair.of(StrollInWaterTask.create(10, 0.7f), 5),
@@ -97,10 +104,7 @@ public class SwanBrain {
 
     private static void addRestActivities(Brain<SwanEntity> brain) {
         brain.setTaskList(Activity.REST, ImmutableList.of(
-                Pair.of(0, new RandomTask(ImmutableMap.of(MemoryModuleType.HOME, MemoryModuleState.VALUE_ABSENT), ImmutableList.of(
-                        Pair.of(SearchForHomeTask.create(BlocksWT.BIRD_NEST), 2),
-                        Pair.of(StrollTask.create(1.0F), 1)
-                ))),
+                Pair.of(0, wanderWithoutHome()),
                 Pair.of(1, MoveTowardsPosMemoryTask.create(MemoryModuleType.HOME, 1.0f, 2, 20, 300)),
                 Pair.of(2, new SleepOnGroundTask()),
                 Pair.of(99, ScheduleActivityTask.create())
@@ -121,10 +125,7 @@ public class SwanBrain {
 
     private static void addBabyIdleActivities(Brain<SwanEntity> brain) {
         brain.setTaskList(ActivitiesAPI.BABY_IDLE, ImmutableList.of(
-                Pair.of(0, new RandomTask(ImmutableMap.of(MemoryModuleType.HOME, MemoryModuleState.VALUE_ABSENT), ImmutableList.of(
-                        Pair.of(SearchForHomeTask.create(BlocksWT.BIRD_NEST), 2),
-                        Pair.of(StrollTask.create(1.0F), 1)
-                ))),
+                Pair.of(0, wanderWithoutHome()),
                 Pair.of(1, new RandomTask(ImmutableMap.of(MemoryModuleType.NEAREST_VISIBLE_ADULT, MemoryModuleState.VALUE_ABSENT), ImmutableList.of(
                         Pair.of(StrollTask.create(1.0F), 1),
                         Pair.of(new WaitTask(20, 100), 1)
@@ -136,10 +137,7 @@ public class SwanBrain {
 
     private static void addBabyRestActivities(Brain<SwanEntity> brain) {
         brain.setTaskList(ActivitiesAPI.BABY_REST, ImmutableList.of(
-                Pair.of(0, new RandomTask(ImmutableMap.of(MemoryModuleType.HOME, MemoryModuleState.VALUE_ABSENT), ImmutableList.of(
-                        Pair.of(SearchForHomeTask.create(BlocksWT.BIRD_NEST), 2),
-                        Pair.of(StrollTask.create(1.0F), 1)
-                ))),
+                Pair.of(0, wanderWithoutHome()),
                 Pair.of(1, MoveTowardsPosMemoryTask.create(MemoryModuleType.HOME, 1.0f, 2, 20, 300)),
                 Pair.of(2, new SleepOnGroundTask()),
                 Pair.of(99, ScheduleActivityTask.create())

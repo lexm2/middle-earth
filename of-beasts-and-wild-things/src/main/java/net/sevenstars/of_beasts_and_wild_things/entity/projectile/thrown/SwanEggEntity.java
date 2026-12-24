@@ -6,6 +6,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.particle.ItemStackParticleEffect;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.world.World;
@@ -58,7 +59,7 @@ public class SwanEggEntity extends ThrownItemEntity {
     @Override
     protected void onCollision(HitResult hitResult) {
         super.onCollision(hitResult);
-        if (!this.getEntityWorld().isClient()) {
+        if (this.getEntityWorld() instanceof ServerWorld world) {
             if (this.random.nextInt(8) == 0) {
                 int i = 1;
                 if (this.random.nextInt(32) == 0) {
@@ -66,10 +67,11 @@ public class SwanEggEntity extends ThrownItemEntity {
                 }
 
                 for (int j = 0; j < i; j++) {
-                    SwanEntity swanEntity = EntitiesWT.SWAN.create(this.getEntityWorld(), SpawnReason.TRIGGERED);
+                    SwanEntity swanEntity = EntitiesWT.SWAN.create(world, SpawnReason.TRIGGERED);
                     if (swanEntity != null) {
-                        swanEntity.setBreedingAge(-24000);
                         swanEntity.refreshPositionAndAngles(this.getX(), this.getY(), this.getZ(), this.getYaw(), 0.0F);
+                        swanEntity.initialize(world, world.getLocalDifficulty(this.getBlockPos()), SpawnReason.TRIGGERED, null);
+                        swanEntity.setBreedingAge(-24000);
                         if (!swanEntity.recalculateDimensions(EMPTY_DIMENSIONS)) {
                             break;
                         }

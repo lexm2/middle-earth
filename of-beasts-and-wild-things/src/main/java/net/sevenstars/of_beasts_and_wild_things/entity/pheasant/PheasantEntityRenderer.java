@@ -3,6 +3,7 @@ package net.sevenstars.of_beasts_and_wild_things.entity.pheasant;
 import com.google.common.collect.Maps;
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.render.entity.MobEntityRenderer;
+import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.sevenstars.of_beasts_and_wild_things.OfBeastsAndWildThings;
@@ -28,6 +29,12 @@ public class PheasantEntityRenderer extends MobEntityRenderer<PheasantEntity, Ph
     @Override
     public Identifier getTexture(PheasantEntityRenderState state) {
         return OfBeastsAndWildThings.id(LOCATION_BY_VARIANT.get(state.variant));
+    }
+
+    // chicks use the adult model
+    @Override
+    protected void scale(PheasantEntityRenderState state, MatrixStack matrices) {
+        matrices.scale(state.ageScale, state.ageScale, state.ageScale);
     }
 
     @Override

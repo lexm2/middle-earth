@@ -20,13 +20,13 @@ import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.profiler.Profilers;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.sevenstars.of_beasts_and_wild_things.entity.EntitiesWT;
+import net.sevenstars.of_beasts_and_wild_things.entity.bird.BirdMotion;
 import org.jetbrains.annotations.Nullable;
 
 public class PheasantEntity extends AnimalEntity {
@@ -73,7 +73,9 @@ public class PheasantEntity extends AnimalEntity {
     @Nullable
     @Override
     public PassiveEntity createChild(ServerWorld world, PassiveEntity entity) {
-        return EntitiesWT.PHEASANT.create(world, SpawnReason.BREEDING);
+        PheasantEntity child = EntitiesWT.PHEASANT.create(world, SpawnReason.BREEDING);
+        if (child != null) child.setVariant(Util.getRandom(PheasantEntityVariant.values(), this.random));
+        return child;
     }
 
     public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason,
@@ -110,14 +112,7 @@ public class PheasantEntity extends AnimalEntity {
             setupAnimationStates();
         }
 
-        wingFlap();
-    }
-
-    private void wingFlap() {
-        Vec3d velocity = this.getVelocity();
-        if (!this.isOnGround() && velocity.y < 0.0) {
-            this.setVelocity(velocity.multiply(1.0, 0.6, 1.0));
-        }
+        BirdMotion.glide(this);
     }
 
     private void setupAnimationStates() {
@@ -172,7 +167,7 @@ public class PheasantEntity extends AnimalEntity {
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-        this.playSound(SoundEvents.ENTITY_CHICKEN_STEP, 1.0f, 0.9f);
+        this.playSound(SoundEvents.ENTITY_CHICKEN_STEP, 0.15f, 0.9f);
     }
 
     public PheasantEntityVariant getVariant() {

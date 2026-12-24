@@ -2,14 +2,9 @@ package net.sevenstars.of_beasts_and_wild_things.entity.swan;
 
 import com.mojang.serialization.Dynamic;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.FluidBlock;
-import net.minecraft.block.ShapeContext;
 import net.minecraft.entity.*;
 import net.minecraft.entity.ai.brain.Brain;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
-import net.minecraft.entity.ai.pathing.AmphibiousSwimNavigation;
-import net.minecraft.entity.ai.pathing.EntityNavigation;
-import net.minecraft.entity.ai.pathing.PathNodeType;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
@@ -19,13 +14,11 @@ import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.entity.passive.PassiveEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.fluid.FluidState;
 import net.minecraft.item.BucketItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsage;
 import net.minecraft.item.Items;
 import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
@@ -50,6 +43,7 @@ import net.sevenstars.of_beasts_and_wild_things.block.BlocksWT;
 import net.sevenstars.of_beasts_and_wild_things.block.custom.BirdNest;
 import net.sevenstars.of_beasts_and_wild_things.entity.EntitiesWT;
 import net.sevenstars.of_beasts_and_wild_things.entity.ai.brain.MemoryModulesWT;
+import net.sevenstars.of_beasts_and_wild_things.entity.bird.FloatingBirdEntity;
 import net.sevenstars.of_beasts_and_wild_things.sound.SoundEventWT;
 import org.jetbrains.annotations.Nullable;
 
@@ -57,7 +51,7 @@ import java.util.Optional;
 
 // TODO Add sounds
 
-public class SwanEntity extends AnimalEntity {
+public class SwanEntity extends FloatingBirdEntity {
     private static final int EGG_COOLDOWN = 12000; // = 10 minutes
     public int idleAnimationTimeout = this.random.nextInt(400) + 800; // 40 - 60 Seconds
     private static final TrackedData<Integer> VARIANT = DataTracker.registerData(SwanEntity.class, TrackedDataHandlerRegistry.INTEGER);
@@ -72,7 +66,6 @@ public class SwanEntity extends AnimalEntity {
     public final AnimationState flapAnimationState = new AnimationState();
     public SwanEntity(EntityType<? extends AnimalEntity> entityType, World world) {
         super(entityType, world);
-        this.setPathfindingPenalty(PathNodeType.WATER, 0F);
     }
 
     public static DefaultAttributeContainer.Builder createSwanAttributes() {
@@ -102,13 +95,7 @@ public class SwanEntity extends AnimalEntity {
         profiler.pop();
 
         this.updateHome();
-        this.updateFloating();
         super.mobTick(world);
-    }
-
-    @Override
-    protected float getBaseWaterMovementSpeedMultiplier() {
-        return 1.0F;
     }
 
     private void updateHome() {
@@ -119,11 +106,6 @@ public class SwanEntity extends AnimalEntity {
                 this.getBrain().forget(MemoryModuleType.HOME);
             }
         }
-    }
-
-    @Override
-    protected EntityNavigation createNavigation(World world) {
-        return new AmphibiousSwimNavigation(this, world);
     }
 
     public void startSleeping() {
@@ -164,19 +146,14 @@ public class SwanEntity extends AnimalEntity {
     @Override
     public void tickMovement() {
         if(!this.getEntityWorld().isClient()) {
-            this.wingFlap();
-
             this.setAttacking(this.getTarget() != null);
 
-            if(this.isBaby()) {
-                this.getBrain().setSchedule(SchedulesAPI.DEFAULT_BABY);
-            }
-            else if(this.isAttacking() && !this.isFighting()) {
+            if(this.isAttacking() && !this.isFighting() && !this.isBaby()) {
                 this.getBrain().setSchedule(SchedulesAPI.EMPTY);
                 this.setIntimidating(getTarget() instanceof PlayerEntity);
                 this.setFighting(true);
             }
-            else if (!this.isAttacking() && this.isFighting()) {
+            else if (!this.isAttacking() && this.isFighting() && !this.isBaby()) {
                 this.getBrain().setSchedule(SchedulesAPI.DEFAULT_SLEEP);
                 this.getBrain().forget(MemoryModuleType.LOOK_TARGET);
                 this.getBrain().forget(MemoryModuleType.WALK_TARGET);
@@ -191,6 +168,12 @@ public class SwanEntity extends AnimalEntity {
         }
 
         super.tickMovement();
+    }
+
+    @Override
+    protected void onGrowUp() {
+        super.onGrowUp();
+        this.getBrain().setSchedule(this.isBaby() ? SchedulesAPI.DEFAULT_BABY : SchedulesAPI.DEFAULT_SLEEP);
     }
 
     private void setupAnimationStates() {
@@ -227,13 +210,6 @@ public class SwanEntity extends AnimalEntity {
         }
         else {
             this.flapAnimationState.stop();
-        }
-    }
-
-    private void wingFlap() {
-        Vec3d velocity = this.getVelocity();
-        if (!this.isOnGround() && velocity.y < 0.0) {
-            this.setVelocity(velocity.multiply(1.0, 0.6, 1.0));
         }
     }
 
@@ -364,23 +340,6 @@ public class SwanEntity extends AnimalEntity {
         }
 
         return null;
-    }
-
-    @Override
-    public boolean canWalkOnFluid(FluidState state) {
-        return state.isIn(FluidTags.WATER);
-    }
-
-    private void updateFloating() {
-        if (this.isTouchingWater()) {
-            ShapeContext shapeContext = ShapeContext.of(this);
-            if (!shapeContext.isAbove(FluidBlock.COLLISION_SHAPE, this.getBlockPos(), true)
-                    || this.getEntityWorld().getFluidState(this.getBlockPos().up()).isIn(FluidTags.WATER)) {
-                this.setVelocity(this.getVelocity().getX(),0.1F,this.getVelocity().getZ());
-            } else {
-                this.setOnGround(true);
-            }
-        }
     }
 
     public static boolean isValidSwanFood(LivingEntity entity) {

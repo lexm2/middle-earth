@@ -22,7 +22,7 @@ public class StrollInWaterTask {
                         )
                         .apply(context, (attackTarget, walkTarget, lookTarget) -> (world, entity, time) -> {
                             if (time < mutableLong.getValue()) {
-                                mutableLong.setValue(time + 20L + 2L);
+                                return false;
                             } else {
                                 BlockPos blockPos = null;
                                 BlockPos entityPos = entity.getBlockPos();
