@@ -2,7 +2,7 @@ package net.sevenstars.of_beasts_and_wild_things.entity.model;
 
 import net.sevenstars.of_beasts_and_wild_things.entity.heron.HeronModel;
 import net.sevenstars.of_beasts_and_wild_things.entity.raven.RavenModel;
-import net.sevenstars.of_beasts_and_wild_things.entity.waterfowl.WaterfowlModels;
+import net.sevenstars.of_beasts_and_wild_things.entity.waterfowl.WaterfowlModel;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
@@ -22,8 +22,8 @@ public class EntityModelLayersWT {
     public static final EntityModelLayer SWAN = EntityModelLayersWT.registerEntityModelLayer("swan", SwanAdultModel.getTexturedModelData());
     public static final EntityModelLayer SWAN_BABY = EntityModelLayersWT.registerEntityModelLayer("swan_baby", SwanBabyModel.getTexturedModelData());
     public static final EntityModelLayer DEER = EntityModelLayersWT.registerEntityModelLayer("deer", DeerEntityModel.getTexturedModelData());
-    public static final EntityModelLayer DUCK = EntityModelLayersWT.registerEntityModelLayer("duck", WaterfowlModels.duck());
-    public static final EntityModelLayer GOOSE = EntityModelLayersWT.registerEntityModelLayer("goose", WaterfowlModels.goose());
+    public static final EntityModelLayer DUCK = EntityModelLayersWT.registerEntityModelLayer("duck", WaterfowlModel.duck());
+    public static final EntityModelLayer GOOSE = EntityModelLayersWT.registerEntityModelLayer("goose", WaterfowlModel.goose());
     public static final EntityModelLayer RAVEN = EntityModelLayersWT.registerEntityModelLayer("raven", RavenModel.getTexturedModelData());
     public static final EntityModelLayer HERON = EntityModelLayersWT.registerEntityModelLayer("heron", HeronModel.getTexturedModelData());
 

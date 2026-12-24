@@ -21,6 +21,12 @@ public class SoundEventWT {
     // DUCK
     public static SoundEvent DUCK_IDLE = registerSoundEvent("duck_idle");
 
+    // GOOSE
+    public static SoundEvent GOOSE_IDLE = registerSoundEvent("goose_idle");
+    public static SoundEvent GOOSE_HURT = registerSoundEvent("goose_hurt");
+    public static SoundEvent GOOSE_STEP = registerSoundEvent("goose_step");
+    public static SoundEvent GOOSE_DEATH = registerSoundEvent("goose_death");
+
     private static SoundEvent registerSoundEvent(String name) {
         Identifier id = Identifier.of(OfBeastsAndWildThings.MOD_ID, name);
         return Registry.register(Registries.SOUND_EVENT, id, SoundEvent.of(id));

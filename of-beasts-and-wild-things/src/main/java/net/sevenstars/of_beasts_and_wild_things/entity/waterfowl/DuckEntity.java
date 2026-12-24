@@ -2,6 +2,7 @@ package net.sevenstars.of_beasts_and_wild_things.entity.waterfowl;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.ai.goal.EscapeDangerGoal;
 import net.minecraft.entity.ai.goal.FleeEntityGoal;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
@@ -16,7 +17,9 @@ import net.minecraft.world.World;
 import net.sevenstars.of_beasts_and_wild_things.item.ItemsWT;
 import net.sevenstars.of_beasts_and_wild_things.sound.SoundEventWT;
 
-/** Shy: keeps away from players unless they hold seeds. Variants: mallard drake, mallard hen, white farm duck. */
+import java.util.List;
+
+// Shy: keeps away from players unless they hold seeds
 public class DuckEntity extends WaterfowlEntity {
     public DuckEntity(EntityType<? extends AnimalEntity> type, World world) {
         super(type, world);
@@ -31,13 +34,19 @@ public class DuckEntity extends WaterfowlEntity {
     @Override
     protected void initGoals() {
         super.initGoals();
+        this.goalSelector.add(1, new EscapeDangerGoal(this, 1.4));
         this.goalSelector.add(2, new FleeEntityGoal<>(this, PlayerEntity.class, 6.0F, 1.0, 1.4,
-            player -> !player.isSpectator() && !holdsFood(player)));
+                player -> !player.isHolding(this::isBreedingItem)));
     }
 
     @Override
-    protected int variantCount() {
-        return 3;
+    protected List<WaterfowlVariant> wildVariants() {
+        return List.of(WaterfowlVariant.MALLARD_DRAKE, WaterfowlVariant.MALLARD_HEN);
+    }
+
+    @Override
+    protected WaterfowlVariant farmVariant() {
+        return WaterfowlVariant.WHITE_DUCK;
     }
 
     @Override

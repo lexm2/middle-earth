@@ -6,6 +6,7 @@ import net.minecraft.entity.EntityStatuses;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
+import net.minecraft.entity.ai.goal.EscapeDangerGoal;
 import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
@@ -21,11 +22,10 @@ import net.minecraft.world.World;
 import net.sevenstars.of_beasts_and_wild_things.item.ItemsWT;
 import net.sevenstars.of_beasts_and_wild_things.sound.SoundEventWT;
 
-/**
- * Fierce: an adult goose goes for anyone who comes within 4 blocks without seeds in hand, stands its ground when hit,
- * and gives up once they are 10 blocks off or show seeds (unless they hit it). Variants: greylag, white farm goose.
- * Borrows the swan's honks, pitched up.
- */
+import java.util.List;
+
+// Fierce: an adult goes for anyone who comes close without seeds in hand and stands its ground when hit.
+// Borrows the swan's honks, pitched up
 public class GooseEntity extends WaterfowlEntity {
     public GooseEntity(EntityType<? extends AnimalEntity> type, World world) {
         super(type, world);
@@ -41,23 +41,26 @@ public class GooseEntity extends WaterfowlEntity {
     @Override
     protected void initGoals() {
         super.initGoals();
+        // only the young and the burning run
+        this.goalSelector.add(1, new EscapeDangerGoal(this, 1.4) {
+            @Override
+            protected boolean isInDanger() {
+                return (isBaby() || isOnFire()) && super.isInDanger();
+            }
+        });
         this.goalSelector.add(2, new MeleeAttackGoal(this, 1.3, false));
         this.targetSelector.add(1, new RevengeGoal(this));
-        this.targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, 10, true, false,
-            (target, world) -> target.squaredDistanceTo(this) < 16.0 && !holdsFood(target)) {
+        this.targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, 10, true, false, (target, world) -> provokes(target, 4)) {
             @Override
             public boolean shouldContinue() {
-                LivingEntity target = GooseEntity.this.getTarget();
-                if (target != null && (target.squaredDistanceTo(GooseEntity.this) > 100.0
-                    || holdsFood(target) && GooseEntity.this.getAttacker() != target)) return false;
-                return super.shouldContinue();
+                LivingEntity target = getTarget();
+                return target != null && provokes(target, 10) && super.shouldContinue();
             }
         });
     }
 
-    @Override
-    protected boolean panics() {
-        return this.isBaby() || this.isOnFire();
+    private boolean provokes(LivingEntity target, double range) {
+        return target.squaredDistanceTo(this) < range * range && !target.isHolding(this::isBreedingItem);
     }
 
     @Override
@@ -72,8 +75,13 @@ public class GooseEntity extends WaterfowlEntity {
     }
 
     @Override
-    protected int variantCount() {
-        return 2;
+    protected List<WaterfowlVariant> wildVariants() {
+        return List.of(WaterfowlVariant.GREYLAG);
+    }
+
+    @Override
+    protected WaterfowlVariant farmVariant() {
+        return WaterfowlVariant.WHITE_GOOSE;
     }
 
     @Override
@@ -88,21 +96,21 @@ public class GooseEntity extends WaterfowlEntity {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEventWT.SWAN_IDLE;
+        return SoundEventWT.GOOSE_IDLE;
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEventWT.SWAN_HURT;
+        return SoundEventWT.GOOSE_HURT;
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEventWT.SWAN_DEATH;
+        return SoundEventWT.GOOSE_DEATH;
     }
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-        this.playSound(SoundEventWT.SWAN_STEP, 0.3F, 1.2F);
+        this.playSound(SoundEventWT.GOOSE_STEP, 0.3F, 1.2F);
     }
 }
