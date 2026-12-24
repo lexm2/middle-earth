@@ -11,7 +11,7 @@ import net.minecraft.world.biome.DryFoliageColors;
 import net.sevenstars.of_beasts_and_wild_things.block.BlocksWT;
 import net.sevenstars.of_beasts_and_wild_things.entity.EntitiesWT;
 import net.sevenstars.of_beasts_and_wild_things.entity.deer.DeerEntityRenderer;
-import net.sevenstars.of_beasts_and_wild_things.entity.model.EntityModelsWT;
+import net.sevenstars.of_beasts_and_wild_things.entity.model.EntityModelLayersWT;
 import net.sevenstars.of_beasts_and_wild_things.entity.pheasant.PheasantEntityRenderer;
 import net.sevenstars.of_beasts_and_wild_things.entity.snail.SnailEntityRenderer;
 import net.sevenstars.of_beasts_and_wild_things.entity.swan.SwanEntityRenderer;
@@ -22,7 +22,7 @@ import net.sevenstars.of_beasts_and_wild_things.entity.raven.RavenRenderer;
 public class OfBeastsAndWildThingsClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
-        EntityModelsWT.getModels();
+        EntityModelLayersWT.register();
 
         EntityRendererRegistry.register(EntitiesWT.SNAIL, SnailEntityRenderer::new);
         EntityRendererRegistry.register(EntitiesWT.PHEASANT, PheasantEntityRenderer::new);

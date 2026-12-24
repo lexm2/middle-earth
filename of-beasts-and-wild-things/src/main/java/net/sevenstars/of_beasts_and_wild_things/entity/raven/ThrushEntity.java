@@ -1,14 +1,9 @@
 package net.sevenstars.of_beasts_and_wild_things.entity.raven;
 
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.ai.goal.FlyGoal;
-import net.minecraft.entity.ai.goal.LookAroundGoal;
-import net.minecraft.entity.ai.goal.LookAtEntityGoal;
-import net.minecraft.entity.ai.goal.WanderAroundFarGoal;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.passive.AnimalEntity;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.world.World;
 import net.sevenstars.of_beasts_and_wild_things.entity.bird.FlyingBirdEntity;
 
@@ -28,11 +23,6 @@ public class ThrushEntity extends FlyingBirdEntity {
     @Override
     protected void initGoals() {
         this.addEscapeGoals(1.3, 4.0F, 1.0, 1.4);
-        FlyGoal fly = new FlyGoal(this, 1.0);
-        fly.setChance(300);
-        this.goalSelector.add(3, fly);
-        this.goalSelector.add(4, new WanderAroundFarGoal(this, 1.0));
-        this.goalSelector.add(5, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
-        this.goalSelector.add(6, new LookAroundGoal(this));
+        this.addPerchingGoals(300, 6.0F);
     }
 }

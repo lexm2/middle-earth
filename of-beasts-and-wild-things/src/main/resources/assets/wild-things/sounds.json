@@ -57,28 +57,25 @@
   "goose_idle": {
     "subtitle": "sounds.wild-things.goose_idle",
     "sounds": [
-      "wild-things:swan/swan_idle1",
-      "wild-things:swan/swan_idle2"
+      { "name": "wild-things:swan_idle", "type": "event", "pitch": 1.25 }
     ]
   },
   "goose_hurt": {
     "subtitle": "sounds.wild-things.goose_hurt",
     "sounds": [
-      "wild-things:swan/swan_hurt1",
-      "wild-things:swan/swan_hurt2"
+      { "name": "wild-things:swan_hurt", "type": "event", "pitch": 1.25 }
     ]
   },
   "goose_step": {
     "subtitle": "sounds.wild-things.goose_step",
     "sounds": [
-      "wild-things:swan/swan_step1",
-      "wild-things:swan/swan_step2"
+      { "name": "wild-things:swan_step", "type": "event", "pitch": 1.2 }
     ]
   },
   "goose_death": {
     "subtitle": "sounds.wild-things.goose_death",
     "sounds": [
-      "wild-things:swan/swan_death"
+      { "name": "wild-things:swan_death", "type": "event", "pitch": 1.25 }
     ]
   }
 }

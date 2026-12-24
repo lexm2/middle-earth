@@ -26,6 +26,7 @@ import net.sevenstars.api.registries.brain.MemoryModulesAPI;
 import net.sevenstars.api.registries.brain.SchedulesAPI;
 import net.sevenstars.api.entity.ai.brain.task.DefendHomeTask;
 import net.sevenstars.api.entity.ai.brain.task.MoveTowardsPosMemoryTask;
+import net.sevenstars.api.entity.ai.brain.task.SearchForHomeTask;
 import net.sevenstars.api.entity.ai.brain.task.StrollAroundHomeTask;
 import net.sevenstars.api.entity.ai.brain.task.StrollInWaterTask;
 import net.sevenstars.of_beasts_and_wild_things.OfBeastsAndWildThings;
@@ -91,7 +92,7 @@ public class SwanBrain {
         brain.setTaskList(Activity.IDLE, ImmutableList.of(
                 Pair.of(0, new BreedTask(EntitiesWT.SWAN)),
                 Pair.of(1, wanderWithoutHome()),
-                Pair.of(2, new RandomTask(ImmutableMap.of(MemoryModuleType.HOME, MemoryModuleState.VALUE_PRESENT), ImmutableList.of(
+                Pair.of(2, new RandomTask<SwanEntity>(ImmutableMap.of(MemoryModuleType.HOME, MemoryModuleState.VALUE_PRESENT), ImmutableList.of(
                         Pair.of(StrollAroundHomeTask.create(0.7f, 20, true), 1),
                         Pair.of(StrollInWaterTask.create(10, 0.7f), 5),
                         Pair.of(new WaitTask(20, 100), 3)
@@ -126,7 +127,7 @@ public class SwanBrain {
     private static void addBabyIdleActivities(Brain<SwanEntity> brain) {
         brain.setTaskList(ActivitiesAPI.BABY_IDLE, ImmutableList.of(
                 Pair.of(0, wanderWithoutHome()),
-                Pair.of(1, new RandomTask(ImmutableMap.of(MemoryModuleType.NEAREST_VISIBLE_ADULT, MemoryModuleState.VALUE_ABSENT), ImmutableList.of(
+                Pair.of(1, new RandomTask<SwanEntity>(ImmutableMap.of(MemoryModuleType.NEAREST_VISIBLE_ADULT, MemoryModuleState.VALUE_ABSENT), ImmutableList.of(
                         Pair.of(StrollTask.create(1.0F), 1),
                         Pair.of(new WaitTask(20, 100), 1)
                 ))),

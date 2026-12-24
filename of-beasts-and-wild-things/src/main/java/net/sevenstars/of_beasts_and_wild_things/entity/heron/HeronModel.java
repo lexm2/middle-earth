@@ -5,6 +5,7 @@ import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.util.math.MathHelper;
 
 public class HeronModel extends EntityModel<HeronRenderState> {
+    static final int STRIKE_PERIOD = 400;
     private final ModelPart leftLeg, rightLeg, body, leftWing, leftTip, rightWing, rightTip, neck, upperNeck, head;
 
     public HeronModel(ModelPart root) {
@@ -25,7 +26,7 @@ public class HeronModel extends EntityModel<HeronRenderState> {
     @Override
     public void setAngles(HeronRenderState state) {
         super.setAngles(state);
-        float age = state.age, open = state.open, ground = 1.0F - open;
+        float age = state.age, wingOpen = state.wingOpen, ground = 1.0F - wingOpen;
         float swing = state.limbSwingAnimationProgress, amount = Math.min(state.limbSwingAmplitude, 1.0F);
         head.yaw += state.relativeHeadYaw * MathHelper.RADIANS_PER_DEGREE;
         head.pitch += state.pitch * MathHelper.RADIANS_PER_DEGREE * 0.5F;
@@ -34,39 +35,39 @@ public class HeronModel extends EntityModel<HeronRenderState> {
         rightLeg.pitch += MathHelper.cos(swing * 0.5F + MathHelper.PI) * 0.5F * amount * ground;
         neck.pitch += MathHelper.sin(age * 0.05F) * 0.05F * ground;
         // a strike at the water: every ~20 s per bird, lasting about 1 s
-        float t = (age + state.seed) % 400.0F;
-        if (t < 20.0F && ground > 0.9F) {
+        float t = (age + state.seed) % STRIKE_PERIOD;
+        if (t < 20.0F && state.touchingWater) {
             float s = MathHelper.sin(t / 20.0F * MathHelper.PI);
             neck.pitch += s * 0.9F;
             upperNeck.pitch += s * 0.4F;
         }
 
         float beat = MathHelper.sin(age * 0.35F);
-        spreadWings(open, 0.15F + beat * 0.55F, MathHelper.sin(age * 0.35F - 0.8F) * 0.35F);
+        spreadWings(wingOpen, 0.15F + beat * 0.55F, MathHelper.sin(age * 0.35F - 0.8F) * 0.35F);
         // the neck folds back into an S and the legs trail behind
-        blend(body, open, 0.0F, 0.0F, 0.0F);
-        blend(leftLeg, open, 1.309F, 0.0F, 0.0F);
-        blend(rightLeg, open, 1.309F, 0.0F, 0.0F);
-        blend(neck, open, -1.0472F, 0.0F, 0.0F);
-        blend(upperNeck, open, 1.7453F, 0.0F, 0.0F);
-        blend(head, open, -0.6981F, head.yaw, 0.0F);
-        body.originY += beat * 0.4F * open;   // the body lifts a little on each downbeat
+        blendPitch(body, wingOpen, 0.0F);
+        blendPitch(leftLeg, wingOpen, 75.0F);
+        blendPitch(rightLeg, wingOpen, 75.0F);
+        blendPitch(neck, wingOpen, -60.0F);
+        blendPitch(upperNeck, wingOpen, 100.0F);
+        blendPitch(head, wingOpen, -40.0F);
+        body.originY += beat * 0.4F * wingOpen;   // the body lifts a little on each downbeat
     }
 
     // the model's rest pose has the wings folded, so flight blends from the rest angles to the flight angles
-    private static void blend(ModelPart part, float open, float pitch, float yaw, float roll) {
-        part.pitch = MathHelper.lerp(open, part.pitch, pitch);
-        part.yaw = MathHelper.lerp(open, part.yaw, yaw);
-        part.roll = MathHelper.lerp(open, part.roll, roll);
+    private static void blendPitch(ModelPart part, float wingOpen, float degrees) {
+        part.pitch = MathHelper.lerp(wingOpen, part.pitch, degrees * MathHelper.RADIANS_PER_DEGREE);
     }
 
     // flap and tipLag in radians; the tips only show once the wings are mostly open
-    private void spreadWings(float open, float flap, float tipLag) {
-        blend(leftWing, open, 0.0F, 0.0F, -flap * open);
-        blend(rightWing, open, 0.0F, 0.0F, flap * open);
-        leftTip.roll = -tipLag * open;
-        rightTip.roll = tipLag * open;
-        leftTip.visible = rightTip.visible = open > 0.5F;
+    private void spreadWings(float wingOpen, float flap, float tipLag) {
+        leftWing.yaw = MathHelper.lerp(wingOpen, leftWing.yaw, 0.0F);
+        rightWing.yaw = MathHelper.lerp(wingOpen, rightWing.yaw, 0.0F);
+        leftWing.roll = MathHelper.lerp(wingOpen, leftWing.roll, -flap * wingOpen);
+        rightWing.roll = MathHelper.lerp(wingOpen, rightWing.roll, flap * wingOpen);
+        leftTip.roll = -tipLag * wingOpen;
+        rightTip.roll = tipLag * wingOpen;
+        leftTip.visible = rightTip.visible = wingOpen > 0.5F;
     }
 
     public static TexturedModelData getTexturedModelData() {

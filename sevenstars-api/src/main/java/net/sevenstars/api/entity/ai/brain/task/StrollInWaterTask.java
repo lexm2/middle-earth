@@ -1,14 +1,14 @@
 package net.sevenstars.api.entity.ai.brain.task;
 
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
 import net.minecraft.entity.ai.brain.BlockPosLookTarget;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.ai.brain.WalkTarget;
 import net.minecraft.entity.ai.brain.task.Task;
 import net.minecraft.entity.ai.brain.task.TaskTriggerer;
 import net.minecraft.entity.mob.PathAwareEntity;
+import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 import org.apache.commons.lang3.mutable.MutableLong;
 
 public class StrollInWaterTask {
@@ -29,13 +29,9 @@ public class StrollInWaterTask {
 
                                 for (BlockPos destinationPos : BlockPos.iterateOutwards(entityPos, range, range, range)) {
                                     if (destinationPos.getX() != entityPos.getX() || destinationPos.getZ() != entityPos.getZ()) {
-                                        BlockState aboveBlock = entity.getEntityWorld().getBlockState(destinationPos.up());
-                                        BlockState waterBlock = entity.getEntityWorld().getBlockState(destinationPos);
-                                        if (waterBlock.isOf(Blocks.WATER)) {
-                                            if (aboveBlock.isAir() && entity.getRandom().nextDouble() < 0.1) {
-                                                blockPos = destinationPos.toImmutable();
-                                                break;
-                                            }
+                                        if (isWaterSurface(world, destinationPos) && entity.getRandom().nextDouble() < 0.1) {
+                                            blockPos = destinationPos.toImmutable();
+                                            break;
                                         }
                                     }
                                 }
@@ -50,5 +46,9 @@ public class StrollInWaterTask {
                             return true;
                         })
         );
+    }
+
+    public static boolean isWaterSurface(World world, BlockPos pos) {
+        return world.getFluidState(pos).isIn(FluidTags.WATER) && world.getBlockState(pos.up()).isAir();
     }
 }

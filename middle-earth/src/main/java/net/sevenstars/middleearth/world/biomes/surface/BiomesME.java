@@ -4467,6 +4467,7 @@ public class BiomesME {
 
 
         SpawnSettingsBuilderME.addNpcs(spawnSettings);
+        SpawnSettingsBuilderME.addBirds(spawnSettings, biomeRegistryKey);
 
         Biome biome = biomeColorsDTO.createBiomeBuilder()
                 .precipitation(precipitation)

@@ -1,7 +1,5 @@
 package net.sevenstars.of_beasts_and_wild_things.entity.waterfowl;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.render.entity.MobEntityRenderer;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
@@ -11,7 +9,6 @@ import net.minecraft.util.Identifier;
 import net.sevenstars.of_beasts_and_wild_things.entity.model.EntityModelLayersWT;
 
 // Babies are the adult model at half size with the adult skin
-@Environment(EnvType.CLIENT)
 public class WaterfowlRenderer extends MobEntityRenderer<WaterfowlEntity, WaterfowlRenderState, WaterfowlModel> {
     // how deep a bird sits when it rests on the water, in pixels
     private static final float SUBMERGED = 6.2F;
@@ -51,9 +48,10 @@ public class WaterfowlRenderer extends MobEntityRenderer<WaterfowlEntity, Waterf
     public void updateRenderState(WaterfowlEntity bird, WaterfowlRenderState state, float tickProgress) {
         super.updateRenderState(bird, state, tickProgress);
         state.variant = bird.getVariant();
-        state.swimState.copyFrom(bird.swimState);
-        state.idleState.copyFrom(bird.idleState);
-        state.idleAction = bird.getIdleAction();
+        state.eatState.copyFrom(bird.eatState);
+        state.dabbleState.copyFrom(bird.dabbleState);
+        state.preenState.copyFrom(bird.preenState);
+        state.ruffleState.copyFrom(bird.ruffleState);
         state.attackState.copyFrom(bird.attackState);
         float submerged = Math.min((float) bird.getFluidHeight(FluidTags.WATER) * 16.0F, SUBMERGED);
         state.raise = Math.max(submerged / state.ageScale - waterline, 0.0F);

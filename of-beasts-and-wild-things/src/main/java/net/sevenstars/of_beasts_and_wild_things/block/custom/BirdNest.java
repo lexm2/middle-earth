@@ -4,7 +4,6 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ShapeContext;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
@@ -25,7 +24,6 @@ import net.sevenstars.of_beasts_and_wild_things.entity.swan.SwanEntity;
 import net.sevenstars.of_beasts_and_wild_things.item.ItemsWT;
 
 import java.util.List;
-import java.util.Random;
 
 public class BirdNest extends Block {
 
@@ -38,20 +36,13 @@ public class BirdNest extends Block {
 
     @Override
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-        Random random = new Random();
         if(player.getStackInHand(player.getActiveHand()).isEmpty()){
             int level = state.get(NEST_LEVEL);
             if (level > 0 && !world.isClient()){
                 PlayerInventory inventory = player.getInventory();
-                if (level == 1){
-                    inventory.offerOrDrop(new ItemStack(ItemsWT.SWAN_EGG));
-                    inventory.offerOrDrop(new ItemStack(ItemsWT.SWAN_FEATHER, random.nextInt(3)));
-                    world.setBlockState(pos, state.with(NEST_LEVEL, 0));
-                } else if (level == 2){
-                    inventory.offerOrDrop(new ItemStack(ItemsWT.SWAN_EGG, 2));
-                    inventory.offerOrDrop(new ItemStack(ItemsWT.SWAN_FEATHER, random.nextInt((3 - 1) + 1) + 1));
-                    world.setBlockState(pos, state.with(NEST_LEVEL, 0));
-                }
+                inventory.offerOrDrop(new ItemStack(ItemsWT.SWAN_EGG, level));
+                inventory.offerOrDrop(new ItemStack(ItemsWT.SWAN_FEATHER, level - 1 + world.getRandom().nextInt(3)));
+                world.setBlockState(pos, state.with(NEST_LEVEL, 0));
 
                 world.playSound(null , pos, SoundEvents.ENTITY_CHICKEN_EGG, SoundCategory.BLOCKS, 1.0F, 1.0F);
 
@@ -77,7 +68,7 @@ public class BirdNest extends Block {
             Box box = new Box(pos.getX() + 10, pos.getY() + 10, pos.getZ() + 10,
                     pos.getX() - 10, pos.getY() - 10, pos.getZ() - 10);
 
-            List<SwanEntity> swans = world.getEntitiesByClass(SwanEntity.class, box, Entity::isAlive);
+            List<SwanEntity> swans = world.getEntitiesByClass(SwanEntity.class, box, swan -> swan.isAlive() && !swan.isBaby());
 
             swans.forEach(swan -> {
                 swan.getBrain().remember(MemoryModuleType.ATTACK_TARGET, player);

@@ -7,30 +7,23 @@ import net.minecraft.entity.ai.brain.Brain;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.data.DataTracker;
-import net.minecraft.entity.data.TrackedData;
-import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.entity.passive.PassiveEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.storage.ReadView;
-import net.minecraft.storage.WriteView;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.profiler.Profilers;
-import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.sevenstars.of_beasts_and_wild_things.entity.EntitiesWT;
-import net.sevenstars.of_beasts_and_wild_things.entity.bird.BirdMotion;
+import net.sevenstars.of_beasts_and_wild_things.entity.bird.BirdEntity;
 import org.jetbrains.annotations.Nullable;
 
-public class PheasantEntity extends AnimalEntity {
-    private static final TrackedData<Integer> VARIANT = DataTracker.registerData(PheasantEntity.class, TrackedDataHandlerRegistry.INTEGER);
+public class PheasantEntity extends BirdEntity {
     public final AnimationState idleAnimationState = new AnimationState();
     public final AnimationState diggingAnimationState = new AnimationState();
     public final AnimationState flapAnimationState = new AnimationState();
@@ -74,34 +67,13 @@ public class PheasantEntity extends AnimalEntity {
     @Override
     public PassiveEntity createChild(ServerWorld world, PassiveEntity entity) {
         PheasantEntity child = EntitiesWT.PHEASANT.create(world, SpawnReason.BREEDING);
-        if (child != null) child.setVariant(Util.getRandom(PheasantEntityVariant.values(), this.random));
+        if (child != null) child.setVariantId(this.pickVariant(world));
         return child;
     }
 
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason,
-                                 @Nullable EntityData entityData) {
-        PheasantEntityVariant variant = Util.getRandom(PheasantEntityVariant.values(), this.random);
-        setVariant(variant);
-        return super.initialize(world, difficulty, spawnReason, entityData);
-    }
-
     @Override
-    protected void initDataTracker(DataTracker.Builder builder) {
-        super.initDataTracker(builder);
-        builder.add(VARIANT, 0);
-    }
-
-    //TODO to test
-    @Override
-    protected void writeCustomData(WriteView view) {
-        super.writeCustomData(view);
-        view.putInt("Variant", this.getTypeVariant());
-    }
-
-    @Override
-    protected void readCustomData(ReadView view) {
-        super.readCustomData(view);
-        this.dataTracker.set(VARIANT, view.getInt("Variant", 0));
+    protected int pickVariant(ServerWorldAccess world) {
+        return Util.getRandom(PheasantEntityVariant.values(), this.random).getId();
     }
 
     @Override
@@ -111,8 +83,6 @@ public class PheasantEntity extends AnimalEntity {
         if(this.getEntityWorld().isClient()) {
             setupAnimationStates();
         }
-
-        BirdMotion.glide(this);
     }
 
     private void setupAnimationStates() {
@@ -171,14 +141,6 @@ public class PheasantEntity extends AnimalEntity {
     }
 
     public PheasantEntityVariant getVariant() {
-        return PheasantEntityVariant.byId(this.getTypeVariant() & 255);
-    }
-
-    private int getTypeVariant() {
-        return this.dataTracker.get(VARIANT);
-    }
-
-    private void setVariant(PheasantEntityVariant variant) {
-        this.dataTracker.set(VARIANT, variant.getId() & 255);
+        return PheasantEntityVariant.byId(this.variantId());
     }
 }

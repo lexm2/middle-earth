@@ -1,51 +1,42 @@
 package net.sevenstars.of_beasts_and_wild_things.entity.waterfowl;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.client.model.*;
 import net.minecraft.client.render.entity.animation.Animation;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.util.math.MathHelper;
 import net.sevenstars.of_beasts_and_wild_things.entity.swan.SwanEntityAnimations;
 
-// The duck and goose share one rig with the swan's bone names, so the swan's clips drive them too
-@Environment(EnvType.CLIENT)
+// The duck and goose share one rig with the swan's bone names, so its walk, swim and eating clips drive them too
 public class WaterfowlModel extends EntityModel<WaterfowlRenderState> {
-    private final ModelPart root, head;
+    private final ModelPart headAndNeck;
     private final Animation walk, swim, dabble, eat, preen, ruffle, attack;
 
     public WaterfowlModel(ModelPart part) {
         super(part);
-        root = part.getChild("root");
-        head = root.getChild("body").getChild("head_and_neck");
+        headAndNeck = part.getChild("root").getChild("body").getChild("head_and_neck");
         walk = SwanEntityAnimations.WALK.createAnimation(part);
         swim = SwanEntityAnimations.SWIM.createAnimation(part);
         dabble = SwanEntityAnimations.EATING_IN_WATER.createAnimation(part);
         eat = SwanEntityAnimations.EATING.createAnimation(part);
         preen = WaterfowlAnimations.PREEN.createAnimation(part);
-        ruffle = SwanEntityAnimations.RUFFLE_WING.createAnimation(part);
-        attack = SwanEntityAnimations.ATTACK.createAnimation(part);
+        ruffle = WaterfowlAnimations.RUFFLE_WING.createAnimation(part);
+        attack = WaterfowlAnimations.ATTACK.createAnimation(part);
     }
 
     @Override
     public void setAngles(WaterfowlRenderState state) {
         super.setAngles(state);
         root.originY -= state.raise;
-        boolean dabbling = state.idleAction == WaterfowlEntity.IdleAction.DABBLE && state.idleState.isRunning();
-        // the dabble clip paddles too, so it replaces the swimming
-        if (dabbling) dabble.apply(state.idleState, state.age);
-        else if (state.swimState.isRunning()) swim.apply(state.swimState, state.age);
+        if (state.touchingWater) swim.apply((long) (state.age * 50.0F), 1.0F);
         else walk.applyWalking(state.limbSwingAnimationProgress, state.limbSwingAmplitude, 6.0F, 1.5F);
-        switch (state.idleAction) {
-            case EAT -> eat.apply(state.idleState, state.age);
-            case PREEN -> preen.apply(state.idleState, state.age);
-            case RUFFLE -> ruffle.apply(state.idleState, state.age);
-            case DABBLE -> { }
-        }
+        dabble.apply(state.dabbleState, state.age);
+        eat.apply(state.eatState, state.age);
+        preen.apply(state.preenState, state.age);
+        ruffle.apply(state.ruffleState, state.age);
         // sped up to end with the 20 ticks between two bites
         attack.apply(state.attackState, state.age, 1.25F);
-        head.yaw += MathHelper.clamp(state.relativeHeadYaw, -40F, 40F) * MathHelper.RADIANS_PER_DEGREE;
-        head.pitch += MathHelper.clamp(state.pitch, -25F, 25F) * MathHelper.RADIANS_PER_DEGREE * 0.5F;
+        headAndNeck.yaw += MathHelper.clamp(state.relativeHeadYaw, -40F, 40F) * MathHelper.RADIANS_PER_DEGREE;
+        headAndNeck.pitch += MathHelper.clamp(state.pitch, -25F, 25F) * MathHelper.RADIANS_PER_DEGREE * 0.5F;
     }
 
     public static TexturedModelData duck() {

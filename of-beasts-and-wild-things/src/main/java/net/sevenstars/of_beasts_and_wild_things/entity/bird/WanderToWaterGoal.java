@@ -2,20 +2,18 @@ package net.sevenstars.of_beasts_and_wild_things.entity.bird;
 
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.mob.PathAwareEntity;
-import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import net.sevenstars.api.entity.ai.brain.task.StrollInWaterTask;
 import org.jetbrains.annotations.Nullable;
 
-// Vanilla wandering never picks water: this heads for a random spot on the surface, or only the shallows for a wader
+// Vanilla wandering never picks water: this heads for a random spot on the surface
 public class WanderToWaterGoal extends WanderAroundGoal {
     private static final int RANGE = 12, HEIGHT = 2, TRIES = 64;
-    private final boolean shallows;
 
-    public WanderToWaterGoal(PathAwareEntity mob, double speed, int chance, boolean shallows) {
+    public WanderToWaterGoal(PathAwareEntity mob, double speed, int chance) {
         super(mob, speed, chance);
-        this.shallows = shallows;
     }
 
     @Nullable
@@ -30,9 +28,10 @@ public class WanderToWaterGoal extends WanderAroundGoal {
         return null;
     }
 
+    // a bird that can't float needs ground to stand on
     private boolean isSurface(BlockPos pos) {
         World world = this.mob.getEntityWorld();
-        return world.getFluidState(pos).isIn(FluidTags.WATER) && world.getBlockState(pos.up()).isAir()
-                && (!this.shallows || world.getBlockState(pos.down()).hasSolidTopSurface(world, pos.down(), this.mob));
+        return StrollInWaterTask.isWaterSurface(world, pos)
+                && (this.mob.canWalkOnFluid(world.getFluidState(pos)) || world.getBlockState(pos.down()).hasSolidTopSurface(world, pos.down(), this.mob));
     }
 }

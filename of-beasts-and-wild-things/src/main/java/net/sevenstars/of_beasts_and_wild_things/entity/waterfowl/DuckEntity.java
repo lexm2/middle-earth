@@ -21,6 +21,9 @@ import java.util.List;
 
 // Shy: keeps away from players unless they hold seeds
 public class DuckEntity extends WaterfowlEntity {
+    // saved by position, farm kind first, add new ones at the end
+    private static final List<WaterfowlVariant> VARIANTS = List.of(WaterfowlVariant.WHITE_DUCK, WaterfowlVariant.MALLARD_DRAKE, WaterfowlVariant.MALLARD_HEN);
+
     public DuckEntity(EntityType<? extends AnimalEntity> type, World world) {
         super(type, world);
     }
@@ -40,13 +43,8 @@ public class DuckEntity extends WaterfowlEntity {
     }
 
     @Override
-    protected List<WaterfowlVariant> wildVariants() {
-        return List.of(WaterfowlVariant.MALLARD_DRAKE, WaterfowlVariant.MALLARD_HEN);
-    }
-
-    @Override
-    protected WaterfowlVariant farmVariant() {
-        return WaterfowlVariant.WHITE_DUCK;
+    protected List<WaterfowlVariant> variants() {
+        return VARIANTS;
     }
 
     @Override

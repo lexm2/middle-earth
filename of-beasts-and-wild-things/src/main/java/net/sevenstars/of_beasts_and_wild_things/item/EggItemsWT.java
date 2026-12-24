@@ -12,37 +12,25 @@ import net.sevenstars.of_beasts_and_wild_things.datageneration.content.Translati
 import net.sevenstars.of_beasts_and_wild_things.datageneration.models.SimpleItemModels;
 import net.sevenstars.of_beasts_and_wild_things.entity.EntitiesWT;
 
-import java.util.function.Function;
-
-
 public class EggItemsWT {
 
     // Animals
-    public static final Item DEER_SPAWN_EGG = registerItem("deer_spawn_egg",
-            (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesWT.DEER)), new Item.Settings());
-    public static final Item SWAN_SPAWN_EGG = registerItem("swan_spawn_egg",
-            (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesWT.SWAN)), new Item.Settings());
-    public static final Item PHEASANT_SPAWN_EGG = registerItem("pheasant_spawn_egg",
-            (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesWT.PHEASANT)), new Item.Settings());
-    public static final Item DUCK_SPAWN_EGG = registerItem("duck_spawn_egg",
-            (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesWT.DUCK)), new Item.Settings());
-    public static final Item GOOSE_SPAWN_EGG = registerItem("goose_spawn_egg",
-            (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesWT.GOOSE)), new Item.Settings());
-    public static final Item RAVEN_SPAWN_EGG = registerItem("raven_spawn_egg",
-            (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesWT.RAVEN)), new Item.Settings());
-    public static final Item THRUSH_SPAWN_EGG = registerItem("thrush_spawn_egg",
-            (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesWT.THRUSH)), new Item.Settings());
-    public static final Item HERON_SPAWN_EGG = registerItem("heron_spawn_egg",
-            (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesWT.HERON)), new Item.Settings());
-    public static final Item SNAIL_SPAWN_EGG = registerItem("snail_spawn_egg",
-            (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesWT.SNAIL)), new Item.Settings());
+    public static final Item DEER_SPAWN_EGG = registerItem("deer_spawn_egg", EntitiesWT.DEER);
+    public static final Item SWAN_SPAWN_EGG = registerItem("swan_spawn_egg", EntitiesWT.SWAN);
+    public static final Item PHEASANT_SPAWN_EGG = registerItem("pheasant_spawn_egg", EntitiesWT.PHEASANT);
+    public static final Item DUCK_SPAWN_EGG = registerItem("duck_spawn_egg", EntitiesWT.DUCK);
+    public static final Item GOOSE_SPAWN_EGG = registerItem("goose_spawn_egg", EntitiesWT.GOOSE);
+    public static final Item RAVEN_SPAWN_EGG = registerItem("raven_spawn_egg", EntitiesWT.RAVEN);
+    public static final Item THRUSH_SPAWN_EGG = registerItem("thrush_spawn_egg", EntitiesWT.THRUSH);
+    public static final Item HERON_SPAWN_EGG = registerItem("heron_spawn_egg", EntitiesWT.HERON);
+    public static final Item SNAIL_SPAWN_EGG = registerItem("snail_spawn_egg", EntitiesWT.SNAIL);
 
     public static RegistryKey<Item> keyOfItem(String idPath) {
         return RegistryKey.of(RegistryKeys.ITEM, OfBeastsAndWildThings.id(idPath));
     }
 
-    private static Item registerItem(String idPath, Function<Item.Settings, Item> factory, Item.Settings settings) {
-        Item item = factory.apply(settings.registryKey(keyOfItem(idPath)));
+    private static Item registerItem(String idPath, EntityType<?> type) {
+        Item item = new SpawnEggItem(new Item.Settings().registryKey(keyOfItem(idPath)).spawnEgg(type));
         ItemGroupsWT.SPAWN_EGGS_CONTENTS.add(item.getDefaultStack());
         SimpleItemModels.items.add(item);
         TranslationEntries.itemEntries.add(item);

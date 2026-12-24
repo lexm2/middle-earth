@@ -1,8 +1,6 @@
 package net.sevenstars.of_beasts_and_wild_things.entity.waterfowl;
 
 import net.minecraft.block.BlockState;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityStatuses;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
@@ -15,7 +13,7 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
-import net.minecraft.server.world.ServerWorld;
+import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -25,8 +23,11 @@ import net.sevenstars.of_beasts_and_wild_things.sound.SoundEventWT;
 import java.util.List;
 
 // Fierce: an adult goes for anyone who comes close without seeds in hand and stands its ground when hit.
-// Borrows the swan's honks, pitched up
+// Borrows the swan's honks
 public class GooseEntity extends WaterfowlEntity {
+    // saved by position, farm kind first, add new ones at the end
+    private static final List<WaterfowlVariant> VARIANTS = List.of(WaterfowlVariant.WHITE_GOOSE, WaterfowlVariant.GREYLAG);
+
     public GooseEntity(EntityType<? extends AnimalEntity> type, World world) {
         super(type, world);
     }
@@ -41,13 +42,9 @@ public class GooseEntity extends WaterfowlEntity {
     @Override
     protected void initGoals() {
         super.initGoals();
-        // only the young and the burning run
-        this.goalSelector.add(1, new EscapeDangerGoal(this, 1.4) {
-            @Override
-            protected boolean isInDanger() {
-                return (isBaby() || isOnFire()) && super.isInDanger();
-            }
-        });
+        // only the young run from a blow
+        this.goalSelector.add(1, new EscapeDangerGoal(this, 1.4,
+                goose -> goose.isBaby() ? DamageTypeTags.PANIC_CAUSES : DamageTypeTags.PANIC_ENVIRONMENTAL_CAUSES));
         this.goalSelector.add(2, new MeleeAttackGoal(this, 1.3, false));
         this.targetSelector.add(1, new RevengeGoal(this));
         this.targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, 10, true, false, (target, world) -> provokes(target, 4)) {
@@ -69,29 +66,13 @@ public class GooseEntity extends WaterfowlEntity {
     }
 
     @Override
-    public boolean tryAttack(ServerWorld world, Entity target) {
-        world.sendEntityStatus(this, EntityStatuses.PLAY_ATTACK_SOUND);
-        return super.tryAttack(world, target);
-    }
-
-    @Override
-    protected List<WaterfowlVariant> wildVariants() {
-        return List.of(WaterfowlVariant.GREYLAG);
-    }
-
-    @Override
-    protected WaterfowlVariant farmVariant() {
-        return WaterfowlVariant.WHITE_GOOSE;
+    protected List<WaterfowlVariant> variants() {
+        return VARIANTS;
     }
 
     @Override
     protected Item egg() {
         return ItemsWT.GOOSE_EGG;
-    }
-
-    @Override
-    public float getSoundPitch() {
-        return super.getSoundPitch() * 1.25F;
     }
 
     @Override
@@ -111,6 +92,6 @@ public class GooseEntity extends WaterfowlEntity {
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-        this.playSound(SoundEventWT.GOOSE_STEP, 0.3F, 1.2F);
+        this.playSound(SoundEventWT.GOOSE_STEP, 0.3F, 1.0F);
     }
 }
