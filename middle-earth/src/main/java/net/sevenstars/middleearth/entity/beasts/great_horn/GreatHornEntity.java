@@ -192,7 +192,7 @@ public class GreatHornEntity extends AbstractBeastEntity implements Evader {
         if(!this.getEntityWorld().isClient() && !player.isCreative()) {
             RaceType playerRace = RaceUtil.getRaceType(player);
 
-            if(playerRace == null || playerRace == RaceType.NONE || (this.getCompatibleRaces() != null && !this.getCompatibleRaces().contains(playerRace))) {
+            if(playerRace == RaceType.NONE || (this.getCompatibleRaces() != null && !this.getCompatibleRaces().contains(playerRace))) {
                 return ActionResult.FAIL;
             }
         }
@@ -468,7 +468,7 @@ public class GreatHornEntity extends AbstractBeastEntity implements Evader {
 
     public boolean canTrust(PlayerEntity playerEntity) {
         RaceType playerRace = RaceUtil.getRaceType(playerEntity);
-        return (playerRace != null && playerRace != RaceType.NONE) && (this.getCompatibleRaces() != null && this.getCompatibleRaces().contains(playerRace));
+        return playerRace != RaceType.NONE && (this.getCompatibleRaces() != null && this.getCompatibleRaces().contains(playerRace));
     }
 
     public boolean shouldBow(PlayerEntity playerEntity) {

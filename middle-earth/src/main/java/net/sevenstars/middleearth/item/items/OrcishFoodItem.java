@@ -1,7 +1,7 @@
 package net.sevenstars.middleearth.item.items;
 
 import net.sevenstars.middleearth.resources.datas.common.RaceType;
-import net.sevenstars.middleearth.resources.datas.races.RaceUtil;
+import net.sevenstars.middleearth.utils.PlayerUtil;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
@@ -20,8 +20,7 @@ public class OrcishFoodItem extends Item {
         if(world.isClient()) return super.finishUsing(stack, world, user);
 
         if(user instanceof PlayerEntity playerEntity) {
-            RaceType raceType = RaceUtil.getRaceType(playerEntity);
-            if(raceType != RaceType.GOBLIN && raceType != RaceType.SNAGA && raceType != RaceType.ORC && raceType != RaceType.URUK) {
+            if(!PlayerUtil.isOfRace(playerEntity, RaceType.ORCISH)) {
                 user.addStatusEffect(new StatusEffectInstance(StatusEffects.HUNGER, 20 * 30, 1));
                 user.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, 20 * 10, 0));
 

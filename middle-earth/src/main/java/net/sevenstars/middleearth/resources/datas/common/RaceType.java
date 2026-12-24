@@ -5,6 +5,8 @@ import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
+import java.util.List;
+
 public enum RaceType {
     NONE,
     HUMAN,
@@ -17,6 +19,12 @@ public enum RaceType {
     SNAGA,
     BEAST,
     OTHER;
+
+    public static final List<RaceType> ORCISH = List.of(SNAGA, GOBLIN, ORC, URUK);
+
+    public boolean isOrcish() {
+        return ORCISH.contains(this);
+    }
 
     @Override
     public String toString() {

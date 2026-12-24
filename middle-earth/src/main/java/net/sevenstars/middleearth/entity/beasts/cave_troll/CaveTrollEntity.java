@@ -1,6 +1,5 @@
 package net.sevenstars.middleearth.entity.beasts.cave_troll;
 
-import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Dynamic;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.BlockState;
@@ -897,7 +896,7 @@ public class CaveTrollEntity extends AbstractBeastEntity {
 
     @Override
     public List<RaceType> getCompatibleRaces() {
-        return ImmutableList.of(RaceType.SNAGA, RaceType.GOBLIN, RaceType.ORC, RaceType.URUK);
+        return RaceType.ORCISH;
     }
 
     @Override

@@ -28,6 +28,7 @@ import net.minecraft.client.render.BlockRenderLayer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactories;
 import net.minecraft.client.render.entity.FlyingItemEntityRenderer;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
+import net.minecraft.client.render.item.model.ItemModelTypes;
 import net.minecraft.client.render.item.model.special.SpecialModelTypes;
 import net.minecraft.client.render.item.property.bool.BooleanProperties;
 import net.minecraft.util.Identifier;
@@ -78,12 +79,14 @@ import net.sevenstars.middleearth.entity.spider.spawn.SpawnOfShelobRenderer;
 import net.sevenstars.middleearth.event.KeyInputHandler;
 import net.sevenstars.middleearth.gui.onboarding.onboarding_faction.OnboardingFactionScreenController;
 import net.sevenstars.middleearth.client.TrollRiderCamera;
+import net.sevenstars.middleearth.client.renderer.item.ArtefactGlowProperty;
+import net.sevenstars.middleearth.client.renderer.item.GlowingItemModel;
+import net.sevenstars.middleearth.client.renderer.item.SneakAttackProperty;
 import net.sevenstars.middleearth.gui.ScreenHandlerRegistryME;
 import net.sevenstars.middleearth.gui.structuremanager.StructureManagerScreen;
 import net.sevenstars.middleearth.gui.structuremanager.structurenest.StructureNestScreen;
 import net.sevenstars.middleearth.item.EquipmentItemsME;
 import net.sevenstars.middleearth.item.ResourceItemsME;
-import net.sevenstars.middleearth.item.items.weapons.SneakAttackProperty;
 import net.sevenstars.middleearth.item.utils.armor.ArmorModelsME;
 import net.sevenstars.middleearth.network.ClientNetworkHandlerME;
 import net.sevenstars.api.network.connections.ConnectionToServer;
@@ -127,6 +130,8 @@ public class MiddleEarthClient implements ClientModInitializer {
 
         EntityModelsME.getModels();
         BooleanProperties.ID_MAPPER.put(MiddleEarth.id("sneak_attack"), SneakAttackProperty.CODEC);
+        BooleanProperties.ID_MAPPER.put(MiddleEarth.id("artefact_glow"), ArtefactGlowProperty.CODEC);
+        ItemModelTypes.ID_MAPPER.put(MiddleEarth.id("glowing"), GlowingItemModel.CODEC);
 
         // Entities
 

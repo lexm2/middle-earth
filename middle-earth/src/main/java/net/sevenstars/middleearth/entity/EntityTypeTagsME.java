@@ -11,6 +11,9 @@ public class EntityTypeTagsME {
     public static final TagKey<EntityType<?>> CAN_WEAR_GOAT_ARMOR = of("can_wear_goat_armor");
     public static final TagKey<EntityType<?>> CAN_WEAR_WARG_ARMOR = of("can_wear_warg_armor");
     public static final TagKey<EntityType<?>> CAN_WEAR_GREAT_HORN_ARMOR = of("can_wear_great_horn_armor");
+    public static final TagKey<EntityType<?>> SPIDERS = of("spiders");
+    // Empty until there is a wraith entity
+    public static final TagKey<EntityType<?>> WRAITHS = of("wraiths");
 
     private static TagKey<EntityType<?>> of(String id) {
         return TagKey.of(RegistryKeys.ENTITY_TYPE, Identifier.of(MiddleEarth.MOD_ID, id));

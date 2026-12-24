@@ -1,16 +1,21 @@
 package net.sevenstars.middleearth.item;
 
+import com.mojang.serialization.Codec;
 import net.sevenstars.middleearth.features.smithing.item.TemperatureDataComponent;
 
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.entity.beasts.broadhoof.BroadhoofGoatColor;
 import net.sevenstars.middleearth.item.dataComponents.*;
 import net.minecraft.component.ComponentType;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.Unit;
 import net.sevenstars.middleearth.registries.RegistryAliasesME;
 
+import java.util.List;
 import java.util.function.UnaryOperator;
 
 public class DataComponentTypesME {
@@ -77,6 +82,24 @@ public class DataComponentTypesME {
     public static final ComponentType<BroadhoofGoatColor> GOAT_VARIANT = register(
             "broadhoof_goat/variant", builder -> builder.codec(BroadhoofGoatColor.CODEC).packetCodec(BroadhoofGoatColor.PACKET_CODEC)
     );
+
+    public static final ComponentType<List<StatusEffectInstance>> ON_HIT_EFFECTS = register("on_hit_effects", (builder) -> {
+        return builder.codec(StatusEffectInstance.CODEC.listOf()).packetCodec(StatusEffectInstance.PACKET_CODEC.collect(PacketCodecs.toList()));
+    });
+
+    public static final ComponentType<BaneDataComponent> BANE = register("bane", (builder) -> {
+        return builder.codec(BaneDataComponent.CODEC);
+    });
+
+    // World time of the last wound dealt
+    public static final ComponentType<Long> TASTED_BLOOD_AT = register("tasted_blood_at", (builder) -> {
+        return builder.codec(Codec.LONG).packetCodec(PacketCodecs.VAR_LONG);
+    });
+
+    // Kept at its last point of durability instead of being destroyed
+    public static final ComponentType<Unit> SURVIVES_BREAKING = register("survives_breaking", (builder) -> {
+        return builder.codec(Unit.CODEC).packetCodec(Unit.PACKET_CODEC);
+    });
 
     private static <T> ComponentType<T> register(String id, UnaryOperator<ComponentType.Builder<T>> builderOperator) {
         RegistryAliasesME.aliases.add(new RegistryAliasesME.Alias(Registries.DATA_COMPONENT_TYPE, id));

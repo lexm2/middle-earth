@@ -5,6 +5,7 @@ import net.minecraft.component.type.UseCooldownComponent;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -14,6 +15,7 @@ import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.item.DataComponentTypesME;
 import net.sevenstars.middleearth.item.dataComponents.SneakAttackDataComponent;
+import net.sevenstars.middleearth.item.items.weapons.utils.WeaponEffects;
 import net.sevenstars.middleearth.item.utils.WeaponTypesME;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector2f;
@@ -45,8 +47,16 @@ public class CustomDaggerWeaponItem extends ReachWeaponItem {
     }
 
     @Override
+    public float getBonusAttackDamage(Entity target, float baseAttackDamage, DamageSource damageSource) {
+        float bonus = super.getBonusAttackDamage(target, baseAttackDamage, damageSource);
+        ItemStack stack = damageSource.getWeaponStack();
+        return stack == null ? bonus : bonus + WeaponEffects.getBonusDamage(stack, target);
+    }
+
+    @Override
     public void postHit(ItemStack stack, LivingEntity target, LivingEntity attacker) {
         super.postHit(stack, target, attacker);
+        WeaponEffects.onHit(stack, target, attacker);
         SneakAttackDataComponent sneakAttackDataComponent = stack.get(DataComponentTypesME.SNEAK_ATTACK_DATA);
         if(sneakAttackDataComponent != null) stack.set(DataComponentTypesME.SNEAK_ATTACK_DATA, new SneakAttackDataComponent(0));
     }

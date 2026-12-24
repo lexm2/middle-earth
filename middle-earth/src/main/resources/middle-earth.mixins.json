@@ -20,6 +20,7 @@
     "FishingBobberEntityMixin",
     "FoliagePlacerTypeInvoker",
     "GrassBlockMixin",
+    "ItemStackMixin",
     "LivingEntityMixin",
     "MobEntityMixin",
     "PigEntityMixin",

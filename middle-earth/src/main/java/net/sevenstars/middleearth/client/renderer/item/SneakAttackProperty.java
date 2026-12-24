@@ -1,4 +1,4 @@
-package net.sevenstars.middleearth.item.items.weapons;
+package net.sevenstars.middleearth.client.renderer.item;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.client.render.item.property.bool.BooleanProperty;
@@ -6,6 +6,7 @@ import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
+import net.sevenstars.middleearth.item.items.weapons.CustomDaggerWeaponItem;
 import org.jetbrains.annotations.Nullable;
 
 public class SneakAttackProperty implements BooleanProperty {
@@ -17,9 +18,6 @@ public class SneakAttackProperty implements BooleanProperty {
 
     @Override
     public boolean test(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity entity, int seed, ItemDisplayContext displayContext) {
-        if(stack.getItem() instanceof CustomDaggerWeaponItem) {
-            return CustomDaggerWeaponItem.canSneakAttack(stack);
-        }
-        return false;
+        return CustomDaggerWeaponItem.canSneakAttack(stack);
     }
 }

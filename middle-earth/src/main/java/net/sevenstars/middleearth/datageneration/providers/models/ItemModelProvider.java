@@ -25,6 +25,9 @@ import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.client.renderer.item.ArtefactGlowProperty;
+import net.sevenstars.middleearth.client.renderer.item.GlowingItemModel;
+import net.sevenstars.middleearth.client.renderer.item.SneakAttackProperty;
 import net.sevenstars.middleearth.datageneration.content.CustomItemModels;
 import net.sevenstars.middleearth.datageneration.content.models.*;
 import net.sevenstars.middleearth.item.EggItemsME;
@@ -34,7 +37,7 @@ import net.sevenstars.middleearth.item.items.PipeItem;
 import net.sevenstars.middleearth.item.items.weapons.CustomDaggerWeaponItem;
 import net.sevenstars.middleearth.item.items.weapons.CustomLongswordWeaponItem;
 import net.sevenstars.middleearth.features.smithing.item.HotComponentProperty;
-import net.sevenstars.middleearth.item.items.weapons.SneakAttackProperty;
+import net.sevenstars.middleearth.item.items.weapons.artefacts.ArtefactGlow;
 import net.sevenstars.middleearth.item.utils.SmithingTrimMaterialsME;
 import net.sevenstars.middleearth.registries.content.npctypes.NpcRegistry;
 
@@ -42,6 +45,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.function.BiConsumer;
 
 import static net.minecraft.client.data.ItemModelGenerator.createModelWithInHandVariant;
@@ -131,7 +135,7 @@ public class ItemModelProvider extends FabricModelProvider {
         }
 
         for (SimpleArtefactModels.Artefact artefact : SimpleArtefactModels.artefacts) {
-            registerArtefact(itemModelGenerator, artefact.artefact(), artefact.dualModel());
+            registerArtefact(itemModelGenerator, artefact);
         }
 
         for (Item item : HotMetalsModel.ingots) {
@@ -208,33 +212,37 @@ public class ItemModelProvider extends FabricModelProvider {
     }
 
     public final void registerDaggerItemModels(ItemModelGenerator itemModelGenerator, Item item) {
-        ItemModel.Unbaked unbakedHand = ItemModels.basic(itemModelGenerator.upload(item, Models.HANDHELD));
-        ItemModel.Unbaked unbakedHandStrike = ItemModels.basic(CustomItemModels.DAGGER_STRIKE.upload(ModelIds.getItemSubModelId(item, "_strike"),
-                TextureMap.layer0(TextureMap.getId(item)), itemModelGenerator.modelCollector));
-        //ItemModels.basic(itemModelGenerator.registerSubModel(item, "_strike", CustomItemModels.DAGGER_STRIKE));
+        itemModelGenerator.output.accept(item, createDaggerModel(itemModelGenerator, item, "", ItemModels::basic));
+    }
 
-        itemModelGenerator.output.accept(item, ItemModels.condition(new SneakAttackProperty(), unbakedHandStrike, unbakedHand));
+    private ItemModel.Unbaked createDaggerModel(ItemModelGenerator itemModelGenerator, Item item, String suffix,
+                                                Function<Identifier, ItemModel.Unbaked> modelFactory) {
+        ItemModel.Unbaked unbakedHand = modelFactory.apply(itemModelGenerator.registerSubModel(item, suffix, Models.HANDHELD));
+        ItemModel.Unbaked unbakedHandStrike = modelFactory.apply(CustomItemModels.DAGGER_STRIKE.upload(ModelIds.getItemSubModelId(item, suffix + "_strike"),
+                TextureMap.layer0(TextureMap.getSubId(item, suffix)), itemModelGenerator.modelCollector));
+        return ItemModels.condition(new SneakAttackProperty(), unbakedHandStrike, unbakedHand);
     }
 
     public final void registerWeaponBigItemModels(ItemModelGenerator itemModelGenerator, Item item) {
-        ItemModel.Unbaked unbakedHand;
-        if (Registries.ITEM.getId(item).getPath().contains("staff")){
-            unbakedHand = ItemModels.basic(itemModelGenerator.upload(item, CustomItemModels.BIG_WEAPON_STAFF));
-        } else {
-            unbakedHand = ItemModels.basic(itemModelGenerator.upload(item, CustomItemModels.BIG_WEAPON));
+        if (item instanceof CustomLongswordWeaponItem) {
+            itemModelGenerator.output.accept(item, createBigWeaponModel(itemModelGenerator, item, "", ItemModels::basic));
+            return;
         }
-        ItemModel.Unbaked unbakedInventory = ItemModels.basic(itemModelGenerator.registerSubModel(item, "_inventory", Models.GENERATED));
 
-        if (item instanceof CustomLongswordWeaponItem longswordWeaponItem){
-            ItemModel.Unbaked unbakedHandBlocking = ItemModels.basic(CustomItemModels.BIG_WEAPON_BLOCKING.upload(ModelIds.getItemSubModelId(item, "_blocking"), TextureMap.layer0(TextureMap.getId(item)), itemModelGenerator.modelCollector));
-            itemModelGenerator.output.accept(longswordWeaponItem, ItemModels.condition(new UsingItemProperty(),
-                    ItemModels.select(new DisplayContextProperty(), unbakedHandBlocking,
-                            ItemModels.switchCase(List.of(ItemDisplayContext.GUI, ItemDisplayContext.GROUND, ItemDisplayContext.FIXED), unbakedInventory)),
-                    ItemModels.select(new DisplayContextProperty(), unbakedHand,
-                            ItemModels.switchCase(List.of(ItemDisplayContext.GUI, ItemDisplayContext.GROUND, ItemDisplayContext.FIXED), unbakedInventory))));
-        } else {
-            itemModelGenerator.output.accept(item, createModelWithInHandVariant(unbakedInventory, unbakedHand));
-        }
+        Model handModel = Registries.ITEM.getId(item).getPath().contains("staff") ? CustomItemModels.BIG_WEAPON_STAFF : CustomItemModels.BIG_WEAPON;
+        ItemModel.Unbaked unbakedHand = ItemModels.basic(itemModelGenerator.upload(item, handModel));
+        ItemModel.Unbaked unbakedInventory = ItemModels.basic(itemModelGenerator.registerSubModel(item, "_inventory", Models.GENERATED));
+        itemModelGenerator.output.accept(item, createModelWithInHandVariant(unbakedInventory, unbakedHand));
+    }
+
+    private ItemModel.Unbaked createBigWeaponModel(ItemModelGenerator itemModelGenerator, Item item, String suffix,
+                                                   Function<Identifier, ItemModel.Unbaked> modelFactory) {
+        ItemModel.Unbaked unbakedHand = modelFactory.apply(itemModelGenerator.registerSubModel(item, suffix, CustomItemModels.BIG_WEAPON));
+        ItemModel.Unbaked unbakedInventory = modelFactory.apply(itemModelGenerator.registerSubModel(item, suffix + "_inventory", Models.GENERATED));
+        ItemModel.Unbaked unbakedHandBlocking = modelFactory.apply(CustomItemModels.BIG_WEAPON_BLOCKING.upload(
+                ModelIds.getItemSubModelId(item, suffix + "_blocking"), TextureMap.layer0(TextureMap.getSubId(item, suffix)), itemModelGenerator.modelCollector));
+        return ItemModels.select(new DisplayContextProperty(), ItemModels.condition(new UsingItemProperty(), unbakedHandBlocking, unbakedHand),
+                ItemModels.switchCase(List.of(ItemDisplayContext.GUI, ItemDisplayContext.GROUND, ItemDisplayContext.FIXED), unbakedInventory));
     }
 
     public final void registerGenericBigModels(ItemModelGenerator itemModelGenerator, Item item) {
@@ -260,37 +268,27 @@ public class ItemModelProvider extends FabricModelProvider {
                 ItemModels.switchCase(List.of(ItemDisplayContext.GUI, ItemDisplayContext.GROUND, ItemDisplayContext.FIXED), unbakedInventory)));
     }
 
-    public final void registerArtefact(ItemModelGenerator itemModelGenerator, Item item, Boolean dualModel) {
-        if(item instanceof CustomDaggerWeaponItem) {
-            ItemModel.Unbaked unbakedHand = ItemModels.basic(itemModelGenerator.upload(item, Models.HANDHELD));
-            ItemModel.Unbaked unbakedBroken = ItemModels.basic(itemModelGenerator.registerSubModel(item, "_broken", Models.HANDHELD));
-            ItemModel.Unbaked unbakedHandStrike = ItemModels.basic(CustomItemModels.DAGGER_STRIKE.upload(ModelIds.getItemSubModelId(item, "_strike"),
-                    TextureMap.layer0(TextureMap.getId(item)), itemModelGenerator.modelCollector));
-
-            itemModelGenerator.output.accept(item, ItemModels.condition(new SneakAttackProperty(), unbakedHandStrike,
-                    ItemModels.condition(new BrokenProperty(), unbakedBroken, unbakedHand)));
-        } else if (dualModel) {
-            ItemModel.Unbaked unbakedHand = ItemModels.basic(itemModelGenerator.upload(item, CustomItemModels.BIG_WEAPON));
-            ItemModel.Unbaked unbakedInventory = ItemModels.basic(itemModelGenerator.registerSubModel(item, "_inventory", Models.GENERATED));
-            ItemModel.Unbaked unbakedHandBlocking = ItemModels.basic(CustomItemModels.BIG_WEAPON_BLOCKING.upload(ModelIds.getItemSubModelId(item, "_blocking"), TextureMap.layer0(TextureMap.getId(item)), itemModelGenerator.modelCollector));
-
-            ItemModel.Unbaked unbakedBrokenHand = ItemModels.basic(itemModelGenerator.registerSubModel(item, "_broken", CustomItemModels.BIG_WEAPON));
-            ItemModel.Unbaked unbakedBrokenInventory = ItemModels.basic(itemModelGenerator.registerSubModel(item, "_broken_inventory", Models.GENERATED));
-            ItemModel.Unbaked unbakedBrokenHandBlocking = ItemModels.basic(CustomItemModels.BIG_WEAPON_BLOCKING.upload(
-                    ModelIds.getItemSubModelId(item, "_broken_blocking"), TextureMap.layer0(TextureMap.getId(item)), itemModelGenerator.modelCollector));
-
-            itemModelGenerator.output.accept(item, ItemModels.condition(new BrokenProperty(),
-                    ItemModels.select(new DisplayContextProperty(), ItemModels.condition(new UsingItemProperty(), unbakedBrokenHandBlocking, unbakedBrokenHand),
-                            ItemModels.switchCase(List.of(ItemDisplayContext.GUI, ItemDisplayContext.GROUND, ItemDisplayContext.FIXED), unbakedBrokenInventory)),
-                    ItemModels.select(new DisplayContextProperty(), ItemModels.condition(new UsingItemProperty(), unbakedHandBlocking, unbakedHand),
-                            ItemModels.switchCase(List.of(ItemDisplayContext.GUI, ItemDisplayContext.GROUND, ItemDisplayContext.FIXED), unbakedInventory))));
-        } else {
-            ItemModel.Unbaked unbaked = ItemModels.basic(itemModelGenerator.upload(item, Models.HANDHELD));
-            ItemModel.Unbaked unbakedBroken = ItemModels.basic(itemModelGenerator.registerSubModel(item, "_broken", Models.HANDHELD));
-
-            itemModelGenerator.registerCondition(item, new BrokenProperty(), unbakedBroken, unbaked);
+    public final void registerArtefact(ItemModelGenerator itemModelGenerator, SimpleArtefactModels.Artefact artefact) {
+        ItemModel.Unbaked unbaked = createArtefactModel(itemModelGenerator, artefact, "", ItemModels::basic);
+        ArtefactGlow glow = artefact.glow();
+        if(glow != null) {
+            unbaked = ItemModels.condition(new ArtefactGlowProperty(glow), createArtefactModel(itemModelGenerator, artefact, glow.modelSuffix, GlowingItemModel::new), unbaked);
         }
 
+        itemModelGenerator.registerCondition(artefact.artefact(), new BrokenProperty(), createArtefactModel(itemModelGenerator, artefact, "_broken", ItemModels::basic), unbaked);
+    }
+
+    private ItemModel.Unbaked createArtefactModel(ItemModelGenerator itemModelGenerator, SimpleArtefactModels.Artefact artefact, String suffix,
+                                                  Function<Identifier, ItemModel.Unbaked> modelFactory) {
+        Item item = artefact.artefact();
+
+        if(item instanceof CustomDaggerWeaponItem) {
+            return createDaggerModel(itemModelGenerator, item, suffix, modelFactory);
+        }
+        if(artefact.dualModel()) {
+            return createBigWeaponModel(itemModelGenerator, item, suffix, modelFactory);
+        }
+        return modelFactory.apply(itemModelGenerator.registerSubModel(item, suffix, Models.HANDHELD));
     }
 
     public final void registerSpearModels(ItemModelGenerator itemModelGenerator, Item item) {
