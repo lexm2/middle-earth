@@ -209,6 +209,8 @@ public class ItemTagProvider extends FabricTagProvider.ItemTagProvider {
 
         feathers.add(ResourceItemsME.SWAN_FEATHER);
         feathers.add(Items.FEATHER);
+        feathers.add(ItemsWT.SWAN_FEATHER);
+        feathers.add(ItemsWT.DUCK_FEATHER);
 
         EquipmentItemsME.helmetAttachments.forEach(cloaks::add);
         EquipmentItemsME.backAttachments.forEach(cloaks::add);
