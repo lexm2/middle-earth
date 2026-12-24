@@ -1,0 +1,24 @@
+{
+  "values": [
+    {
+      "id": "middle-earth:dale",
+      "required": false
+    },
+    {
+      "id": "middle-earth:dale_meadow",
+      "required": false
+    },
+    {
+      "id": "middle-earth:lonely_mountain_foothills",
+      "required": false
+    },
+    {
+      "id": "middle-earth:lonely_mountain_base",
+      "required": false
+    },
+    {
+      "id": "middle-earth:brown_lands",
+      "required": false
+    }
+  ]
+}

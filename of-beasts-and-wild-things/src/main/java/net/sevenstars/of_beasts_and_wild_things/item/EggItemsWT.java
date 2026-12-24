@@ -28,6 +28,12 @@ public class EggItemsWT {
             (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesWT.DUCK)), new Item.Settings());
     public static final Item GOOSE_SPAWN_EGG = registerItem("goose_spawn_egg",
             (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesWT.GOOSE)), new Item.Settings());
+    public static final Item RAVEN_SPAWN_EGG = registerItem("raven_spawn_egg",
+            (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesWT.RAVEN)), new Item.Settings());
+    public static final Item THRUSH_SPAWN_EGG = registerItem("thrush_spawn_egg",
+            (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesWT.THRUSH)), new Item.Settings());
+    public static final Item HERON_SPAWN_EGG = registerItem("heron_spawn_egg",
+            (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesWT.HERON)), new Item.Settings());
     public static final Item SNAIL_SPAWN_EGG = registerItem("snail_spawn_egg",
             (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesWT.SNAIL)), new Item.Settings());
 

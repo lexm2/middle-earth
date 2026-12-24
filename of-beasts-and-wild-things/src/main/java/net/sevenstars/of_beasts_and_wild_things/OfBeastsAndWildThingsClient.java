@@ -17,6 +17,8 @@ import net.sevenstars.of_beasts_and_wild_things.entity.snail.SnailEntityRenderer
 import net.sevenstars.of_beasts_and_wild_things.entity.swan.SwanEntityRenderer;
 import net.sevenstars.of_beasts_and_wild_things.entity.model.EntityModelLayersWT;
 import net.sevenstars.of_beasts_and_wild_things.entity.waterfowl.WaterfowlRenderer;
+import net.sevenstars.of_beasts_and_wild_things.entity.heron.HeronRenderer;
+import net.sevenstars.of_beasts_and_wild_things.entity.raven.RavenRenderer;
 
 public class OfBeastsAndWildThingsClient implements ClientModInitializer {
     @Override
@@ -29,6 +31,9 @@ public class OfBeastsAndWildThingsClient implements ClientModInitializer {
         EntityRendererRegistry.register(EntitiesWT.DEER, DeerEntityRenderer::new);
         EntityRendererRegistry.register(EntitiesWT.DUCK, ctx -> new WaterfowlRenderer(ctx, EntityModelLayersWT.DUCK, 0.3f, "duck", "mallard_drake", "mallard_hen", "white"));
         EntityRendererRegistry.register(EntitiesWT.GOOSE, ctx -> new WaterfowlRenderer(ctx, EntityModelLayersWT.GOOSE, 0.4f, "goose", "greylag", "white"));
+        EntityRendererRegistry.register(EntitiesWT.RAVEN, RavenRenderer::new);
+        EntityRendererRegistry.register(EntitiesWT.THRUSH, RavenRenderer::thrush);
+        EntityRendererRegistry.register(EntitiesWT.HERON, HeronRenderer::new);
 
         EntityRendererRegistry.register(EntitiesWT.SWAN_EGG, FlyingItemEntityRenderer::new);
 

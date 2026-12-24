@@ -1,5 +1,7 @@
 package net.sevenstars.of_beasts_and_wild_things.entity.model;
 
+import net.sevenstars.of_beasts_and_wild_things.entity.heron.HeronRenderer;
+import net.sevenstars.of_beasts_and_wild_things.entity.raven.RavenRenderer;
 import net.sevenstars.of_beasts_and_wild_things.entity.waterfowl.WaterfowlModels;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -22,6 +24,8 @@ public class EntityModelLayersWT {
     public static final EntityModelLayer DEER = EntityModelLayersWT.registerEntityModelLayer("deer", DeerEntityModel.getTexturedModelData());
     public static final EntityModelLayer DUCK = EntityModelLayersWT.registerEntityModelLayer("duck", WaterfowlModels.duck());
     public static final EntityModelLayer GOOSE = EntityModelLayersWT.registerEntityModelLayer("goose", WaterfowlModels.goose());
+    public static final EntityModelLayer RAVEN = EntityModelLayersWT.registerEntityModelLayer("raven", RavenRenderer.Model.getTexturedModelData());
+    public static final EntityModelLayer HERON = EntityModelLayersWT.registerEntityModelLayer("heron", HeronRenderer.Model.getTexturedModelData());
 
     private static EntityModelLayer registerEntityModelLayer(String registryName, TexturedModelData modelData) {
         EntityModelLayer entityModelLayer = new EntityModelLayer(OfBeastsAndWildThings.id(registryName), "main");

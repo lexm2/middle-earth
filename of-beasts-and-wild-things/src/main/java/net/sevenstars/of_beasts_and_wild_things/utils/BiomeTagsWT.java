@@ -11,4 +11,7 @@ public class BiomeTagsWT {
     public static TagKey<Biome> DEER_SPAWNS = TagKey.of(RegistryKeys.BIOME, OfBeastsAndWildThings.id("deer_spawns"));
     public static TagKey<Biome> DUCK_SPAWNS = TagKey.of(RegistryKeys.BIOME, OfBeastsAndWildThings.id("duck_spawns"));
     public static TagKey<Biome> GOOSE_SPAWNS = TagKey.of(RegistryKeys.BIOME, OfBeastsAndWildThings.id("goose_spawns"));
+    public static TagKey<Biome> RAVEN_SPAWNS = TagKey.of(RegistryKeys.BIOME, OfBeastsAndWildThings.id("raven_spawns"));
+    public static TagKey<Biome> THRUSH_SPAWNS = TagKey.of(RegistryKeys.BIOME, OfBeastsAndWildThings.id("thrush_spawns"));
+    public static TagKey<Biome> HERON_SPAWNS = TagKey.of(RegistryKeys.BIOME, OfBeastsAndWildThings.id("heron_spawns"));
 }
