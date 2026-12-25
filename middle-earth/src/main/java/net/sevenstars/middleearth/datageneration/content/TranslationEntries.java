@@ -668,6 +668,9 @@ public class TranslationEntries {
             put(of(LangCategory.ALERT, "hood_up"), "Hood up.");
 
             put(of(LangCategory.ALERT, "fell_beast.not_evil"), "It answers only to those who serve evil.");
+            put(of(LangCategory.ALERT, "fell_beast.baited"), "It has tasted meat, and now it wants yours. Beat it, and it may yield.");
+            put(of(LangCategory.ALERT, "fell_beast.yields"), "It yields. Feed it %s raw meat before it recovers.");
+            put(of(LangCategory.ALERT, "fell_beast.fed"), "It eats from your hand: %s of %s.");
 
             put(of(LangCategory.ALERT, "seat.occupied"), "This seat is occupied.");
             put(of(LangCategory.ALERT, "seat.space_not_empty"), "Block above the seat is not empty.");

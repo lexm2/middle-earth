@@ -147,6 +147,7 @@ public class EntitiesME {
         SpawnRestriction.register(SHELOBITE_SCUTTLER, onGroundLocation, heightmapType, ShelobiteScuttlerEntity::canSpawn);
         SpawnRestriction.register(SPAWN_OF_SHELOB, onGroundLocation, heightmapType, SpawnOfShelobEntity::canSpawn);
 
+        SpawnRestriction.register(FELL_BEAST, onGroundLocation, heightmapType, FellBeastEntity::canSpawn);
         SpawnRestriction.register(CAVE_TROLL, onGroundLocation, heightmapType, CaveTrollEntity::canSpawn);
         SpawnRestriction.register(STONE_TROLL, onGroundLocation, heightmapType, StoneTrollEntity::canSpawn);
         SpawnRestriction.register(GREAT_HORN, onGroundLocation, heightmapType, GreatHornEntity::canSpawn);

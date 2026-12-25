@@ -1,20 +1,23 @@
 package net.sevenstars.middleearth.entity.beasts.fell_beast;
 
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.FoodComponent;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.Tameable;
 import net.minecraft.entity.MovementType;
+import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
+import net.minecraft.entity.ai.goal.GoalSelector;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
+import net.minecraft.entity.ai.goal.PrioritizedGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundFarGoal;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
+import net.minecraft.entity.attribute.EntityAttributeInstance;
+import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
@@ -24,19 +27,23 @@ import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
-import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.PlayerInput;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.random.Random;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.entity.beasts.AbstractBeastEntity;
@@ -45,6 +52,7 @@ import net.sevenstars.middleearth.resources.datas.common.DispositionType;
 import net.sevenstars.middleearth.resources.datas.factions.Faction;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
 import net.sevenstars.middleearth.utils.ItemTagsME;
+import net.sevenstars.middleearth.utils.SpawnUtil;
 
 import java.util.Comparator;
 import java.util.List;
@@ -53,10 +61,17 @@ import java.util.function.Predicate;
 public class FellBeastEntity extends HostileEntity {
     private static final TrackedData<Byte> MODE = DataTracker.registerData(FellBeastEntity.class, TrackedDataHandlerRegistry.BYTE);
     private static final TrackedData<Boolean> TAME = DataTracker.registerData(FellBeastEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final byte GROUNDED = 0, FLYING = 1, FLARING = 2, BEATING = 3;
+    private static final byte GROUNDED = 0, FLYING = 1, FLARING = 2, BEATING = 3, YIELDED = 4;
     // the neck reaches well past the hitbox
     private static final double REACH = 2.5;
-    private static final int TAME_CHANCE = 10;
+    private static final double TAME_HEALTH = 120.0, TAME_DAMAGE = 12.0, WILD_ARMOR = 10.0, TAME_ARMOR = 6.0;
+    private static final EntityAttributeModifier SWOOP = new EntityAttributeModifier(MiddleEarth.id("fell_beast_swoop"), 0.3, EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+    // about a stack of meat from nearly dead to full
+    private static final float MEAL = 2.0F;
+    private static final int WILD_XP = 100, TAME_XP = 5;
+    // tried many times a second on the peaks, so this is about one every few nights
+    private static final int SPAWN_CHANCE = 250;
+    private static final double SPAWN_SPACING = 256.0;
     // it climbs by itself this long after leaving the ground
     private static final int TAKE_OFF_TIME = 20;
     // a rider's bite in the air stays ready this long, as one tick is too hard to time
@@ -73,6 +88,8 @@ public class FellBeastEntity extends HostileEntity {
     final FellBeastMotion motion = new FellBeastMotion();
 
     private final FellBeastMoveControl wings = new FellBeastMoveControl(this);
+    FellBeastFight fight = new FellBeastFight(this);
+    private FellBeastAttack attack = FellBeastAttack.BITE;
     private int attackTicks, airTicks, nextBite, swoopTicks;
     private List<FellBeastWingEntity> wingParts = List.of();
     // set while the superclass is being made, so it must not have a value here
@@ -82,19 +99,21 @@ public class FellBeastEntity extends HostileEntity {
     public FellBeastEntity(EntityType<? extends HostileEntity> type, World world) {
         super(type, world);
         this.moveControl = this.wings;
-        this.experiencePoints = 30;
+        this.experiencePoints = WILD_XP;
     }
 
     public static DefaultAttributeContainer.Builder setAttributes() {
+        // health and damage as on normal, the fight suits them to the difficulty
         return HostileEntity.createHostileAttributes()
-                .add(EntityAttributes.MAX_HEALTH, 120.0)
-                .add(EntityAttributes.ARMOR, 6.0)
-                .add(EntityAttributes.ATTACK_DAMAGE, 12.0)
+                .add(EntityAttributes.MAX_HEALTH, 400.0)
+                .add(EntityAttributes.ARMOR, WILD_ARMOR)
+                .add(EntityAttributes.ARMOR_TOUGHNESS, 4.0)
+                .add(EntityAttributes.ATTACK_DAMAGE, 20.0)
                 .add(EntityAttributes.ATTACK_KNOCKBACK, 1.0)
                 .add(EntityAttributes.KNOCKBACK_RESISTANCE, 1.0)
                 .add(EntityAttributes.MOVEMENT_SPEED, 0.25)
                 .add(EntityAttributes.STEP_HEIGHT, 1.5)
-                .add(EntityAttributes.FOLLOW_RANGE, 80.0)
+                .add(EntityAttributes.FOLLOW_RANGE, 100.0)
                 .add(EntityAttributes.CAMERA_DISTANCE, 12.0);
     }
 
@@ -115,7 +134,7 @@ public class FellBeastEntity extends HostileEntity {
         this.goalSelector.add(5, new LookAroundGoal(this));
         this.targetSelector.add(0, new RevengeGoal(this));
         this.targetSelector.add(1, new ActiveTargetGoal<>(this, PlayerEntity.class, true,
-                (target, world) -> !this.isTame() && !servesEvil(target)));
+                (target, world) -> !this.isTame() && target instanceof ServerPlayerEntity player && this.fight.hunts(player)));
     }
 
     @Override
@@ -125,8 +144,41 @@ public class FellBeastEntity extends HostileEntity {
         builder.add(TAME, false);
     }
 
+    public static boolean canSpawn(EntityType<FellBeastEntity> type, ServerWorldAccess access, SpawnReason reason, BlockPos pos, Random random) {
+        if (reason != SpawnReason.NATURAL) return SpawnUtil.canSpawn(pos, access, reason);
+        ServerWorld world = access.toServerWorld();
+        return random.nextInt(SPAWN_CHANCE) == 0 && world.getDifficulty() != Difficulty.PEACEFUL && world.isNight()
+                && world.isSkyVisible(pos) && SpawnUtil.canSpawn(pos, access, reason)
+                && world.getEntitiesByType(type, beast -> !beast.isTame() && beast.getBlockPos().isWithinDistance(pos, SPAWN_SPACING)).isEmpty();
+    }
+
     public boolean isFlying() {
-        return this.dataTracker.get(MODE) != GROUNDED;
+        byte mode = this.dataTracker.get(MODE);
+        return mode != GROUNDED && mode != YIELDED;
+    }
+
+    // beaten by the player who baited it, and waiting to be fed
+    public boolean hasYielded() {
+        return this.dataTracker.get(MODE) == YIELDED;
+    }
+
+    void collapse() {
+        // they stand still while it lies there, and would take up again where they were
+        this.stopGoals(this.goalSelector);
+        this.stopGoals(this.targetSelector);
+        this.wings.rest(0.0F);
+        if (this.isFlying()) this.touchDown();
+        this.attackTicks = 0;
+        this.dataTracker.set(MODE, YIELDED);
+    }
+
+    private void stopGoals(GoalSelector goals) {
+        goals.getGoals().forEach(PrioritizedGoal::stop);
+    }
+
+    @Override
+    protected boolean isImmobile() {
+        return super.isImmobile() || this.hasYielded();
     }
 
     public boolean isFlaring() {
@@ -158,12 +210,16 @@ public class FellBeastEntity extends HostileEntity {
         return this.lastMove.y < -1.0;
     }
 
+    boolean isHanging() {
+        return this.lastMove.lengthSquared() < 0.01;
+    }
+
     boolean isTakingOff() {
         return this.airTicks < TAKE_OFF_TIME;
     }
 
     // only the server knows factions
-    private static boolean servesEvil(Entity entity) {
+    static boolean servesEvil(Entity entity) {
         return entity instanceof ServerPlayerEntity player && PlayerDataService.getPlayerDisposition(player, player.getEntityWorld()) == DispositionType.EVIL;
     }
 
@@ -184,8 +240,13 @@ public class FellBeastEntity extends HostileEntity {
         return this.getEntityPos().add(this.getRotationVector(0.0F, this.getYaw()).multiply(distance));
     }
 
+    void startAttack(FellBeastAttack attack) {
+        this.startAttack(attack, attack.strike);
+    }
+
     // ticks until the blow lands, or that a rider's bite in the air stays ready
     void startAttack(FellBeastAttack attack, int ticks) {
+        this.attack = attack;
         this.attackTicks = ticks;
         this.getEntityWorld().sendEntityStatus(this, attack.status());
         this.playSound(SoundEvents.ENTITY_RAVAGER_ATTACK, 2.0F, 0.6F);
@@ -202,9 +263,21 @@ public class FellBeastEntity extends HostileEntity {
             this.swoop(world, rider);
             this.tickOrderedBite(world, rider);
         } else if (this.attackTicks > 0 && --this.attackTicks == 0) {
+            if (this.attack == FellBeastAttack.WING_BLAST) {
+                this.fight.blast(world);
+                return;
+            }
             LivingEntity target = this.getTarget();
-            if (target != null && this.isInAttackRange(target)) this.tryAttack(world, target);
+            if (target != null && this.isInAttackRange(target)) this.strike(world, target);
         }
+    }
+
+    // a wild one in the air has all its weight behind the blow
+    private void strike(ServerWorld world, LivingEntity target) {
+        EntityAttributeInstance damage = this.getAttributeInstance(EntityAttributes.ATTACK_DAMAGE);
+        if (this.isFlying() && !this.isTame()) damage.updateModifier(SWOOP);
+        this.tryAttack(world, target);
+        damage.removeModifier(SWOOP);
     }
 
     private void tickOrderedBite(ServerWorld world, PlayerEntity rider) {
@@ -260,7 +333,7 @@ public class FellBeastEntity extends HostileEntity {
         boolean mounting = this.isTame() && !this.hasPassengers() && !player.shouldCancelInteraction();
         if (!feeding && !mounting) return super.interactMob(player, hand);
         if (player instanceof ServerPlayerEntity serverPlayer) {
-            if (!servesEvil(serverPlayer)) player.sendMessage(Text.translatable("alert.%s.fell_beast.not_evil".formatted(MiddleEarth.MOD_ID)), true);
+            if (!servesEvil(serverPlayer)) FellBeastFight.tell(serverPlayer, "not_evil");
             else if (feeding) this.feed(serverPlayer, stack);
             else player.startRiding(this);
         }
@@ -268,20 +341,64 @@ public class FellBeastEntity extends HostileEntity {
     }
 
     private void feed(ServerPlayerEntity player, ItemStack stack) {
-        FoodComponent food = stack.get(DataComponentTypes.FOOD);
-        this.playSound(SoundEvents.ENTITY_HORSE_EAT, 2.0F, 0.6F);
         if (this.isTame()) {
-            this.heal(food == null ? 2.0F : food.nutrition() * 2.0F);
+            this.heal(MEAL);
         } else {
-            boolean tamed = player.isInCreativeMode() || this.random.nextInt(TAME_CHANCE) == 0;
-            if (tamed) {
-                this.dataTracker.set(TAME, true);
-                this.setTarget(null);
-            }
-            player.getEntityWorld().spawnParticles(tamed ? ParticleTypes.HEART : ParticleTypes.SMOKE,
+            if (player.isInCreativeMode()) this.tame();
+            else if (!this.fight.offerMeat(player)) return;
+            player.getEntityWorld().spawnParticles(this.isTame() ? ParticleTypes.HEART : ParticleTypes.SMOKE,
                     this.getX(), this.getBodyY(1.0), this.getZ(), 12, 1.5, 0.5, 1.5, 0.02);
         }
+        this.playSound(SoundEvents.ENTITY_HORSE_EAT, 2.0F, 0.6F);
         stack.decrementUnlessCreative(1, player);
+    }
+
+    void tame() {
+        this.setTame();
+        if (this.hasYielded()) this.dataTracker.set(MODE, GROUNDED);
+        this.setHealth(this.getMaxHealth());
+        this.stopGoals(this.targetSelector);
+        this.setTarget(null);
+        this.setAttacker(null);
+        // it holds no grudges, and has no bar
+        this.fight.hideBar();
+        this.fight = new FellBeastFight(this);
+    }
+
+    private void setTame() {
+        this.dataTracker.set(TAME, true);
+        this.setStrength(TAME_HEALTH, TAME_DAMAGE);
+        this.getAttributeInstance(EntityAttributes.ARMOR).setBaseValue(TAME_ARMOR);
+        this.getAttributeInstance(EntityAttributes.ARMOR_TOUGHNESS).setBaseValue(0.0);
+        this.experiencePoints = TAME_XP;
+    }
+
+    // keeps the share of its health it has left
+    void setStrength(double health, double damage) {
+        float share = this.getHealth() / this.getMaxHealth();
+        this.getAttributeInstance(EntityAttributes.MAX_HEALTH).setBaseValue(health);
+        this.getAttributeInstance(EntityAttributes.ATTACK_DAMAGE).setBaseValue(damage);
+        this.setHealth(share * this.getMaxHealth());
+    }
+
+    @Override
+    protected void applyDamage(ServerWorld world, DamageSource source, float amount) {
+        float health = this.getHealth();
+        super.applyDamage(world, source, amount);
+        if (!this.isTame()) this.fight.onHurt(source, health - this.getHealth());
+    }
+
+    // others can still finish it off, but not fire or a stray blow from the one who beat it
+    @Override
+    public boolean isInvulnerableTo(ServerWorld world, DamageSource source) {
+        return super.isInvulnerableTo(world, source) || this.hasYielded() && !source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)
+                && (source.getAttacker() == null || this.fight.isBaiter(source.getAttacker()));
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        super.remove(reason);
+        this.fight.hideBar();
     }
 
     @Override
@@ -297,7 +414,7 @@ public class FellBeastEntity extends HostileEntity {
 
     @Override
     public boolean cannotDespawn() {
-        return this.isTame() || super.cannotDespawn();
+        return this.isTame() || this.fight.isBusy() || super.cannotDespawn();
     }
 
     @Override
@@ -406,12 +523,13 @@ public class FellBeastEntity extends HostileEntity {
     @Override
     public void tick() {
         this.trackMove();
-        // before the rider's keys, which would make a crash a landing
-        if (this.getEntityWorld() instanceof ServerWorld world) this.tickImpact(world);
+        // before the rider's keys, which would make a crash a landing; a wild one knows how to land
+        if (this.isTame() && this.getEntityWorld() instanceof ServerWorld world) this.tickImpact(world);
         super.tick();
         this.airTicks = this.isFlying() ? this.airTicks + 1 : 0;
         if (this.getEntityWorld() instanceof ServerWorld world) {
             this.tickAttack(world);
+            this.fight.tick(world);
             this.tickWings(world);
         }
         else this.motion.tick(this);
@@ -464,21 +582,19 @@ public class FellBeastEntity extends HostileEntity {
     }
 
     @Override
-    public boolean canImmediatelyDespawn(double distanceSquared) {
-        return false;
-    }
-
-    @Override
     protected void writeCustomData(WriteView view) {
         super.writeCustomData(view);
         view.putBoolean("Flying", this.isFlying());
+        // the loot table reads this
         view.putBoolean("Tame", this.isTame());
+        view.putBoolean("Yielded", this.hasYielded());
     }
 
     @Override
     protected void readCustomData(ReadView view) {
         super.readCustomData(view);
-        this.dataTracker.set(TAME, view.getBoolean("Tame", false));
+        if (view.getBoolean("Tame", false)) this.setTame();
+        else if (view.getBoolean("Yielded", false)) this.setHealth(this.getMaxHealth());
         boolean flying = view.getBoolean("Flying", false);
         if (flying == this.isFlying()) return;
         if (flying) this.fly();

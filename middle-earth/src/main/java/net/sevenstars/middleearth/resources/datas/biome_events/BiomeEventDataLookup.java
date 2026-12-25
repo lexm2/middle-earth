@@ -13,6 +13,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
+import net.sevenstars.middleearth.entity.EntitiesME;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.config.ServerConfigME;
 import net.sevenstars.middleearth.entity.npcs.NpcEntity;
@@ -64,6 +65,9 @@ public class BiomeEventDataLookup {
     }
 
     public static boolean canEntitySpawn(ServerWorld world, RegistryEntry<Biome> biome, BlockPos pos, EntityType<?> type, Random random) {
+        // has its own condition, and chunks closed to npcs would close to it too
+        if(type == EntitiesME.FELL_BEAST)
+            return true;
         RegistryEntry.Reference<BiomeEventData> dataRef = world.getRegistryManager().getOrThrow(DynamicRegistriesME.BIOME_EVENT).getEntry(MiddleEarth.ofId(biome.getIdAsString())).orElse(null);
         if(dataRef == null)
             return true;

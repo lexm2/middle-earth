@@ -57,6 +57,11 @@ public class FellBeastRenderer extends MobEntityRenderer<FellBeastEntity, FellBe
         FellBeastMotion motion = beast.motion;
         state.air = motion.air.get(tickProgress);
         state.flare = motion.flare.get(tickProgress);
+        // rears up and beats its wings as if hovering
+        float blast = motion.blast.get(tickProgress);
+        state.air = Math.max(state.air, blast);
+        state.flare = Math.max(state.flare, blast);
+        state.slump = motion.slump.get(tickProgress);
         state.flap = motion.flap.get(tickProgress);
         state.fold = motion.fold.get(tickProgress);
         state.bank = motion.bank.get(tickProgress);

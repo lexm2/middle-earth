@@ -1,6 +1,7 @@
 package net.sevenstars.middleearth.entity.beasts.fell_beast;
 
 import net.minecraft.entity.ai.control.MoveControl;
+import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.MathHelper;
@@ -10,11 +11,11 @@ import net.minecraft.world.RaycastContext;
 // In the air it always moves forward and turns at a limited rate, so it flies in wide arcs. The speed given to
 // moveTo is then in blocks per tick
 public class FellBeastMoveControl extends MoveControl {
-    private static final float GROUND_TURN = 12.0F, RIDDEN_TURN = 8.0F;
+    private static final float GROUND_TURN = 12.0F, GROUND_TURN_CHANGE = 4.0F, RIDDEN_TURN = 8.0F;
     // it turns by rolling, this many degrees a tick if it lay on its side, and less when it is very fast
     private static final float ROLLED_TURN = 6.5F, FAST_TURN_SPEED = 1.2F, ROLL_RATE = 8.0F, ROLL_CHANGE = 2.0F;
     private static final float MAX_ROLL = 27.0F, RIDDEN_ROLL = 60.0F;
-    private static final float MAX_CLIMB = 0.35F, MAX_DIVE = 0.55F, CLIMB_CHANGE = 0.03F, SPEED_CHANGE = 0.02F;
+    private static final float MAX_CLIMB = 0.35F, MAX_DIVE = 0.8F, CLIMB_CHANGE = 0.06F, SPEED_CHANGE = 0.025F;
     // with a rider it glides on its momentum, in blocks and degrees a tick
     private static final float GRAVITY = 0.05F, DRAG = 0.005F, SLOWING = 0.001F, ROLL_SLOWING = 0.003F;
     private static final float WINGBEAT = 0.03F, WINGBEAT_SPEED = 1.2F, PATH_TURN = 4.0F;
@@ -30,9 +31,10 @@ public class FellBeastMoveControl extends MoveControl {
     static final float LANDING_SPEED = 0.65F;
     // a tap of a key keeps the wings going this long
     private static final int BEAT_TIME = 10;
+    private static final double LOOK_AHEAD = 2.5;
 
     private final FellBeastEntity beast;
-    private float roll, rollRate, forward, climb;
+    private float roll, rollRate, forward, climb, groundTurn;
     private int beatTicks, climbTicks;
     private boolean settling;
 
@@ -45,10 +47,27 @@ public class FellBeastMoveControl extends MoveControl {
     public void tick() {
         if (!this.beast.isFlying()) {
             this.rest((float) this.beast.getVelocity().horizontalLength());
+            if (this.state == State.MOVE_TO) this.lookAhead();
+            else this.groundTurn = 0.0F;
             super.tick();
         } else {
             float up = (float) (this.targetY - this.beast.getY());
             this.fly(this.beast.yawTo(this.targetX, this.targetZ), (float) this.speed, MathHelper.clamp(up * 0.08F, -MAX_DIVE, MAX_CLIMB));
+        }
+    }
+
+    // a new path starts under its own feet, and turning to a spot that close makes it jerk about
+    private void lookAhead() {
+        Path path = this.beast.getNavigation().getCurrentPath();
+        if (path == null || path.isFinished()) return;
+        int last = Math.min(path.getCurrentNodeIndex() + 4, path.getLength() - 1);
+        for (int i = path.getCurrentNodeIndex(); i <= last; i++) {
+            Vec3d node = path.getNodePosition(this.beast, i);
+            // no cutting corners up or down a slope
+            if (Math.abs(node.y - this.beast.getY()) > 1.0) return;
+            this.targetX = node.x;
+            this.targetZ = node.z;
+            if (node.subtract(this.beast.getEntityPos()).horizontalLength() > LOOK_AHEAD) return;
         }
     }
 
@@ -143,7 +162,7 @@ public class FellBeastMoveControl extends MoveControl {
         return (float) (room > 0.0 ? -Math.sqrt(2.0 * pull * room) : -0.2 * room);
     }
 
-    private void rest(float forward) {
+    void rest(float forward) {
         this.roll = this.rollRate = 0.0F;
         this.climb = 0.0F;
         this.forward = forward;
@@ -164,10 +183,15 @@ public class FellBeastMoveControl extends MoveControl {
         return (float) Math.asin(MathHelper.clamp(turn / rolledTurn(speed), -1.0F, 1.0F)) * MathHelper.DEGREES_PER_RADIAN;
     }
 
+    // turns faster the further off it is, and picks up and loses that speed gradually
+    private static float easeRate(float rate, float off, float max, float change) {
+        return MathHelper.stepTowards(rate, MathHelper.clamp(off * 0.4F, -max, max), change);
+    }
+
     private void move(float towards, float maxRoll) {
         float off = MathHelper.subtractAngles(this.beast.getYaw(), towards);
         float wanted = MathHelper.clamp(rollFor(off * 0.15F, this.forward), -maxRoll, maxRoll);
-        this.rollRate = MathHelper.stepTowards(this.rollRate, MathHelper.clamp((wanted - this.roll) * 0.4F, -ROLL_RATE, ROLL_RATE), ROLL_CHANGE);
+        this.rollRate = easeRate(this.rollRate, wanted - this.roll, ROLL_RATE, ROLL_CHANGE);
         this.roll += this.rollRate;
 
         float yaw = this.beast.getYaw() + rolledTurn(this.forward) * MathHelper.sin(this.roll * MathHelper.RADIANS_PER_DEGREE);
@@ -184,6 +208,8 @@ public class FellBeastMoveControl extends MoveControl {
     // vanilla lets a mob on foot turn 90 degrees a tick
     @Override
     protected float wrapDegrees(float from, float to, float max) {
-        return super.wrapDegrees(from, to, Math.min(max, GROUND_TURN));
+        // eases in and out, as every new path may point it another way
+        this.groundTurn = easeRate(this.groundTurn, MathHelper.subtractAngles(from, to), GROUND_TURN, GROUND_TURN_CHANGE);
+        return from + this.groundTurn;
     }
 }

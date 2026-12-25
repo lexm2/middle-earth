@@ -187,8 +187,8 @@ public class BiomesME {
         createMountGundabadBiomes(context, BiomeKeyRegistryME.MOUNT_GUNDABAD_BASE, 0);
         createMountGundabadBiomes(context, BiomeKeyRegistryME.MOUNT_GUNDABAD, 1);
         createMountGundabadBiomes(context, BiomeKeyRegistryME.MOUNT_GUNDABAD_PEAKS, 2);
-        createMordorMountainsBiome(context, BiomeKeyRegistryME.MOUNT_DOOM, 2);
-        createMordorMountainsBiome(context, BiomeKeyRegistryME.MOUNT_DOOM_PIT, 2);
+        createMordorMountainsBiome(context, BiomeKeyRegistryME.MOUNT_DOOM, 4);
+        createMordorMountainsBiome(context, BiomeKeyRegistryME.MOUNT_DOOM_PIT, 4);
         createNanCurunirBiome(context, BiomeKeyRegistryME.NAN_CURUNIR);
         createLakeBiome(context, BiomeKeyRegistryME.NEN_HITHOEL);
         createLakeBiome(context, BiomeKeyRegistryME.NEN_HITHOEL_RAPIDS);
@@ -2583,8 +2583,11 @@ public class BiomesME {
             BiomeFeaturesME.addToughBerries(vegetation);
         } else if(step == 2) {
             BiomeFeaturesME.addBasaltPileRare(vegetation);
+            SpawnSettingsBuilderME.addFellBeast(spawnSettings);
         } else if(step == 3) {
             vegetation.add(NetherPlacedFeatures.DELTA);
+        } else if(step == 4) { // Mount Doom
+            BiomeFeaturesME.addBasaltPileRare(vegetation);
         }
 
         BiomeFeaturesME.addAshBlockOre(vegetation);

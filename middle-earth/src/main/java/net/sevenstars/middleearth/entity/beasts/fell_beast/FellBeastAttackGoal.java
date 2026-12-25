@@ -6,30 +6,43 @@ import net.minecraft.util.math.MathHelper;
 
 // The blow lands partway into the animation, see FellBeastEntity.tickAttack
 public class FellBeastAttackGoal extends MeleeAttackGoal {
-    private static final int COOLDOWN = 45;
+    private static final int COOLDOWN = 32, WEARY_COOLDOWN = 25;
+    // a mob's pace goes by the square of this: nearly a sprint, and past one when weary
+    private static final double CHASE = 1.75, WEARY_CHASE = 2.2;
     private final FellBeastEntity beast;
     private int cooldown;
 
     public FellBeastAttackGoal(FellBeastEntity beast) {
-        super(beast, 1.3, true);
+        super(beast, CHASE, true);
         this.beast = beast;
+    }
+
+    @Override
+    public boolean canStart() {
+        return !this.beast.fight.keepsAway() && super.canStart();
+    }
+
+    @Override
+    public boolean shouldContinue() {
+        return !this.beast.fight.keepsAway() && super.shouldContinue();
     }
 
     @Override
     public void tick() {
         super.tick();
+        this.beast.getNavigation().setSpeed(this.beast.fight.isWeary() ? WEARY_CHASE : CHASE);
         if (this.cooldown > 0) this.cooldown--;
-        // or it walks on until the target is inside its neck
+        // or it walks on until the target is inside its neck; it does follow one that backs off from a blow
         LivingEntity target = this.beast.getTarget();
-        if (this.beast.isStriking() || target != null && this.beast.isInAttackRange(target)) this.beast.getNavigation().stop();
+        if (target != null && this.beast.isInAttackRange(target)) this.beast.getNavigation().stop();
     }
 
     @Override
     protected void attack(LivingEntity target) {
-        if (this.cooldown > 0 || !this.canAttack(target)) return;
-        this.cooldown = COOLDOWN;
-        FellBeastAttack attack = this.pickAttack(target);
-        this.beast.startAttack(attack, attack.strike);
+        if (this.cooldown > 0 || this.beast.isStriking() || !this.canAttack(target)) return;
+        // desperate once it can no longer fly
+        this.cooldown = this.beast.fight.isWeary() ? WEARY_COOLDOWN : COOLDOWN;
+        this.beast.startAttack(this.pickAttack(target));
     }
 
     // the claw on the target's side, or mostly a bite when it stands in front

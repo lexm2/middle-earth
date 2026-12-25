@@ -28,6 +28,10 @@ public class SpawnSettingsBuilderME {
         builder.spawn(SpawnGroup.CREATURE, 8, new SpawnSettings.SpawnEntry(EntityType.COW, 4, 4));
     }
 
+    // how rare it is comes from its spawn condition, it may be alone in the pool
+    public static void addFellBeast(SpawnSettings.Builder builder){
+        builder.spawn(SpawnGroup.MONSTER, 1, new SpawnSettings.SpawnEntry(EntitiesME.FELL_BEAST, 1, 1));
+    }
     public static void addRareWarg(SpawnSettings.Builder builder){
         builder.spawn(SpawnGroup.CREATURE, 3,  new SpawnSettings.SpawnEntry(EntitiesME.WARG, 1, 3));
     }

@@ -7,7 +7,7 @@ import net.minecraft.client.render.entity.state.LivingEntityRenderState;
 @Environment(EnvType.CLIENT)
 public class FellBeastRenderState extends LivingEntityRenderState {
     // 0 to 1
-    public float air, flare, flap, fold;
+    public float air, flare, flap, fold, slump;
     // -1 tipping over to 1 pulling up
     public float pull;
     // degrees

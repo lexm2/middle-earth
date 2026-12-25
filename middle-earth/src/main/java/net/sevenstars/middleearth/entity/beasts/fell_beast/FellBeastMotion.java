@@ -17,7 +17,7 @@ class FellBeastMotion {
     // degrees a tick its path bends when it pulls up or tips over as hard as it can
     private static final float MAX_PULL = 5.0F;
 
-    final Eased air = new Eased(), flare = new Eased(), flap = new Eased(), fold = new Eased();
+    final Eased air = new Eased(), flare = new Eased(), flap = new Eased(), fold = new Eased(), blast = new Eased(), slump = new Eased();
     // degrees: bank right and climb are positive
     final Eased bank = new Eased(), wingtips = new Eased(), lean = new Eased(), pull = new Eased();
     int tookOff = -1000, touchedDown = -1000, attacked = -1000;
@@ -67,6 +67,10 @@ class FellBeastMotion {
         this.lastSink = -y;
         this.fold.step(flying && !braking ? MathHelper.clampedMap((float) -y, FOLD_SINK, FOLDED_SINK, 0.0F, 1.0F) : 0.0F, 0.1F);
 
+        boolean blasting = this.attack == FellBeastAttack.WING_BLAST && beast.age - this.attacked < FellBeastAttack.WING_BLAST.done;
+        this.blast.step(blasting ? 1.0F : 0.0F, 0.12F);
+        this.slump.step(beast.hasYielded() ? 1.0F : 0.0F, 0.05F);
+
         float turn = MathHelper.wrapDegrees(beast.bodyYaw - beast.lastBodyYaw);
         this.bank.ease(flying ? MathHelper.clamp(FellBeastMoveControl.rollFor(turn, (float) forward), -MAX_BANK, MAX_BANK) : 0.0F, 0.4F);
         this.wingtips.ease(this.bank.value, 0.1F);
@@ -76,14 +80,14 @@ class FellBeastMotion {
 
         if (beast.hasPassengers()) this.seat = FellBeastRenderer.findSeat(beast);
 
-        if (flying && !beast.isSilent() && this.isFlapSoundTick(beast.age)) {
+        if ((flying || this.blast.value > 0.5F) && !beast.isSilent() && this.isFlapSoundTick(beast.age)) {
             beast.getEntityWorld().playSoundClient(beast.getX(), beast.getY(), beast.getZ(),
                     SoundEvents.ENTITY_ENDER_DRAGON_FLAP, beast.getSoundCategory(), 2.0F, 0.7F, false);
         }
     }
 
     private boolean isFlapSoundTick(int age) {
-        if (this.flare.value > 0.5F) return reaches(FellBeastMarkers.HOVER_FLAPS, age, FellBeastMarkers.HOVER_LENGTH, HOVER_SPEED);
+        if (Math.max(this.flare.value, this.blast.value) > 0.5F) return reaches(FellBeastMarkers.HOVER_FLAPS, age, FellBeastMarkers.HOVER_LENGTH, HOVER_SPEED);
         int sinceTakeOff = age - this.tookOff;
         if (sinceTakeOff < FellBeastMarkers.TAKE_OFF_LENGTH) return reaches(FellBeastMarkers.TAKE_OFF_FLAPS, sinceTakeOff, FellBeastMarkers.TAKE_OFF_LENGTH, 1);
         if (this.flap.value <= 0.5F) return false;
