@@ -4,6 +4,8 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.entity.beasts.fell_beast.FellBeastEntity;
+import net.sevenstars.middleearth.network.packets.client2server.FellBeastBitePacket;
 import net.sevenstars.middleearth.network.packets.client2server.HoodStateTogglePacket;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
@@ -14,10 +16,12 @@ public class KeyInputHandler {
 
     public static final KeyBinding.Category ME_KEY_CATEGORY = KeyBinding.Category.create(Identifier.of(MiddleEarth.MOD_ID, "me"));
     public static final String ME_KEY_HOOD_STATE_TOGGLE = "key.%s.hood_state_toggle".formatted(MiddleEarth.MOD_ID);
+    public static final String ME_KEY_FELL_BEAST_BITE = "key.%s.fell_beast_bite".formatted(MiddleEarth.MOD_ID);
     public static final String ME_KEY_MAP_TELEPORT = "key.%s.map_teleport".formatted(MiddleEarth.MOD_ID);
     public static final String ME_KEY_MAP_FULLSCREEN_TOGGLE = "key.%s.map_fullscreen_toggle".formatted(MiddleEarth.MOD_ID);
 
     public static KeyBinding hoodStateToggleKey;
+    public static KeyBinding fellBeastBiteKey;
     // Used in MapScreen
     public static KeyBinding mapTeleportKey;
     public static KeyBinding mapFullscreenToggle;
@@ -34,6 +38,11 @@ public class KeyInputHandler {
                 ClientPlayNetworking.send(new HoodStateTogglePacket());
             }
             hoodKeyHeld = hoodStateToggleKey.isPressed();
+
+            while(fellBeastBiteKey.wasPressed()) {
+                if(client.player != null && client.player.getVehicle() instanceof FellBeastEntity)
+                    ClientPlayNetworking.send(FellBeastBitePacket.INSTANCE);
+            }
         });
     }
 
@@ -42,6 +51,13 @@ public class KeyInputHandler {
                 ME_KEY_HOOD_STATE_TOGGLE,
                 InputUtil.Type.KEYSYM,
                 GLFW.GLFW_KEY_J,
+                ME_KEY_CATEGORY
+        ));
+
+        fellBeastBiteKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                ME_KEY_FELL_BEAST_BITE,
+                InputUtil.Type.KEYSYM,
+                GLFW.GLFW_KEY_R,
                 ME_KEY_CATEGORY
         ));
 

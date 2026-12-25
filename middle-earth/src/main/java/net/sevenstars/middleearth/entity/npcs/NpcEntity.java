@@ -611,7 +611,7 @@ public class NpcEntity extends PathAwareEntity implements EquipmentHolder, Cross
         super.setCustomName(name);
     }
 
-    protected Faction getFaction(){
+    public Faction getFaction(){
         NpcData data = retrieveNpcData();
         if(data == null)
             return null;

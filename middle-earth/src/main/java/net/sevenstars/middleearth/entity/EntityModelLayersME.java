@@ -20,6 +20,7 @@ import net.sevenstars.middleearth.entity.barrel.BarrelEntityModel;
 import net.sevenstars.middleearth.entity.beasts.broadhoof.BroadhoofGoatModel;
 import net.sevenstars.middleearth.entity.beasts.broadhoof.features.BroadhoofGoatArmorModel;
 import net.sevenstars.middleearth.entity.beasts.broadhoof.features.BroadhoofGoatSaddleModel;
+import net.sevenstars.middleearth.entity.beasts.fell_beast.FellBeastModelData;
 import net.sevenstars.middleearth.entity.beasts.great_horn.GreatHornModel;
 import net.sevenstars.middleearth.entity.beasts.cave_troll.CaveTrollEntityModel;
 import net.sevenstars.middleearth.entity.beasts.cave_troll.feature.CaveTrollBannerModel;
@@ -66,6 +67,7 @@ public final class EntityModelLayersME {
     public static final EntityModelLayer WARG_ARMOR_ADDONS_SPINE = EntityModelLayersME.registerEntityModelLayer("warg_armor_addons_spine", WargArmorBaseAddonsModel.getTexturedModelDataSpine());
     public static final EntityModelLayer WARG_ARMOR_ADDONS_SIDE_SKULL = EntityModelLayersME.registerEntityModelLayer("warg_armor_addons_side_skull", WargArmorSideAddonsModel.getTexturedModelDataSideSkulls());
     public static final EntityModelLayer WARG_SADDLE = EntityModelLayersME.registerEntityModelLayer("warg_saddle", WargSaddleModel.getTexturedModelData());
+    public static final EntityModelLayer FELL_BEAST = EntityModelLayersME.registerEntityModelLayer("fell_beast", FellBeastModelData.getTexturedModelData());
     public static final EntityModelLayer SNOW_TROLL = EntityModelLayersME.registerEntityModelLayer("snow_troll", SnowTrollModel.getTexturedModelData());
     public static final EntityModelLayer CAVE_TROLL = EntityModelLayersME.registerEntityModelLayer("cave_troll", CaveTrollEntityModel.getTexturedModelData());
     public static final EntityModelLayer CAVE_TROLL_SADDLE = EntityModelLayersME.registerEntityModelLayer("cave_troll_sddle", CaveTrollSaddleModel.getTexturedModelData());

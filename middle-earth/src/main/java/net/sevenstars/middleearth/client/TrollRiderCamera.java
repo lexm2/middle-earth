@@ -17,14 +17,20 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.entity.beasts.cave_troll.CaveTrollEntity;
+import net.sevenstars.middleearth.entity.beasts.fell_beast.FellBeastEntity;
 
-// Over-the-shoulder third person camera for cave troll riders.
+// Over-the-shoulder third person camera for cave troll riders, and one behind and above for fell beast riders.
 public class TrollRiderCamera {
     private static final double BACK = 4.0;
     private static final double SIDE = 1.6;
     private static final double UP = 0.6;
 
+    private static final double FELL_BEAST_BACK = 12.0;
+    private static final double FELL_BEAST_UP = 3.0;
+
     private static final double SWAY_FOLLOW = 6.0;
+    // its body bobs a block up and down
+    private static final double FELL_BEAST_SWAY_FOLLOW = 1.0;
     private static final double HEIGHT_FOLLOW = 10.0;
     private static final double WALL_RELEASE = 4.0;
 
@@ -41,7 +47,7 @@ public class TrollRiderCamera {
 
     public static void register() {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            boolean riding = isRidingTroll(client.player);
+            boolean riding = isRiding(client.player);
             if(riding && perspectiveBeforeMounting == null) {
                 perspectiveBeforeMounting = client.options.getPerspective();
                 client.options.setPerspective(Perspective.THIRD_PERSON_BACK);
@@ -51,23 +57,24 @@ public class TrollRiderCamera {
                 perspectiveBeforeMounting = null;
             }
             // Or the world it is in stays in memory after the player has left it
-            if(!isRidingTroll(client.getCameraEntity())) {
+            if(!isRiding(client.getCameraEntity())) {
                 lastVehicle = null;
             }
         });
     }
 
-    public static boolean isRidingTroll(Entity entity) {
-        return entity != null && entity.getVehicle() instanceof CaveTrollEntity;
+    public static boolean isRiding(Entity entity) {
+        return entity != null && (entity.getVehicle() instanceof CaveTrollEntity || entity.getVehicle() instanceof FellBeastEntity);
     }
 
     public static boolean isActive(MinecraftClient client) {
-        return isRidingTroll(client.getCameraEntity()) && client.options.getPerspective() == Perspective.THIRD_PERSON_BACK;
+        return isRiding(client.getCameraEntity()) && client.options.getPerspective() == Perspective.THIRD_PERSON_BACK;
     }
 
     public static View compute(Entity rider, float tickProgress) {
         World world = rider.getEntityWorld();
         Entity vehicle = rider.getVehicle();
+        boolean fellBeast = vehicle instanceof FellBeastEntity;
         long now = System.nanoTime();
         double dt = MathHelper.clamp((now - lastFrameNanos) / 1.0E9, 0.0, 0.1);
         boolean reset = vehicle != lastVehicle || now - lastFrameNanos > 500_000_000L;
@@ -85,14 +92,15 @@ public class TrollRiderCamera {
             smoothedRiderOffset = riderOffset;
             smoothedY = eye.y;
         }
-        smoothedRiderOffset = smoothedRiderOffset.add(riderOffset.subtract(smoothedRiderOffset).multiply(follow(SWAY_FOLLOW, dt)));
+        smoothedRiderOffset = smoothedRiderOffset.add(riderOffset.subtract(smoothedRiderOffset).multiply(follow(fellBeast ? FELL_BEAST_SWAY_FOLLOW : SWAY_FOLLOW, dt)));
         Vec3d steadyEye = vehiclePos.add(smoothedRiderOffset);
         smoothedY += (steadyEye.y - smoothedY) * follow(HEIGHT_FOLLOW, dt);
         steadyEye = new Vec3d(steadyEye.x, smoothedY, steadyEye.z);
 
         Vec3d forward = Vec3d.fromPolar(0.0f, yaw);
         Vec3d right = new Vec3d(-forward.z, 0.0, forward.x);
-        Vec3d offset = right.multiply(SIDE).add(0.0, UP, 0.0).subtract(look.multiply(BACK));
+        Vec3d offset = fellBeast ? new Vec3d(0.0, FELL_BEAST_UP, 0.0).subtract(look.multiply(FELL_BEAST_BACK))
+                : right.multiply(SIDE).add(0.0, UP, 0.0).subtract(look.multiply(BACK));
         double wantedDistance = offset.length();
         Vec3d direction = offset.multiply(1.0 / wantedDistance);
 

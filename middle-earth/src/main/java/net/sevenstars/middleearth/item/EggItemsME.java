@@ -40,6 +40,9 @@ public class EggItemsME {
     public static final Item CAVE_TROLL_SPAWN_EGG = registerItem("cave_troll_spawn_egg",
             (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesME.CAVE_TROLL)), new Item.Settings());
 
+    public static final Item FELL_BEAST_SPAWN_EGG = registerItem("fell_beast_spawn_egg",
+            (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesME.FELL_BEAST)), new Item.Settings());
+
     public static final Item SHELOBITE_LARVA_SPAWN_EGG = registerItem("shelobite_larva_spawn_egg",
             (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesME.SHELOBITE_LARVA)), new Item.Settings());
     public static final Item SHELOBITE_SCUTTLER_SPAWN_EGG = registerItem("shelobite_scuttler_spawn_egg",

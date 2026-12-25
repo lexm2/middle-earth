@@ -40,6 +40,7 @@ public class ItemTagProvider extends FabricTagProvider.ItemTagProvider {
         var feathers = valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "feathers")));
         var cloaks = valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "cloaks")));
         var warg_food = valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "warg_food")));
+        var fell_beast_food = valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "fell_beast_food")));
         var warg_armor = valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "warg_armor")));
         var broadhoof_goat_armor = valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "broadhoof_goat_armor")));
         var great_horn_armor = valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "great_horn_armor")));
@@ -186,6 +187,12 @@ public class ItemTagProvider extends FabricTagProvider.ItemTagProvider {
         warg_food.add(Items.MUTTON);
         warg_food.add(FoodItemsME.RAW_HORSE);
         warg_food.add(ItemsWT.RAW_VENISON);
+
+        fell_beast_food.add(Items.PORKCHOP);
+        fell_beast_food.add(Items.BEEF);
+        fell_beast_food.add(Items.MUTTON);
+        fell_beast_food.add(FoodItemsME.RAW_HORSE);
+        fell_beast_food.add(ItemsWT.RAW_VENISON);
 
         warg_armor.add(EquipmentItemsME.WARG_MORDOR_PLATE_ARMOR);
         warg_armor.add(EquipmentItemsME.WARG_GUNDABAD_PLATE_ARMOR);

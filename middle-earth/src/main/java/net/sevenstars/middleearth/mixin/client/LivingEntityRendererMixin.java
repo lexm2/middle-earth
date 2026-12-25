@@ -2,9 +2,13 @@ package net.sevenstars.middleearth.mixin.client;
 
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.entity.state.LivingEntityRenderState;
+import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.LivingEntity;
+import net.sevenstars.middleearth.entity.beasts.fell_beast.FellBeastEntity;
+import net.sevenstars.middleearth.entity.beasts.fell_beast.FellBeastRenderer;
 import net.sevenstars.middleearth.entity.spider.EnwebbedFeatureRenderer;
 import net.sevenstars.middleearth.statusEffects.StatusEffectRegistryME;
+import org.joml.Quaternionf;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -16,5 +20,12 @@ public class LivingEntityRendererMixin {
     private <T extends LivingEntity, S extends LivingEntityRenderState>
     void updateRenderState(T livingEntity, S livingEntityRenderState, float f, CallbackInfo ci) {
         livingEntityRenderState.setData(EnwebbedFeatureRenderer.RESTRAINED, livingEntity.hasStatusEffect(StatusEffectRegistryME.RESTRAINED));
+        livingEntityRenderState.setData(FellBeastRenderer.RIDER_TILT, livingEntity.getVehicle() instanceof FellBeastEntity beast ? FellBeastRenderer.riderTilt(beast, f) : null);
+    }
+
+    @Inject(at = @At("HEAD"), method = "setupTransforms")
+    private void tiltFellBeastRider(LivingEntityRenderState state, MatrixStack matrices, float bodyYaw, float baseHeight, CallbackInfo ci) {
+        Quaternionf tilt = state.getData(FellBeastRenderer.RIDER_TILT);
+        if (tilt != null) FellBeastRenderer.tiltRider(matrices, tilt);
     }
 }

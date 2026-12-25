@@ -667,6 +667,8 @@ public class TranslationEntries {
             put(of(LangCategory.ALERT, "hood_down"), "Hood down.");
             put(of(LangCategory.ALERT, "hood_up"), "Hood up.");
 
+            put(of(LangCategory.ALERT, "fell_beast.not_evil"), "It answers only to those who serve evil.");
+
             put(of(LangCategory.ALERT, "seat.occupied"), "This seat is occupied.");
             put(of(LangCategory.ALERT, "seat.space_not_empty"), "Block above the seat is not empty.");
 
@@ -845,6 +847,7 @@ public class TranslationEntries {
 
             put(of(LangCategory.KEY, "category." + MiddleEarth.MOD_ID, "me"), "Middle-earth");
             put(of(LangCategory.KEY, "hood_state_toggle"), "Toggle Worn Hood state");
+            put(of(LangCategory.KEY, "fell_beast_bite"), "Fell Beast Bite");
             put(of(LangCategory.KEY, "map_teleport"), "Map Teleport");
             put(of(LangCategory.KEY, "map_fullscreen_toggle"), "Toggle Map Fullscreen");
 
@@ -877,6 +880,7 @@ public class TranslationEntries {
             put(of(LangCategory.TAG, "item." + MiddleEarth.MOD_ID, "thatchy"), "Thatch");
             put(of(LangCategory.TAG, "item." + MiddleEarth.MOD_ID, "tin"), "Tin");
             put(of(LangCategory.TAG, "item." + MiddleEarth.MOD_ID, "tin_ores"), "Tin Ores");
+            put(of(LangCategory.TAG, "item." + MiddleEarth.MOD_ID, "fell_beast_food"), "Fell Beast Food");
             put(of(LangCategory.TAG, "item." + MiddleEarth.MOD_ID, "warg_food"), "Warg Food");
             put(of(LangCategory.TAG, "item." + MiddleEarth.MOD_ID, "worm"), "Worm");
 

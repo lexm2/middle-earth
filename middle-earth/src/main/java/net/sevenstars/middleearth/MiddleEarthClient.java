@@ -24,6 +24,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.block.Block;
 import net.minecraft.client.gui.screen.ingame.HandledScreens;
 import net.sevenstars.middleearth.gui.cavetroll.CaveTrollScreen;
+import net.minecraft.client.render.entity.EmptyEntityRenderer;
 import net.minecraft.client.render.BlockRenderLayer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactories;
 import net.minecraft.client.render.entity.FlyingItemEntityRenderer;
@@ -62,6 +63,7 @@ import net.sevenstars.middleearth.entity.EntityModelsME;
 import net.sevenstars.middleearth.entity.barrel.BarrelEntityRenderer;
 import net.sevenstars.middleearth.entity.beasts.broadhoof.BroadhoofGoatRenderer;
 import net.sevenstars.middleearth.entity.beasts.cave_troll.CaveTrollRenderer;
+import net.sevenstars.middleearth.entity.beasts.fell_beast.FellBeastRenderer;
 import net.sevenstars.middleearth.entity.beasts.great_horn.GreatHornRenderer;
 import net.sevenstars.middleearth.entity.beasts.trolls.petrified.PetrifiedTrollRenderer;
 import net.sevenstars.middleearth.entity.beasts.trolls.snow.SnowTrollRenderer;
@@ -134,6 +136,9 @@ public class MiddleEarthClient implements ClientModInitializer {
         EntityRendererRegistry.register(EntitiesME.CAVE_TROLL, CaveTrollRenderer::new);
         EntityRendererRegistry.register(EntitiesME.STONE_TROLL, StoneTrollRenderer::new);
         EntityRendererRegistry.register(EntitiesME.PETRIFIED_TROLL, PetrifiedTrollRenderer::new);
+
+        EntityRendererRegistry.register(EntitiesME.FELL_BEAST, FellBeastRenderer::new);
+        EntityRendererRegistry.register(EntitiesME.FELL_BEAST_WING, EmptyEntityRenderer::new);
 
         EntityRendererRegistry.register(EntitiesME.BROADHOOF_GOAT, BroadhoofGoatRenderer::new);
         EntityRendererRegistry.register(EntitiesME.GREAT_HORN, GreatHornRenderer::new);

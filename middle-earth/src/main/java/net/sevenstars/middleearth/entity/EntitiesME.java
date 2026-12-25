@@ -16,6 +16,8 @@ import net.sevenstars.middleearth.datageneration.content.TranslationEntries;
 import net.sevenstars.middleearth.entity.barrel.BarrelEntity;
 import net.sevenstars.middleearth.entity.beasts.broadhoof.BroadhoofGoatEntity;
 import net.sevenstars.middleearth.entity.beasts.cave_troll.CaveTrollEntity;
+import net.sevenstars.middleearth.entity.beasts.fell_beast.FellBeastEntity;
+import net.sevenstars.middleearth.entity.beasts.fell_beast.FellBeastWingEntity;
 import net.sevenstars.middleearth.entity.beasts.great_horn.GreatHornEntity;
 import net.sevenstars.middleearth.entity.beasts.trolls.petrified.PetrifiedTrollEntity;
 import net.sevenstars.middleearth.entity.beasts.trolls.snow.SnowTrollEntity;
@@ -68,6 +70,12 @@ public class EntitiesME {
     public static final EntityType<PetrifiedTrollEntity> PETRIFIED_TROLL = register("petrified_troll",
             EntityType.Builder.create(PetrifiedTrollEntity::new, SpawnGroup.CREATURE).dimensions(1.4f, 3.4f));
 
+    // just under 3 wide: at 3 vanilla paths it as 4 and it circles every node
+    public static final EntityType<FellBeastEntity> FELL_BEAST = register("fell_beast",
+            EntityType.Builder.create(FellBeastEntity::new, SpawnGroup.MONSTER).dimensions(2.9f, 2.8f).maxTrackingRange(10));
+    public static final EntityType<FellBeastWingEntity> FELL_BEAST_WING = register("fell_beast_wing",
+            EntityType.Builder.<FellBeastWingEntity>create(FellBeastWingEntity::new, SpawnGroup.MISC).dimensions(3.5f, 3.5f).maxTrackingRange(10).disableSaving().disableSummon());
+
     ///* Weapons *///
     public static final EntityType<FireOfOrthancEntity> FIRE_OF_ORTHANC = register("fire_of_orthanc", FireOfOrthancEntity::new, SpawnGroup.MISC, 0.65F, 0.65F);
     public static final EntityType<PebbleEntity> PEBBLE = register("pebble", PebbleEntity::new, SpawnGroup.MISC, 0.25F, 0.25F);
@@ -117,6 +125,8 @@ public class EntitiesME {
         FabricDefaultAttributeRegistry.register(SNOW_TROLL, SnowTrollEntity.setAttributes());
         FabricDefaultAttributeRegistry.register(CAVE_TROLL, CaveTrollEntity.setAttributes());
 
+        FabricDefaultAttributeRegistry.register(FELL_BEAST, FellBeastEntity.setAttributes());
+
         FabricDefaultAttributeRegistry.register(BROADHOOF_GOAT, BroadhoofGoatEntity.setAttributes());
         FabricDefaultAttributeRegistry.register(GREAT_HORN, GreatHornEntity.setAttributes());
         FabricDefaultAttributeRegistry.register(WARG, WargEntity.setAttributes());
@@ -124,11 +134,6 @@ public class EntitiesME {
         FabricDefaultAttributeRegistry.register(SHELOBITE_LARVA, ShelobiteLarvaEntity.setAttributes());
         FabricDefaultAttributeRegistry.register(SHELOBITE_SCUTTLER, ShelobiteScuttlerEntity.setAttributes());
         FabricDefaultAttributeRegistry.register(SPAWN_OF_SHELOB, SpawnOfShelobEntity.setAttributes());
-
-        FabricDefaultAttributeRegistry.register(STONE_TROLL, StoneTrollEntity.setAttributes());
-        FabricDefaultAttributeRegistry.register(PETRIFIED_TROLL, PetrifiedTrollEntity.setAttributes());
-
-        FabricDefaultAttributeRegistry.register(SNOW_TROLL, SnowTrollEntity.setAttributes());
 
         FabricDefaultAttributeRegistry.register(NPC, NpcEntity.setAttributes());
         registerSpawnRestrictions();

@@ -18,7 +18,7 @@ public abstract class CameraMixin {
 
     @Inject(method = "update", at = @At("TAIL"))
     private void overTrollShoulder(World area, Entity focusedEntity, boolean thirdPerson, boolean inverseView, float tickProgress, CallbackInfo ci) {
-        if(thirdPerson && !inverseView && TrollRiderCamera.isRidingTroll(focusedEntity)) {
+        if(thirdPerson && !inverseView && TrollRiderCamera.isRiding(focusedEntity)) {
             TrollRiderCamera.View view = TrollRiderCamera.compute(focusedEntity, tickProgress);
             this.setRotation(view.yaw(), view.pitch());
             this.setPos(view.pos());
