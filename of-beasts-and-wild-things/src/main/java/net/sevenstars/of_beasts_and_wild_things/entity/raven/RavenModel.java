@@ -7,14 +7,14 @@ import net.minecraft.util.math.MathHelper;
 
 public class RavenModel extends EntityModel<RavenRenderState> {
     private final ModelPart head;
-    private final Animation idle, hop, hopOnce, fly;
+    private final Animation idle, walk, hop, fly;
 
     public RavenModel(ModelPart root) {
         super(root);
         head = root.getChild("root").getChild("body").getChild("head");
         idle = RavenAnimations.IDLE.createAnimation(root);
-        hop = RavenAnimations.HOP.createAnimation(root);
-        hopOnce = RavenAnimations.HOP_ONCE.createAnimation(root);
+        walk = RavenAnimations.HOP.createAnimation(root);
+        hop = RavenAnimations.HOP_ONCE.createAnimation(root);
         fly = RavenAnimations.FLY.createAnimation(root);
     }
 
@@ -24,11 +24,11 @@ public class RavenModel extends EntityModel<RavenRenderState> {
         head.yaw += state.relativeHeadYaw * MathHelper.RADIANS_PER_DEGREE;
         head.pitch += state.pitch * MathHelper.RADIANS_PER_DEGREE;
         long time = (long) (state.age * 50.0F);
-        if (state.flying) fly.apply(time, 1.0F);
+        if (state.flying && !state.hopState.isRunning()) fly.apply(time, 1.0F);
         else {
             idle.apply(time, 1.0F);
-            if (state.hopState.isRunning()) hopOnce.apply(state.hopState, state.age);
-            else hop.applyWalking(state.limbSwingAnimationProgress, state.limbSwingAmplitude, 1.0F, 2.0F);
+            if (state.hopState.isRunning()) hop.apply(state.hopState, state.age);
+            else walk.applyWalking(state.limbSwingAnimationProgress, state.limbSwingAmplitude, 1.0F, 2.0F);
         }
     }
 

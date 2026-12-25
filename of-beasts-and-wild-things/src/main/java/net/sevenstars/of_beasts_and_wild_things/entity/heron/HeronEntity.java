@@ -15,7 +15,7 @@ import net.sevenstars.of_beasts_and_wild_things.entity.bird.FlyingBirdEntity;
 import net.sevenstars.of_beasts_and_wild_things.entity.bird.WanderToWaterGoal;
 
 // Grey heron: stands still in the shallows for long spells, steps slowly along the shore and
-// flies off when a player comes within ten blocks
+// flies off when a player or predator comes within ten blocks
 public class HeronEntity extends FlyingBirdEntity {
     // client only: 0 folded .. 1 spread
     final InterpolatedFlipFlop wings = new InterpolatedFlipFlop(4);

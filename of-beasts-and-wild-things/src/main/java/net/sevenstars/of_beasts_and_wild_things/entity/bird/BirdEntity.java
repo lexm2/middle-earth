@@ -2,17 +2,20 @@ package net.sevenstars.of_beasts_and_wild_things.entity.bird;
 
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.passive.AnimalEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
+import net.sevenstars.of_beasts_and_wild_things.entity.EntityTypeTagsWT;
 import org.jetbrains.annotations.Nullable;
 
 public abstract class BirdEntity extends AnimalEntity {
@@ -20,6 +23,10 @@ public abstract class BirdEntity extends AnimalEntity {
 
     protected BirdEntity(EntityType<? extends AnimalEntity> type, World world) {
         super(type, world);
+    }
+
+    public static boolean isThreat(LivingEntity entity) {
+        return entity instanceof PlayerEntity || entity.getType().isIn(EntityTypeTagsWT.PREDATORS);
     }
 
     // birds of a single kind leave it at 0

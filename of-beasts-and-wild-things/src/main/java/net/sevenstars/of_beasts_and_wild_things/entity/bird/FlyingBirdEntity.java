@@ -7,10 +7,6 @@ import net.minecraft.entity.Flutterer;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.ai.control.FlightMoveControl;
 import net.minecraft.entity.ai.goal.EscapeDangerGoal;
-import net.minecraft.entity.ai.goal.FlyGoal;
-import net.minecraft.entity.ai.goal.Goal;
-import net.minecraft.entity.ai.goal.LookAroundGoal;
-import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.pathing.BirdNavigation;
 import net.minecraft.entity.ai.pathing.EntityNavigation;
@@ -21,14 +17,12 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.entity.passive.PassiveEntity;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
@@ -36,12 +30,12 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import org.jetbrains.annotations.Nullable;
 
-// Wild birds that walk, and take wing when a player comes close: raven, thrush and heron
+// Wild birds that walk, and take wing when a player or predator comes close: raven, thrush and heron
 public abstract class FlyingBirdEntity extends BirdEntity implements Flutterer {
     private static final int CAP = 4, CAP_RANGE = 48;
     // times the flying speed attribute gives the push per tick: about 9 blocks a second at 0.4, vanilla's is a fifth of it
     private static final float THRUST = 0.1F;
-    private static final float BRAKING_BLOCKS = 6.0F;
+    private static final float BRAKING_NODES = 6.0F;
 
     protected FlyingBirdEntity(EntityType<? extends AnimalEntity> type, World world) {
         super(type, world);
@@ -62,29 +56,11 @@ public abstract class FlyingBirdEntity extends BirdEntity implements Flutterer {
             @Override
             protected boolean findTarget() {
                 if (!super.findTarget()) return false;
-                this.targetY += FlyAwayGoal.HEIGHT;
+                this.targetY += WalkingBirdPathNodeMaker.FLIGHT_HEIGHT;
                 return true;
             }
         });
         this.goalSelector.add(2, new FlyAwayGoal(this, fleeDistance, slowSpeed, fastSpeed));
-    }
-
-    // takes priorities 4 to 7
-    protected void addPerchingGoals(int flyChance, Goal stroll, float lookRange) {
-        FlyGoal fly = new FlyGoal(this, 1.0) {
-            // raised, or they would walk to a spot on the ground nearby
-            @Nullable
-            @Override
-            protected Vec3d getWanderTarget() {
-                Vec3d target = super.getWanderTarget();
-                return target == null ? null : target.add(0.0, FlyAwayGoal.HEIGHT, 0.0);
-            }
-        };
-        fly.setChance(flyChance);
-        this.goalSelector.add(4, fly);
-        this.goalSelector.add(5, stroll);
-        this.goalSelector.add(6, new LookAtEntityGoal(this, PlayerEntity.class, lookRange));
-        this.goalSelector.add(7, new LookAroundGoal(this));
     }
 
     @Override
@@ -96,6 +72,12 @@ public abstract class FlyingBirdEntity extends BirdEntity implements Flutterer {
                 return super.isValidPosition(pos.down());
             }
 
+            // vanilla may stop a block short, which leaves a bird hovering beside its perch
+            @Override
+            public boolean startMovingTo(double x, double y, double z, double speed) {
+                return this.startMovingTo(x, y, z, 0, speed);
+            }
+
             @Override
             protected PathNodeNavigator createPathNodeNavigator(int range) {
                 this.nodeMaker = new WalkingBirdPathNodeMaker();
@@ -104,12 +86,12 @@ public abstract class FlyingBirdEntity extends BirdEntity implements Flutterer {
         };
     }
 
-    // eases off toward the end of the path, or they shoot past it and circle back
+    // eases off toward the end of the path, or they shoot past it and circle back; 0.3 stays above vanilla's push
     @Override
     protected float getOffGroundSpeed() {
         Path path = this.navigation.getCurrentPath();
-        if (!this.isInAir() || path == null) return super.getOffGroundSpeed();
-        return THRUST * Math.clamp((path.getLength() - path.getCurrentNodeIndex()) / BRAKING_BLOCKS, 0.3F, 1.0F);
+        if (path == null) return super.getOffGroundSpeed();
+        return THRUST * Math.clamp((path.getLength() - path.getCurrentNodeIndex()) / BRAKING_NODES, 0.3F, 1.0F);
     }
 
     @Override

@@ -8,26 +8,29 @@ import net.sevenstars.of_beasts_and_wild_things.OfBeastsAndWildThings;
 import net.sevenstars.of_beasts_and_wild_things.entity.bird.FlyingBirdEntity;
 import net.sevenstars.of_beasts_and_wild_things.entity.model.EntityModelLayersWT;
 
-import java.util.function.Function;
+import java.util.function.BiConsumer;
 
 // The thrush of Erebor uses the raven's model too, smaller and with its own feathers
 public class RavenRenderer<T extends FlyingBirdEntity> extends MobEntityRenderer<T, RavenRenderState, RavenModel> {
     private static final Identifier THRUSH = OfBeastsAndWildThings.id("textures/entity/thrush/thrush.png");
-    private final Function<T, Identifier> texture;
+    private final BiConsumer<T, RavenRenderState> look;
     private final float scale;
 
-    private RavenRenderer(EntityRendererFactory.Context context, Function<T, Identifier> texture, float scale) {
+    private RavenRenderer(EntityRendererFactory.Context context, BiConsumer<T, RavenRenderState> look, float scale) {
         super(context, new RavenModel(context.getPart(EntityModelLayersWT.RAVEN)), scale / 2);
-        this.texture = texture;
+        this.look = look;
         this.scale = scale;
     }
 
     public static RavenRenderer<RavenEntity> raven(EntityRendererFactory.Context context) {
-        return new RavenRenderer<>(context, raven -> raven.getVariant().texture, 0.4F);
+        return new RavenRenderer<>(context, (raven, state) -> {
+            state.texture = raven.getVariant().texture;
+            state.hopState.copyFrom(raven.hopState);
+        }, 0.4F);
     }
 
     public static RavenRenderer<ThrushEntity> thrush(EntityRendererFactory.Context context) {
-        return new RavenRenderer<>(context, thrush -> THRUSH, 0.25F);
+        return new RavenRenderer<>(context, (thrush, state) -> state.texture = THRUSH, 0.25F);
     }
 
     @Override
@@ -43,9 +46,8 @@ public class RavenRenderer<T extends FlyingBirdEntity> extends MobEntityRenderer
     @Override
     public void updateRenderState(T bird, RavenRenderState state, float tickProgress) {
         super.updateRenderState(bird, state, tickProgress);
-        state.texture = texture.apply(bird);
+        look.accept(bird, state);
         state.flying = bird.isInAir();
-        if (bird instanceof RavenEntity raven) state.hopState.copyFrom(raven.hopState);
     }
 
     @Override

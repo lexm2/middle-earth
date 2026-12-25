@@ -1,10 +1,6 @@
 package net.sevenstars.api.entity.ai.brain.task;
 
-import com.google.common.collect.ImmutableList;
-import net.minecraft.block.Blocks;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityPose;
-import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.FuzzyTargeting;
 import net.minecraft.entity.ai.brain.Brain;
@@ -13,51 +9,37 @@ import net.minecraft.entity.ai.brain.WalkTarget;
 import net.minecraft.entity.ai.brain.task.MultiTickTask;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.predicate.entity.EntityPredicates;
-import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Comparator;
 import java.util.Map;
+import java.util.function.Predicate;
 
 public class FleeFromEntityTask<E extends PathAwareEntity> extends MultiTickTask<E> {
-    private ImmutableList<Class<? extends Entity>> entities;
-    private int distance;
-    private float speed;
-    @Nullable
-    private TagKey<EntityType<?>> also;
+    private final Predicate<LivingEntity> threat;
+    private final int distance;
+    private final float speed;
 
-    public FleeFromEntityTask(ImmutableList<Class<? extends Entity>> entities, int distance, float speed) {
+    public FleeFromEntityTask(Predicate<LivingEntity> threat, int distance, float speed) {
         super(Map.of(), 100, 120);
 
-        this.entities = entities;
+        this.threat = threat;
         this.distance = distance;
         this.speed = speed;
     }
 
-    // also flees from every living thing in the tag
-    public FleeFromEntityTask(ImmutableList<Class<? extends Entity>> entities, TagKey<EntityType<?>> also, int distance, float speed) {
-        this(entities, distance, speed);
-        this.also = also;
-    }
-
-    private List<LivingEntity> tagged(ServerWorld world, E entity) {
-        if (also == null) return List.of();
-        return world.getEntitiesByClass(LivingEntity.class, entity.getBoundingBox().expand(distance), living -> living.isAlive() && living.getType().isIn(also));
+    @Nullable
+    private LivingEntity nearestThreat(ServerWorld world, E entity) {
+        return world.getEntitiesByClass(LivingEntity.class, entity.getBoundingBox().expand(distance),
+                        living -> living.isAlive() && EntityPredicates.EXCEPT_CREATIVE_OR_SPECTATOR.test(living) && threat.test(living))
+                .stream().min(Comparator.comparingDouble(entity::squaredDistanceTo)).orElse(null);
     }
 
     @Override
     protected boolean shouldRun(ServerWorld world, E pathAwareEntity) {
-        for(Class<? extends Entity> mob : entities) {
-            if(!world.getEntitiesByClass(mob, pathAwareEntity.getBoundingBox().expand(distance), EntityPredicates.EXCEPT_CREATIVE_OR_SPECTATOR).isEmpty()) {
-                return true;
-            }
-        }
-        return !tagged(world, pathAwareEntity).isEmpty();
+        return nearestThreat(world, pathAwareEntity) != null;
     }
 
     protected void run(ServerWorld serverWorld, E pathAwareEntity, long l) {
@@ -88,21 +70,11 @@ public class FleeFromEntityTask<E extends PathAwareEntity> extends MultiTickTask
 
     @Nullable
     private Vec3d findTarget(E entity, ServerWorld world) {
-        List<? extends Entity> fleeEntities = new ArrayList<>();
-        Vec3d direction = entity.getEntityPos();
-
-        for(Class<? extends Entity> mob : entities) {
-            if(!(fleeEntities = world.getEntitiesByClass(mob, entity.getBoundingBox().expand(distance), EntityPredicates.EXCEPT_CREATIVE_OR_SPECTATOR)).isEmpty()) {
-                break;
-            }
-        }
-        if(fleeEntities.isEmpty()) {
-            fleeEntities = tagged(world, entity);
-        }
-        if(!fleeEntities.isEmpty()) {
-            return FuzzyTargeting.findFrom(entity, distance, 4, fleeEntities.getFirst().getEntityPos());
+        LivingEntity nearest = nearestThreat(world, entity);
+        if(nearest != null) {
+            return FuzzyTargeting.findFrom(entity, distance, 4, nearest.getEntityPos());
         }
 
-        return FuzzyTargeting.findTo(entity, 7, 4, direction);
+        return FuzzyTargeting.findTo(entity, 7, 4, entity.getEntityPos());
     }
 }

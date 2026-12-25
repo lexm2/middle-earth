@@ -9,7 +9,9 @@ import org.jetbrains.annotations.Nullable;
 
 // Vanilla birds always prefer the air. These walk or wade to a spot on the ground nearby, and fly to anything else
 public class WalkingBirdPathNodeMaker extends BirdPathNodeMaker {
-    static final int MAX_CLIMB = 2;
+    private static final int MAX_CLIMB = 2;
+    // goals raise a target by this to fly there: more than they would climb on foot, so they take off even when the raised spot isn't open air
+    static final int FLIGHT_HEIGHT = MAX_CLIMB + 2;
     private static final float NO_FOOTING_PENALTY = 4.0F;
     private boolean walking;
 
@@ -24,7 +26,8 @@ public class WalkingBirdPathNodeMaker extends BirdPathNodeMaker {
     @Override
     public TargetPathNode getNode(double x, double y, double z) {
         TargetPathNode target = super.getNode(x, y, z);
-        this.walking = this.getNodeType(target.x, target.y, target.z) != PathNodeType.OPEN && target.y - this.entity.getBlockY() <= MAX_CLIMB;
+        this.walking = this.getNodeType(target.x, target.y, target.z) != PathNodeType.OPEN && target.y - this.entity.getBlockY() <= MAX_CLIMB
+                && this.getNodeType(target.x, target.y - 1, target.z) != PathNodeType.LEAVES;
         return target;
     }
 

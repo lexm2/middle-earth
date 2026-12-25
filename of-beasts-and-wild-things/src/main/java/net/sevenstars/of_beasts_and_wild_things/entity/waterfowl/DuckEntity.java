@@ -15,13 +15,13 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.sevenstars.of_beasts_and_wild_things.entity.EntityTypeTagsWT;
 import net.sevenstars.of_beasts_and_wild_things.item.ItemsWT;
 import net.sevenstars.of_beasts_and_wild_things.sound.SoundEventWT;
-import net.sevenstars.of_beasts_and_wild_things.utils.EntityTypeTagsWT;
 
 import java.util.List;
 
-// Shy: keeps away from players unless they hold seeds
+// Shy: keeps away from predators, and from players unless they hold seeds
 public class DuckEntity extends WaterfowlEntity {
     // saved by position, farm kind first, add new ones at the end
     private static final List<WaterfowlVariant> VARIANTS = List.of(WaterfowlVariant.WHITE_DUCK, WaterfowlVariant.MALLARD_DRAKE, WaterfowlVariant.MALLARD_HEN);

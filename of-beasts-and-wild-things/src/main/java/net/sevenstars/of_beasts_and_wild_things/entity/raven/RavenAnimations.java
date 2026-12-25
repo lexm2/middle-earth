@@ -2,7 +2,7 @@ package net.sevenstars.of_beasts_and_wild_things.entity.raven;
 
 import net.minecraft.client.render.entity.animation.*;
 
-// Converted from the assets repo Blockbench model.
+// Converted from the assets repo Blockbench model, except HOP_ONCE
 public class RavenAnimations {
     public static final AnimationDefinition IDLE = AnimationDefinition.Builder.create(5.0F).looping()
         .addBoneAnimation("body", new Transformation(Transformation.Targets.ROTATE,
@@ -106,24 +106,24 @@ public class RavenAnimations {
             new Keyframe(0.8333F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)))
         .build();
 
+    // both legs move together in a hop
+    private static final Transformation LEG_SWING = new Transformation(Transformation.Targets.ROTATE,
+        pitch(0.0F, 0.0F), pitch(0.05F, 10.0F), pitch(0.15F, -35.0F), pitch(0.27F, 12.0F), pitch(0.35F, 0.0F));
+    private static final Transformation LEG_LIFT = new Transformation(Transformation.Targets.MOVE_ORIGIN,
+        lift(0.0F, 0.0F), lift(0.15F, 0.9F), lift(0.27F, 0.1F), lift(0.35F, 0.0F));
+
     // one bound, about as long as the hop is in the air
     public static final AnimationDefinition HOP_ONCE = AnimationDefinition.Builder.create(0.35F)
-        .addBoneAnimation("body", rotate(0.0F, 0.0F, 0.05F, 12.0F, 0.15F, -8.0F, 0.28F, 5.0F, 0.35F, 0.0F))
-        .addBoneAnimation("body", lift(0.0F, 0.0F, 0.05F, -0.6F, 0.15F, 0.4F, 0.28F, -0.4F, 0.35F, 0.0F))
-        .addBoneAnimation("right_leg", rotate(0.0F, 0.0F, 0.05F, 10.0F, 0.15F, -35.0F, 0.27F, 12.0F, 0.35F, 0.0F))
-        .addBoneAnimation("right_leg", lift(0.0F, 0.0F, 0.15F, 0.9F, 0.27F, 0.1F, 0.35F, 0.0F))
-        .addBoneAnimation("left_leg", rotate(0.0F, 0.0F, 0.05F, 10.0F, 0.15F, -35.0F, 0.27F, 12.0F, 0.35F, 0.0F))
-        .addBoneAnimation("left_leg", lift(0.0F, 0.0F, 0.15F, 0.9F, 0.27F, 0.1F, 0.35F, 0.0F))
-        .addBoneAnimation("left_wing", new Transformation(Transformation.Targets.ROTATE,
-            new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
-            new Keyframe(0.12F, AnimationHelper.createRotationalVector(0.0F, 0.0F, -14.0F), Transformation.Interpolations.CUBIC),
-            new Keyframe(0.3F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)))
-        .addBoneAnimation("right_wing", new Transformation(Transformation.Targets.ROTATE,
-            new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
-            new Keyframe(0.12F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 14.0F), Transformation.Interpolations.CUBIC),
-            new Keyframe(0.3F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)))
-        .addBoneAnimation("tail", rotate(0.0F, 0.0F, 0.15F, -12.0F, 0.28F, 4.0F, 0.35F, 0.0F))
-        .addBoneAnimation("head", rotate(0.0F, 0.0F, 0.05F, 8.0F, 0.2F, -6.0F, 0.35F, 0.0F))
+        .addBoneAnimation("body", new Transformation(Transformation.Targets.ROTATE,
+            pitch(0.0F, 0.0F), pitch(0.05F, 12.0F), pitch(0.15F, -8.0F), pitch(0.28F, 5.0F), pitch(0.35F, 0.0F)))
+        .addBoneAnimation("body", new Transformation(Transformation.Targets.MOVE_ORIGIN,
+            lift(0.0F, 0.0F), lift(0.05F, -0.6F), lift(0.15F, 0.4F), lift(0.28F, -0.4F), lift(0.35F, 0.0F)))
+        .addBoneAnimation("right_leg", LEG_SWING)
+        .addBoneAnimation("right_leg", LEG_LIFT)
+        .addBoneAnimation("left_leg", LEG_SWING)
+        .addBoneAnimation("left_leg", LEG_LIFT)
+        .addBoneAnimation("left_wing", new Transformation(Transformation.Targets.ROTATE, roll(0.0F, 0.0F), roll(0.12F, -14.0F), roll(0.3F, 0.0F)))
+        .addBoneAnimation("right_wing", new Transformation(Transformation.Targets.ROTATE, roll(0.0F, 0.0F), roll(0.12F, 14.0F), roll(0.3F, 0.0F)))
         .build();
 
     public static final AnimationDefinition FLY = AnimationDefinition.Builder.create(0.75F).looping()
@@ -169,19 +169,15 @@ public class RavenAnimations {
             new Keyframe(0.75F, AnimationHelper.createRotationalVector(0.0F, -2.5F, 0.0F), Transformation.Interpolations.CUBIC)))
         .build();
 
-    // pitch keyframes as (time, degrees) pairs
-    private static Transformation rotate(float... frames) {
-        Keyframe[] keys = new Keyframe[frames.length / 2];
-        for (int i = 0; i < keys.length; i++)
-            keys[i] = new Keyframe(frames[2 * i], AnimationHelper.createRotationalVector(frames[2 * i + 1], 0.0F, 0.0F), Transformation.Interpolations.CUBIC);
-        return new Transformation(Transformation.Targets.ROTATE, keys);
+    private static Keyframe pitch(float time, float degrees) {
+        return new Keyframe(time, AnimationHelper.createRotationalVector(degrees, 0.0F, 0.0F), Transformation.Interpolations.CUBIC);
     }
 
-    // vertical offset keyframes as (time, pixels) pairs
-    private static Transformation lift(float... frames) {
-        Keyframe[] keys = new Keyframe[frames.length / 2];
-        for (int i = 0; i < keys.length; i++)
-            keys[i] = new Keyframe(frames[2 * i], AnimationHelper.createTranslationalVector(0.0F, frames[2 * i + 1], 0.0F), Transformation.Interpolations.CUBIC);
-        return new Transformation(Transformation.Targets.MOVE_ORIGIN, keys);
+    private static Keyframe roll(float time, float degrees) {
+        return new Keyframe(time, AnimationHelper.createRotationalVector(0.0F, 0.0F, degrees), Transformation.Interpolations.CUBIC);
+    }
+
+    private static Keyframe lift(float time, float pixels) {
+        return new Keyframe(time, AnimationHelper.createTranslationalVector(0.0F, pixels, 0.0F), Transformation.Interpolations.CUBIC);
     }
 }

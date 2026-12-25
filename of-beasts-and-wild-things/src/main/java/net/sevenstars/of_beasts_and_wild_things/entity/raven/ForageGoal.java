@@ -9,7 +9,7 @@ import org.jetbrains.annotations.Nullable;
 class ForageGoal extends WanderAroundGoal {
     private static final int GIVE_UP_TICKS = 200;
     private final RavenEntity raven;
-    private int startAge;
+    private int startAge, hopPause;
 
     ForageGoal(RavenEntity raven) {
         super(raven, 1.0, 60);
@@ -18,7 +18,7 @@ class ForageGoal extends WanderAroundGoal {
 
     @Override
     public boolean canStart() {
-        return this.raven.isOnGround() && !RoostGoal.isTree(this.raven.getSteppingBlockState()) && super.canStart();
+        return this.raven.isOnGround() && this.raven.getNavigation().isIdle() && !RoostGoal.isTree(this.raven.getSteppingBlockState()) && super.canStart();
     }
 
     @Nullable
@@ -30,17 +30,24 @@ class ForageGoal extends WanderAroundGoal {
     @Override
     public void start() {
         this.startAge = this.raven.age;
-        this.raven.hopTarget = new Vec3d(this.targetX, this.targetY, this.targetZ);
+    }
+
+    @Override
+    public boolean shouldRunEveryTick() {
+        return true;
+    }
+
+    @Override
+    public void tick() {
+        if (!this.raven.isOnGround() || --this.hopPause > 0) return;
+        this.raven.hop(new Vec3d(this.targetX, this.targetY, this.targetZ));
+        // now and then a second one right away
+        this.hopPause = this.raven.getRandom().nextInt(4) == 0 ? 1 : 6 + this.raven.getRandom().nextInt(9);
     }
 
     @Override
     public boolean shouldContinue() {
-        return this.raven.age - this.startAge < GIVE_UP_TICKS && !this.raven.isTouchingWater() && !this.raven.isInAir()
-                && this.raven.hopTarget.subtract(this.raven.getEntityPos()).horizontalLengthSquared() > 0.12;
-    }
-
-    @Override
-    public void stop() {
-        this.raven.hopTarget = null;
+        return this.raven.age - this.startAge < GIVE_UP_TICKS && !this.raven.isTouchingWater()
+                && this.raven.squaredDistanceTo(this.targetX, this.raven.getY(), this.targetZ) > 0.12;
     }
 }
