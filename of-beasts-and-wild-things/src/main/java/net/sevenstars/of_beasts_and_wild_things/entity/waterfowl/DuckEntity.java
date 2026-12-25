@@ -2,6 +2,7 @@ package net.sevenstars.of_beasts_and_wild_things.entity.waterfowl;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.EscapeDangerGoal;
 import net.minecraft.entity.ai.goal.FleeEntityGoal;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
@@ -16,6 +17,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.sevenstars.of_beasts_and_wild_things.item.ItemsWT;
 import net.sevenstars.of_beasts_and_wild_things.sound.SoundEventWT;
+import net.sevenstars.of_beasts_and_wild_things.utils.EntityTypeTagsWT;
 
 import java.util.List;
 
@@ -40,6 +42,8 @@ public class DuckEntity extends WaterfowlEntity {
         this.goalSelector.add(1, new EscapeDangerGoal(this, 1.4));
         this.goalSelector.add(2, new FleeEntityGoal<>(this, PlayerEntity.class, 6.0F, 1.0, 1.4,
                 player -> !player.isHolding(this::isBreedingItem)));
+        this.goalSelector.add(2, new FleeEntityGoal<>(this, LivingEntity.class, 8.0F, 1.0, 1.4,
+                threat -> threat.getType().isIn(EntityTypeTagsWT.PREDATORS)));
     }
 
     @Override
