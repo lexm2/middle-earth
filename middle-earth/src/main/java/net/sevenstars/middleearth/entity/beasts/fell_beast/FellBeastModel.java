@@ -15,7 +15,8 @@ import java.util.List;
 public class FellBeastModel extends EntityModel<FellBeastRenderState> {
     // the landed clip ends in the first pose of the idle one
     private static final int TAKE_OFF_FADE = 10, LANDED_TICKS = 24, LANDED_FADE = 6;
-    private static final float WALK_SPEED = 0.8F;
+    // blocks its planted feet move back in a tick of the walk clip; the limb swing counts four for each block
+    private static final float WALK_STEP = 0.1F, WALK_SPEED = 1.0F / (4.0F * WALK_STEP);
     // in degrees, how far a roll bends the wings, neck and tail
     private static final float MAX_BEND = 25.0F, MAX_LAG = 15.0F;
 
@@ -68,7 +69,7 @@ public class FellBeastModel extends EntityModel<FellBeastRenderState> {
         float air = smooth(state.air), ground = 1.0F - air;
         float landing = ground * MathHelper.clampedMap(state.sinceTouchDown, LANDED_TICKS, LANDED_TICKS + LANDED_FADE, 1.0F, 0.0F);
         float standing = ground - landing;
-        float walking = standing * Math.min(state.limbSwingAmplitude * 2.0F, 1.0F);
+        float walking = standing * Math.min(state.limbSwingAmplitude * 5.0F, 1.0F);
         add(idle, state.age, standing - walking);
         add(walk, state.limbSwingAnimationProgress * WALK_SPEED, walking);
         add(landed, state.sinceTouchDown, landing);

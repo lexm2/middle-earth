@@ -326,11 +326,11 @@ public class FellBeastEntity extends HostileEntity {
         else if (this.isLogicalSideForUpdatingMovement()) this.wings.ride(rider, RIDDEN_TURN);
     }
 
-    // the left and right keys turn the view in the air, and it follows; done here as boats do, or the camera stutters
+    // the left and right keys turn the view, and it follows; done here as boats do, or the camera stutters
     @Override
     protected void updatePassengerPosition(Entity passenger, PositionUpdater positionUpdater) {
         super.updatePassengerPosition(passenger, positionUpdater);
-        if (!this.isFlying() || !this.isLogicalSideForUpdatingMovement() || !(passenger instanceof PlayerEntity rider)) return;
+        if (!this.isLogicalSideForUpdatingMovement() || !(passenger instanceof PlayerEntity rider)) return;
         rider.setYaw(rider.getYaw() - Math.signum(rider.sidewaysSpeed) * VIEW_TURN);
         rider.setHeadYaw(rider.getYaw());
     }
@@ -355,12 +355,13 @@ public class FellBeastEntity extends HostileEntity {
     @Override
     protected Vec3d getControlledMovementInput(PlayerEntity rider, Vec3d input) {
         float forward = rider.forwardSpeed;
-        return new Vec3d(rider.sidewaysSpeed * 0.5F, 0.0, forward < 0.0F ? forward * 0.25F : forward);
+        return new Vec3d(0.0, 0.0, forward < 0.0F ? forward * 0.25F : forward);
     }
 
     @Override
     protected float getSaddledSpeed(PlayerEntity rider) {
-        return (float) this.getAttributeValue(EntityAttributes.MOVEMENT_SPEED);
+        // about as fast as it walks by itself
+        return (float) this.getAttributeValue(EntityAttributes.MOVEMENT_SPEED) * 0.32F;
     }
 
     @Override
