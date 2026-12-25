@@ -62,6 +62,7 @@ public class FellBeastRenderer extends MobEntityRenderer<FellBeastEntity, FellBe
         state.bank = motion.bank.get(tickProgress);
         state.wingtips = motion.wingtips.get(tickProgress);
         state.lean = motion.lean.get(tickProgress);
+        state.pull = motion.pull.get(tickProgress);
         state.sinceTakeOff = state.age - motion.tookOff;
         state.sinceTouchDown = state.age - motion.touchedDown;
         state.sinceAttack = state.age - motion.attacked;

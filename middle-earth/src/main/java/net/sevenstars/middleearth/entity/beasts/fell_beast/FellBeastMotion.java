@@ -11,19 +11,22 @@ class FellBeastMotion {
     // blocks a tick downwards: starts to fold its wings, and has them folded
     private static final float FOLD_SINK = 0.7F, FOLDED_SINK = 1.1F;
     private static final float MAX_BANK = 60.0F;
-    static final int TAKE_OFF_TICKS = 40, HOVER_SPEED = 2;
-    // about when the wings sweep down hard, in ticks of each clip; the hover clip holds two beats
-    private static final int TAKE_OFF_BEAT = 30, FLY_BEAT = 11, FLY_PERIOD = 40, HOVER_BEAT = 5, HOVER_PERIOD = 35;
+    static final int HOVER_SPEED = 2;
+    // degrees of lean: starts to climb in earnest, and does nothing else
+    private static final float CLIMB_LEAN = 8.0F, STEEP_LEAN = 20.0F;
+    // degrees a tick its path bends when it pulls up or tips over as hard as it can
+    private static final float MAX_PULL = 5.0F;
 
     final Eased air = new Eased(), flare = new Eased(), flap = new Eased(), fold = new Eased();
     // degrees: bank right and climb are positive
-    final Eased bank = new Eased(), wingtips = new Eased(), lean = new Eased();
+    final Eased bank = new Eased(), wingtips = new Eased(), lean = new Eased(), pull = new Eased();
     int tookOff = -1000, touchedDown = -1000, attacked = -1000;
     FellBeastAttack attack = FellBeastAttack.BITE;
     // where the rider sits, facing -z; it stays behind the standing beast's neck on the server
     Vec3d seat = new Vec3d(0.0, 3.25, -1.0);
     private boolean wasFlying;
     private double lastSink;
+    private float lastPath;
 
     void attack(FellBeastAttack attack, int age) {
         this.attack = attack;
@@ -42,7 +45,8 @@ class FellBeastMotion {
 
         double x = beast.getX() - beast.lastX, y = beast.getY() - beast.lastY, z = beast.getZ() - beast.lastZ;
         double forward = Math.sqrt(x * x + z * z);
-        float climb = (float) MathHelper.clamp(MathHelper.atan2(y, Math.max(forward, 0.2)) * MathHelper.DEGREES_PER_RADIAN, -MAX_DIVE_LEAN, MAX_LEAN);
+        float path = (float) MathHelper.atan2(y, Math.max(forward, 0.2)) * MathHelper.DEGREES_PER_RADIAN;
+        float climb = MathHelper.clamp(path, -MAX_DIVE_LEAN, MAX_LEAN);
 
         if (flying) {
             this.air.step(1.0F, 0.07F);
@@ -67,6 +71,8 @@ class FellBeastMotion {
         this.bank.ease(flying ? MathHelper.clamp(FellBeastMoveControl.rollFor(turn, (float) forward), -MAX_BANK, MAX_BANK) : 0.0F, 0.4F);
         this.wingtips.ease(this.bank.value, 0.1F);
         this.lean.ease(flying ? climb * 0.7F : 0.0F, 0.12F);
+        this.pull.ease(flying ? MathHelper.clamp((path - this.lastPath) / MAX_PULL, -1.0F, 1.0F) : 0.0F, 0.2F);
+        this.lastPath = path;
 
         if (beast.hasPassengers()) this.seat = FellBeastRenderer.findSeat(beast);
 
@@ -77,11 +83,23 @@ class FellBeastMotion {
     }
 
     private boolean isFlapSoundTick(int age) {
-        // the hover clip plays at double speed, so it can step over the exact tick
-        if (this.flare.value > 0.5F) return Math.floorMod(age * HOVER_SPEED - HOVER_BEAT, HOVER_PERIOD) < HOVER_SPEED;
+        if (this.flare.value > 0.5F) return reaches(FellBeastMarkers.HOVER_FLAPS, age, FellBeastMarkers.HOVER_LENGTH, HOVER_SPEED);
         int sinceTakeOff = age - this.tookOff;
-        if (sinceTakeOff < TAKE_OFF_TICKS) return sinceTakeOff == TAKE_OFF_BEAT;
-        return this.flap.value > 0.5F && age % FLY_PERIOD == FLY_BEAT;
+        if (sinceTakeOff < FellBeastMarkers.TAKE_OFF_LENGTH) return reaches(FellBeastMarkers.TAKE_OFF_FLAPS, sinceTakeOff, FellBeastMarkers.TAKE_OFF_LENGTH, 1);
+        if (this.flap.value <= 0.5F) return false;
+        return climbShare(this.lean.value) > 0.5F ? reaches(FellBeastMarkers.CLIMB_FLAPS, age, FellBeastMarkers.CLIMB_LENGTH, 1)
+                : reaches(FellBeastMarkers.FLY_FLAPS, age, FellBeastMarkers.FLY_LENGTH, 1);
+    }
+
+    // at more than normal speed a clip can step over the exact tick
+    private static boolean reaches(int[] flaps, int ticks, int length, int speed) {
+        for (int flap : flaps) if (Math.floorMod(ticks * speed - flap, length) < speed) return true;
+        return false;
+    }
+
+    // how much of its wingbeats are the heavy ones it climbs with
+    static float climbShare(float lean) {
+        return MathHelper.clampedMap(lean, CLIMB_LEAN, STEEP_LEAN, 0.0F, 1.0F);
     }
 
     static class Eased {

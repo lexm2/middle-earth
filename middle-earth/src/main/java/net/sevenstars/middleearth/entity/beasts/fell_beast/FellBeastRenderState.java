@@ -8,6 +8,8 @@ import net.minecraft.client.render.entity.state.LivingEntityRenderState;
 public class FellBeastRenderState extends LivingEntityRenderState {
     // 0 to 1
     public float air, flare, flap, fold;
+    // -1 tipping over to 1 pulling up
+    public float pull;
     // degrees
     public float bank, wingtips, lean;
     // ticks since each, large when long ago

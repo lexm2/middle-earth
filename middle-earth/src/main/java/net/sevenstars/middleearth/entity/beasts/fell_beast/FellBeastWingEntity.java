@@ -21,8 +21,6 @@ import java.util.List;
 public class FellBeastWingEntity extends Entity {
     private static final TrackedData<Integer> BEAST = DataTracker.registerData(FellBeastWingEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Integer> PART = DataTracker.registerData(FellBeastWingEntity.class, TrackedDataHandlerRegistry.INTEGER);
-    // middle of each box when gliding: blocks to the left, up and forward
-    private static final Vec3d[] PARTS = {new Vec3d(2.8, 3.2, 1.0), new Vec3d(-2.8, 3.2, 1.0), new Vec3d(6.6, 4.2, 1.7), new Vec3d(-6.6, 4.2, 1.7)};
     private static final float DAMAGE = 1.5F;
     private static final double FOLDED = 0.4;
 
@@ -33,7 +31,7 @@ public class FellBeastWingEntity extends Entity {
 
     static List<FellBeastWingEntity> spawnAll(FellBeastEntity beast, ServerWorld world) {
         List<FellBeastWingEntity> wings = new ArrayList<>();
-        for (int part = 0; part < PARTS.length; part++) {
+        for (int part = 0; part < FellBeastMarkers.WING_BOXES.length; part++) {
             FellBeastWingEntity wing = new FellBeastWingEntity(EntitiesME.FELL_BEAST_WING, world);
             wing.dataTracker.set(BEAST, beast.getId());
             wing.dataTracker.set(PART, part);
@@ -62,7 +60,7 @@ public class FellBeastWingEntity extends Entity {
     }
 
     void follow(FellBeastEntity beast) {
-        Vec3d part = PARTS[this.dataTracker.get(PART)];
+        Vec3d part = FellBeastMarkers.WING_BOXES[this.dataTracker.get(PART)];
         if (beast.isPlunging()) part = part.multiply(FOLDED, 1.0, 1.0);
         Vec3d offset = part.rotateY(-beast.getYaw() * MathHelper.RADIANS_PER_DEGREE);
         this.setPosition(beast.getEntityPos().add(offset).subtract(0.0, this.getHeight() / 2.0, 0.0));
