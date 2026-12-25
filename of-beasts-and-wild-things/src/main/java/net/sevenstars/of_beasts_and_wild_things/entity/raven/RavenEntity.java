@@ -1,6 +1,7 @@
 package net.sevenstars.of_beasts_and_wild_things.entity.raven;
 
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.ai.goal.WanderAroundFarGoal;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.passive.AnimalEntity;
@@ -24,7 +25,7 @@ public class RavenEntity extends FlyingBirdEntity {
     @Override
     protected void initGoals() {
         this.addEscapeGoals(1.25, 6.0F, 1.0, 1.3);
-        this.addPerchingGoals(400, 8.0F);
+        this.addPerchingGoals(400, new WanderAroundFarGoal(this, 1.0), 8.0F);
     }
 
     @Override
@@ -34,5 +35,10 @@ public class RavenEntity extends FlyingBirdEntity {
 
     public RavenVariant getVariant() {
         return RavenVariant.byId(this.variantId());
+    }
+
+    @Override
+    public float getSoundPitch() {
+        return super.getSoundPitch() * 0.6F;
     }
 }

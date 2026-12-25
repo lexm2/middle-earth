@@ -29,7 +29,7 @@ public class HeronEntity extends FlyingBirdEntity {
     public static DefaultAttributeContainer.Builder createHeronAttributes() {
         return AnimalEntity.createAnimalAttributes()
                 .add(EntityAttributes.MAX_HEALTH, 10.0)
-                .add(EntityAttributes.FLYING_SPEED, 0.5)
+                .add(EntityAttributes.FLYING_SPEED, 0.3)
                 .add(EntityAttributes.MOVEMENT_SPEED, 0.18)
                 .add(EntityAttributes.WATER_MOVEMENT_EFFICIENCY, 1.0);
     }
@@ -49,6 +49,16 @@ public class HeronEntity extends FlyingBirdEntity {
     @Override
     public double getSwimHeight() {
         return this.isBaby() ? super.getSwimHeight() : 1.0;
+    }
+
+    @Override
+    public float getSoundPitch() {
+        return super.getSoundPitch() * 0.45F;
+    }
+
+    @Override
+    public int getMinAmbientSoundDelay() {
+        return 400;
     }
 
     @Override
