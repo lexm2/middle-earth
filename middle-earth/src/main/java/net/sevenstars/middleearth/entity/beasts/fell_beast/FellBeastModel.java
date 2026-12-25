@@ -38,11 +38,10 @@ public class FellBeastModel extends EntityModel<FellBeastRenderState> {
         neckRise = neckLow.getChild("neck_rise");
         ModelPart neckTop = neckRise.getChild("neck_top");
         head = neckTop.getChild("head");
-        // named the wrong way round in the Blockbench file
         rightWing = upperBody.getChild("right_arm");
-        rightTip = rightWing.getChild("left_wing_finger");
+        rightTip = rightWing.getChild("right_wing_finger");
         leftWing = upperBody.getChild("left_arm2");
-        leftTip = leftWing.getChild("right_wing_finger");
+        leftTip = leftWing.getChild("left_wing_finger");
         toSeat = List.of(part, whole, body, upperBody, upperBody.getChild("seat"));
         neckParts = List.of(neck, neckMid, neckLow, neckRise, neckRise.getChild("throat"), neckTop, head);
 
@@ -77,7 +76,7 @@ public class FellBeastModel extends EntityModel<FellBeastRenderState> {
         add(walk, state.limbSwingAnimationProgress * WALK_SPEED, walking);
         add(landed, state.sinceTouchDown, landing);
 
-        float hovering = air * smooth(state.flare), flying = air - hovering;
+        float flying = flyingShare(state.air, state.flare), hovering = air - flying;
         float diving = flying * smooth(state.fold), level = flying - diving;
         float rising = level * MathHelper.clampedMap(state.sinceTakeOff, FellBeastMarkers.TAKE_OFF_LENGTH - TAKE_OFF_FADE, FellBeastMarkers.TAKE_OFF_LENGTH, 1.0F, 0.0F);
         float flapping = (level - rising) * smooth(state.flap);
@@ -148,7 +147,7 @@ public class FellBeastModel extends EntityModel<FellBeastRenderState> {
         // on the body, as one part would pitch first and then roll about the horizon
         body.roll -= state.bank * share;
         float lag = MathHelper.clamp(state.bank - state.wingtips, -MAX_LAG, MAX_LAG) * share;
-        whole.pitch -= state.lean * MathHelper.RADIANS_PER_DEGREE * flying;
+        whole.pitch -= state.lean * share;
         rightTip.roll += lag;
         leftTip.roll += lag;
         float bend = MathHelper.clamp(state.bank / MAX_BEND, -1.0F, 1.0F) * flying;
@@ -170,7 +169,11 @@ public class FellBeastModel extends EntityModel<FellBeastRenderState> {
         if (weight > 0.0F) animation.apply((long) (ticks * 50.0F), weight);
     }
 
-    static float smooth(float value) {
+    static float flyingShare(float air, float flare) {
+        return smooth(air) * (1.0F - smooth(flare));
+    }
+
+    private static float smooth(float value) {
         return value * value * (3.0F - 2.0F * value);
     }
 }

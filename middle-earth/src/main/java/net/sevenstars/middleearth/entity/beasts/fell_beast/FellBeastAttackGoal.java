@@ -4,7 +4,7 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.util.math.MathHelper;
 
-// The blow lands partway into the animation, see FellBeastEntity.tickAttack
+// The blow lands partway into the animation, see FellBeastStrikes
 public class FellBeastAttackGoal extends MeleeAttackGoal {
     private static final int COOLDOWN = 32, WEARY_COOLDOWN = 25;
     // a mob's pace goes by the square of this: nearly a sprint, and past one when weary
@@ -39,10 +39,10 @@ public class FellBeastAttackGoal extends MeleeAttackGoal {
 
     @Override
     protected void attack(LivingEntity target) {
-        if (this.cooldown > 0 || this.beast.isStriking() || !this.canAttack(target)) return;
+        if (this.cooldown > 0 || this.beast.strikes.isStriking() || !this.canAttack(target)) return;
         // desperate once it can no longer fly
         this.cooldown = this.beast.fight.isWeary() ? WEARY_COOLDOWN : COOLDOWN;
-        this.beast.startAttack(this.pickAttack(target));
+        this.beast.strikes.start(this.pickAttack(target));
     }
 
     // the claw on the target's side, or mostly a bite when it stands in front

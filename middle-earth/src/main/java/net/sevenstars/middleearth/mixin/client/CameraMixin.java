@@ -18,7 +18,7 @@ public abstract class CameraMixin {
 
     @Inject(method = "update", at = @At("TAIL"))
     private void behindRider(World area, Entity focusedEntity, boolean thirdPerson, boolean inverseView, float tickProgress, CallbackInfo ci) {
-        if(thirdPerson && !inverseView && RiderCamera.isRiding(focusedEntity)) {
+        if(thirdPerson && !inverseView && RiderCamera.hasRiderCamera(focusedEntity)) {
             RiderCamera.View view = RiderCamera.compute(focusedEntity, tickProgress);
             this.setRotation(view.yaw(), view.pitch());
             this.setPos(view.pos());

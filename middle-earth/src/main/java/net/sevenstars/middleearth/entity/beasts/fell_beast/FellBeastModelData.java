@@ -23,7 +23,7 @@ public class FellBeastModelData {
                 .uv(264, 140).cuboid(-64.0F, -0.2F, -34.0F, 7.0F, 0.0F, 7.0F, new Dilation(0.01F))
                 .uv(330, 296).cuboid(-36.0F, -3.0F, -20.0F, 7.0F, 6.0F, 14.0F)
                 .uv(66, 307).cuboid(-61.0F, -3.0F, -27.0F, 32.0F, 6.0F, 7.0F), ModelTransform.origin(-11.5F, -1.0F, 0.25F));
-        right_arm.addChild("left_wing_finger", ModelPartBuilder.create()
+        right_arm.addChild("right_wing_finger", ModelPartBuilder.create()
                 .uv(0, 0).cuboid(-90.0F, 0.0F, -2.0F, 90.0F, 0.0F, 90.0F, new Dilation(0.01F)), ModelTransform.origin(-61.0F, 0.0F, -25.0F));
         ModelPartData left_arm2 = upper_body.addChild("left_arm2", ModelPartBuilder.create().mirrored()
                 .uv(324, 140).cuboid(-1.0F, -6.0F, -7.0F, 13.0F, 10.0F, 14.0F).mirrored(false).mirrored()
@@ -32,7 +32,7 @@ public class FellBeastModelData {
                 .uv(264, 140).cuboid(57.0F, -0.2F, -34.0F, 7.0F, 0.0F, 7.0F, new Dilation(0.01F)).mirrored(false).mirrored()
                 .uv(330, 296).cuboid(29.0F, -3.0F, -20.0F, 7.0F, 6.0F, 14.0F).mirrored(false).mirrored()
                 .uv(66, 307).cuboid(29.0F, -3.0F, -27.0F, 32.0F, 6.0F, 7.0F).mirrored(false), ModelTransform.origin(11.5F, -1.0F, 0.25F));
-        left_arm2.addChild("right_wing_finger", ModelPartBuilder.create().mirrored()
+        left_arm2.addChild("left_wing_finger", ModelPartBuilder.create().mirrored()
                 .uv(0, 0).cuboid(0.0F, 0.0F, -2.0F, 90.0F, 0.0F, 90.0F, new Dilation(0.01F)).mirrored(false), ModelTransform.origin(61.0F, 0.0F, -25.0F));
         ModelPartData neck = upper_body.addChild("neck", ModelPartBuilder.create()
                 .uv(324, 197).cuboid(-4.0F, -8.5F, -11.0F, 8.0F, 17.0F, 11.0F, new Dilation(2.5F))

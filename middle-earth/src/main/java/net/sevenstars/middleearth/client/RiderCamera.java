@@ -43,7 +43,7 @@ public class RiderCamera {
 
     public static void register() {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            boolean riding = isRiding(client.player);
+            boolean riding = hasRiderCamera(client.player);
             if(riding && perspectiveBeforeMounting == null) {
                 perspectiveBeforeMounting = client.options.getPerspective();
                 client.options.setPerspective(Perspective.THIRD_PERSON_BACK);
@@ -53,13 +53,14 @@ public class RiderCamera {
                 perspectiveBeforeMounting = null;
             }
             // Or the world it is in stays in memory after the player has left it
-            if(!isRiding(client.getCameraEntity())) {
+            if(!hasRiderCamera(client.getCameraEntity())) {
                 lastVehicle = null;
+                cameraPos = null;
             }
         });
     }
 
-    public static boolean isRiding(Entity entity) {
+    public static boolean hasRiderCamera(Entity entity) {
         return entity != null && rigFor(entity.getVehicle()) != null;
     }
 
@@ -70,7 +71,7 @@ public class RiderCamera {
     }
 
     public static boolean isActive(MinecraftClient client) {
-        return isRiding(client.getCameraEntity()) && client.options.getPerspective() == Perspective.THIRD_PERSON_BACK;
+        return hasRiderCamera(client.getCameraEntity()) && client.options.getPerspective() == Perspective.THIRD_PERSON_BACK;
     }
 
     public static View compute(Entity rider, float tickProgress) {

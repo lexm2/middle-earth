@@ -12,6 +12,9 @@ public class FellBeastBitePacket extends ClientToServerPacket<FellBeastBitePacke
     public static final FellBeastBitePacket INSTANCE = new FellBeastBitePacket();
     public static final PacketCodec<RegistryByteBuf, FellBeastBitePacket> CODEC = PacketCodec.unit(INSTANCE);
 
+    // the codec takes no other than INSTANCE
+    private FellBeastBitePacket() {}
+
     @Override
     public Id<FellBeastBitePacket> getId() {
         return ID;
@@ -24,8 +27,6 @@ public class FellBeastBitePacket extends ClientToServerPacket<FellBeastBitePacke
 
     @Override
     public void process(ServerPacketContext context) {
-        context.player().getEntityWorld().getServer().execute(() -> {
-            if (context.player().getVehicle() instanceof FellBeastEntity beast && beast.getControllingPassenger() == context.player()) beast.bite();
-        });
+        if (context.player().getVehicle() instanceof FellBeastEntity beast && beast.getControllingPassenger() == context.player()) beast.bite();
     }
 }

@@ -3,7 +3,6 @@ package net.sevenstars.middleearth.entity.beasts.fell_beast;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
 
 // Client side: how much of each pose shows, and how far it leans, worked out from the way it moves
 class FellBeastMotion {
@@ -19,11 +18,11 @@ class FellBeastMotion {
 
     final Eased air = new Eased(), flare = new Eased(), flap = new Eased(), fold = new Eased(), blast = new Eased(), slump = new Eased();
     // degrees: bank right and climb are positive
-    final Eased bank = new Eased(), wingtips = new Eased(), lean = new Eased(), pull = new Eased();
+    final Eased bank = new Eased(), wingtips = new Eased(), lean = new Eased();
+    // -1 tipping over to 1 pulling up
+    final Eased pull = new Eased();
     int tookOff = -1000, touchedDown = -1000, attacked = -1000;
     FellBeastAttack attack = FellBeastAttack.BITE;
-    // where the rider sits, facing -z; it stays behind the standing beast's neck on the server
-    Vec3d seat = new Vec3d(0.0, 3.25, -1.0);
     private boolean wasFlying;
     private double lastSink;
     private float lastPath;
@@ -37,6 +36,8 @@ class FellBeastMotion {
         boolean flying = beast.isFlying();
         if (beast.age <= 1) {
             this.air.set(flying ? 1.0F : 0.0F);
+            this.flare.set(beast.isFlaring() ? 1.0F : 0.0F);
+            this.slump.set(beast.hasYielded() ? 1.0F : 0.0F);
         } else if (flying != this.wasFlying) {
             if (flying) this.tookOff = beast.age;
             else this.touchedDown = beast.age;
@@ -44,7 +45,7 @@ class FellBeastMotion {
         this.wasFlying = flying;
 
         double x = beast.getX() - beast.lastX, y = beast.getY() - beast.lastY, z = beast.getZ() - beast.lastZ;
-        double forward = Math.sqrt(x * x + z * z);
+        double forward = MathHelper.hypot(x, z);
         float path = (float) MathHelper.atan2(y, Math.max(forward, 0.2)) * MathHelper.DEGREES_PER_RADIAN;
         float climb = MathHelper.clamp(path, -MAX_DIVE_LEAN, MAX_LEAN);
 
@@ -78,8 +79,6 @@ class FellBeastMotion {
         this.pull.ease(flying ? MathHelper.clamp((path - this.lastPath) / MAX_PULL, -1.0F, 1.0F) : 0.0F, 0.2F);
         this.lastPath = path;
 
-        if (beast.hasPassengers()) this.seat = FellBeastRenderer.findSeat(beast);
-
         if ((flying || this.blast.value > 0.5F) && !beast.isSilent() && this.isFlapSoundTick(beast.age)) {
             beast.getEntityWorld().playSoundClient(beast.getX(), beast.getY(), beast.getZ(),
                     SoundEvents.ENTITY_ENDER_DRAGON_FLAP, beast.getSoundCategory(), 2.0F, 0.7F, false);
@@ -90,7 +89,7 @@ class FellBeastMotion {
         if (Math.max(this.flare.value, this.blast.value) > 0.5F) return reaches(FellBeastMarkers.HOVER_FLAPS, age, FellBeastMarkers.HOVER_LENGTH, HOVER_SPEED);
         int sinceTakeOff = age - this.tookOff;
         if (sinceTakeOff < FellBeastMarkers.TAKE_OFF_LENGTH) return reaches(FellBeastMarkers.TAKE_OFF_FLAPS, sinceTakeOff, FellBeastMarkers.TAKE_OFF_LENGTH, 1);
-        if (this.flap.value <= 0.5F) return false;
+        if (this.flap.value <= 0.5F || this.fold.value > 0.5F) return false;
         return climbShare(this.lean.value) > 0.5F ? reaches(FellBeastMarkers.CLIMB_FLAPS, age, FellBeastMarkers.CLIMB_LENGTH, 1)
                 : reaches(FellBeastMarkers.FLY_FLAPS, age, FellBeastMarkers.FLY_LENGTH, 1);
     }

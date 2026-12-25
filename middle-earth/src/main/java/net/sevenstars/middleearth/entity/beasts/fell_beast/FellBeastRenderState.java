@@ -14,5 +14,5 @@ public class FellBeastRenderState extends LivingEntityRenderState {
     public float bank, wingtips, lean;
     // ticks since each, large when long ago
     public float sinceTakeOff, sinceTouchDown, sinceAttack;
-    public FellBeastAttack attack = FellBeastAttack.BITE;
+    public FellBeastAttack attack;
 }

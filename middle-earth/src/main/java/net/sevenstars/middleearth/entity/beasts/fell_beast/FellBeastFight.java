@@ -1,5 +1,6 @@
 package net.sevenstars.middleearth.entity.beasts.fell_beast;
 
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.pathing.Path;
@@ -58,7 +59,7 @@ class FellBeastFight {
     }
 
     boolean hunts(ServerPlayerEntity player) {
-        return this.isBaiter(player) || !FellBeastEntity.servesEvil(player);
+        return this.isBaiter(player) || !FellBeastEntity.isEvilPlayer(player);
     }
 
     boolean isBaiter(Entity entity) {
@@ -99,7 +100,7 @@ class FellBeastFight {
     void tick(ServerWorld world) {
         // it may have been removed earlier this tick, and the bar would come back
         if (this.beast.isTame() || this.beast.isRemoved()) return;
-        this.tickBar(world);
+        this.tickBar();
         if (!this.beast.isAlive()) return;
         if (this.beast.hasYielded()) {
             if (--this.yieldTicks <= 0) this.recover();
@@ -115,25 +116,32 @@ class FellBeastFight {
     // not in the attack goal, which stops while the target is sheltered, and on a slope that comes and goes
     private void blastWhenClose() {
         LivingEntity target = this.beast.getTarget();
-        if (--this.nextBlast > 0 || target == null || this.beast.isFlying() || this.beast.isStriking() || !this.beast.isInRange(target, BLAST_RANGE)) return;
+        if (--this.nextBlast > 0 || target == null || this.beast.isFlying() || this.beast.strikes.isStriking() || !this.beast.isInRange(target, BLAST_RANGE)) return;
         this.nextBlast = BLAST_TIME;
-        this.beast.startAttack(FellBeastAttack.WING_BLAST);
+        this.beast.strikes.start(FellBeastAttack.WING_BLAST);
     }
 
-    private void tickBar(ServerWorld world) {
+    private void tickBar() {
         boolean yielded = this.beast.hasYielded();
         this.bar.setPercent(yielded ? (float) this.yieldTicks / YIELD_TIME : this.beast.getHealth() / this.beast.getMaxHealth());
         this.bar.setColor(yielded ? BossBar.Color.YELLOW : BossBar.Color.RED);
         if (this.beast.age % 10 != 0) return;
         this.bar.setName(this.beast.getDisplayName());
         for (ServerPlayerEntity player : List.copyOf(this.bar.getPlayers())) {
-            if (player.isRemoved() || player.getEntityWorld() != world || !player.isInRange(this.beast, BAR_RANGE)) this.bar.removePlayer(player);
+            if (!player.isInRange(this.beast, BAR_RANGE)) this.bar.removePlayer(player);
         }
-        world.getPlayers(player -> player.isInRange(this.beast, BAR_RANGE)).forEach(this.bar::addPlayer);
+        // only those who will be told when it goes out of their sight
+        for (ServerPlayerEntity player : PlayerLookup.tracking(this.beast)) {
+            if (player.isInRange(this.beast, BAR_RANGE)) this.bar.addPlayer(player);
+        }
     }
 
     void hideBar() {
         this.bar.clearPlayers();
+    }
+
+    void hideBarFrom(ServerPlayerEntity player) {
+        this.bar.removePlayer(player);
     }
 
     private void watchBaiter(ServerWorld world) {
@@ -165,7 +173,7 @@ class FellBeastFight {
     // it is wide enough to get caught between rocks its path goes through
     private void leapIfWedged(LivingEntity target) {
         Vec3d spot = this.beast.getEntityPos();
-        boolean waiting = target == null || !this.beast.isOnGround() || this.beast.isFlying() || this.beast.isStriking() || this.beast.isInAttackRange(target);
+        boolean waiting = target == null || !this.beast.isOnGround() || this.beast.isFlying() || this.beast.strikes.isStriking() || this.beast.isInAttackRange(target);
         if (waiting || this.footing == null || spot.squaredDistanceTo(this.footing) > 1.0) {
             // a leap that lands where it began doesn't count as getting away
             if (this.beast.isOnGround() || this.beast.isFlying()) {
@@ -276,7 +284,6 @@ class FellBeastFight {
     private void giveIn() {
         this.beast.setHealth(1.0F);
         this.beast.extinguish();
-        this.beast.setTarget(null);
         this.beast.collapse();
         this.yieldTicks = YIELD_TIME;
         this.fed = 0;

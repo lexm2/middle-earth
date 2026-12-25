@@ -31,7 +31,7 @@ public class FellBeastAnimations {
             .addBoneAnimation("right_arm", new Transformation(Transformation.Targets.MOVE_ORIGIN,
                     new Keyframe(0.0F, AnimationHelper.createTranslationalVector(2.0F, -1.0F, 0.0F), Transformation.Interpolations.CUBIC),
                     new Keyframe(3.0F, AnimationHelper.createTranslationalVector(2.0F, -1.0F, 0.0F), Transformation.Interpolations.CUBIC)))
-            .addBoneAnimation("left_wing_finger", new Transformation(Transformation.Targets.ROTATE,
+            .addBoneAnimation("right_wing_finger", new Transformation(Transformation.Targets.ROTATE,
                     new Keyframe(0.0F, AnimationHelper.createRotationalVector(2.1173F, 4.5304F, 125.084F), Transformation.Interpolations.CUBIC),
                     new Keyframe(1.5833F, AnimationHelper.createRotationalVector(2.1173F, 4.5304F, 125.084F), Transformation.Interpolations.CUBIC),
                     new Keyframe(3.0F, AnimationHelper.createRotationalVector(2.1173F, 4.5304F, 125.084F), Transformation.Interpolations.CUBIC)))
@@ -42,7 +42,7 @@ public class FellBeastAnimations {
             .addBoneAnimation("left_arm2", new Transformation(Transformation.Targets.MOVE_ORIGIN,
                     new Keyframe(0.0F, AnimationHelper.createTranslationalVector(-2.0F, -1.0F, 0.0F), Transformation.Interpolations.CUBIC),
                     new Keyframe(3.0F, AnimationHelper.createTranslationalVector(-2.0F, -1.0F, 0.0F), Transformation.Interpolations.CUBIC)))
-            .addBoneAnimation("right_wing_finger", new Transformation(Transformation.Targets.ROTATE,
+            .addBoneAnimation("left_wing_finger", new Transformation(Transformation.Targets.ROTATE,
                     new Keyframe(0.0F, AnimationHelper.createRotationalVector(2.1173F, -4.5305F, -125.084F), Transformation.Interpolations.CUBIC),
                     new Keyframe(1.5833F, AnimationHelper.createRotationalVector(2.1173F, -4.5305F, -125.084F), Transformation.Interpolations.CUBIC),
                     new Keyframe(3.0417F, AnimationHelper.createRotationalVector(2.1173F, -4.5305F, -125.084F), Transformation.Interpolations.CUBIC)))
@@ -325,7 +325,7 @@ public class FellBeastAnimations {
                     new Keyframe(2.0F, AnimationHelper.createRotationalVector(0.0F, -15.384F, -69.749F), Transformation.Interpolations.CUBIC)))
             .addBoneAnimation("right_arm", new Transformation(Transformation.Targets.MOVE_ORIGIN,
                     new Keyframe(0.0F, AnimationHelper.createTranslationalVector(2.0F, 0.0F, 2.0F), Transformation.Interpolations.LINEAR)))
-            .addBoneAnimation("left_wing_finger", new Transformation(Transformation.Targets.ROTATE,
+            .addBoneAnimation("right_wing_finger", new Transformation(Transformation.Targets.ROTATE,
                     new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 149.742F), Transformation.Interpolations.CUBIC),
                     new Keyframe(0.1F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 145.068F), Transformation.Interpolations.LINEAR),
                     new Keyframe(0.2F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 141.711F), Transformation.Interpolations.LINEAR),
@@ -371,7 +371,7 @@ public class FellBeastAnimations {
                     new Keyframe(2.0F, AnimationHelper.createRotationalVector(0.0F, -15.515F, 36.187F), Transformation.Interpolations.LINEAR)))
             .addBoneAnimation("left_arm2", new Transformation(Transformation.Targets.MOVE_ORIGIN,
                     new Keyframe(0.0F, AnimationHelper.createTranslationalVector(-2.0F, 0.0F, 2.0F), Transformation.Interpolations.LINEAR)))
-            .addBoneAnimation("right_wing_finger", new Transformation(Transformation.Targets.ROTATE,
+            .addBoneAnimation("left_wing_finger", new Transformation(Transformation.Targets.ROTATE,
                     new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, -116.186F), Transformation.Interpolations.LINEAR),
                     new Keyframe(0.1F, AnimationHelper.createRotationalVector(0.0F, 0.0F, -106.709F), Transformation.Interpolations.CUBIC),
                     new Keyframe(0.2F, AnimationHelper.createRotationalVector(0.0F, 0.0F, -102.165F), Transformation.Interpolations.CUBIC),
@@ -562,7 +562,7 @@ public class FellBeastAnimations {
                     new Keyframe(0.0F, AnimationHelper.createTranslationalVector(2.0F, -5.0F, 0.0F), Transformation.Interpolations.CUBIC),
                     new Keyframe(1.4167F, AnimationHelper.createTranslationalVector(0.0F, -3.0F, 0.0F), Transformation.Interpolations.CUBIC),
                     new Keyframe(2.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)))
-            .addBoneAnimation("left_wing_finger", new Transformation(Transformation.Targets.ROTATE,
+            .addBoneAnimation("right_wing_finger", new Transformation(Transformation.Targets.ROTATE,
                     new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
                     new Keyframe(0.5417F, AnimationHelper.createRotationalVector(0.0F, 0.0F, -37.5F), Transformation.Interpolations.CUBIC),
                     new Keyframe(1.4583F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 22.5F), Transformation.Interpolations.CUBIC)))
@@ -576,7 +576,7 @@ public class FellBeastAnimations {
                     new Keyframe(0.0F, AnimationHelper.createTranslationalVector(-2.0F, 2.0F, 6.0F), Transformation.Interpolations.CUBIC),
                     new Keyframe(1.4583F, AnimationHelper.createTranslationalVector(0.0F, -3.0F, 0.0F), Transformation.Interpolations.CUBIC),
                     new Keyframe(2.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)))
-            .addBoneAnimation("right_wing_finger", new Transformation(Transformation.Targets.ROTATE,
+            .addBoneAnimation("left_wing_finger", new Transformation(Transformation.Targets.ROTATE,
                     new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
                     new Keyframe(0.5417F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 37.5F), Transformation.Interpolations.CUBIC),
                     new Keyframe(1.4583F, AnimationHelper.createRotationalVector(0.0F, 0.0F, -22.5F), Transformation.Interpolations.CUBIC)))
@@ -668,7 +668,7 @@ public class FellBeastAnimations {
                     new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
                     new Keyframe(1.4583F, AnimationHelper.createTranslationalVector(0.0F, -3.0F, 0.0F), Transformation.Interpolations.CUBIC),
                     new Keyframe(2.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)))
-            .addBoneAnimation("left_wing_finger", new Transformation(Transformation.Targets.ROTATE,
+            .addBoneAnimation("right_wing_finger", new Transformation(Transformation.Targets.ROTATE,
                     new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 37.5F), Transformation.Interpolations.CUBIC),
                     new Keyframe(0.5F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 31.88F), Transformation.Interpolations.CUBIC),
                     new Keyframe(1.625F, AnimationHelper.createRotationalVector(0.0F, 0.0F, -35.0F), Transformation.Interpolations.CUBIC),
@@ -684,7 +684,7 @@ public class FellBeastAnimations {
                     new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
                     new Keyframe(1.4167F, AnimationHelper.createTranslationalVector(0.0F, -3.0F, 0.0F), Transformation.Interpolations.CUBIC),
                     new Keyframe(2.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)))
-            .addBoneAnimation("right_wing_finger", new Transformation(Transformation.Targets.ROTATE,
+            .addBoneAnimation("left_wing_finger", new Transformation(Transformation.Targets.ROTATE,
                     new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, -37.5F), Transformation.Interpolations.CUBIC),
                     new Keyframe(0.5F, AnimationHelper.createRotationalVector(0.0F, 0.0F, -31.88F), Transformation.Interpolations.CUBIC),
                     new Keyframe(1.625F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 35.0F), Transformation.Interpolations.CUBIC),
@@ -844,11 +844,11 @@ public class FellBeastAnimations {
                     new Keyframe(8.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)))
             .addBoneAnimation("right_arm", new Transformation(Transformation.Targets.ROTATE,
                     new Keyframe(2.25F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 15.0F), Transformation.Interpolations.CUBIC)))
-            .addBoneAnimation("left_wing_finger", new Transformation(Transformation.Targets.ROTATE,
+            .addBoneAnimation("right_wing_finger", new Transformation(Transformation.Targets.ROTATE,
                     new Keyframe(2.25F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 4.38F), Transformation.Interpolations.CUBIC)))
             .addBoneAnimation("left_arm2", new Transformation(Transformation.Targets.ROTATE,
                     new Keyframe(2.25F, AnimationHelper.createRotationalVector(0.0F, 0.0F, -15.0F), Transformation.Interpolations.CUBIC)))
-            .addBoneAnimation("right_wing_finger", new Transformation(Transformation.Targets.ROTATE,
+            .addBoneAnimation("left_wing_finger", new Transformation(Transformation.Targets.ROTATE,
                     new Keyframe(2.25F, AnimationHelper.createRotationalVector(0.0F, 0.0F, -4.38F), Transformation.Interpolations.CUBIC)))
             .addBoneAnimation("neck", new Transformation(Transformation.Targets.ROTATE,
                     new Keyframe(0.0F, AnimationHelper.createRotationalVector(-8.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
@@ -981,7 +981,7 @@ public class FellBeastAnimations {
                     new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, -8.0F, 5.0F), Transformation.Interpolations.LINEAR),
                     new Keyframe(1.75F, AnimationHelper.createTranslationalVector(0.0F, -8.0F, 5.0F), Transformation.Interpolations.LINEAR),
                     new Keyframe(3.5F, AnimationHelper.createTranslationalVector(0.0F, -8.0F, 5.0F), Transformation.Interpolations.LINEAR)))
-            .addBoneAnimation("left_wing_finger", new Transformation(Transformation.Targets.ROTATE,
+            .addBoneAnimation("right_wing_finger", new Transformation(Transformation.Targets.ROTATE,
                     new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 37.5F), Transformation.Interpolations.CUBIC),
                     new Keyframe(0.4167F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 26.02F), Transformation.Interpolations.CUBIC),
                     new Keyframe(0.875F, AnimationHelper.createRotationalVector(0.0F, 0.0F, -22.5F), Transformation.Interpolations.CUBIC),
@@ -1001,7 +1001,7 @@ public class FellBeastAnimations {
                     new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, -8.0F, 5.0F), Transformation.Interpolations.LINEAR),
                     new Keyframe(1.75F, AnimationHelper.createTranslationalVector(0.0F, -8.0F, 5.0F), Transformation.Interpolations.LINEAR),
                     new Keyframe(3.5F, AnimationHelper.createTranslationalVector(0.0F, -8.0F, 5.0F), Transformation.Interpolations.LINEAR)))
-            .addBoneAnimation("right_wing_finger", new Transformation(Transformation.Targets.ROTATE,
+            .addBoneAnimation("left_wing_finger", new Transformation(Transformation.Targets.ROTATE,
                     new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, -32.5F), Transformation.Interpolations.CUBIC),
                     new Keyframe(0.4167F, AnimationHelper.createRotationalVector(0.0F, 0.0F, -16.25F), Transformation.Interpolations.CUBIC),
                     new Keyframe(0.875F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 22.5F), Transformation.Interpolations.CUBIC),
@@ -1209,7 +1209,7 @@ public class FellBeastAnimations {
                     new Keyframe(1.2F, AnimationHelper.createTranslationalVector(2.0F, -1.0F, 0.0F), Transformation.Interpolations.CUBIC),
                     new Keyframe(1.3F, AnimationHelper.createTranslationalVector(2.0F, -1.0F, 0.0F), Transformation.Interpolations.CUBIC),
                     new Keyframe(1.4F, AnimationHelper.createTranslationalVector(2.0F, -1.0F, 0.0F), Transformation.Interpolations.CUBIC)))
-            .addBoneAnimation("left_wing_finger", new Transformation(Transformation.Targets.ROTATE,
+            .addBoneAnimation("right_wing_finger", new Transformation(Transformation.Targets.ROTATE,
                     new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 37.5F), Transformation.Interpolations.CUBIC),
                     new Keyframe(0.15F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 46.688F), Transformation.Interpolations.CUBIC),
                     new Keyframe(0.35F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 58.938F), Transformation.Interpolations.CUBIC),
@@ -1254,7 +1254,7 @@ public class FellBeastAnimations {
                     new Keyframe(1.2F, AnimationHelper.createTranslationalVector(-2.0F, -1.0F, 0.0F), Transformation.Interpolations.CUBIC),
                     new Keyframe(1.3F, AnimationHelper.createTranslationalVector(-2.0F, -1.0F, 0.0F), Transformation.Interpolations.CUBIC),
                     new Keyframe(1.4F, AnimationHelper.createTranslationalVector(-2.0F, -1.0F, 0.0F), Transformation.Interpolations.CUBIC)))
-            .addBoneAnimation("right_wing_finger", new Transformation(Transformation.Targets.ROTATE,
+            .addBoneAnimation("left_wing_finger", new Transformation(Transformation.Targets.ROTATE,
                     new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, -32.5F), Transformation.Interpolations.CUBIC),
                     new Keyframe(0.15F, AnimationHelper.createRotationalVector(0.0F, 0.0F, -41.875F), Transformation.Interpolations.CUBIC),
                     new Keyframe(0.35F, AnimationHelper.createRotationalVector(0.0F, 0.0F, -54.375F), Transformation.Interpolations.CUBIC),
@@ -1831,7 +1831,7 @@ public class FellBeastAnimations {
                     new Keyframe(1.4583F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, -29.0F), Transformation.Interpolations.CUBIC),
                     new Keyframe(1.5833F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, -29.0F), Transformation.Interpolations.CUBIC),
                     new Keyframe(2.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)))
-            .addBoneAnimation("left_wing_finger", new Transformation(Transformation.Targets.ROTATE,
+            .addBoneAnimation("right_wing_finger", new Transformation(Transformation.Targets.ROTATE,
                     new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
                     new Keyframe(2.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR)))
             .addBoneAnimation("left_arm2", new Transformation(Transformation.Targets.ROTATE,
@@ -1911,9 +1911,9 @@ public class FellBeastAnimations {
                     new Keyframe(0.5F, AnimationHelper.createRotationalVector(0.0F, -62.0F, 38.0F), Transformation.Interpolations.CUBIC),
                     new Keyframe(0.75F, AnimationHelper.createRotationalVector(0.0F, -62.0F, 40.0F), Transformation.Interpolations.CUBIC),
                     new Keyframe(1.0F, AnimationHelper.createRotationalVector(0.0F, -62.0F, 38.0F), Transformation.Interpolations.CUBIC)))
-            .addBoneAnimation("left_wing_finger", new Transformation(Transformation.Targets.ROTATE,
-                    new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 34.0F, 0.0F), Transformation.Interpolations.CUBIC)))
             .addBoneAnimation("right_wing_finger", new Transformation(Transformation.Targets.ROTATE,
+                    new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 34.0F, 0.0F), Transformation.Interpolations.CUBIC)))
+            .addBoneAnimation("left_wing_finger", new Transformation(Transformation.Targets.ROTATE,
                     new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, -34.0F, 0.0F), Transformation.Interpolations.CUBIC)))
             .addBoneAnimation("left_leg", new Transformation(Transformation.Targets.ROTATE,
                     new Keyframe(0.0F, AnimationHelper.createRotationalVector(60.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)))
@@ -1948,13 +1948,13 @@ public class FellBeastAnimations {
                     new Keyframe(0.55F, AnimationHelper.createRotationalVector(20.0F, 18.0F, 2.0F), Transformation.Interpolations.CUBIC),
                     new Keyframe(0.75F, AnimationHelper.createRotationalVector(20.0F, -18.0F, 64.0F), Transformation.Interpolations.CUBIC),
                     new Keyframe(1.0F, AnimationHelper.createRotationalVector(2.0F, -14.0F, -14.0F), Transformation.Interpolations.CUBIC)))
-            .addBoneAnimation("left_wing_finger", new Transformation(Transformation.Targets.ROTATE,
+            .addBoneAnimation("right_wing_finger", new Transformation(Transformation.Targets.ROTATE,
                     new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 14.0F, -48.0F), Transformation.Interpolations.CUBIC),
                     new Keyframe(0.3F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 22.0F), Transformation.Interpolations.CUBIC),
                     new Keyframe(0.55F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 34.0F), Transformation.Interpolations.CUBIC),
                     new Keyframe(0.75F, AnimationHelper.createRotationalVector(0.0F, 0.0F, -14.0F), Transformation.Interpolations.CUBIC),
                     new Keyframe(1.0F, AnimationHelper.createRotationalVector(0.0F, 14.0F, -48.0F), Transformation.Interpolations.CUBIC)))
-            .addBoneAnimation("right_wing_finger", new Transformation(Transformation.Targets.ROTATE,
+            .addBoneAnimation("left_wing_finger", new Transformation(Transformation.Targets.ROTATE,
                     new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, -14.0F, 48.0F), Transformation.Interpolations.CUBIC),
                     new Keyframe(0.3F, AnimationHelper.createRotationalVector(0.0F, 0.0F, -22.0F), Transformation.Interpolations.CUBIC),
                     new Keyframe(0.55F, AnimationHelper.createRotationalVector(0.0F, 0.0F, -34.0F), Transformation.Interpolations.CUBIC),
@@ -2056,7 +2056,7 @@ public class FellBeastAnimations {
                     new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 10.0F, 0.0F), Transformation.Interpolations.CUBIC)))
             .addBoneAnimation("tail2", new Transformation(Transformation.Targets.ROTATE,
                     new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 12.5F, 0.0F), Transformation.Interpolations.CUBIC)))
-            .addBoneAnimation("right_wing_finger", new Transformation(Transformation.Targets.ROTATE,
+            .addBoneAnimation("left_wing_finger", new Transformation(Transformation.Targets.ROTATE,
                     new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, -15.0F, 0.0F), Transformation.Interpolations.CUBIC)))
             .build();
 
@@ -2079,7 +2079,7 @@ public class FellBeastAnimations {
                     new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, -10.0F, 0.0F), Transformation.Interpolations.CUBIC)))
             .addBoneAnimation("tail2", new Transformation(Transformation.Targets.ROTATE,
                     new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, -12.5F, 0.0F), Transformation.Interpolations.CUBIC)))
-            .addBoneAnimation("left_wing_finger", new Transformation(Transformation.Targets.ROTATE,
+            .addBoneAnimation("right_wing_finger", new Transformation(Transformation.Targets.ROTATE,
                     new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 15.0F, 0.0F), Transformation.Interpolations.CUBIC)))
             .build();
 
@@ -2088,9 +2088,9 @@ public class FellBeastAnimations {
                     new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, -8.0F, 9.0F), Transformation.Interpolations.CUBIC)))
             .addBoneAnimation("left_arm2", new Transformation(Transformation.Targets.ROTATE,
                     new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 8.0F, -9.0F), Transformation.Interpolations.CUBIC)))
-            .addBoneAnimation("left_wing_finger", new Transformation(Transformation.Targets.ROTATE,
-                    new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 14.0F), Transformation.Interpolations.CUBIC)))
             .addBoneAnimation("right_wing_finger", new Transformation(Transformation.Targets.ROTATE,
+                    new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 14.0F), Transformation.Interpolations.CUBIC)))
+            .addBoneAnimation("left_wing_finger", new Transformation(Transformation.Targets.ROTATE,
                     new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, -14.0F), Transformation.Interpolations.CUBIC)))
             .addBoneAnimation("neck", new Transformation(Transformation.Targets.ROTATE,
                     new Keyframe(0.0F, AnimationHelper.createRotationalVector(-7.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)))
@@ -2115,9 +2115,9 @@ public class FellBeastAnimations {
                     new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 8.0F, -9.0F), Transformation.Interpolations.CUBIC)))
             .addBoneAnimation("left_arm2", new Transformation(Transformation.Targets.ROTATE,
                     new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, -8.0F, 9.0F), Transformation.Interpolations.CUBIC)))
-            .addBoneAnimation("left_wing_finger", new Transformation(Transformation.Targets.ROTATE,
-                    new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, -14.0F), Transformation.Interpolations.CUBIC)))
             .addBoneAnimation("right_wing_finger", new Transformation(Transformation.Targets.ROTATE,
+                    new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, -14.0F), Transformation.Interpolations.CUBIC)))
+            .addBoneAnimation("left_wing_finger", new Transformation(Transformation.Targets.ROTATE,
                     new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 14.0F), Transformation.Interpolations.CUBIC)))
             .addBoneAnimation("neck", new Transformation(Transformation.Targets.ROTATE,
                     new Keyframe(0.0F, AnimationHelper.createRotationalVector(7.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)))

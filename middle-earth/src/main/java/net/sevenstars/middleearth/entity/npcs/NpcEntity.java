@@ -50,6 +50,7 @@ import net.sevenstars.middleearth.entity.EntityAttributesME;
 import net.sevenstars.middleearth.entity.TrackedDataHandlerRegistryME;
 import net.sevenstars.middleearth.entity.beasts.AbstractBeastEntity;
 import net.sevenstars.middleearth.entity.beasts.cave_troll.CaveTrollEntity;
+import net.sevenstars.middleearth.entity.beasts.fell_beast.FellBeastEntity;
 import net.sevenstars.middleearth.entity.beasts.trolls.BoulderTrollEntity;
 import net.sevenstars.middleearth.entity.beasts.trolls.snow.SnowTrollEntity;
 import net.sevenstars.middleearth.entity.goals.*;
@@ -716,12 +717,7 @@ public class NpcEntity extends PathAwareEntity implements EquipmentHolder, Cross
 
     public static boolean shouldTarget(NpcEntity npcEntity, LivingEntity target){
         // TODO : datadriven
-        if(target instanceof SnailEntity || target instanceof HostileEntity || target instanceof SnowTrollEntity || target instanceof Pouncer)
-            return true;
-        if(!npcEntity.isInSameTeam(target)){
-            return true;
-        }
-        return false;
+        return !npcEntity.isInSameTeam(target);
     }
 
     public int getTickAttackSpeedCooldown(){
@@ -896,6 +892,9 @@ public class NpcEntity extends PathAwareEntity implements EquipmentHolder, Cross
     }
 
     private boolean isHostileToward(Entity other) {
+        // Only evil players can tame one, so its rider may still be an enemy
+        if(other instanceof FellBeastEntity fellBeast && fellBeast.isTame() && FellBeastEntity.isEvil(getFaction()))
+            return fellBeast.getControllingPassenger() instanceof PlayerEntity rider && isHostileTowardPlayer(rider);
         if(other instanceof SnailEntity || other instanceof HostileEntity || other instanceof BoulderTrollEntity || other instanceof Pouncer)
             return true;
         // A wild cave troll attacks every NPC

@@ -25,7 +25,7 @@ public class FellBeastFlightGoal extends Goal {
     private static final double RUN_UP_DISTANCE = 40.0;
     private static final float LINED_UP = 20.0F;
 
-    private enum Phase { CLIMB, CIRCLE, KEEP_AWAY, RUN_UP, SWOOP, LAND }
+    private enum Phase { CLIMB, CIRCLE, RUN_UP, SWOOP, LAND }
 
     private final FellBeastEntity beast;
     private Phase phase = Phase.CLIMB;
@@ -43,7 +43,7 @@ public class FellBeastFlightGoal extends Goal {
         if (this.beast.isFlying()) return true;
         // a tame one only flies with a rider
         if (this.beast.isTame() || this.beast.fight.isHeldDown()) return false;
-        return this.beast.isOnGround() && !this.beast.isStriking() && this.wantsToFly() && this.hasRoom();
+        return this.beast.isOnGround() && !this.beast.strikes.isStriking() && this.wantsToFly() && this.hasRoom();
     }
 
     private boolean wantsToFly() {
@@ -94,7 +94,6 @@ public class FellBeastFlightGoal extends Goal {
 
     @Override
     public void stop() {
-        if (this.beast.isFlying()) this.beast.touchDown();
         this.landedAt = this.beast.age;
         this.beast.fight.onLanded();
     }
@@ -117,12 +116,11 @@ public class FellBeastFlightGoal extends Goal {
         }
         LivingEntity target = this.beast.getTarget();
         if (this.beast.fight.mustLand() && this.phase != Phase.LAND) this.startLanding(target);
-        if (this.beast.fight.keepsAway() && this.phase != Phase.CLIMB && this.phase != Phase.KEEP_AWAY) {
+        boolean away = this.beast.fight.keepsAway();
+        if (away && this.phase != Phase.CLIMB && this.phase != Phase.CIRCLE) {
             // it may have been about to touch down
             this.beast.fly();
-            // on a slope this comes and goes, and must not put off the next swoop each time
-            if (this.phase != Phase.CIRCLE) this.circle();
-            this.phase = Phase.KEEP_AWAY;
+            this.circle();
         }
         switch (this.phase) {
             case CLIMB -> {
@@ -130,16 +128,12 @@ public class FellBeastFlightGoal extends Goal {
                 if (this.timer <= 0 || this.beast.getY() - this.groundAt(this.beast.getEntityPos()) > HEIGHT * 0.7) this.circle();
             }
             case CIRCLE -> {
-                this.flyTo(this.aroundCircle(target, RADIUS), this.clearHeight(), CRUISE);
-                if (this.timer <= 0) {
+                this.flyTo(this.aroundCircle(target, away ? AWAY_RADIUS : RADIUS), this.clearHeight() + (away ? AWAY_EXTRA_HEIGHT : 0.0), CRUISE);
+                // the timer runs on while it keeps away, so it can come straight down on whoever steps out
+                if (!away && this.timer <= 0) {
                     if (target != null && this.swoops > 0) this.enter(Phase.RUN_UP, SWOOP_TIME);
                     else this.startLanding(target);
                 }
-            }
-            case KEEP_AWAY -> {
-                this.flyTo(this.aroundCircle(target, AWAY_RADIUS), this.clearHeight() + AWAY_EXTRA_HEIGHT, CRUISE);
-                // not circle(), the time it kept away counts, so it can come straight down on whoever steps out
-                if (!this.beast.fight.keepsAway()) this.phase = Phase.CIRCLE;
             }
             case RUN_UP, SWOOP -> {
                 if (target == null || !target.isAlive() || this.timer <= 0) {
@@ -172,7 +166,7 @@ public class FellBeastFlightGoal extends Goal {
         this.flyTo(target.getEntityPos(), diving ? target.getY() + 0.5 : this.clearHeight(), diving ? SWOOP : CRUISE);
         boolean hit = this.beast.isInAttackRange(target);
         boolean passed = off >= 90.0F && distance <= RUN_UP_DISTANCE * 0.7;
-        if (hit) this.beast.startAttack(FellBeastAttack.FLY_BITE);
+        if (hit) this.beast.strikes.start(FellBeastAttack.FLY_BITE);
         if (hit || passed) {
             this.swoops--;
             this.circle();

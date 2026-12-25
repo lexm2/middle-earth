@@ -117,7 +117,7 @@ public class FellBeastMoveControl extends MoveControl {
 
     // it goes where the rider looks, or up with the jump key; diving gains speed, and climbing and the air cost it
     private void glide(PlayerEntity rider) {
-        float speed = Math.max((float) Math.hypot(this.forward, this.climb), MIN_SPEED);
+        float speed = Math.max(MathHelper.hypot(this.forward, this.climb), MIN_SPEED);
         float path = (float) MathHelper.atan2(-this.climb, this.forward) * MathHelper.DEGREES_PER_RADIAN;
 
         boolean climbing = this.climbTicks > 0;

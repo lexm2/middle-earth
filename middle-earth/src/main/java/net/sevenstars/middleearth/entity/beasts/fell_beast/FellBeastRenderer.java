@@ -38,7 +38,7 @@ public class FellBeastRenderer extends MobEntityRenderer<FellBeastEntity, FellBe
 
     public static Quaternionf riderTilt(FellBeastEntity beast, float tickProgress) {
         FellBeastMotion motion = beast.motion;
-        float flying = MathHelper.RADIANS_PER_DEGREE * FellBeastModel.smooth(motion.air.get(tickProgress)) * (1.0F - FellBeastModel.smooth(motion.flare.get(tickProgress)));
+        float flying = MathHelper.RADIANS_PER_DEGREE * FellBeastModel.flyingShare(motion.air.get(tickProgress), motion.flare.get(tickProgress));
         float yaw = MathHelper.lerpAngleDegrees(tickProgress, beast.lastBodyYaw, beast.bodyYaw) * MathHelper.RADIANS_PER_DEGREE;
         return new Quaternionf().rotateY(-yaw).rotateX(-motion.lean.get(tickProgress) * flying).rotateZ(motion.bank.get(tickProgress) * flying).rotateY(yaw);
     }
