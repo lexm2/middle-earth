@@ -4,7 +4,7 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.util.math.MathHelper;
 
-// The blow lands partway into the animation, see FellBeastEntity.mobTick
+// The blow lands partway into the animation, see FellBeastEntity.tickAttack
 public class FellBeastAttackGoal extends MeleeAttackGoal {
     private static final int COOLDOWN = 45;
     private final FellBeastEntity beast;
@@ -28,7 +28,8 @@ public class FellBeastAttackGoal extends MeleeAttackGoal {
     protected void attack(LivingEntity target) {
         if (this.cooldown > 0 || !this.canAttack(target)) return;
         this.cooldown = COOLDOWN;
-        this.beast.startAttack(this.pickAttack(target));
+        FellBeastAttack attack = this.pickAttack(target);
+        this.beast.startAttack(attack, attack.strike);
     }
 
     // the claw on the target's side, or mostly a bite when it stands in front

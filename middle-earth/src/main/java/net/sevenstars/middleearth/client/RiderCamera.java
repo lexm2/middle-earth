@@ -20,17 +20,13 @@ import net.sevenstars.middleearth.entity.beasts.cave_troll.CaveTrollEntity;
 import net.sevenstars.middleearth.entity.beasts.fell_beast.FellBeastEntity;
 
 // Over-the-shoulder third person camera for cave troll riders, and one behind and above for fell beast riders.
-public class TrollRiderCamera {
-    private static final double BACK = 4.0;
-    private static final double SIDE = 1.6;
-    private static final double UP = 0.6;
+public class RiderCamera {
+    private record Rig(double back, double side, double up, double swayFollow) {}
 
-    private static final double FELL_BEAST_BACK = 12.0;
-    private static final double FELL_BEAST_UP = 3.0;
+    private static final Rig TROLL = new Rig(4.0, 1.6, 0.6, 6.0);
+    // follows slowly, as its body bobs a block up and down
+    private static final Rig FELL_BEAST = new Rig(12.0, 0.0, 3.0, 1.0);
 
-    private static final double SWAY_FOLLOW = 6.0;
-    // its body bobs a block up and down
-    private static final double FELL_BEAST_SWAY_FOLLOW = 1.0;
     private static final double HEIGHT_FOLLOW = 10.0;
     private static final double WALL_RELEASE = 4.0;
 
@@ -64,7 +60,13 @@ public class TrollRiderCamera {
     }
 
     public static boolean isRiding(Entity entity) {
-        return entity != null && (entity.getVehicle() instanceof CaveTrollEntity || entity.getVehicle() instanceof FellBeastEntity);
+        return entity != null && rigFor(entity.getVehicle()) != null;
+    }
+
+    private static Rig rigFor(Entity vehicle) {
+        if(vehicle instanceof CaveTrollEntity) return TROLL;
+        if(vehicle instanceof FellBeastEntity) return FELL_BEAST;
+        return null;
     }
 
     public static boolean isActive(MinecraftClient client) {
@@ -74,7 +76,7 @@ public class TrollRiderCamera {
     public static View compute(Entity rider, float tickProgress) {
         World world = rider.getEntityWorld();
         Entity vehicle = rider.getVehicle();
-        boolean fellBeast = vehicle instanceof FellBeastEntity;
+        Rig rig = rigFor(vehicle);
         long now = System.nanoTime();
         double dt = MathHelper.clamp((now - lastFrameNanos) / 1.0E9, 0.0, 0.1);
         boolean reset = vehicle != lastVehicle || now - lastFrameNanos > 500_000_000L;
@@ -92,15 +94,14 @@ public class TrollRiderCamera {
             smoothedRiderOffset = riderOffset;
             smoothedY = eye.y;
         }
-        smoothedRiderOffset = smoothedRiderOffset.add(riderOffset.subtract(smoothedRiderOffset).multiply(follow(fellBeast ? FELL_BEAST_SWAY_FOLLOW : SWAY_FOLLOW, dt)));
+        smoothedRiderOffset = smoothedRiderOffset.add(riderOffset.subtract(smoothedRiderOffset).multiply(follow(rig.swayFollow, dt)));
         Vec3d steadyEye = vehiclePos.add(smoothedRiderOffset);
         smoothedY += (steadyEye.y - smoothedY) * follow(HEIGHT_FOLLOW, dt);
         steadyEye = new Vec3d(steadyEye.x, smoothedY, steadyEye.z);
 
         Vec3d forward = Vec3d.fromPolar(0.0f, yaw);
         Vec3d right = new Vec3d(-forward.z, 0.0, forward.x);
-        Vec3d offset = fellBeast ? new Vec3d(0.0, FELL_BEAST_UP, 0.0).subtract(look.multiply(FELL_BEAST_BACK))
-                : right.multiply(SIDE).add(0.0, UP, 0.0).subtract(look.multiply(BACK));
+        Vec3d offset = right.multiply(rig.side).add(0.0, rig.up, 0.0).subtract(look.multiply(rig.back));
         double wantedDistance = offset.length();
         Vec3d direction = offset.multiply(1.0 / wantedDistance);
 

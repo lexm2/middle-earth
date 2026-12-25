@@ -14,7 +14,7 @@ import java.util.List;
 // blends the clips; the poses themselves are in the Blockbench file
 public class FellBeastModel extends EntityModel<FellBeastRenderState> {
     // the landed clip ends in the first pose of the idle one
-    private static final int TAKE_OFF_FADE = 10, LANDED_TICKS = 24, LANDED_FADE = 6;
+    private static final int TAKE_OFF_FADE = 10, LANDED_TICKS = 24, LANDED_FADE = 6, ATTACK_FADE = 22, ATTACK_LENGTH = 30;
     // blocks its planted feet move back in a tick of the walk clip; the limb swing counts four for each block
     private static final float WALK_STEP = 0.1F, WALK_SPEED = 1.0F / (4.0F * WALK_STEP);
     // in degrees, how far a roll bends the wings, neck and tail
@@ -100,7 +100,7 @@ public class FellBeastModel extends EntityModel<FellBeastRenderState> {
     }
 
     private void attack(FellBeastRenderState state) {
-        float weight = MathHelper.clampedMap(state.sinceAttack, FellBeastAttack.FADE, FellBeastAttack.LENGTH, 1.0F, 0.0F);
+        float weight = MathHelper.clampedMap(state.sinceAttack, ATTACK_FADE, ATTACK_LENGTH, 1.0F, 0.0F);
         if (weight == 0.0F) return;
         neckParts.forEach(part -> settle(part, weight));
         Animation clip = switch (state.attack) {
@@ -156,7 +156,7 @@ public class FellBeastModel extends EntityModel<FellBeastRenderState> {
         if (weight > 0.0F) animation.apply((long) (ticks * 50.0F), weight);
     }
 
-    private static float smooth(float value) {
+    static float smooth(float value) {
         return value * value * (3.0F - 2.0F * value);
     }
 }

@@ -8,7 +8,7 @@ import net.minecraft.component.ComponentType;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.hit.HitResult;
-import net.sevenstars.middleearth.client.TrollRiderCamera;
+import net.sevenstars.middleearth.client.RiderCamera;
 import net.sevenstars.middleearth.entity.beasts.cave_troll.RiderSwing;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -18,10 +18,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ClientPlayerEntity.class)
 public abstract class ClientPlayerEntityMixin {
     @Inject(method = "getCrosshairTarget(FLnet/minecraft/entity/Entity;)Lnet/minecraft/util/hit/HitResult;", at = @At("HEAD"), cancellable = true)
-    private void targetAlongTrollCamera(float tickProgress, Entity camera, CallbackInfoReturnable<HitResult> cir) {
-        if(TrollRiderCamera.isActive(MinecraftClient.getInstance())) {
+    private void targetAlongRiderCamera(float tickProgress, Entity camera, CallbackInfoReturnable<HitResult> cir) {
+        if(RiderCamera.isActive(MinecraftClient.getInstance())) {
             ClientPlayerEntity player = (ClientPlayerEntity)(Object)this;
-            HitResult target = TrollRiderCamera.findCrosshairTarget(camera, player.getBlockInteractionRange(), player.getEntityInteractionRange(), tickProgress);
+            HitResult target = RiderCamera.findCrosshairTarget(camera, player.getBlockInteractionRange(), player.getEntityInteractionRange(), tickProgress);
             if(target != null) {
                 cir.setReturnValue(target);
             }

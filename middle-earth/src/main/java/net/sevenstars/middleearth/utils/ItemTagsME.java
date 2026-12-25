@@ -41,6 +41,7 @@ public class ItemTagsME {
     public static TagKey<Item> CROSSBOW = TagKey.of(RegistryKeys.ITEM, Identifier.of("minecraft", "enchantable/crossbow"));
 
     public static TagKey<Item> ELK_FOOD = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("elk_food"));
+    public static TagKey<Item> FELL_BEAST_FOOD = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("fell_beast_food"));
     public static TagKey<Item> MUSHROOMS = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("mushrooms"));
     public static TagKey<Item> BONES = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("bones"));
     public static TagKey<Item> DIRT = TagKey.of(RegistryKeys.ITEM, Identifier.of("dirt"));

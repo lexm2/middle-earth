@@ -5,8 +5,6 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
-import java.util.function.Function;
-
 // Client side: how much of each pose shows, and how far it leans, worked out from the way it moves
 class FellBeastMotion {
     private static final float MAX_LEAN = 35.0F, MAX_DIVE_LEAN = 85.0F;
@@ -22,9 +20,8 @@ class FellBeastMotion {
     final Eased bank = new Eased(), wingtips = new Eased(), lean = new Eased();
     int tookOff = -1000, touchedDown = -1000, attacked = -1000;
     FellBeastAttack attack = FellBeastAttack.BITE;
-    // where the rider sits, facing -z; the renderer hands over the way to find it, as it has the model
-    Function<FellBeastEntity, Vec3d> seatFinder;
-    Vec3d seat;
+    // where the rider sits, facing -z; it stays behind the standing beast's neck on the server
+    Vec3d seat = new Vec3d(0.0, 3.25, -1.0);
     private boolean wasFlying;
     private double lastSink;
 
@@ -58,7 +55,7 @@ class FellBeastMotion {
         // beats to climb, holds its wings out to sink, and in level flight does some of both
         float level = 0.5F + 0.8F * MathHelper.sin((beast.age + beast.getId() * 31) * 0.03F);
         boolean ridden = beast.getControllingPassenger() instanceof PlayerEntity;
-        if (ridden) this.flap.step(beast.isBeating() ? 1.0F : 0.0F, 0.1F);
+        if (ridden) this.flap.step(beast.isRiderBeating() ? 1.0F : 0.0F, 0.1F);
         else this.flap.step(MathHelper.clamp(level + climb * 0.1F, 0.0F, 1.0F), 0.05F);
 
         // spreads them again to slow its fall
@@ -71,15 +68,15 @@ class FellBeastMotion {
         this.wingtips.ease(this.bank.value, 0.1F);
         this.lean.ease(flying ? climb * 0.7F : 0.0F, 0.12F);
 
-        if (this.seatFinder != null && beast.hasPassengers()) this.seat = this.seatFinder.apply(beast);
+        if (beast.hasPassengers()) this.seat = FellBeastRenderer.findSeat(beast);
 
-        if (flying && !beast.isSilent() && this.isBeating(beast.age)) {
+        if (flying && !beast.isSilent() && this.isFlapSoundTick(beast.age)) {
             beast.getEntityWorld().playSoundClient(beast.getX(), beast.getY(), beast.getZ(),
                     SoundEvents.ENTITY_ENDER_DRAGON_FLAP, beast.getSoundCategory(), 2.0F, 0.7F, false);
         }
     }
 
-    private boolean isBeating(int age) {
+    private boolean isFlapSoundTick(int age) {
         // the hover clip plays at double speed, so it can step over the exact tick
         if (this.flare.value > 0.5F) return Math.floorMod(age * HOVER_SPEED - HOVER_BEAT, HOVER_PERIOD) < HOVER_SPEED;
         int sinceTakeOff = age - this.tookOff;

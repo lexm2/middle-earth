@@ -14,11 +14,8 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.MiddleEarth;
-import net.sevenstars.middleearth.exceptions.FactionIdentifierException;
 import net.sevenstars.middleearth.resources.StateSaverAndLoader;
 import net.sevenstars.middleearth.resources.datas.common.RaceType;
-import net.sevenstars.middleearth.resources.datas.factions.Faction;
-import net.sevenstars.middleearth.resources.datas.factions.FactionLookup;
 import net.sevenstars.middleearth.resources.datas.races.Race;
 import net.sevenstars.middleearth.resources.datas.races.RaceLookup;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerData;
@@ -77,17 +74,5 @@ public class PlayerUtil {
             }
         }
         return false;
-    }
-
-    public static Faction fetchFaction(@NotNull PlayerEntity entity){
-        PlayerData data = StateSaverAndLoader.getPlayerState(entity);
-        if(data != null && data.getFaction() != null){
-            try {
-                return FactionLookup.getFactionById(entity.getEntityWorld(), data.getFaction());
-            } catch (FactionIdentifierException e) {
-                return null;
-            }
-        }
-        return null;
     }
 }

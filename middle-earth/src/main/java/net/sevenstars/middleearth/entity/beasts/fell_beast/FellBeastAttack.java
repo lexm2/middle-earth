@@ -3,8 +3,6 @@ package net.sevenstars.middleearth.entity.beasts.fell_beast;
 public enum FellBeastAttack {
     BITE(19, 1.5F), LEFT_CLAW(19, 1.5F), RIGHT_CLAW(19, 1.5F), FLY_BITE(1, 1.0F);
 
-    // in ticks
-    static final int FADE = 22, LENGTH = 30;
     // clear of vanilla's entity statuses
     private static final byte FIRST_STATUS = 100;
 

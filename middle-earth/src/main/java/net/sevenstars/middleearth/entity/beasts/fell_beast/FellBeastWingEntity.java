@@ -14,6 +14,9 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.entity.EntitiesME;
 
+import java.util.ArrayList;
+import java.util.List;
+
 // An unseen box on a spread wing that passes hits on to the beast, there only while it flies
 public class FellBeastWingEntity extends Entity {
     private static final TrackedData<Integer> BEAST = DataTracker.registerData(FellBeastWingEntity.class, TrackedDataHandlerRegistry.INTEGER);
@@ -28,14 +31,17 @@ public class FellBeastWingEntity extends Entity {
         this.noClip = true;
     }
 
-    static void spawnAll(FellBeastEntity beast, ServerWorld world) {
+    static List<FellBeastWingEntity> spawnAll(FellBeastEntity beast, ServerWorld world) {
+        List<FellBeastWingEntity> wings = new ArrayList<>();
         for (int part = 0; part < PARTS.length; part++) {
             FellBeastWingEntity wing = new FellBeastWingEntity(EntitiesME.FELL_BEAST_WING, world);
             wing.dataTracker.set(BEAST, beast.getId());
             wing.dataTracker.set(PART, part);
             wing.follow(beast);
             world.spawnEntity(wing);
+            wings.add(wing);
         }
+        return wings;
     }
 
     @Override
@@ -55,7 +61,7 @@ public class FellBeastWingEntity extends Entity {
         else if (!this.getEntityWorld().isClient()) this.discard();
     }
 
-    private void follow(FellBeastEntity beast) {
+    void follow(FellBeastEntity beast) {
         Vec3d part = PARTS[this.dataTracker.get(PART)];
         if (beast.isPlunging()) part = part.multiply(FOLDED, 1.0, 1.0);
         Vec3d offset = part.rotateY(-beast.getYaw() * MathHelper.RADIANS_PER_DEGREE);

@@ -4,7 +4,7 @@ import net.minecraft.client.render.Camera;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
-import net.sevenstars.middleearth.client.TrollRiderCamera;
+import net.sevenstars.middleearth.client.RiderCamera;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -17,9 +17,9 @@ public abstract class CameraMixin {
     @Shadow protected abstract void setRotation(float yaw, float pitch);
 
     @Inject(method = "update", at = @At("TAIL"))
-    private void overTrollShoulder(World area, Entity focusedEntity, boolean thirdPerson, boolean inverseView, float tickProgress, CallbackInfo ci) {
-        if(thirdPerson && !inverseView && TrollRiderCamera.isRiding(focusedEntity)) {
-            TrollRiderCamera.View view = TrollRiderCamera.compute(focusedEntity, tickProgress);
+    private void behindRider(World area, Entity focusedEntity, boolean thirdPerson, boolean inverseView, float tickProgress, CallbackInfo ci) {
+        if(thirdPerson && !inverseView && RiderCamera.isRiding(focusedEntity)) {
+            RiderCamera.View view = RiderCamera.compute(focusedEntity, tickProgress);
             this.setRotation(view.yaw(), view.pitch());
             this.setPos(view.pos());
         }

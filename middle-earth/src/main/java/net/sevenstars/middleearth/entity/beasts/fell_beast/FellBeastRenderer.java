@@ -1,9 +1,9 @@
 package net.sevenstars.middleearth.entity.beasts.fell_beast;
 
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.render.entity.MobEntityRenderer;
-import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -14,7 +14,6 @@ import org.joml.Quaternionf;
 
 public class FellBeastRenderer extends MobEntityRenderer<FellBeastEntity, FellBeastRenderState, FellBeastModel> {
     public static final RenderStateDataKey<Quaternionf> RIDER_TILT = RenderStateDataKey.create(() -> "fell beast rider tilt");
-    private static final float RIDER_HIPS = 0.7F;
     private static final Identifier TEXTURE = MiddleEarth.id("textures/entities/fell_beast/fell_beast.png");
 
     public FellBeastRenderer(EntityRendererFactory.Context context) {
@@ -37,23 +36,19 @@ public class FellBeastRenderer extends MobEntityRenderer<FellBeastEntity, FellBe
         return new FellBeastRenderState();
     }
 
-    // leans the rider over with it, about their hips
-    public static void tiltRider(MatrixStack matrices, Quaternionf tilt) {
-        matrices.multiply(tilt, 0.0F, RIDER_HIPS, 0.0F);
-    }
-
     public static Quaternionf riderTilt(FellBeastEntity beast, float tickProgress) {
         FellBeastMotion motion = beast.motion;
-        float flying = MathHelper.RADIANS_PER_DEGREE * motion.air.get(tickProgress) * (1.0F - motion.flare.get(tickProgress));
+        float flying = MathHelper.RADIANS_PER_DEGREE * FellBeastModel.smooth(motion.air.get(tickProgress)) * (1.0F - FellBeastModel.smooth(motion.flare.get(tickProgress)));
         float yaw = MathHelper.lerpAngleDegrees(tickProgress, beast.lastBodyYaw, beast.bodyYaw) * MathHelper.RADIANS_PER_DEGREE;
         return new Quaternionf().rotateY(-yaw).rotateX(-motion.lean.get(tickProgress) * flying).rotateZ(motion.bank.get(tickProgress) * flying).rotateY(yaw);
     }
 
     // in the pose at the end of this tick, which is where the rider is moving to
-    private Vec3d findSeat(FellBeastEntity beast) {
-        FellBeastRenderState state = this.createRenderState();
-        this.updateRenderState(beast, state, 1.0F);
-        return this.model.seat(state);
+    static Vec3d findSeat(FellBeastEntity beast) {
+        FellBeastRenderer renderer = (FellBeastRenderer) MinecraftClient.getInstance().getEntityRenderDispatcher().getRenderer(beast);
+        FellBeastRenderState state = renderer.createRenderState();
+        renderer.updateRenderState(beast, state, 1.0F);
+        return renderer.model.seat(state);
     }
 
     @Override
@@ -71,6 +66,5 @@ public class FellBeastRenderer extends MobEntityRenderer<FellBeastEntity, FellBe
         state.sinceTouchDown = state.age - motion.touchedDown;
         state.sinceAttack = state.age - motion.attacked;
         state.attack = motion.attack;
-        motion.seatFinder = this::findSeat;
     }
 }

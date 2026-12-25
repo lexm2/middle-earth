@@ -10,7 +10,7 @@ import net.minecraft.world.RaycastContext;
 // In the air it always moves forward and turns at a limited rate, so it flies in wide arcs. The speed given to
 // moveTo is then in blocks per tick
 public class FellBeastMoveControl extends MoveControl {
-    private static final float GROUND_TURN = 12.0F;
+    private static final float GROUND_TURN = 12.0F, RIDDEN_TURN = 8.0F;
     // it turns by rolling, this many degrees a tick if it lay on its side, and less when it is very fast
     private static final float ROLLED_TURN = 6.5F, FAST_TURN_SPEED = 1.2F, ROLL_RATE = 8.0F, ROLL_CHANGE = 2.0F;
     private static final float MAX_ROLL = 27.0F, RIDDEN_ROLL = 60.0F;
@@ -27,11 +27,14 @@ public class FellBeastMoveControl extends MoveControl {
     private static final float SETTLE = 0.2F, SINK = 0.25F, BRAKING = 0.04F, SINK_CHANGE = 0.07F;
     // it levels off this high over the ground, unless it is diving steeply with room below, or sinking this fast
     private static final float SKIM = 1.0F, STEEP_PITCH = 35.0F, STEEP_ROOM = 15.0F, STEEP_SINK = 1.2F;
-    static final float FAST_IMPACT = 2.0F, LANDING_SPEED = 0.65F;
+    static final float LANDING_SPEED = 0.65F;
+    // a tap of a key keeps the wings going this long
+    private static final int BEAT_TIME = 10;
 
     private final FellBeastEntity beast;
     private float roll, rollRate, forward, climb;
     private int beatTicks, climbTicks;
+    private boolean settling;
 
     public FellBeastMoveControl(FellBeastEntity beast) {
         super(beast);
@@ -50,18 +53,41 @@ public class FellBeastMoveControl extends MoveControl {
     }
 
     // for when the rider falls off, as only their client knew its speed
-    void glide() {
+    void loseRider() {
         this.rest(STALL_SPEED);
     }
 
+    // for when a rider gets on in the air, as only the server knew its speed
+    void takeOver(Vec3d move) {
+        this.rest((float) move.horizontalLength());
+        this.climb = (float) move.y;
+        this.beatTicks = this.climbTicks = 0;
+    }
+
+    // once a tick on the server and on the rider's client; ahead is negative with the back key
+    void readKeys(boolean jump, float ahead) {
+        this.climbTicks = jump ? BEAT_TIME : this.climbTicks - 1;
+        this.beatTicks = jump || ahead > 0.0F ? BEAT_TIME : this.beatTicks - 1;
+        this.settling = ahead < 0.0F && !jump && !this.beast.isTakingOff();
+    }
+
+    boolean isBeating() {
+        return this.beatTicks > 0;
+    }
+
+    boolean isSettling() {
+        return this.settling;
+    }
+
     // runs on the rider's client
-    void ride(PlayerEntity rider, float groundTurn) {
+    void ride(PlayerEntity rider) {
+        this.readKeys(rider.isJumping(), rider.forwardSpeed);
         if (!this.beast.isFlying()) {
             this.rest((float) this.beast.getVelocity().horizontalLength());
-            this.face(MathHelper.stepUnwrappedAngleTowards(this.beast.getYaw(), rider.getYaw(), groundTurn));
+            this.face(MathHelper.stepUnwrappedAngleTowards(this.beast.getYaw(), rider.getYaw(), RIDDEN_TURN));
             return;
         }
-        if (rider.forwardSpeed < 0.0F && !rider.isJumping() && !this.beast.isTakingOff()) {
+        if (this.settling) {
             this.forward = MathHelper.stepTowards(this.forward, SETTLE, BRAKING);
             this.climb = MathHelper.stepTowards(this.climb, -SINK, SINK_CHANGE);
         } else {
@@ -74,8 +100,6 @@ public class FellBeastMoveControl extends MoveControl {
     private void glide(PlayerEntity rider) {
         float speed = Math.max((float) Math.hypot(this.forward, this.climb), MIN_SPEED);
         float path = (float) MathHelper.atan2(-this.climb, this.forward) * MathHelper.DEGREES_PER_RADIAN;
-        this.climbTicks = rider.isJumping() ? FellBeastEntity.BEAT_TIME : this.climbTicks - 1;
-        this.beatTicks = rider.isJumping() || rider.forwardSpeed > 0.0F ? FellBeastEntity.BEAT_TIME : this.beatTicks - 1;
 
         boolean climbing = this.climbTicks > 0;
         float aim = climbing ? CLIMB_PITCH : rider.getPitch();
@@ -83,17 +107,10 @@ public class FellBeastMoveControl extends MoveControl {
         if (this.beast.isTakingOff()) {
             wanted = climbing ? CLIMB_PITCH : TAKE_OFF_PITCH;
             speed = Math.max(speed, Math.min(speed + TAKE_OFF_PUSH, TAKE_OFF_SPEED));
-        } else if (this.beatTicks > 0 && speed < WINGBEAT_SPEED) {
+        } else if (this.isBeating() && speed < WINGBEAT_SPEED) {
             speed += climbing ? CLIMB_WINGBEAT : WINGBEAT;
         }
-        float bend = (wanted - path) * 0.25F;
-        double room = this.roomBelow();
-        boolean steep = aim > STEEP_PITCH && (room > STEEP_ROOM || this.climb < -STEEP_SINK);
-        // once it is slow it comes down to land
-        if (!steep && speed > LANDING_SPEED) {
-            float lowest = (float) Math.asin(MathHelper.clamp(-levelOff(room, speed) / speed, -0.5F, 1.0F)) * MathHelper.DEGREES_PER_RADIAN;
-            bend = Math.min(bend, lowest - path);
-        }
+        float bend = Math.min((wanted - path) * 0.25F, this.lowestPath(aim, speed) - path);
         path += MathHelper.clamp(bend, climbing ? -CLIMB_TURN : -PATH_TURN, PATH_TURN);
 
         float down = MathHelper.sin(path * MathHelper.RADIANS_PER_DEGREE);
@@ -103,9 +120,18 @@ public class FellBeastMoveControl extends MoveControl {
         this.climb = -speed * down;
     }
 
+    // how far down it may point, in degrees, to level off over the ground
+    private float lowestPath(float aim, float speed) {
+        double room = this.roomBelow();
+        boolean steep = aim > STEEP_PITCH && (room > STEEP_ROOM || this.climb < -STEEP_SINK);
+        // once it is slow it comes down to land
+        if (steep || speed <= LANDING_SPEED) return 90.0F;
+        return (float) Math.asin(MathHelper.clamp(-levelOff(room, speed) / speed, -0.5F, 1.0F)) * MathHelper.DEGREES_PER_RADIAN;
+    }
+
     // down to where it skims the ground just ahead
     private double roomBelow() {
-        Vec3d from = this.beast.getEntityPos().add(this.beast.getRotationVector(0.0F, this.beast.getYaw()).multiply(6.0)).add(0.0, 3.0, 0.0);
+        Vec3d from = this.beast.ahead(6.0).add(0.0, 3.0, 0.0);
         HitResult ground = this.beast.getEntityWorld().raycast(new RaycastContext(from, from.add(0.0, -32.0, 0.0),
                 RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.ANY, this.beast));
         return this.beast.getY() - ground.getPos().y - SKIM;

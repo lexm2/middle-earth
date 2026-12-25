@@ -22,11 +22,8 @@ import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.particle.ParticleTypes;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
@@ -42,12 +39,15 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.entity.beasts.AbstractBeastEntity;
 import net.sevenstars.middleearth.entity.npcs.NpcEntity;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
 import net.sevenstars.middleearth.resources.datas.factions.Faction;
-import net.sevenstars.middleearth.utils.PlayerUtil;
+import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
+import net.sevenstars.middleearth.utils.ItemTagsME;
 
 import java.util.Comparator;
+import java.util.List;
 import java.util.function.Predicate;
 
 public class FellBeastEntity extends HostileEntity {
@@ -56,30 +56,27 @@ public class FellBeastEntity extends HostileEntity {
     private static final byte GROUNDED = 0, FLYING = 1, FLARING = 2, BEATING = 3;
     // the neck reaches well past the hitbox
     private static final double REACH = 2.5;
-    private static final TagKey<Item> FOOD = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("fell_beast_food"));
     private static final int TAME_CHANCE = 10;
     // it climbs by itself this long after leaving the ground
     private static final int TAKE_OFF_TIME = 20;
-    // a tap of the jump key keeps the wings going this long
-    static final int BEAT_TIME = 10;
     // a rider's bite in the air stays ready this long, as one tick is too hard to time
     private static final int SNAP_TIME = 10, BITE_COOLDOWN = 30;
     // longer than any move of its own, even a few of the rider's that arrive at once
     private static final double TELEPORT = 8.0;
     // it may still bite this long after the rider pulls out of a dive
-    private static final int SWOOP_TIME = 40;
-    private static final float BITE_ANGLE = 70.0F, SAFE_IMPACT = 1.0F, IMPACT_DAMAGE = 40.0F, RIDDEN_TURN = 8.0F, VIEW_TURN = 4.5F;
+    private static final int AFTER_DIVE_TIME = 40;
+    private static final float BITE_ANGLE = 70.0F, SAFE_IMPACT = 1.0F, FAST_IMPACT = 2.0F, IMPACT_DAMAGE = 40.0F, VIEW_TURN = 4.5F;
     // sinking for each block it moves
     private static final double SWOOP_SLOPE = 0.2;
-    // behind the neck when standing, facing -z; the client follows the pose instead
-    private static final Vec3d SEAT = new Vec3d(0.0, 3.25, -1.0);
 
-    // client only
+    // only ticks on the client
     final FellBeastMotion motion = new FellBeastMotion();
 
     private final FellBeastMoveControl wings = new FellBeastMoveControl(this);
-    private int attackTicks, airTicks, nextBite, swoopTicks, beatTicks;
-    private boolean hasWings;
+    private int attackTicks, airTicks, nextBite, swoopTicks;
+    private List<FellBeastWingEntity> wingParts = List.of();
+    // set while the superclass is being made, so it must not have a value here
+    private FellBeastFlightGoal flightGoal;
     private Vec3d lastSpot, lastMove = Vec3d.ZERO, moveBefore = Vec3d.ZERO, moveOlder = Vec3d.ZERO;
 
     public FellBeastEntity(EntityType<? extends HostileEntity> type, World world) {
@@ -103,7 +100,8 @@ public class FellBeastEntity extends HostileEntity {
 
     @Override
     protected void initGoals() {
-        this.goalSelector.add(0, new FellBeastFlightGoal(this));
+        this.flightGoal = new FellBeastFlightGoal(this);
+        this.goalSelector.add(0, this.flightGoal);
         this.goalSelector.add(1, new SwimGoal(this));
         this.goalSelector.add(2, new FellBeastAttackGoal(this));
         this.goalSelector.add(3, new WanderAroundFarGoal(this, 0.7) {
@@ -117,7 +115,7 @@ public class FellBeastEntity extends HostileEntity {
         this.goalSelector.add(5, new LookAroundGoal(this));
         this.targetSelector.add(0, new RevengeGoal(this));
         this.targetSelector.add(1, new ActiveTargetGoal<>(this, PlayerEntity.class, true,
-                (target, world) -> !this.isTame() && !(target instanceof ServerPlayerEntity player && servesEvil(player))));
+                (target, world) -> !this.isTame() && !servesEvil(target)));
     }
 
     @Override
@@ -139,8 +137,7 @@ public class FellBeastEntity extends HostileEntity {
         this.dataTracker.set(MODE, FLYING);
     }
 
-    // only known with a rider, by itself it beats them as it sees fit
-    boolean isBeating() {
+    boolean isRiderBeating() {
         return this.dataTracker.get(MODE) == BEATING;
     }
 
@@ -165,8 +162,9 @@ public class FellBeastEntity extends HostileEntity {
         return this.airTicks < TAKE_OFF_TIME;
     }
 
-    private static boolean servesEvil(ServerPlayerEntity player) {
-        return isEvil(PlayerUtil.fetchFaction(player));
+    // only the server knows factions
+    private static boolean servesEvil(Entity entity) {
+        return entity instanceof ServerPlayerEntity player && PlayerDataService.getPlayerDisposition(player, player.getEntityWorld()) == DispositionType.EVIL;
     }
 
     private static boolean isEvil(Faction faction) {
@@ -177,8 +175,18 @@ public class FellBeastEntity extends HostileEntity {
         return new Vec3d(x - this.getX(), 0.0, z - this.getZ()).getYawAndPitch().y;
     }
 
-    void startAttack(FellBeastAttack attack) {
-        this.attackTicks = attack.strike;
+    // degrees off its nose, to either side
+    float angleTo(Entity target) {
+        return MathHelper.angleBetween(this.getYaw(), this.yawTo(target.getX(), target.getZ()));
+    }
+
+    Vec3d ahead(double distance) {
+        return this.getEntityPos().add(this.getRotationVector(0.0F, this.getYaw()).multiply(distance));
+    }
+
+    // ticks until the blow lands, or that a rider's bite in the air stays ready
+    void startAttack(FellBeastAttack attack, int ticks) {
+        this.attackTicks = ticks;
         this.getEntityWorld().sendEntityStatus(this, attack.status());
         this.playSound(SoundEvents.ENTITY_RAVAGER_ATTACK, 2.0F, 0.6F);
     }
@@ -190,42 +198,49 @@ public class FellBeastEntity extends HostileEntity {
     // not in mobTick, which stands still under a player
     private void tickAttack(ServerWorld world) {
         if (!this.isAlive()) return;
-        if (this.getControllingPassenger() instanceof PlayerEntity rider) this.swoop(world, rider);
-        if (this.attackTicks == 0) return;
-        boolean lands = --this.attackTicks == 0;
         if (this.getControllingPassenger() instanceof PlayerEntity rider) {
-            LivingEntity prey = lands || this.isFlying() ? this.findPrey(world, rider, entity -> true) : null;
-            if (prey == null) return;
-            this.attackTicks = 0;
-            this.tryAttack(world, prey);
-        } else if (lands) {
+            this.swoop(world, rider);
+            this.tickOrderedBite(world, rider);
+        } else if (this.attackTicks > 0 && --this.attackTicks == 0) {
             LivingEntity target = this.getTarget();
             if (target != null && this.isInAttackRange(target)) this.tryAttack(world, target);
         }
     }
 
-    // on the rider's order
-    public void bite() {
-        if (this.age < this.nextBite) return;
-        this.nextBite = this.age + BITE_COOLDOWN;
-        this.startAttack(this.isFlying() ? FellBeastAttack.FLY_BITE : FellBeastAttack.BITE);
-        if (this.isFlying()) this.attackTicks = SNAP_TIME;
-    }
-
-    // bites whatever a dive brings it close to
-    private void swoop(ServerWorld world, PlayerEntity rider) {
-        this.swoopTicks = -this.lastMove.y > this.lastMove.length() * SWOOP_SLOPE ? SWOOP_TIME : this.swoopTicks - 1;
-        if (!this.isFlying() || this.swoopTicks <= 0 || this.age < this.nextBite) return;
-        LivingEntity prey = this.findPrey(world, rider, entity -> !this.isAlly(entity, rider));
+    private void tickOrderedBite(ServerWorld world, PlayerEntity rider) {
+        if (this.attackTicks == 0 || --this.attackTicks > 0 && !this.isFlying()) return;
+        LivingEntity prey = this.findPrey(world, rider, entity -> true);
         if (prey == null) return;
-        this.bite();
         this.attackTicks = 0;
         this.tryAttack(world, prey);
     }
 
+    // on the rider's order
+    public void bite() {
+        if (this.age < this.nextBite) return;
+        if (this.isFlying()) this.startBite(FellBeastAttack.FLY_BITE, SNAP_TIME);
+        else this.startBite(FellBeastAttack.BITE, FellBeastAttack.BITE.strike);
+    }
+
+    private void startBite(FellBeastAttack attack, int ticks) {
+        this.nextBite = this.age + BITE_COOLDOWN;
+        this.startAttack(attack, ticks);
+    }
+
+    // bites whatever a dive brings it close to
+    private void swoop(ServerWorld world, PlayerEntity rider) {
+        this.swoopTicks = -this.lastMove.y > this.lastMove.length() * SWOOP_SLOPE ? AFTER_DIVE_TIME : this.swoopTicks - 1;
+        if (!this.isFlying() || this.swoopTicks <= 0 || this.age < this.nextBite) return;
+        LivingEntity prey = this.findPrey(world, rider, entity -> !this.isAlly(entity, rider));
+        if (prey == null) return;
+        this.startBite(FellBeastAttack.FLY_BITE, 0);
+        this.tryAttack(world, prey);
+    }
+
     private boolean isAlly(LivingEntity entity, PlayerEntity rider) {
-        return entity instanceof ServerPlayerEntity player && servesEvil(player)
+        return servesEvil(entity)
                 || entity instanceof NpcEntity npc && isEvil(npc.getFaction())
+                || entity instanceof AbstractBeastEntity mount && mount.getDisposition() == DispositionType.EVIL
                 || entity instanceof FellBeastEntity beast && beast.isTame()
                 || entity instanceof Tameable pet && pet.getOwner() == rider;
     }
@@ -234,17 +249,16 @@ public class FellBeastEntity extends HostileEntity {
         return world.getEntitiesByClass(LivingEntity.class, this.getAttackBox(0.0).expand(0.0, this.isFlying() ? 3.0 : 1.5, 0.0), prey ->
                         prey != this && wanted.test(prey) && prey.canTakeDamage() && !this.isConnectedThroughVehicle(prey)
                                 && !(prey instanceof PlayerEntity player && !rider.shouldDamagePlayer(player))
-                                && Math.abs(MathHelper.subtractAngles(this.getYaw(), this.yawTo(prey.getX(), prey.getZ()))) < BITE_ANGLE)
+                                && this.angleTo(prey) < BITE_ANGLE)
                 .stream().min(Comparator.comparingDouble(this::squaredDistanceTo)).orElse(null);
     }
 
     @Override
     protected ActionResult interactMob(PlayerEntity player, Hand hand) {
         ItemStack stack = player.getStackInHand(hand);
-        boolean feeding = stack.isIn(FOOD) && (!this.isTame() || this.getHealth() < this.getMaxHealth());
+        boolean feeding = stack.isIn(ItemTagsME.FELL_BEAST_FOOD) && (!this.isTame() || this.getHealth() < this.getMaxHealth());
         boolean mounting = this.isTame() && !this.hasPassengers() && !player.shouldCancelInteraction();
         if (!feeding && !mounting) return super.interactMob(player, hand);
-        // only the server knows factions
         if (player instanceof ServerPlayerEntity serverPlayer) {
             if (!servesEvil(serverPlayer)) player.sendMessage(Text.translatable("alert.%s.fell_beast.not_evil".formatted(MiddleEarth.MOD_ID)), true);
             else if (feeding) this.feed(serverPlayer, stack);
@@ -272,7 +286,7 @@ public class FellBeastEntity extends HostileEntity {
 
     @Override
     public boolean canTarget(LivingEntity target) {
-        return super.canTarget(target) && !(this.isTame() && target instanceof ServerPlayerEntity player && servesEvil(player));
+        return super.canTarget(target) && !(this.isTame() && servesEvil(target));
     }
 
     // or nobody could sleep near it
@@ -299,7 +313,7 @@ public class FellBeastEntity extends HostileEntity {
 
     @Override
     protected boolean canAddPassenger(Entity passenger) {
-        return super.canAddPassenger(passenger) && !(passenger instanceof ServerPlayerEntity player && !servesEvil(player));
+        return super.canAddPassenger(passenger) && (!(passenger instanceof ServerPlayerEntity) || servesEvil(passenger));
     }
 
     @Override
@@ -309,13 +323,19 @@ public class FellBeastEntity extends HostileEntity {
         if (passenger instanceof ServerPlayerEntity) {
             this.setTarget(null);
             this.getNavigation().stop();
+            this.attackTicks = 0;
+        } else if (this.getEntityWorld().isClient() && this.isFlying()) {
+            this.wings.takeOver(this.lastMove);
         }
     }
 
     @Override
     protected void removePassenger(Entity passenger) {
         super.removePassenger(passenger);
-        if (passenger instanceof ServerPlayerEntity && this.isFlying()) this.wings.glide();
+        if (!(passenger instanceof ServerPlayerEntity) || !this.isFlying() || !this.isAlive() || this.isRemoved()) return;
+        this.wings.loseRider();
+        // the goal may still hold the landing it was on before the ride
+        this.flightGoal.start();
     }
 
     // the rider's client moves it, the server decides when it takes off and lands
@@ -323,7 +343,7 @@ public class FellBeastEntity extends HostileEntity {
     protected void tickControlled(PlayerEntity rider, Vec3d input) {
         super.tickControlled(rider, input);
         if (rider instanceof ServerPlayerEntity player) this.obey(player.getPlayerInput());
-        else if (this.isLogicalSideForUpdatingMovement()) this.wings.ride(rider, RIDDEN_TURN);
+        else if (this.isLogicalSideForUpdatingMovement()) this.wings.ride(rider);
     }
 
     // the left and right keys turn the view, and it follows; done here as boats do, or the camera stutters
@@ -340,16 +360,18 @@ public class FellBeastEntity extends HostileEntity {
     }
 
     private void obey(PlayerInput keys) {
-        this.beatTicks = keys.jump() || keys.forward() ? BEAT_TIME : this.beatTicks - 1;
+        int ahead = (keys.forward() ? 1 : 0) - (keys.backward() ? 1 : 0);
+        this.wings.readKeys(keys.jump(), ahead);
         if (!this.isFlying()) {
             if (keys.jump() && (this.isOnGround() || this.isTouchingWater())) this.fly();
             return;
         }
         boolean slow = this.lastMove.length() < FellBeastMoveControl.LANDING_SPEED;
-        boolean landing = !this.isTakingOff() && !keys.jump() && (keys.backward() || !keys.forward() && slow);
+        boolean settling = this.wings.isSettling();
+        boolean landing = settling || slow && ahead == 0 && !keys.jump() && !this.isTakingOff();
         if (landing && slow && this.isOnGround()) this.touchDown();
-        else if (landing && (keys.backward() || this.isNearGround())) this.setFlaring(true);
-        else this.dataTracker.set(MODE, this.beatTicks > 0 ? BEATING : FLYING);
+        else if (settling || landing && this.isNearGround()) this.setFlaring(true);
+        else this.dataTracker.set(MODE, this.wings.isBeating() ? BEATING : FLYING);
     }
 
     @Override
@@ -366,8 +388,7 @@ public class FellBeastEntity extends HostileEntity {
 
     @Override
     protected Vec3d getPassengerAttachmentPos(Entity passenger, EntityDimensions dimensions, float scaleFactor) {
-        Vec3d seat = this.motion.seat != null ? this.motion.seat : SEAT;
-        return seat.multiply(scaleFactor).rotateY((180.0F - this.bodyYaw) * MathHelper.RADIANS_PER_DEGREE);
+        return this.motion.seat.multiply(scaleFactor).rotateY((180.0F - this.bodyYaw) * MathHelper.RADIANS_PER_DEGREE);
     }
 
     @Override
@@ -391,10 +412,19 @@ public class FellBeastEntity extends HostileEntity {
         this.airTicks = this.isFlying() ? this.airTicks + 1 : 0;
         if (this.getEntityWorld() instanceof ServerWorld world) {
             this.tickAttack(world);
-            if (this.isFlying() && !this.hasWings) FellBeastWingEntity.spawnAll(this, world);
-            this.hasWings = this.isFlying();
+            this.tickWings(world);
         }
         else this.motion.tick(this);
+    }
+
+    // moved from here too, as one out at the edge of the ticking chunks would hang in the air
+    private void tickWings(ServerWorld world) {
+        boolean airborne = this.isFlying() && this.isAlive();
+        if (airborne == this.wingParts.isEmpty() || this.wingParts.stream().anyMatch(Entity::isRemoved)) {
+            this.wingParts.forEach(Entity::discard);
+            this.wingParts = airborne ? FellBeastWingEntity.spawnAll(this, world) : List.of();
+        }
+        this.wingParts.forEach(wing -> wing.follow(this));
     }
 
     // the rider's client moves it between ticks, so lastX and the velocity know nothing of it here
@@ -411,7 +441,7 @@ public class FellBeastEntity extends HostileEntity {
         // its moves may skip a tick on the way here
         Vec3d fastest = this.moveBefore.lengthSquared() > this.moveOlder.lengthSquared() ? this.moveBefore : this.moveOlder;
         Vec3d lost = fastest.subtract(this.lastMove);
-        double impact = Math.min(lost.length(), FellBeastMoveControl.FAST_IMPACT);
+        double impact = Math.min(lost.length(), FAST_IMPACT);
         if (!this.isFlying() || impact < SAFE_IMPACT || world.isSpaceEmpty(this, this.getBoundingBox().offset(lost.normalize().multiply(0.5)))) return;
 
         this.lastMove = this.moveBefore = this.moveOlder = Vec3d.ZERO;

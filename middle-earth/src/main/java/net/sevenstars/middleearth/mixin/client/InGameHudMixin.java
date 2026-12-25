@@ -7,7 +7,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.Perspective;
-import net.sevenstars.middleearth.client.TrollRiderCamera;
+import net.sevenstars.middleearth.client.RiderCamera;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.hud.InGameHud;
 import net.minecraft.util.Identifier;
@@ -42,9 +42,9 @@ public abstract class InGameHudMixin {
         }
     }*/
 
-    // Shown in third person on a troll; TrollRiderCamera makes what it covers the real target
+    // Shown in third person on a troll or fell beast; RiderCamera makes what it covers the real target
     @WrapOperation(method = "renderCrosshair", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/option/Perspective;isFirstPerson()Z"))
-    private boolean showCrosshairOnTroll(Perspective perspective, Operation<Boolean> original) {
-        return original.call(perspective) || TrollRiderCamera.isActive(MinecraftClient.getInstance());
+    private boolean showCrosshairOnMount(Perspective perspective, Operation<Boolean> original) {
+        return original.call(perspective) || RiderCamera.isActive(MinecraftClient.getInstance());
     }
 }

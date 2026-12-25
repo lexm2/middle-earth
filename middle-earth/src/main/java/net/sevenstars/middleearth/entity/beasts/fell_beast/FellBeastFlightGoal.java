@@ -75,6 +75,7 @@ public class FellBeastFlightGoal extends Goal {
     @Override
     public void start() {
         this.beast.getNavigation().stop();
+        this.beast.fly();
         this.home = this.beast.getEntityPos();
         this.clockwise = this.beast.getRandom().nextBoolean();
         this.swoops = 2 + this.beast.getRandom().nextInt(2);
@@ -92,7 +93,6 @@ public class FellBeastFlightGoal extends Goal {
     private void enter(Phase phase, int time) {
         this.phase = phase;
         this.timer = time;
-        this.beast.fly();
     }
 
     @Override
@@ -103,7 +103,7 @@ public class FellBeastFlightGoal extends Goal {
         LivingEntity target = this.beast.getTarget();
         switch (this.phase) {
             case CLIMB -> {
-                this.flyTo(this.ahead(20.0), this.clearHeight(), CRUISE);
+                this.flyTo(this.beast.ahead(20.0), this.clearHeight(), CRUISE);
                 if (this.timer <= 0 || this.beast.getY() - this.groundAt(this.beast.getEntityPos()) > HEIGHT * 0.7) this.circle();
             }
             case CIRCLE -> {
@@ -136,24 +136,23 @@ public class FellBeastFlightGoal extends Goal {
 
     private void swoop(LivingEntity target) {
         double distance = target.getEntityPos().subtract(this.beast.getEntityPos()).horizontalLength();
-        float off = Math.abs(MathHelper.subtractAngles(this.beast.getYaw(), this.beast.yawTo(target.getX(), target.getZ())));
+        float off = this.beast.angleTo(target);
         // stays up until it is lined up, then comes down in a straight run
         boolean diving = off < LINED_UP || distance < 10.0;
         this.flyTo(target.getEntityPos(), diving ? target.getY() + 0.5 : this.clearHeight(), diving ? SWOOP : CRUISE);
-        if (this.beast.isInAttackRange(target)) {
-            this.beast.startAttack(FellBeastAttack.FLY_BITE);
-        } else if (off < 90.0F || distance > RUN_UP_DISTANCE * 0.7) {
-            return;
+        boolean hit = this.beast.isInAttackRange(target);
+        boolean passed = off >= 90.0F && distance <= RUN_UP_DISTANCE * 0.7;
+        if (hit) this.beast.startAttack(FellBeastAttack.FLY_BITE, FellBeastAttack.FLY_BITE.strike);
+        if (hit || passed) {
+            this.swoops--;
+            this.circle();
         }
-        // hit it, or flew past
-        this.swoops--;
-        this.circle();
     }
 
     private void startLanding(LivingEntity target) {
         // if it can't land it swoops again instead of circling for ever
         this.swoops = Math.max(this.swoops, 1);
-        Vec3d spot = target != null ? target.getEntityPos() : this.ahead(30.0);
+        Vec3d spot = target != null ? target.getEntityPos() : this.beast.ahead(30.0);
         BlockPos ground = BlockPos.ofFloored(spot.x, this.groundAt(spot) - 0.5, spot.z);
         World world = this.beast.getEntityWorld();
         if (!world.getBlockState(ground).isSolidBlock(world, ground)) {
@@ -170,6 +169,7 @@ public class FellBeastFlightGoal extends Goal {
             return;
         }
         if (this.timer <= 0 || this.beast.horizontalCollision || this.beast.isTouchingWater()) {
+            this.beast.fly();
             this.circle();
             return;
         }
@@ -179,16 +179,12 @@ public class FellBeastFlightGoal extends Goal {
         // slow enough near the ground to settle rather than skid; past the spot it goes straight on down
         double speed = MathHelper.clampedMap(height, 0.0, 10.0, TOUCHDOWN, CRUISE);
         if (distance > 8.0) this.flyTo(this.spot, this.spot.y + distance * 0.35, speed);
-        else this.flyTo(this.ahead(8.0), this.beast.getY() - Math.max(2.5, height * 0.6), speed);
+        else this.flyTo(this.beast.ahead(8.0), this.beast.getY() - Math.max(2.5, height * 0.6), speed);
     }
 
     private void flyTo(Vec3d to, double height, double speed) {
         boolean blocked = this.beast.horizontalCollision || this.beast.isOnGround();
         this.beast.getMoveControl().moveTo(to.x, blocked ? this.beast.getY() + 10.0 : height, to.z, speed);
-    }
-
-    private Vec3d ahead(double distance) {
-        return this.beast.getEntityPos().add(this.beast.getRotationVector(0.0F, this.beast.getYaw()).multiply(distance));
     }
 
     // a point further round the circle than the beast is now
@@ -200,7 +196,7 @@ public class FellBeastFlightGoal extends Goal {
     // over the highest ground on the way
     private double clearHeight() {
         double ground = this.groundAt(this.beast.getEntityPos());
-        for (int distance = 2; distance <= 32; distance += 2) ground = Math.max(ground, this.groundAt(this.ahead(distance)));
+        for (int distance = 2; distance <= 32; distance += 2) ground = Math.max(ground, this.groundAt(this.beast.ahead(distance)));
         return ground + HEIGHT;
     }
 

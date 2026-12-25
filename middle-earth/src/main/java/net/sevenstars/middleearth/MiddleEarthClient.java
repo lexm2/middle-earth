@@ -79,7 +79,7 @@ import net.sevenstars.middleearth.entity.spider.scuttler.ShelobiteScuttlerRender
 import net.sevenstars.middleearth.entity.spider.spawn.SpawnOfShelobRenderer;
 import net.sevenstars.middleearth.event.KeyInputHandler;
 import net.sevenstars.middleearth.gui.onboarding.onboarding_faction.OnboardingFactionScreenController;
-import net.sevenstars.middleearth.client.TrollRiderCamera;
+import net.sevenstars.middleearth.client.RiderCamera;
 import net.sevenstars.middleearth.gui.ScreenHandlerRegistryME;
 import net.sevenstars.middleearth.gui.structuremanager.StructureManagerScreen;
 import net.sevenstars.middleearth.gui.structuremanager.structurenest.StructureNestScreen;
@@ -125,7 +125,7 @@ public class MiddleEarthClient implements ClientModInitializer {
             ClientConfigME.registerOrRefreshLocalization();
         });
         clientResourceLoader.addReloaderOrdering(ResourceReloaderKeys.Client.LANGUAGES, configReloaderId);
-        TrollRiderCamera.register();
+        RiderCamera.register();
 
         EntityModelsME.getModels();
         BooleanProperties.ID_MAPPER.put(MiddleEarth.id("sneak_attack"), SneakAttackProperty.CODEC);
