@@ -45,6 +45,7 @@ public class RavenRenderer<T extends FlyingBirdEntity> extends MobEntityRenderer
         super.updateRenderState(bird, state, tickProgress);
         state.texture = texture.apply(bird);
         state.flying = bird.isInAir();
+        if (bird instanceof RavenEntity raven) state.hopState.copyFrom(raven.hopState);
     }
 
     @Override

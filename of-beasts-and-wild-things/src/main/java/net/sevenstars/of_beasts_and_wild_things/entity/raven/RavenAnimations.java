@@ -106,6 +106,26 @@ public class RavenAnimations {
             new Keyframe(0.8333F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)))
         .build();
 
+    // one bound, about as long as the hop is in the air
+    public static final AnimationDefinition HOP_ONCE = AnimationDefinition.Builder.create(0.35F)
+        .addBoneAnimation("body", rotate(0.0F, 0.0F, 0.05F, 12.0F, 0.15F, -8.0F, 0.28F, 5.0F, 0.35F, 0.0F))
+        .addBoneAnimation("body", lift(0.0F, 0.0F, 0.05F, -0.6F, 0.15F, 0.4F, 0.28F, -0.4F, 0.35F, 0.0F))
+        .addBoneAnimation("right_leg", rotate(0.0F, 0.0F, 0.05F, 10.0F, 0.15F, -35.0F, 0.27F, 12.0F, 0.35F, 0.0F))
+        .addBoneAnimation("right_leg", lift(0.0F, 0.0F, 0.15F, 0.9F, 0.27F, 0.1F, 0.35F, 0.0F))
+        .addBoneAnimation("left_leg", rotate(0.0F, 0.0F, 0.05F, 10.0F, 0.15F, -35.0F, 0.27F, 12.0F, 0.35F, 0.0F))
+        .addBoneAnimation("left_leg", lift(0.0F, 0.0F, 0.15F, 0.9F, 0.27F, 0.1F, 0.35F, 0.0F))
+        .addBoneAnimation("left_wing", new Transformation(Transformation.Targets.ROTATE,
+            new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(0.12F, AnimationHelper.createRotationalVector(0.0F, 0.0F, -14.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(0.3F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)))
+        .addBoneAnimation("right_wing", new Transformation(Transformation.Targets.ROTATE,
+            new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(0.12F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 14.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(0.3F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)))
+        .addBoneAnimation("tail", rotate(0.0F, 0.0F, 0.15F, -12.0F, 0.28F, 4.0F, 0.35F, 0.0F))
+        .addBoneAnimation("head", rotate(0.0F, 0.0F, 0.05F, 8.0F, 0.2F, -6.0F, 0.35F, 0.0F))
+        .build();
+
     public static final AnimationDefinition FLY = AnimationDefinition.Builder.create(0.75F).looping()
         .addBoneAnimation("left_wing", new Transformation(Transformation.Targets.ROTATE,
             new Keyframe(0.0F, AnimationHelper.createRotationalVector(-89.9846F, 1.4642F, -137.4487F), Transformation.Interpolations.CUBIC),
