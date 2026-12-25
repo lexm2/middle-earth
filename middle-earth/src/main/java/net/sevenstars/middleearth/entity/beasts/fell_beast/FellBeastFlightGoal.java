@@ -3,6 +3,7 @@ package net.sevenstars.middleearth.entity.beasts.fell_beast;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.pathing.Path;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.MathHelper;
@@ -15,22 +16,31 @@ import java.util.EnumSet;
 // Takes off, circles, swoops at its target a few times and lands. Runs the whole time it is in the air, and as the
 // top goal keeps the ground goals out
 public class FellBeastFlightGoal extends Goal {
-    private static final double CRUISE = 0.85, SWOOP = 1.25, TOUCHDOWN = 0.3;
-    private static final double RADIUS = 26.0, HEIGHT = 16.0, AWAY_RADIUS = 60.0, AWAY_EXTRA_HEIGHT = 18.0, FLARE_HEIGHT = 7.0;
-    private static final int IDLE_CHANCE = 600, SWOOP_TIME = 240, LAND_TIME = 300, SNAG_TIME = 20;
+    private static final double CRUISE = 0.85, DIVE = 2.2, TOUCHDOWN = 0.3;
+    private static final double RADIUS = 26.0, AWAY_RADIUS = 60.0, FLARE_HEIGHT = 7.0;
+    // over its target, and over the ground when it has none
+    private static final double DIVE_HEIGHT = 28.0, AWAY_HEIGHT = 34.0, IDLE_HEIGHT = 16.0;
+    // over whatever ground is in the way
+    private static final double CLEARANCE = 7.0;
+    private static final int IDLE_CHANCE = 600, SWOOP_TIME = 300, LAND_TIME = 300, SNAG_TIME = 20;
     // on the ground before it may take off, and before it breaks off a ground fight to swoop again
     private static final int REST_TIME = 200, ANGRY_REST_TIME = 160, FIGHT_TIME = 300;
     private static final double GIVE_CHASE = 20.0;
     // it can't turn onto a target closer than this, so it flies out first
-    private static final double RUN_UP_DISTANCE = 40.0;
-    private static final float LINED_UP = 20.0F;
+    private static final double RUN_UP_DISTANCE = 40.0, RUN_UP_HEIGHT = 14.0, LONGEST_RUN_UP = 60.0;
+    // room to turn round in
+    private static final double EDGE = 32.0;
+    private static final float LINED_UP = 15.0F;
+    // ticks of its target's movement it aims ahead by, at most
+    private static final double LEAD = 20.0;
 
-    private enum Phase { CLIMB, CIRCLE, RUN_UP, SWOOP, LAND }
+    private enum Phase { CLIMB, CIRCLE, RUN_UP, LINE_UP, DIVE, LAND }
 
     private final FellBeastEntity beast;
     private Phase phase = Phase.CLIMB;
     private Vec3d home = Vec3d.ZERO, spot = Vec3d.ZERO;
-    private int timer, swoops, landedAt, snagged;
+    // it is up at once the first time it sees somebody
+    private int timer, swoops, landedAt = -FIGHT_TIME, snagged;
     private boolean clockwise;
 
     public FellBeastFlightGoal(FellBeastEntity beast) {
@@ -115,7 +125,8 @@ public class FellBeastFlightGoal extends Goal {
             return;
         }
         LivingEntity target = this.beast.getTarget();
-        if (this.beast.fight.mustLand() && this.phase != Phase.LAND) this.startLanding(target);
+        // arrows don't save anybody from a dive that has begun
+        if (this.beast.fight.mustLand() && this.phase != Phase.LAND && this.phase != Phase.DIVE) this.startLanding(target);
         boolean away = this.beast.fight.keepsAway();
         if (away && this.phase != Phase.CLIMB && this.phase != Phase.CIRCLE) {
             // it may have been about to touch down
@@ -124,24 +135,26 @@ public class FellBeastFlightGoal extends Goal {
         }
         switch (this.phase) {
             case CLIMB -> {
-                this.flyTo(this.beast.ahead(20.0), this.clearHeight(), CRUISE);
-                if (this.timer <= 0 || this.beast.getY() - this.groundAt(this.beast.getEntityPos()) > HEIGHT * 0.7) this.circle();
+                double height = this.heightOver(target);
+                this.flyTo(this.beast.ahead(20.0), height, CRUISE);
+                if (this.timer <= 0 || this.beast.getY() > height - 5.0) this.circle();
             }
             case CIRCLE -> {
-                this.flyTo(this.aroundCircle(target, away ? AWAY_RADIUS : RADIUS), this.clearHeight() + (away ? AWAY_EXTRA_HEIGHT : 0.0), CRUISE);
+                this.flyTo(this.aroundCircle(target, away ? AWAY_RADIUS : RADIUS), this.heightOver(target), CRUISE);
                 // the timer runs on while it keeps away, so it can come straight down on whoever steps out
                 if (!away && this.timer <= 0) {
                     if (target != null && this.swoops > 0) this.enter(Phase.RUN_UP, SWOOP_TIME);
                     else this.startLanding(target);
                 }
             }
-            case RUN_UP, SWOOP -> {
+            case RUN_UP, LINE_UP, DIVE -> {
                 if (target == null || !target.isAlive() || this.timer <= 0) {
                     this.swoops--;
                     this.circle();
                 }
                 else if (this.phase == Phase.RUN_UP) this.runUp(target);
-                else this.swoop(target);
+                else if (this.phase == Phase.LINE_UP) this.lineUp(target);
+                else this.dive(target);
             }
             case LAND -> this.land();
         }
@@ -153,24 +166,35 @@ public class FellBeastFlightGoal extends Goal {
 
     private void runUp(LivingEntity target) {
         Vec3d to = target.getEntityPos().subtract(this.beast.getEntityPos());
-        this.flyTo(this.beast.getEntityPos().subtract(to.normalize().multiply(20.0)), this.clearHeight(), CRUISE);
-        // not enter(), the swoop shares the timer
-        if (to.horizontalLength() >= RUN_UP_DISTANCE) this.phase = Phase.SWOOP;
+        this.flyTo(this.beast.getEntityPos().subtract(to.normalize().multiply(20.0)), this.heightOver(target), CRUISE);
+        // not enter(), the whole swoop shares the timer
+        double distance = to.horizontalLength();
+        if (this.isAtEdge() || distance >= LONGEST_RUN_UP || distance >= RUN_UP_DISTANCE && -to.y >= RUN_UP_HEIGHT) this.phase = Phase.LINE_UP;
     }
 
-    private void swoop(LivingEntity target) {
+    private void lineUp(LivingEntity target) {
+        this.flyTo(target.getEntityPos(), this.heightOver(target), CRUISE);
         double distance = target.getEntityPos().subtract(this.beast.getEntityPos()).horizontalLength();
-        float off = this.beast.angleTo(target);
-        // stays up until it is lined up, then comes down in a straight run
-        boolean diving = off < LINED_UP || distance < 10.0;
-        this.flyTo(target.getEntityPos(), diving ? target.getY() + 0.5 : this.clearHeight(), diving ? SWOOP : CRUISE);
+        if (this.beast.angleTo(target) < LINED_UP && this.beast.canSee(target)) this.phase = Phase.DIVE;
+        // still behind a ridge
+        else if (distance < 10.0) this.endSwoop();
+    }
+
+    private void dive(LivingEntity target) {
+        Vec3d to = target.getEntityPos().subtract(this.beast.getEntityPos());
+        double ticks = Math.min(to.length() / DIVE, LEAD);
+        Vec3d spot = target.getEntityPos().add(target.getMovement().getHorizontal().multiply(ticks));
+        this.beast.diveAt(spot.add(0.0, 0.5, 0.0), DIVE);
         boolean hit = this.beast.isInAttackRange(target);
-        boolean passed = off >= 90.0F && distance <= RUN_UP_DISTANCE * 0.7;
-        if (hit) this.beast.strikes.start(FellBeastAttack.FLY_BITE);
-        if (hit || passed) {
-            this.swoops--;
-            this.circle();
-        }
+        if (hit) this.beast.strikes.snatch(target);
+        boolean passed = this.beast.angleTo(target) >= 90.0F && to.horizontalLength() <= RUN_UP_DISTANCE * 0.7;
+        if (hit || passed || this.beast.horizontalCollision) this.endSwoop();
+    }
+
+    // straight out again for the next one, as long as it has any left
+    private void endSwoop() {
+        if (--this.swoops > 0) this.enter(Phase.RUN_UP, SWOOP_TIME);
+        else this.circle();
     }
 
     private void startLanding(LivingEntity target) {
@@ -207,8 +231,14 @@ public class FellBeastFlightGoal extends Goal {
     }
 
     private void flyTo(Vec3d to, double height, double speed) {
+        if (this.isAtEdge()) to = this.beast.getTarget() != null ? this.beast.getTarget().getEntityPos() : this.home;
         boolean blocked = this.beast.horizontalCollision || this.beast.isOnGround();
         this.beast.getMoveControl().moveTo(to.x, blocked ? this.beast.getY() + 10.0 : height, to.z, speed);
+    }
+
+    // it would freeze where the world doesn't tick, and never come back
+    private boolean isAtEdge() {
+        return this.beast.getEntityWorld() instanceof ServerWorld world && !world.shouldTickEntityAt(BlockPos.ofFloored(this.beast.ahead(EDGE)));
     }
 
     // a point further round the circle than the beast is now
@@ -218,17 +248,17 @@ public class FellBeastFlightGoal extends Goal {
         return centre.add(Math.cos(angle) * radius, 0.0, Math.sin(angle) * radius);
     }
 
-    // over the highest ground on the way
-    private double clearHeight() {
+    private double heightOver(LivingEntity target) {
         double ground = this.groundAt(this.beast.getEntityPos());
         for (int distance = 2; distance <= 32; distance += 2) ground = Math.max(ground, this.groundAt(this.beast.ahead(distance)));
-        return ground + HEIGHT;
+        if (target == null) return ground + IDLE_HEIGHT;
+        return Math.max(target.getY() + (this.beast.fight.keepsAway() ? AWAY_HEIGHT : DIVE_HEIGHT), ground + CLEARANCE);
     }
 
     private double groundAt(Vec3d pos) {
         World world = this.beast.getEntityWorld();
         int x = MathHelper.floor(pos.x), z = MathHelper.floor(pos.z);
-        if (!world.isChunkLoaded(ChunkSectionPos.getSectionCoord(x), ChunkSectionPos.getSectionCoord(z))) return this.beast.getY() - HEIGHT;
+        if (!world.isChunkLoaded(ChunkSectionPos.getSectionCoord(x), ChunkSectionPos.getSectionCoord(z))) return this.beast.getY() - IDLE_HEIGHT;
         return world.getTopY(Heightmap.Type.MOTION_BLOCKING, x, z);
     }
 }

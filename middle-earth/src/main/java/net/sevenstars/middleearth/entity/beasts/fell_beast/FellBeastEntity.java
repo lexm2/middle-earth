@@ -55,6 +55,8 @@ public class FellBeastEntity extends HostileEntity {
     private static final byte GROUNDED = 0, FLYING = 1, FLARING = 2, BEATING = 3, YIELDED = 4;
     // the neck reaches well past the hitbox
     private static final double REACH = 2.5;
+    // seconds, so a shield can't stop two dives in a row
+    private static final float SHIELD_BREAK = 10.0F;
     private static final double TAME_HEALTH = 120.0, TAME_DAMAGE = 12.0, WILD_ARMOR = 10.0, TAME_ARMOR = 6.0;
     // about a stack of meat from nearly dead to full
     private static final float MEAL = 2.0F;
@@ -180,6 +182,10 @@ public class FellBeastEntity extends HostileEntity {
 
     void fly() {
         this.dataTracker.set(MODE, FLYING);
+    }
+
+    void diveAt(Vec3d spot, double speed) {
+        this.wings.diveAt(spot, speed);
     }
 
     boolean isRiderBeating() {
@@ -325,6 +331,11 @@ public class FellBeastEntity extends HostileEntity {
     @Override
     public boolean canTarget(LivingEntity target) {
         return super.canTarget(target) && !(this.isTame() && isEvilPlayer(target));
+    }
+
+    @Override
+    public float getWeaponDisableBlockingForSeconds() {
+        return SHIELD_BREAK;
     }
 
     // or nobody could sleep near it

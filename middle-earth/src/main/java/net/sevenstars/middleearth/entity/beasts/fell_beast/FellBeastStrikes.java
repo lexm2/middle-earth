@@ -18,7 +18,7 @@ import java.util.function.Predicate;
 
 // Server side: its blows, which land partway into the animation, and the bites it makes for a rider
 class FellBeastStrikes {
-    private static final EntityAttributeModifier SWOOP = new EntityAttributeModifier(MiddleEarth.id("fell_beast_swoop"), 0.3, EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+    private static final EntityAttributeModifier SWOOP = new EntityAttributeModifier(MiddleEarth.id("fell_beast_swoop"), 0.5, EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE);
     // a rider's bite in the air stays ready this long, as one tick is too hard to time
     private static final int SNAP_TIME = 10, BITE_COOLDOWN = 30;
     // it may still bite this long after the rider pulls out of a dive
@@ -62,13 +62,15 @@ class FellBeastStrikes {
             this.swoop(world, rider);
             this.tickOrderedBite(world, rider);
         } else if (this.attackTicks > 0 && --this.attackTicks == 0) {
-            if (this.attack == FellBeastAttack.WING_BLAST) {
-                this.beast.fight.blast(world);
-                return;
-            }
             LivingEntity target = this.beast.getTarget();
             if (target != null && this.beast.isInAttackRange(target)) this.strike(world, target);
         }
+    }
+
+    // at once, as it is past by the next tick
+    void snatch(LivingEntity target) {
+        this.start(FellBeastAttack.FLY_BITE, 0);
+        this.strike((ServerWorld) this.beast.getEntityWorld(), target);
     }
 
     // a wild one in the air has all its weight behind the blow

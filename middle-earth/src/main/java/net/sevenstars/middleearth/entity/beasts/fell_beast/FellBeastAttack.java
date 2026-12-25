@@ -4,9 +4,7 @@ public enum FellBeastAttack {
     BITE(FellBeastMarkers.BITE_STRIKE, FellBeastMarkers.BITE_DONE, 1.5F),
     LEFT_CLAW(FellBeastMarkers.LEFT_CLAW_STRIKE, FellBeastMarkers.LEFT_CLAW_DONE, 1.5F),
     RIGHT_CLAW(FellBeastMarkers.RIGHT_CLAW_STRIKE, FellBeastMarkers.RIGHT_CLAW_DONE, 1.5F),
-    FLY_BITE(FellBeastMarkers.FLY_BITE_STRIKE, FellBeastMarkers.FLY_BITE_DONE, 1.0F),
-    // has no clip of its own, shows as a hover
-    WING_BLAST(12, 22, 1.0F);
+    FLY_BITE(FellBeastMarkers.FLY_BITE_STRIKE, FellBeastMarkers.FLY_BITE_DONE, 1.0F);
 
     // clear of vanilla's entity statuses
     private static final byte FIRST_STATUS = 100;

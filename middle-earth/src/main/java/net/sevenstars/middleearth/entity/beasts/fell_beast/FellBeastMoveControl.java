@@ -14,8 +14,13 @@ public class FellBeastMoveControl extends MoveControl {
     private static final float GROUND_TURN = 12.0F, GROUND_TURN_CHANGE = 4.0F, RIDDEN_TURN = 8.0F;
     // it turns by rolling, this many degrees a tick if it lay on its side, and less when it is very fast
     private static final float ROLLED_TURN = 6.5F, FAST_TURN_SPEED = 1.2F, ROLL_RATE = 8.0F, ROLL_CHANGE = 2.0F;
-    private static final float MAX_ROLL = 27.0F, RIDDEN_ROLL = 60.0F;
-    private static final float MAX_CLIMB = 0.35F, MAX_DIVE = 0.8F, CLIMB_CHANGE = 0.06F, SPEED_CHANGE = 0.025F;
+    private static final float MAX_ROLL = 35.0F, RIDDEN_ROLL = 60.0F;
+    private static final float MAX_CLIMB = 0.35F, MAX_SINK = 0.8F, CLIMB_CHANGE = 0.06F, SPEED_CHANGE = 0.025F;
+    // what it has over this speed after a dive carries it back up
+    private static final float ZOOM_SPEED = 0.9F, ZOOM_CLIMB = 0.8F, ZOOM_SLOWING = 0.045F;
+    // diving at its prey, in degrees, blocks and degrees a tick; it levels out this far short, to go through and not into the ground
+    private static final float DIVE_PITCH = 60.0F, DIVE_TURN = 6.0F, DIVE_PULL = 8.0F, DIVE_PUSH = 0.07F, DIVE_ROLL = 45.0F;
+    private static final double LEVEL_OUT = 6.0;
     // with a rider it glides on its momentum, in blocks and degrees a tick
     private static final float GRAVITY = 0.05F, DRAG = 0.005F, SLOWING = 0.001F, ROLL_SLOWING = 0.003F;
     private static final float WINGBEAT = 0.03F, WINGBEAT_SPEED = 1.2F, PATH_TURN = 4.0F;
@@ -36,7 +41,7 @@ public class FellBeastMoveControl extends MoveControl {
     private final FellBeastEntity beast;
     private float roll, rollRate, forward, climb, groundTurn;
     private int beatTicks, climbTicks;
-    private boolean settling;
+    private boolean settling, diving;
 
     public FellBeastMoveControl(FellBeastEntity beast) {
         super(beast);
@@ -52,8 +57,34 @@ public class FellBeastMoveControl extends MoveControl {
             super.tick();
         } else {
             float up = (float) (this.targetY - this.beast.getY());
-            this.fly(this.beast.yawTo(this.targetX, this.targetZ), (float) this.speed, MathHelper.clamp(up * 0.08F, -MAX_DIVE, MAX_CLIMB));
+            float zoom = Math.max(MAX_CLIMB, (this.forward - ZOOM_SPEED) * ZOOM_CLIMB);
+            if (this.diving) this.dive((float) this.speed);
+            else this.fly(this.beast.yawTo(this.targetX, this.targetZ), (float) this.speed, MathHelper.clamp(up * 0.08F, -MAX_SINK, zoom));
         }
+    }
+
+    @Override
+    public void moveTo(double x, double y, double z, double speed) {
+        super.moveTo(x, y, z, speed);
+        this.diving = false;
+    }
+
+    void diveAt(Vec3d spot, double speed) {
+        this.moveTo(spot.x, spot.y, spot.z, speed);
+        this.diving = true;
+    }
+
+    // straight at the spot, faster and faster
+    private void dive(float topSpeed) {
+        double drop = this.beast.getY() - this.targetY;
+        double far = Math.max(MathHelper.hypot(this.targetX - this.beast.getX(), this.targetZ - this.beast.getZ()) - LEVEL_OUT, 0.5);
+        float speed = Math.min(MathHelper.hypot(this.forward, this.climb) + DIVE_PUSH, topSpeed);
+        float path = (float) MathHelper.atan2(-this.climb, this.forward) * MathHelper.DEGREES_PER_RADIAN;
+        float aim = MathHelper.clamp((float) MathHelper.atan2(drop, far) * MathHelper.DEGREES_PER_RADIAN, -DIVE_PITCH, DIVE_PITCH);
+        float down = speed * MathHelper.sin(MathHelper.stepTowards(path, aim, DIVE_TURN) * MathHelper.RADIANS_PER_DEGREE);
+        this.climb = Math.max(-down, levelOff(drop, speed, DIVE_PULL));
+        this.forward = MathHelper.sqrt(speed * speed - this.climb * this.climb);
+        this.move(this.beast.yawTo(this.targetX, this.targetZ), DIVE_ROLL);
     }
 
     // a new path starts under its own feet, and turning to a spot that close makes it jerk about
@@ -145,7 +176,7 @@ public class FellBeastMoveControl extends MoveControl {
         boolean steep = aim > STEEP_PITCH && (room > STEEP_ROOM || this.climb < -STEEP_SINK);
         // once it is slow it comes down to land
         if (steep || speed <= LANDING_SPEED) return 90.0F;
-        return (float) Math.asin(MathHelper.clamp(-levelOff(room, speed) / speed, -0.5F, 1.0F)) * MathHelper.DEGREES_PER_RADIAN;
+        return (float) Math.asin(MathHelper.clamp(-levelOff(room, speed, PATH_TURN) / speed, -0.5F, 1.0F)) * MathHelper.DEGREES_PER_RADIAN;
     }
 
     // down to where it skims the ground just ahead
@@ -157,8 +188,8 @@ public class FellBeastMoveControl extends MoveControl {
     }
 
     // the fastest it may sink and still pull out, with some to spare
-    private static float levelOff(double room, float speed) {
-        double pull = 0.6 * PATH_TURN * MathHelper.RADIANS_PER_DEGREE * speed;
+    private static float levelOff(double room, float speed, float turn) {
+        double pull = 0.6 * turn * MathHelper.RADIANS_PER_DEGREE * speed;
         return (float) (room > 0.0 ? -Math.sqrt(2.0 * pull * room) : -0.2 * room);
     }
 
@@ -169,7 +200,7 @@ public class FellBeastMoveControl extends MoveControl {
     }
 
     private void fly(float towards, float speed, float climb) {
-        this.forward = MathHelper.stepTowards(this.forward, speed, SPEED_CHANGE);
+        this.forward = MathHelper.stepTowards(this.forward, speed, climb > MAX_CLIMB ? ZOOM_SLOWING : SPEED_CHANGE);
         this.climb = MathHelper.stepTowards(this.climb, climb, CLIMB_CHANGE);
         this.move(towards, MAX_ROLL);
     }

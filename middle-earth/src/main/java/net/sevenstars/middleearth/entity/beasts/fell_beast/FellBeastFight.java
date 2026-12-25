@@ -4,7 +4,6 @@ import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.pathing.Path;
-import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.boss.BossBar;
 import net.minecraft.entity.boss.ServerBossBar;
 import net.minecraft.entity.damage.DamageSource;
@@ -12,11 +11,9 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.Box;
@@ -34,10 +31,10 @@ import java.util.UUID;
 
 // Server side: the wild beast as a boss. An evil player baits it with meat, beats it, and feeds it while it lies there
 class FellBeastFight {
-    private static final double BAR_RANGE = 100.0, LEASH = 110.0, BLAST_RANGE = 8.0, STENCH_RANGE = 6.0;
-    private static final float WEARY_SHARE = 0.25F, ARROWS_TO_LAND = 50.0F, HURT_TO_FLY = 40.0F, BLAST_SHARE = 0.25F;
+    private static final double BAR_RANGE = 100.0, LEASH = 110.0, STENCH_RANGE = 6.0;
+    private static final float WEARY_SHARE = 0.25F, ARROWS_TO_LAND = 50.0F, HURT_TO_FLY = 40.0F;
     private static final int MEAT = 8, YIELD_TIME = 1200;
-    private static final int LEASH_TIME = 200, CALM_TIME = 600, UNREACHABLE_TIME = 200, DOWN_TIME = 200, LEAP_TIME = 30, BLAST_TIME = 200;
+    private static final int LEASH_TIME = 200, CALM_TIME = 600, UNREACHABLE_TIME = 200, DOWN_TIME = 200, LEAP_TIME = 30;
     // blocks of open air it needs to come down through
     private static final double OPEN_ABOVE = 10.0;
 
@@ -51,7 +48,6 @@ class FellBeastFight {
     private float arrowDamage, groundDamage;
     private Vec3d footing;
     private int leashTicks, calmTicks, unreachableTicks, wedgedTicks, yieldTicks, fed, downUntil;
-    private int nextBlast = BLAST_TIME / 2;
 
     FellBeastFight(FellBeastEntity beast) {
         this.beast = beast;
@@ -110,15 +106,6 @@ class FellBeastFight {
         this.watchBaiter(world);
         this.watchFight();
         if (this.beast.age % 20 == 0) this.stink(world);
-        this.blastWhenClose();
-    }
-
-    // not in the attack goal, which stops while the target is sheltered, and on a slope that comes and goes
-    private void blastWhenClose() {
-        LivingEntity target = this.beast.getTarget();
-        if (--this.nextBlast > 0 || target == null || this.beast.isFlying() || this.beast.strikes.isStriking() || !this.beast.isInRange(target, BLAST_RANGE)) return;
-        this.nextBlast = BLAST_TIME;
-        this.beast.strikes.start(FellBeastAttack.WING_BLAST);
     }
 
     private void tickBar() {
@@ -254,19 +241,6 @@ class FellBeastFight {
     private void stink(ServerWorld world) {
         for (LivingEntity foe : this.foesWithin(world, STENCH_RANGE)) {
             foe.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 60), this.beast);
-        }
-    }
-
-    void blast(ServerWorld world) {
-        this.beast.playSound(SoundEvents.ENTITY_BREEZE_WIND_BURST.value(), 3.0F, 0.6F);
-        world.spawnParticles(ParticleTypes.GUST, this.beast.getX(), this.beast.getBodyY(0.5), this.beast.getZ(), 6, 2.5, 0.5, 2.5, 0.0);
-        float damage = (float) this.beast.getAttributeBaseValue(EntityAttributes.ATTACK_DAMAGE) * BLAST_SHARE;
-        for (LivingEntity foe : this.foesWithin(world, BLAST_RANGE)) {
-            // only a blow that counts in full sends its push to a player
-            foe.timeUntilRegen = 0;
-            if (!foe.damage(world, world.getDamageSources().mobAttack(this.beast), damage)) continue;
-            foe.takeKnockback(2.0, this.beast.getX() - foe.getX(), this.beast.getZ() - foe.getZ());
-            foe.addVelocity(0.0, 0.3, 0.0);
         }
     }
 

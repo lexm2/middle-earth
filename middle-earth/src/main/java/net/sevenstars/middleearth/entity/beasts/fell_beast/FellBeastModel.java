@@ -121,10 +121,7 @@ public class FellBeastModel extends EntityModel<FellBeastRenderState> {
             case LEFT_CLAW -> leftClaw;
             case RIGHT_CLAW -> rightClaw;
             case FLY_BITE -> flyBite;
-            // shows as a hover, see FellBeastRenderer
-            case WING_BLAST -> null;
         };
-        if (clip == null) return;
         neckParts.forEach(part -> settle(part, weight));
         add(clip, state.sinceAttack * state.attack.speed, weight);
     }
