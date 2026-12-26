@@ -32,7 +32,7 @@ import java.util.UUID;
 // Server side: the wild beast as a boss. An evil player baits it with meat, beats it, and feeds it while it lies there
 class FellBeastFight {
     private static final double BAR_RANGE = 100.0, LEASH = 110.0, STENCH_RANGE = 6.0;
-    private static final float WEARY_SHARE = 0.25F, ARROWS_TO_LAND = 50.0F, HURT_TO_FLY = 40.0F;
+    private static final float WEARY_SHARE = 0.25F, KILL_HEAL = 0.25F, ARROWS_TO_LAND = 50.0F, HURT_TO_FLY = 40.0F;
     private static final int MEAT = 8, YIELD_TIME = 1200;
     private static final int LEASH_TIME = 200, CALM_TIME = 600, UNREACHABLE_TIME = 200, DOWN_TIME = 200, LEAP_TIME = 30;
     // blocks of open air it needs to come down through
@@ -47,6 +47,8 @@ class FellBeastFight {
     private boolean sheltered;
     private float arrowDamage, groundDamage;
     private Vec3d footing;
+    // in world time; long ago, so it starts over on its first tick after loading
+    private long lastFought = -LEASH_TIME - 1;
     private int leashTicks, calmTicks, unreachableTicks, wedgedTicks, yieldTicks, fed, downUntil;
 
     FellBeastFight(FellBeastEntity beast) {
@@ -98,11 +100,18 @@ class FellBeastFight {
         if (this.beast.isTame() || this.beast.isRemoved()) return;
         this.tickBar();
         if (!this.beast.isAlive()) return;
+        long now = world.getTime();
         if (this.beast.hasYielded()) {
+            this.lastFought = now;
             if (--this.yieldTicks <= 0) this.recover();
             return;
         }
         this.suitDifficulty(world.getDifficulty());
+        // by world time, as it stops ticking when everybody is far enough away
+        boolean over = now - this.lastFought > LEASH_TIME;
+        boolean hurt = this.beast.getHealth() < this.beast.getMaxHealth();
+        if (over || !hurt || this.isFoughtNearby(world)) this.lastFought = now;
+        if (over) this.endFight();
         this.watchBaiter(world);
         this.watchFight();
         if (this.beast.age % 20 == 0) this.stink(world);
@@ -139,7 +148,15 @@ class FellBeastFight {
         if (player != null && player.isAlive() && this.leashTicks < LEASH_TIME) return;
         if (this.isBaiter(this.beast.getTarget())) this.beast.setTarget(null);
         this.baiter = null;
-        if (this.beast.getTarget() == null) this.reset();
+        // it keeps its wounds while others fight on
+        if (!this.isFoughtNearby(world)) this.reset();
+    }
+
+    private boolean isFoughtNearby(ServerWorld world) {
+        LivingEntity target = this.beast.getTarget();
+        if (target != null && target.isAlive() && target.isInRange(this.beast, LEASH)) return true;
+        return world.getPlayers().stream().anyMatch(player -> player.isAlive() && player.isInRange(this.beast, LEASH)
+                && (this.isBaiter(player) || this.attackers.contains(player.getUuid())));
     }
 
     private void watchFight() {
@@ -212,9 +229,15 @@ class FellBeastFight {
         // the game halves a mob's damage to players on easy and adds half on hard, so these come to 16, 20 and 24
         switch (difficulty) {
             case HARD -> this.beast.setStrength(500.0, 16.0);
-            case NORMAL -> this.beast.setStrength(400.0, 20.0);
+            case NORMAL -> this.beast.setStrength(FellBeastEntity.WILD_HEALTH, FellBeastEntity.WILD_DAMAGE);
             default -> this.beast.setStrength(300.0, 30.0);
         }
+    }
+
+    private void endFight() {
+        // first, as breaking off a flight counts as landing
+        this.beast.standDown();
+        this.reset();
     }
 
     private void reset() {
@@ -252,16 +275,21 @@ class FellBeastFight {
         if (!this.beast.isFlying()) this.groundDamage += lost;
         else if (source.isIn(DamageTypeTags.IS_PROJECTILE)) this.arrowDamage += lost;
         // instead of dying
-        if (this.beast.isDead() && this.isBaiter(source.getAttacker()) && !source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) this.giveIn();
+        if (this.beast.isDead() && source.getAttacker() instanceof ServerPlayerEntity player && this.isBaiter(player)
+                && !source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) this.giveIn(player);
     }
 
-    private void giveIn() {
+    void onKill(Entity killed) {
+        if (killed instanceof PlayerEntity && !this.beast.hasYielded()) this.beast.heal(this.beast.getMaxHealth() * KILL_HEAL);
+    }
+
+    private void giveIn(ServerPlayerEntity player) {
         this.beast.setHealth(1.0F);
         this.beast.extinguish();
         this.beast.collapse();
         this.yieldTicks = YIELD_TIME;
         this.fed = 0;
-        if (this.beast.getEntityWorld().getPlayerByUuid(this.baiter) instanceof ServerPlayerEntity player) tell(player, "yields", MEAT);
+        tell(player, "yields", MEAT);
     }
 
     private void recover() {

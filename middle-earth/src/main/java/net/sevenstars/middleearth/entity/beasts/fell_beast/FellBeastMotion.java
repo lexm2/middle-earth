@@ -8,6 +8,7 @@ import net.minecraft.world.Heightmap;
 
 // Client side: how much of each pose shows, and how far it leans, worked out from the way it moves
 class FellBeastMotion {
+    private static final int LONG_AGO = -1000;
     private static final float MAX_LEAN = 35.0F, MAX_DIVE_LEAN = 85.0F;
     // blocks a tick downwards: starts to fold its wings, and has them folded
     private static final float FOLD_SINK = 0.7F, FOLDED_SINK = 1.1F;
@@ -29,9 +30,9 @@ class FellBeastMotion {
     final Eased bank = new Eased(), wingtips = new Eased(), lean = new Eased();
     // -1 tipping over to 1 pulling up
     final Eased pull = new Eased();
-    int tookOff = -1000, touchedDown = -1000;
+    int tookOff = LONG_AGO, touchedDown = LONG_AGO;
     // the last one may still be fading out when the next begins
-    Blow blow = new Blow(FellBeastAttack.BITE, -1000), blowBefore = this.blow;
+    Blow blow = new Blow(FellBeastAttack.BITE, LONG_AGO), blowBefore = this.blow;
     private boolean wasFlying;
     private double lastSink;
     private final float[] lastPaths = new float[PULL_TICKS];
@@ -45,6 +46,22 @@ class FellBeastMotion {
         // falls with its wings out until it hits the ground
         boolean limp = beast.hasYielded() || beast.isDead();
         boolean flying = limp ? this.wasFlying && !beast.isOnGround() : beast.isFlying();
+        this.trackChange(beast, flying, limp);
+
+        double x = beast.getX() - beast.lastX, rise = beast.getY() - beast.lastY, z = beast.getZ() - beast.lastZ;
+        double forward = MathHelper.hypot(x, z);
+        float path = (float) MathHelper.atan2(rise, Math.max(forward, 0.2)) * MathHelper.DEGREES_PER_RADIAN;
+
+        this.poseInAir(beast, flying);
+        this.moveWings(beast, flying, limp, rise, MathHelper.clamp(path, -MAX_DIVE_LEAN, MAX_LEAN));
+        this.slump.step(limp && !flying ? 1.0F : 0.0F, 0.08F);
+        Vec3d facing = beast.getRotationVector(0.0F, beast.bodyYaw);
+        this.walked.set(this.walked.value + (float) (x * facing.x + z * facing.z));
+        this.turn(beast, flying, forward, path);
+        this.playFlap(beast, flying);
+    }
+
+    private void trackChange(FellBeastEntity beast, boolean flying, boolean limp) {
         if (beast.age <= 1) {
             this.air.set(flying ? 1.0F : 0.0F);
             this.flare.set(beast.isFlaring() ? 1.0F : 0.0F);
@@ -54,12 +71,9 @@ class FellBeastMotion {
             else if (!limp) this.touchedDown = beast.age;
         }
         this.wasFlying = flying;
+    }
 
-        double x = beast.getX() - beast.lastX, y = beast.getY() - beast.lastY, z = beast.getZ() - beast.lastZ;
-        double forward = MathHelper.hypot(x, z);
-        float path = (float) MathHelper.atan2(y, Math.max(forward, 0.2)) * MathHelper.DEGREES_PER_RADIAN;
-        float climb = MathHelper.clamp(path, -MAX_DIVE_LEAN, MAX_LEAN);
-
+    private void poseInAir(FellBeastEntity beast, boolean flying) {
         if (flying) {
             this.air.step(1.0F, 0.07F);
             this.flare.step(beast.isFlaring() ? 1.0F : 0.0F, 0.05F);
@@ -71,9 +85,12 @@ class FellBeastMotion {
             this.flare.set(this.air.value == 0.0F ? 0.0F : this.flare.value);
             this.wingsUp.set(this.wingsUp.value);
         }
+    }
+
+    private void moveWings(FellBeastEntity beast, boolean flying, boolean limp, double rise, float climb) {
         // spreads them again to slow its fall
-        boolean braking = -y < this.lastSink - 0.02;
-        this.lastSink = -y;
+        boolean braking = -rise < this.lastSink - 0.02;
+        this.lastSink = -rise;
         if (limp) {
             this.flap.step(0.0F, 0.1F);
             this.fold.step(0.0F, 0.1F);
@@ -83,20 +100,20 @@ class FellBeastMotion {
             float level = 0.5F + 0.8F * MathHelper.sin((beast.age + beast.getId() * 31) * 0.03F);
             if (beast.getControllingPassenger() instanceof PlayerEntity) this.flap.step(beast.isRiderBeating() ? 1.0F : 0.0F, 0.1F);
             else this.flap.step(MathHelper.clamp(level + climb * 0.1F, 0.0F, 1.0F), 0.05F);
-            this.fold.step(flying && !braking ? MathHelper.clampedMap((float) -y, FOLD_SINK, FOLDED_SINK, 0.0F, 1.0F) : 0.0F, 0.1F);
+            this.fold.step(flying && !braking ? MathHelper.clampedMap((float) -rise, FOLD_SINK, FOLDED_SINK, 0.0F, 1.0F) : 0.0F, 0.1F);
             this.lean.ease(flying ? climb * 0.7F : 0.0F, 0.12F);
         }
+    }
 
-        this.slump.step(limp && !flying ? 1.0F : 0.0F, 0.08F);
-        Vec3d facing = beast.getRotationVector(0.0F, beast.bodyYaw);
-        this.walked.set(this.walked.value + (float) (x * facing.x + z * facing.z));
-
+    private void turn(FellBeastEntity beast, boolean flying, double forward, float path) {
         float turn = MathHelper.wrapDegrees(beast.bodyYaw - beast.lastBodyYaw);
         this.bank.ease(flying ? MathHelper.clamp(FellBeastMoveControl.rollFor(turn, (float) forward), -MAX_BANK, MAX_BANK) : 0.0F, 0.4F);
         this.wingtips.ease(this.bank.value, 0.1F);
         this.pull.ease(flying ? MathHelper.clamp((path - this.lastPaths[beast.age % PULL_TICKS]) / (PULL_TICKS * MAX_PULL), -1.0F, 1.0F) : 0.0F, 0.2F);
         this.lastPaths[beast.age % PULL_TICKS] = path;
+    }
 
+    private void playFlap(FellBeastEntity beast, boolean flying) {
         if (flying && !beast.isSilent() && this.isFlapSoundTick(beast.age)) {
             beast.getEntityWorld().playSoundClient(beast.getX(), beast.getY(), beast.getZ(),
                     SoundEvents.ENTITY_ENDER_DRAGON_FLAP, beast.getSoundCategory(), 2.0F, 0.7F, false);

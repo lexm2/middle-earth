@@ -1,7 +1,6 @@
 package net.sevenstars.middleearth.entity.beasts.fell_beast;
 
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.render.entity.MobEntityRenderer;
@@ -21,6 +20,7 @@ public class FellBeastRenderer extends MobEntityRenderer<FellBeastEntity, FellBe
 
     public FellBeastRenderer(EntityRendererFactory.Context context) {
         super(context, new FellBeastModel(context.getPart(EntityModelLayersME.FELL_BEAST)), 2.0F);
+        FellBeastEntity.seatFinder = this::findSeat;
     }
 
     @Override
@@ -59,11 +59,8 @@ public class FellBeastRenderer extends MobEntityRenderer<FellBeastEntity, FellBe
     }
 
     // in the pose at the end of this tick, which is where the rider is moving to
-    static Vec3d findSeat(FellBeastEntity beast) {
-        FellBeastRenderer renderer = (FellBeastRenderer) MinecraftClient.getInstance().getEntityRenderDispatcher().getRenderer(beast);
-        FellBeastRenderState state = renderer.createRenderState();
-        renderer.updateRenderState(beast, state, 1.0F);
-        return renderer.model.seat(state);
+    private Vec3d findSeat(FellBeastEntity beast) {
+        return this.model.seat(this.getAndUpdateRenderState(beast, 1.0F));
     }
 
     @Override

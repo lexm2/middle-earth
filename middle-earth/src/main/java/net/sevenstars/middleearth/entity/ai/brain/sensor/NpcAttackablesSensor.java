@@ -9,7 +9,7 @@ import net.sevenstars.middleearth.entity.npcs.NpcEntity;
 public class NpcAttackablesSensor extends NearestVisibleLivingEntitySensor {
     @Override
     protected boolean matches(ServerWorld world, LivingEntity entity, LivingEntity target) {
-        return NpcEntity.shouldTarget((NpcEntity) entity, target);
+        return !((NpcEntity) entity).isInSameTeam(target);
     }
 
     @Override

@@ -67,6 +67,7 @@ import net.sevenstars.middleearth.entity.spider.spawn.SpawnOfShelobEntity;
 import net.sevenstars.middleearth.exceptions.FactionIdentifierException;
 import net.sevenstars.middleearth.item.items.weapons.ranged.CustomLongbowWeaponItem;
 import net.sevenstars.middleearth.resources.StateSaverAndLoader;
+import net.sevenstars.middleearth.resources.datas.common.DispositionType;
 import net.sevenstars.middleearth.resources.datas.common.EntityCategories;
 import net.sevenstars.middleearth.resources.datas.factions.Faction;
 import net.sevenstars.middleearth.resources.datas.factions.FactionLookup;
@@ -612,7 +613,7 @@ public class NpcEntity extends PathAwareEntity implements EquipmentHolder, Cross
         super.setCustomName(name);
     }
 
-    public Faction getFaction(){
+    protected Faction getFaction(){
         NpcData data = retrieveNpcData();
         if(data == null)
             return null;
@@ -624,6 +625,11 @@ public class NpcEntity extends PathAwareEntity implements EquipmentHolder, Cross
         } catch (FactionIdentifierException e) {
             return null;
         }
+    }
+
+    public DispositionType getDisposition() {
+        Faction faction = getFaction();
+        return faction == null ? DispositionType.NEUTRAL : faction.getDisposition();
     }
 
     @Override
@@ -712,12 +718,7 @@ public class NpcEntity extends PathAwareEntity implements EquipmentHolder, Cross
 
     @Override
     public boolean canTarget(LivingEntity target) {
-        return shouldTarget(this, target) && super.canTarget(target);
-    }
-
-    public static boolean shouldTarget(NpcEntity npcEntity, LivingEntity target){
-        // TODO : datadriven
-        return !npcEntity.isInSameTeam(target);
+        return !this.isInSameTeam(target) && super.canTarget(target);
     }
 
     public int getTickAttackSpeedCooldown(){
@@ -867,7 +868,7 @@ public class NpcEntity extends PathAwareEntity implements EquipmentHolder, Cross
     }
 
     @Override
-    protected boolean isInSameTeam(Entity other) {
+    public boolean isInSameTeam(Entity other) {
         if(other instanceof NpcEntity npc){
             return !isHostileToward(npc);
         }
@@ -892,9 +893,10 @@ public class NpcEntity extends PathAwareEntity implements EquipmentHolder, Cross
     }
 
     private boolean isHostileToward(Entity other) {
-        // Only evil players can tame one, so its rider may still be an enemy
-        if(other instanceof FellBeastEntity fellBeast && fellBeast.isTame() && FellBeastEntity.isEvil(getFaction()))
+        // Before the hostile mobs, as a tame one is still one of those; its rider may be of an enemy faction
+        if(other instanceof FellBeastEntity fellBeast && fellBeast.isTame() && getDisposition() == DispositionType.EVIL)
             return fellBeast.getControllingPassenger() instanceof PlayerEntity rider && isHostileTowardPlayer(rider);
+        // TODO : datadriven
         if(other instanceof SnailEntity || other instanceof HostileEntity || other instanceof BoulderTrollEntity || other instanceof Pouncer)
             return true;
         // A wild cave troll attacks every NPC

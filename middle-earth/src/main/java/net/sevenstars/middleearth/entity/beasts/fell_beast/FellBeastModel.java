@@ -5,6 +5,7 @@ import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.render.entity.animation.Animation;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.util.math.Easing;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Vector3f;
@@ -22,7 +23,7 @@ public class FellBeastModel extends EntityModel<FellBeastRenderState> {
     // in degrees of roll: the banking clips show in full, and the most the wingtips lag behind
     private static final float MAX_BEND = 25.0F, MAX_LAG = 15.0F;
 
-    private final ModelPart whole, body, neck, neckMid, neckLow, neckRise, head, rightWing, rightTip, leftWing, leftTip;
+    private final ModelPart whole, body, neck, neckMid, neckLow, neckRise, head, rightTip, leftTip;
     // from the outside in, down to the seat
     private final List<ModelPart> toSeat;
     // the ones an attack clip poses all by itself
@@ -40,10 +41,8 @@ public class FellBeastModel extends EntityModel<FellBeastRenderState> {
         neckRise = neckLow.getChild("neck_rise");
         ModelPart neckTop = neckRise.getChild("neck_top");
         head = neckTop.getChild("head");
-        rightWing = upperBody.getChild("right_arm");
-        rightTip = rightWing.getChild("right_wing_finger");
-        leftWing = upperBody.getChild("left_arm2");
-        leftTip = leftWing.getChild("left_wing_finger");
+        rightTip = upperBody.getChild("right_arm").getChild("right_wing_finger");
+        leftTip = upperBody.getChild("left_arm2").getChild("left_wing_finger");
         toSeat = List.of(part, whole, body, upperBody, upperBody.getChild("seat"));
         neckParts = List.of(neck, neckMid, neckLow, neckRise, neckRise.getChild("throat"), neckTop, head);
 
@@ -71,7 +70,7 @@ public class FellBeastModel extends EntityModel<FellBeastRenderState> {
     @Override
     public void setAngles(FellBeastRenderState state) {
         super.setAngles(state);
-        float air = smooth(state.air), ground = 1.0F - air;
+        float air = Easing.inOutSine(state.air), ground = 1.0F - air;
         float landing = ground * MathHelper.clampedMap(state.sinceTouchDown, FellBeastMarkers.LANDED_LENGTH - LANDED_FADE, FellBeastMarkers.LANDED_LENGTH, 1.0F, 0.0F);
         float standing = ground - landing;
         float walking = standing * Math.min(state.limbSwingAmplitude * 5.0F, 1.0F);
@@ -81,21 +80,21 @@ public class FellBeastModel extends EntityModel<FellBeastRenderState> {
         add(landed, state.sinceTouchDown, landing);
 
         float flying = flyingShare(state.air, state.flare), hovering = air - flying;
-        float diving = flying * smooth(state.fold), level = flying - diving;
+        float diving = flying * Easing.inOutSine(state.fold), level = flying - diving;
         float rising = level * MathHelper.clampedMap(state.sinceTakeOff, FellBeastMarkers.TAKE_OFF_LENGTH - TAKE_OFF_FADE, FellBeastMarkers.TAKE_OFF_LENGTH, 1.0F, 0.0F);
-        float flapping = (level - rising) * smooth(state.flap);
+        float flapping = (level - rising) * Easing.inOutSine(state.flap);
         add(takeOff, state.sinceTakeOff, rising);
-        float climbing = flapping * smooth(FellBeastMotion.climbShare(state.lean));
+        float climbing = flapping * Easing.inOutSine(FellBeastMotion.climbShare(state.lean));
         add(fly, state.age, flapping - climbing);
         add(climb, state.age, climbing);
         add(glide, state.age, level - rising - flapping);
         add(dive, state.age, diving);
-        float wingsUp = hovering * smooth(state.wingsUp) * WINGS_UP_SHARE;
+        float wingsUp = hovering * Easing.inOutSine(state.wingsUp) * WINGS_UP_SHARE;
         add(hover, state.age * FellBeastMotion.HOVER_SPEED, hovering - wingsUp);
         add(landed, 0.0F, wingsUp);
 
         attack(state);
-        add(yielded, state.age, smooth(state.slump));
+        add(yielded, state.age, Easing.inOutSine(state.slump));
         steer(state, flying);
         turnNeck(state.relativeHeadYaw * MathHelper.RADIANS_PER_DEGREE * 0.8F * standing);
         head.pitch += state.pitch * MathHelper.RADIANS_PER_DEGREE * 0.5F * standing;
@@ -183,10 +182,6 @@ public class FellBeastModel extends EntityModel<FellBeastRenderState> {
     }
 
     static float flyingShare(float air, float flare) {
-        return smooth(air) * (1.0F - smooth(flare));
-    }
-
-    private static float smooth(float value) {
-        return value * value * (3.0F - 2.0F * value);
+        return Easing.inOutSine(air) * (1.0F - Easing.inOutSine(flare));
     }
 }

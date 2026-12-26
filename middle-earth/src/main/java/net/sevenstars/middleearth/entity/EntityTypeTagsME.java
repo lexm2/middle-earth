@@ -11,6 +11,7 @@ public class EntityTypeTagsME {
     public static final TagKey<EntityType<?>> CAN_WEAR_GOAT_ARMOR = of("can_wear_goat_armor");
     public static final TagKey<EntityType<?>> CAN_WEAR_WARG_ARMOR = of("can_wear_warg_armor");
     public static final TagKey<EntityType<?>> CAN_WEAR_GREAT_HORN_ARMOR = of("can_wear_great_horn_armor");
+    public static final TagKey<EntityType<?>> IGNORES_BIOME_EVENTS = of("ignores_biome_events");
 
     private static TagKey<EntityType<?>> of(String id) {
         return TagKey.of(RegistryKeys.ENTITY_TYPE, Identifier.of(MiddleEarth.MOD_ID, id));

@@ -54,7 +54,8 @@ public class FellBeastFlightGoal extends Goal {
         if (this.beast.isFlying()) return true;
         // a tame one only flies with a rider
         if (this.beast.isTame() || this.beast.fight.isHeldDown()) return false;
-        return this.beast.isOnGround() && !this.beast.strikes.isStriking() && this.wantsToFly() && this.hasRoom();
+        boolean footed = this.beast.isOnGround() || this.beast.isTouchingWater();
+        return footed && !this.beast.strikes.isStriking() && this.wantsToFly() && this.hasRoom();
     }
 
     private boolean wantsToFly() {
@@ -111,6 +112,8 @@ public class FellBeastFlightGoal extends Goal {
     private void enter(Phase phase, int time) {
         this.phase = phase;
         this.timer = time;
+        // checked first, as thorns on its last bite may have brought it down
+        if (this.beast.isFlaring()) this.beast.setFlaring(false);
     }
 
     @Override
@@ -124,15 +127,12 @@ public class FellBeastFlightGoal extends Goal {
             this.beast.touchDown();
             return;
         }
-        LivingEntity target = this.beast.getTarget();
+        // a tame one only comes down, wherever its foe is
+        LivingEntity target = this.beast.isTame() ? null : this.beast.getTarget();
         // arrows don't save anybody from a dive that has begun
         if (this.beast.fight.mustLand() && this.phase != Phase.LAND && this.phase != Phase.DIVE && this.landingSpot(target) != null) this.startLanding(target);
         boolean away = this.beast.fight.keepsAway();
-        if (away && this.phase != Phase.CLIMB && this.phase != Phase.CIRCLE) {
-            // it may have been about to touch down
-            this.beast.fly();
-            this.circle();
-        }
+        if (away && this.phase != Phase.CLIMB && this.phase != Phase.CIRCLE) this.circle();
         switch (this.phase) {
             case CLIMB -> {
                 double height = this.heightOver(target);
@@ -220,7 +220,6 @@ public class FellBeastFlightGoal extends Goal {
             return;
         }
         if (this.timer <= 0 || this.beast.horizontalCollision || this.beast.isTouchingWater()) {
-            this.beast.fly();
             this.circle();
             return;
         }

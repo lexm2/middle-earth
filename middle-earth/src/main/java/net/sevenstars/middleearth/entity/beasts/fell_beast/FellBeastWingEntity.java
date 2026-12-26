@@ -54,9 +54,10 @@ public class FellBeastWingEntity extends Entity {
 
     @Override
     public void tick() {
+        // on the server the beast moves and removes it
+        if (!this.getEntityWorld().isClient()) return;
         FellBeastEntity beast = this.getBeast();
         if (beast != null && beast.isAlive() && beast.isFlying()) this.follow(beast);
-        else if (!this.getEntityWorld().isClient()) this.discard();
     }
 
     void follow(FellBeastEntity beast) {

@@ -22,8 +22,7 @@ import java.util.function.Predicate;
 // Server side: its blows, which land partway into the animation, and the bites it makes for a rider
 class FellBeastStrikes {
     private static final EntityAttributeModifier SWOOP = new EntityAttributeModifier(MiddleEarth.id("fell_beast_swoop"), 0.5, EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-    // a rider's bite in the air stays ready this long, as one tick is too hard to time
-    private static final int SNAP_TIME = 10, BITE_COOLDOWN = 30;
+    private static final int BITE_COOLDOWN = 30;
     // it may still bite this long after the rider pulls out of a dive
     private static final int AFTER_DIVE_TIME = 40;
     // sinking for each block it moves
@@ -38,8 +37,6 @@ class FellBeastStrikes {
     private FellBeastAttack attack = FellBeastAttack.BITE;
     // since the blow began; it is over once this is the attack's last
     private int elapsed = this.attack.last;
-    // left of a rider's bite in the air
-    private int snapTicks;
     private int nextBite, swoopTicks;
     private final Set<LivingEntity> swept = new HashSet<>();
 
@@ -61,7 +58,7 @@ class FellBeastStrikes {
 
     void cancel() {
         this.elapsed = this.attack.last;
-        this.snapTicks = 0;
+        this.swoopTicks = 0;
     }
 
     boolean isStriking() {
@@ -120,29 +117,18 @@ class FellBeastStrikes {
     }
 
     private void tickOrderedBite(ServerWorld world, PlayerEntity rider) {
-        boolean ready = this.snapTicks > 0;
-        if (ready) {
-            this.snapTicks--;
-        } else if (this.isStriking()) {
-            this.elapsed++;
-            ready = this.elapsed == this.attack.strike;
-        }
-        if (!ready) return;
+        if (!this.isStriking() || ++this.elapsed < this.attack.strike) return;
         LivingEntity prey = this.findPrey(world, rider, entity -> true);
         if (prey == null) return;
-        this.snapTicks = 0;
+        // not cancel(), a dive goes on
+        this.elapsed = this.attack.last;
         this.beast.tryAttack(world, prey);
     }
 
     void bite() {
         if (this.beast.age < this.nextBite) return;
         this.nextBite = this.beast.age + BITE_COOLDOWN;
-        if (this.beast.isFlying()) {
-            this.snapTicks = SNAP_TIME;
-            this.announce(FellBeastAttack.FLY_BITE);
-        } else {
-            this.start(FellBeastAttack.BITE);
-        }
+        this.start(this.beast.isFlying() ? FellBeastAttack.FLY_BITE : FellBeastAttack.BITE);
     }
 
     // bites whatever a dive brings it close to
@@ -152,13 +138,12 @@ class FellBeastStrikes {
         LivingEntity prey = this.findPrey(world, rider, entity -> !isAlly(entity, rider));
         if (prey == null) return;
         this.nextBite = this.beast.age + BITE_COOLDOWN;
-        this.announce(FellBeastAttack.FLY_BITE);
-        this.beast.tryAttack(world, prey);
+        this.snatch(world, prey);
     }
 
     private static boolean isAlly(LivingEntity entity, PlayerEntity rider) {
         return FellBeastEntity.isEvilPlayer(entity)
-                || entity instanceof NpcEntity npc && FellBeastEntity.isEvil(npc.getFaction())
+                || entity instanceof NpcEntity npc && npc.getDisposition() == DispositionType.EVIL
                 || entity instanceof AbstractBeastEntity mount && mount.getDisposition() == DispositionType.EVIL
                 || entity instanceof FellBeastEntity other && other.isTame()
                 || entity instanceof Tameable pet && pet.getOwner() == rider;

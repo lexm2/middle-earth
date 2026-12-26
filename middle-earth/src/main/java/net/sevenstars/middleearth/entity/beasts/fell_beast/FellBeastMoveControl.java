@@ -11,16 +11,18 @@ import net.minecraft.world.RaycastContext;
 // In the air it always moves forward and turns at a limited rate, so it flies in wide arcs. The speed given to
 // moveTo is then in blocks per tick
 public class FellBeastMoveControl extends MoveControl {
-    private static final float GROUND_TURN = 12.0F, GROUND_TURN_CHANGE = 4.0F, RIDDEN_TURN = 8.0F;
+    private static final float GROUND_TURN = 12.0F, GROUND_TURN_CHANGE = 4.0F;
+    private static final double LOOK_AHEAD = 2.5;
     // it turns by rolling, this many degrees a tick if it lay on its side, and less when it is very fast
     private static final float ROLLED_TURN = 6.5F, FAST_TURN_SPEED = 1.2F, ROLL_RATE = 8.0F, ROLL_CHANGE = 2.0F;
-    private static final float MAX_ROLL = 35.0F, RIDDEN_ROLL = 60.0F;
+    private static final float MAX_ROLL = 35.0F;
     private static final float MAX_CLIMB = 0.35F, MAX_SINK = 0.8F, CLIMB_CHANGE = 0.06F, SPEED_CHANGE = 0.025F;
     // what it has over this speed after a dive carries it back up
     private static final float ZOOM_SPEED = 0.9F, ZOOM_CLIMB = 0.8F, ZOOM_SLOWING = 0.045F;
     // diving at its prey, in degrees, blocks and degrees a tick; it levels out this far short, to go through and not into the ground
     private static final float DIVE_PITCH = 60.0F, DIVE_TURN = 6.0F, DIVE_PULL = 8.0F, DIVE_PUSH = 0.07F, DIVE_ROLL = 45.0F;
     private static final double LEVEL_OUT = 6.0;
+    private static final float RIDDEN_TURN = 8.0F, RIDDEN_ROLL = 60.0F;
     // with a rider it glides on its momentum, in blocks and degrees a tick
     private static final float GRAVITY = 0.05F, DRAG = 0.005F, SLOWING = 0.001F, ROLL_SLOWING = 0.003F;
     private static final float WINGBEAT = 0.03F, WINGBEAT_SPEED = 1.2F, PATH_TURN = 4.0F;
@@ -36,7 +38,6 @@ public class FellBeastMoveControl extends MoveControl {
     static final float LANDING_SPEED = 0.65F;
     // a tap of a key keeps the wings going this long
     private static final int BEAT_TIME = 10;
-    private static final double LOOK_AHEAD = 2.5;
 
     private final FellBeastEntity beast;
     private float roll, rollRate, forward, climb, groundTurn;
@@ -72,6 +73,18 @@ public class FellBeastMoveControl extends MoveControl {
         this.diving = true;
     }
 
+    private void fly() {
+        float zoom = Math.max(MAX_CLIMB, (this.forward - ZOOM_SPEED) * ZOOM_CLIMB);
+        float climb = MathHelper.clamp((float) (this.targetY - this.beast.getY()) * 0.08F, -MAX_SINK, zoom);
+        boolean zooming = climb > MAX_CLIMB;
+        this.forward = MathHelper.stepTowards(this.forward, (float) this.speed, zooming ? ZOOM_SLOWING : SPEED_CHANGE);
+        float pathSpeed = this.pathSpeed();
+        // pulls out of a dive as hard as it went in, or its head would go into the ground
+        boolean pullingOut = this.climb < 0.0F && pathSpeed > FAST_TURN_SPEED;
+        this.climb = MathHelper.stepTowards(this.climb, climb, pullingOut ? pathSpeed * DIVE_PULL * MathHelper.RADIANS_PER_DEGREE : CLIMB_CHANGE);
+        this.move(this.beast.yawTo(this.targetX, this.targetZ), MAX_ROLL);
+    }
+
     // straight at the spot, faster and faster
     private void dive() {
         double drop = this.beast.getY() - this.targetY;
@@ -98,6 +111,14 @@ public class FellBeastMoveControl extends MoveControl {
             this.targetZ = node.z;
             if (node.subtract(this.beast.getEntityPos()).horizontalLength() > LOOK_AHEAD) return;
         }
+    }
+
+    // vanilla lets a mob on foot turn 90 degrees a tick
+    @Override
+    protected float wrapDegrees(float from, float to, float max) {
+        // eases in and out, as every new path may point it another way
+        this.groundTurn = easeRate(this.groundTurn, MathHelper.subtractAngles(from, to), GROUND_TURN, GROUND_TURN_CHANGE);
+        return from + this.groundTurn;
     }
 
     // for when the rider falls off, as only their client knew its speed
@@ -207,18 +228,6 @@ public class FellBeastMoveControl extends MoveControl {
         return (float) MathHelper.atan2(-this.climb, this.forward) * MathHelper.DEGREES_PER_RADIAN;
     }
 
-    private void fly() {
-        float zoom = Math.max(MAX_CLIMB, (this.forward - ZOOM_SPEED) * ZOOM_CLIMB);
-        float climb = MathHelper.clamp((float) (this.targetY - this.beast.getY()) * 0.08F, -MAX_SINK, zoom);
-        boolean zooming = climb > MAX_CLIMB;
-        this.forward = MathHelper.stepTowards(this.forward, (float) this.speed, zooming ? ZOOM_SLOWING : SPEED_CHANGE);
-        float pathSpeed = this.pathSpeed();
-        // pulls out of a dive as hard as it went in, or its head would go into the ground
-        boolean pullingOut = this.climb < 0.0F && pathSpeed > FAST_TURN_SPEED;
-        this.climb = MathHelper.stepTowards(this.climb, climb, pullingOut ? pathSpeed * DIVE_PULL * MathHelper.RADIANS_PER_DEGREE : CLIMB_CHANGE);
-        this.move(this.beast.yawTo(this.targetX, this.targetZ), MAX_ROLL);
-    }
-
     private static float rolledTurn(float speed) {
         return ROLLED_TURN / Math.max(1.0F, speed / FAST_TURN_SPEED);
     }
@@ -248,13 +257,5 @@ public class FellBeastMoveControl extends MoveControl {
         this.beast.setYaw(yaw);
         this.beast.setBodyYaw(yaw);
         this.beast.setHeadYaw(yaw);
-    }
-
-    // vanilla lets a mob on foot turn 90 degrees a tick
-    @Override
-    protected float wrapDegrees(float from, float to, float max) {
-        // eases in and out, as every new path may point it another way
-        this.groundTurn = easeRate(this.groundTurn, MathHelper.subtractAngles(from, to), GROUND_TURN, GROUND_TURN_CHANGE);
-        return from + this.groundTurn;
     }
 }
