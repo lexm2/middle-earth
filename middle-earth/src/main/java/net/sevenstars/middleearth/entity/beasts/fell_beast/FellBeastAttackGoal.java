@@ -2,7 +2,6 @@ package net.sevenstars.middleearth.entity.beasts.fell_beast;
 
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.MeleeAttackGoal;
-import net.minecraft.util.math.MathHelper;
 
 // The blow lands partway into the animation, see FellBeastStrikes
 public class FellBeastAttackGoal extends MeleeAttackGoal {
@@ -39,15 +38,15 @@ public class FellBeastAttackGoal extends MeleeAttackGoal {
 
     @Override
     protected void attack(LivingEntity target) {
-        if (this.cooldown > 0 || this.beast.strikes.isStriking() || !this.canAttack(target)) return;
+        if (this.cooldown > 0 || !this.beast.isSteady() || this.beast.strikes.isStriking() || !this.canAttack(target)) return;
         // desperate once it can no longer fly
         this.cooldown = this.beast.fight.isWeary() ? WEARY_COOLDOWN : COOLDOWN;
         this.beast.strikes.start(this.pickAttack(target));
     }
 
-    // the claw on the target's side, or mostly a bite when it stands in front
+    // a sweep of the wing on the target's side, or mostly a bite when it stands in front
     private FellBeastAttack pickAttack(LivingEntity target) {
-        float side = MathHelper.subtractAngles(this.beast.bodyYaw, this.beast.yawTo(target.getX(), target.getZ()));
+        float side = this.beast.sideOf(target);
         if (Math.abs(side) < 20.0F && this.beast.getRandom().nextInt(3) > 0) return FellBeastAttack.BITE;
         return side > 0.0F ? FellBeastAttack.RIGHT_CLAW : FellBeastAttack.LEFT_CLAW;
     }

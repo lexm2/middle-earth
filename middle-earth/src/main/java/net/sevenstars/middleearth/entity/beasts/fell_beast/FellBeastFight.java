@@ -229,11 +229,11 @@ class FellBeastFight {
     private boolean isFoe(LivingEntity entity) {
         if (!this.beast.canTarget(entity)) return false;
         if (entity == this.beast.getTarget()) return true;
-        return entity instanceof ServerPlayerEntity player ? this.hunts(player) || this.attackers.contains(player.getUuid())
+        return entity instanceof ServerPlayerEntity player ? !this.beast.isTame() && (this.hunts(player) || this.attackers.contains(player.getUuid()))
                 : entity instanceof MobEntity mob && mob.getTarget() == this.beast;
     }
 
-    private List<LivingEntity> foesWithin(ServerWorld world, double range) {
+    List<LivingEntity> foesWithin(ServerWorld world, double range) {
         return world.getEntitiesByClass(LivingEntity.class, this.beast.getBoundingBox().expand(range),
                 entity -> this.beast.isInRange(entity, range) && this.isFoe(entity));
     }

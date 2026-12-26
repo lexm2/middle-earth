@@ -6,6 +6,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.MovementType;
 import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.ai.control.BodyControl;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.GoalSelector;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
@@ -69,16 +70,20 @@ public class FellBeastEntity extends HostileEntity {
     // longer than any move of its own, even a few of the rider's that arrive at once
     private static final double TELEPORT = 8.0;
     private static final float SAFE_IMPACT = 1.0F, FAST_IMPACT = 2.0F, IMPACT_DAMAGE = 40.0F, VIEW_TURN = 4.5F;
+    // degrees a tick
+    private static final float BODY_TURN = 15.0F;
     // behind the standing beast's neck, facing -z
     private static final Vec3d STANDING_SEAT = new Vec3d(0.0, 3.25, -1.0);
 
     // only ticks on the client
     final FellBeastMotion motion = new FellBeastMotion();
 
-    private final FellBeastMoveControl wings = new FellBeastMoveControl(this);
+    final FellBeastMoveControl wings = new FellBeastMoveControl(this);
     FellBeastFight fight = new FellBeastFight(this);
     final FellBeastStrikes strikes = new FellBeastStrikes(this);
     private int airTicks;
+    // it is up at once the first time it sees somebody
+    int groundTicks = FellBeastFlightGoal.FIGHT_TIME;
     private List<FellBeastWingEntity> wingParts = List.of();
     // follows the model on the client only
     private Vec3d seat = STANDING_SEAT;
@@ -180,12 +185,24 @@ public class FellBeastEntity extends HostileEntity {
         return this.dataTracker.get(MODE) == FLARING;
     }
 
-    void fly() {
-        this.dataTracker.set(MODE, FLYING);
+    @Override
+    protected BodyControl createBodyControl() {
+        return new BodyControl(this) {
+            // vanilla swings it round at once
+            @Override
+            public void tick() {
+                float yaw = bodyYaw;
+                super.tick();
+                setBodyYaw(MathHelper.stepUnwrappedAngleTowards(yaw, bodyYaw, BODY_TURN));
+                setHeadYaw(MathHelper.clampAngle(headYaw, bodyYaw, getMaxHeadRotation()));
+            }
+        };
     }
 
-    void diveAt(Vec3d spot, double speed) {
-        this.wings.diveAt(spot, speed);
+    // its body may have turned after its head since it last walked, and it flies off the way it stands
+    void fly() {
+        if (!this.isFlying()) this.setYaw(this.bodyYaw);
+        this.dataTracker.set(MODE, FLYING);
     }
 
     boolean isRiderBeating() {
@@ -217,6 +234,11 @@ public class FellBeastEntity extends HostileEntity {
         return this.lastMove.lengthSquared() < 0.01;
     }
 
+    // steady on its feet after landing
+    boolean isSteady() {
+        return this.groundTicks >= FellBeastMarkers.LANDED_LENGTH;
+    }
+
     boolean isTakingOff() {
         return this.airTicks < TAKE_OFF_TIME;
     }
@@ -237,6 +259,11 @@ public class FellBeastEntity extends HostileEntity {
     // degrees off its nose, to either side
     float angleTo(Entity target) {
         return MathHelper.angleBetween(this.getYaw(), this.yawTo(target.getX(), target.getZ()));
+    }
+
+    // degrees off the way its body stands, negative to its left
+    float sideOf(Entity target) {
+        return MathHelper.subtractAngles(this.bodyYaw, this.yawTo(target.getX(), target.getZ()));
     }
 
     Vec3d ahead(double distance) {
@@ -453,6 +480,7 @@ public class FellBeastEntity extends HostileEntity {
         if (this.isTame() && this.getEntityWorld() instanceof ServerWorld world) this.tickImpact(world);
         super.tick();
         this.airTicks = this.isFlying() ? this.airTicks + 1 : 0;
+        this.groundTicks = this.isFlying() ? 0 : this.groundTicks + 1;
         if (this.getEntityWorld() instanceof ServerWorld world) {
             this.strikes.tick(world);
             this.fight.tick(world);

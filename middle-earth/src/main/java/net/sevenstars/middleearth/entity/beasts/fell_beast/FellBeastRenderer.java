@@ -2,8 +2,11 @@ package net.sevenstars.middleearth.entity.beasts.fell_beast;
 
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.render.entity.MobEntityRenderer;
+import net.minecraft.client.render.state.CameraRenderState;
+import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -23,6 +26,18 @@ public class FellBeastRenderer extends MobEntityRenderer<FellBeastEntity, FellBe
     @Override
     public Identifier getTexture(FellBeastRenderState state) {
         return TEXTURE;
+    }
+
+    @Override
+    public void render(FellBeastRenderState state, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState camera) {
+        super.render(state, matrices, queue, camera);
+        FellBeastSweepArc.render(state, matrices, queue);
+    }
+
+    // it sinks down on its belly instead of toppling over
+    @Override
+    protected float getLyingPositionRotationDegrees() {
+        return 0.0F;
     }
 
     // wings, neck and tail reach about ten blocks past the hitbox
@@ -58,6 +73,8 @@ public class FellBeastRenderer extends MobEntityRenderer<FellBeastEntity, FellBe
         state.air = motion.air.get(tickProgress);
         state.flare = motion.flare.get(tickProgress);
         state.slump = motion.slump.get(tickProgress);
+        state.wingsUp = motion.wingsUp.get(tickProgress);
+        state.walked = motion.walked.get(tickProgress);
         state.flap = motion.flap.get(tickProgress);
         state.fold = motion.fold.get(tickProgress);
         state.bank = motion.bank.get(tickProgress);
@@ -66,7 +83,7 @@ public class FellBeastRenderer extends MobEntityRenderer<FellBeastEntity, FellBe
         state.pull = motion.pull.get(tickProgress);
         state.sinceTakeOff = state.age - motion.tookOff;
         state.sinceTouchDown = state.age - motion.touchedDown;
-        state.sinceAttack = state.age - motion.attacked;
-        state.attack = motion.attack;
+        state.blow = motion.blow;
+        state.blowBefore = motion.blowBefore;
     }
 }

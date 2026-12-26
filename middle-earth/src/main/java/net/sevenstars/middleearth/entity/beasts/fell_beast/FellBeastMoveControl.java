@@ -56,10 +56,8 @@ public class FellBeastMoveControl extends MoveControl {
             else this.groundTurn = 0.0F;
             super.tick();
         } else {
-            float up = (float) (this.targetY - this.beast.getY());
-            float zoom = Math.max(MAX_CLIMB, (this.forward - ZOOM_SPEED) * ZOOM_CLIMB);
-            if (this.diving) this.dive((float) this.speed);
-            else this.fly(this.beast.yawTo(this.targetX, this.targetZ), (float) this.speed, MathHelper.clamp(up * 0.08F, -MAX_SINK, zoom));
+            if (this.diving) this.dive();
+            else this.fly();
         }
     }
 
@@ -75,14 +73,14 @@ public class FellBeastMoveControl extends MoveControl {
     }
 
     // straight at the spot, faster and faster
-    private void dive(float topSpeed) {
+    private void dive() {
         double drop = this.beast.getY() - this.targetY;
         double far = Math.max(MathHelper.hypot(this.targetX - this.beast.getX(), this.targetZ - this.beast.getZ()) - LEVEL_OUT, 0.5);
-        float speed = Math.min(MathHelper.hypot(this.forward, this.climb) + DIVE_PUSH, topSpeed);
-        float path = (float) MathHelper.atan2(-this.climb, this.forward) * MathHelper.DEGREES_PER_RADIAN;
+        float speed = Math.min(this.pathSpeed() + DIVE_PUSH, (float) this.speed);
         float aim = MathHelper.clamp((float) MathHelper.atan2(drop, far) * MathHelper.DEGREES_PER_RADIAN, -DIVE_PITCH, DIVE_PITCH);
-        float down = speed * MathHelper.sin(MathHelper.stepTowards(path, aim, DIVE_TURN) * MathHelper.RADIANS_PER_DEGREE);
-        this.climb = Math.max(-down, levelOff(drop, speed, DIVE_PULL));
+        float down = speed * MathHelper.sin(MathHelper.stepTowards(this.pathPitch(), aim, DIVE_TURN) * MathHelper.RADIANS_PER_DEGREE);
+        // no faster up than it flies, however far above it the spot is
+        this.climb = MathHelper.clamp(levelOff(drop, speed, DIVE_PULL), -down, speed);
         this.forward = MathHelper.sqrt(speed * speed - this.climb * this.climb);
         this.move(this.beast.yawTo(this.targetX, this.targetZ), DIVE_ROLL);
     }
@@ -148,8 +146,8 @@ public class FellBeastMoveControl extends MoveControl {
 
     // it goes where the rider looks, or up with the jump key; diving gains speed, and climbing and the air cost it
     private void glide(PlayerEntity rider) {
-        float speed = Math.max(MathHelper.hypot(this.forward, this.climb), MIN_SPEED);
-        float path = (float) MathHelper.atan2(-this.climb, this.forward) * MathHelper.DEGREES_PER_RADIAN;
+        float speed = Math.max(this.pathSpeed(), MIN_SPEED);
+        float path = this.pathPitch();
 
         boolean climbing = this.climbTicks > 0;
         float aim = climbing ? CLIMB_PITCH : rider.getPitch();
@@ -197,12 +195,28 @@ public class FellBeastMoveControl extends MoveControl {
         this.roll = this.rollRate = 0.0F;
         this.climb = 0.0F;
         this.forward = forward;
+        this.diving = false;
     }
 
-    private void fly(float towards, float speed, float climb) {
-        this.forward = MathHelper.stepTowards(this.forward, speed, climb > MAX_CLIMB ? ZOOM_SLOWING : SPEED_CHANGE);
-        this.climb = MathHelper.stepTowards(this.climb, climb, CLIMB_CHANGE);
-        this.move(towards, MAX_ROLL);
+    private float pathSpeed() {
+        return MathHelper.hypot(this.forward, this.climb);
+    }
+
+    // degrees, down is positive
+    private float pathPitch() {
+        return (float) MathHelper.atan2(-this.climb, this.forward) * MathHelper.DEGREES_PER_RADIAN;
+    }
+
+    private void fly() {
+        float zoom = Math.max(MAX_CLIMB, (this.forward - ZOOM_SPEED) * ZOOM_CLIMB);
+        float climb = MathHelper.clamp((float) (this.targetY - this.beast.getY()) * 0.08F, -MAX_SINK, zoom);
+        boolean zooming = climb > MAX_CLIMB;
+        this.forward = MathHelper.stepTowards(this.forward, (float) this.speed, zooming ? ZOOM_SLOWING : SPEED_CHANGE);
+        float pathSpeed = this.pathSpeed();
+        // pulls out of a dive as hard as it went in, or its head would go into the ground
+        boolean pullingOut = this.climb < 0.0F && pathSpeed > FAST_TURN_SPEED;
+        this.climb = MathHelper.stepTowards(this.climb, climb, pullingOut ? pathSpeed * DIVE_PULL * MathHelper.RADIANS_PER_DEGREE : CLIMB_CHANGE);
+        this.move(this.beast.yawTo(this.targetX, this.targetZ), MAX_ROLL);
     }
 
     private static float rolledTurn(float speed) {

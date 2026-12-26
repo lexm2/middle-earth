@@ -15,8 +15,10 @@ import java.util.List;
 public class FellBeastModel extends EntityModel<FellBeastRenderState> {
     // the landed clip ends in the first pose of the idle one
     private static final int TAKE_OFF_FADE = 10, LANDED_FADE = 6, ATTACK_FADE = 8;
-    // the limb swing counts four for each block
-    private static final float WALK_SPEED = 1.0F / (4.0F * FellBeastMarkers.WALK_STEP);
+    // the bite in the air lands at once
+    private static final float ATTACK_FADE_IN = 4.0F, SNAP_FADE = 1.0F;
+    // the rest of it still beats its wings a little
+    private static final float WINGS_UP_SHARE = 0.75F;
     // in degrees of roll: the banking clips show in full, and the most the wingtips lag behind
     private static final float MAX_BEND = 25.0F, MAX_LAG = 15.0F;
 
@@ -25,7 +27,7 @@ public class FellBeastModel extends EntityModel<FellBeastRenderState> {
     private final List<ModelPart> toSeat;
     // the ones an attack clip poses all by itself
     private final List<ModelPart> neckParts;
-    private final Animation idle, walk, takeOff, fly, glide, dive, hover, landed, climb, bankLeft, bankRight, pullUp, pushDown, bite, flyBite, leftClaw, rightClaw;
+    private final Animation idle, walk, takeOff, fly, glide, dive, hover, landed, climb, bankLeft, bankRight, pullUp, pushDown, yielded, bite, flyBite, leftClaw, rightClaw;
 
     public FellBeastModel(ModelPart part) {
         super(part);
@@ -58,13 +60,14 @@ public class FellBeastModel extends EntityModel<FellBeastRenderState> {
         bankRight = FellBeastAnimations.BANK_RIGHT.createAnimation(part);
         pullUp = FellBeastAnimations.PULL_UP.createAnimation(part);
         pushDown = FellBeastAnimations.PUSH_DOWN.createAnimation(part);
+        yielded = FellBeastAnimations.YIELDED.createAnimation(part);
         bite = FellBeastAnimations.BITE.createAnimation(part);
         flyBite = FellBeastAnimations.FLY_BITE.createAnimation(part);
         leftClaw = FellBeastAnimations.LEFT_CLAW.createAnimation(part);
         rightClaw = FellBeastAnimations.RIGHT_CLAW.createAnimation(part);
     }
 
-    // every pose is added at its own weight, and the weights always sum to one; steer adds the leaning ones on top
+    // the weights of the standing and flying poses sum to one; attacks, the yielded pose and steer come on top
     @Override
     public void setAngles(FellBeastRenderState state) {
         super.setAngles(state);
@@ -73,7 +76,8 @@ public class FellBeastModel extends EntityModel<FellBeastRenderState> {
         float standing = ground - landing;
         float walking = standing * Math.min(state.limbSwingAmplitude * 5.0F, 1.0F);
         add(idle, state.age, standing - walking);
-        add(walk, state.limbSwingAnimationProgress * WALK_SPEED, walking);
+        // a clip stands still before its start, so walking backwards has to wrap
+        add(walk, MathHelper.floorMod(state.walked / FellBeastMarkers.WALK_STEP, FellBeastMarkers.WALK_LENGTH), walking);
         add(landed, state.sinceTouchDown, landing);
 
         float flying = flyingShare(state.air, state.flare), hovering = air - flying;
@@ -86,22 +90,15 @@ public class FellBeastModel extends EntityModel<FellBeastRenderState> {
         add(climb, state.age, climbing);
         add(glide, state.age, level - rising - flapping);
         add(dive, state.age, diving);
-        add(hover, state.age * FellBeastMotion.HOVER_SPEED, hovering);
+        float wingsUp = hovering * smooth(state.wingsUp) * WINGS_UP_SHARE;
+        add(hover, state.age * FellBeastMotion.HOVER_SPEED, hovering - wingsUp);
+        add(landed, 0.0F, wingsUp);
 
         attack(state);
-        slump(smooth(state.slump));
+        add(yielded, state.age, smooth(state.slump));
         steer(state, flying);
         turnNeck(state.relativeHeadYaw * MathHelper.RADIANS_PER_DEGREE * 0.8F * standing);
         head.pitch += state.pitch * MathHelper.RADIANS_PER_DEGREE * 0.5F * standing;
-    }
-
-    // down on its belly with its neck along the ground
-    private void slump(float slump) {
-        root.originY += 14.0F * slump;
-        neck.pitch += 0.12F * slump;
-        head.pitch -= 0.1F * slump;
-        rightWing.roll += 0.25F * slump;
-        leftWing.roll -= 0.25F * slump;
     }
 
     Vec3d seat(FellBeastRenderState state) {
@@ -113,17 +110,36 @@ public class FellBeastModel extends EntityModel<FellBeastRenderState> {
         return new Vec3d(-seat.x, 1.501 - seat.y, seat.z);
     }
 
+    // the last blow may still be fading out when the next one begins
     private void attack(FellBeastRenderState state) {
-        float weight = MathHelper.clampedMap(state.sinceAttack, state.attack.done, state.attack.done + ATTACK_FADE, 1.0F, 0.0F);
-        if (weight == 0.0F) return;
-        Animation clip = switch (state.attack) {
+        float now = share(state.blow, state.age), before = share(state.blowBefore, state.age) * (1.0F - fadeIn(state.blow, state.age));
+        if (now + before == 0.0F) return;
+        neckParts.forEach(part -> settle(part, now + before));
+        play(state.blow, state.age, now);
+        play(state.blowBefore, state.age, before);
+    }
+
+    private void play(FellBeastMotion.Blow blow, float age, float share) {
+        add(clip(blow.attack()), blow.since(age) * blow.attack().speed, share);
+    }
+
+    // already one tick old in the first frame
+    private static float fadeIn(FellBeastMotion.Blow blow, float age) {
+        return MathHelper.clampedMap(blow.since(age), 1.0F, 1.0F + (blow.attack() == FellBeastAttack.FLY_BITE ? SNAP_FADE : ATTACK_FADE_IN), 0.0F, 1.0F);
+    }
+
+    private static float share(FellBeastMotion.Blow blow, float age) {
+        int done = blow.attack().done;
+        return fadeIn(blow, age) * MathHelper.clampedMap(blow.since(age), done, done + ATTACK_FADE, 1.0F, 0.0F);
+    }
+
+    private Animation clip(FellBeastAttack attack) {
+        return switch (attack) {
             case BITE -> bite;
             case LEFT_CLAW -> leftClaw;
             case RIGHT_CLAW -> rightClaw;
             case FLY_BITE -> flyBite;
         };
-        neckParts.forEach(part -> settle(part, weight));
-        add(clip, state.sinceAttack * state.attack.speed, weight);
     }
 
     private static void settle(ModelPart part, float share) {
