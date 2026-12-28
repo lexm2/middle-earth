@@ -11,7 +11,7 @@ import net.minecraft.state.StateManager;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
-import net.sevenstars.middleearth.block.special.dirts.SoilBlock;
+import net.sevenstars.middleearth.block.special.dirts.TurnsToSoil;
 import net.sevenstars.middleearth.enchantments.FarmlandMarks;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -47,7 +47,7 @@ public abstract class FarmlandBlockMixin extends Block {
     @ModifyExpressionValue(method = "setToDirt", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/block/Block;getDefaultState()Lnet/minecraft/block/BlockState;"))
     private static BlockState turnToOwnSoil(BlockState dirt, @Local(argsOnly = true) BlockState state) {
-        return state.getBlock() instanceof SoilBlock block ? block.getSoil().getDefaultState() : dirt;
+        return state.getBlock() instanceof TurnsToSoil block ? block.getSoil().getDefaultState() : dirt;
     }
 
     // Last, as a plant that grows can replace the farmland
