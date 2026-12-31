@@ -25,7 +25,7 @@ import java.util.List;
 public class PlayerDataService {
     // Copy of the stored race for the clients, the server never reads it
     private static final AttachmentType<Identifier> RACE_MIRROR = AttachmentRegistry.create(MiddleEarth.id("race"),
-            builder -> builder.syncWith(Identifier.PACKET_CODEC, AttachmentSyncPredicate.all()));
+            builder -> builder.copyOnDeath().syncWith(Identifier.PACKET_CODEC, AttachmentSyncPredicate.all()));
 
     // Called at mod init, the type has to exist before anyone joins
     public static void registerAttachments(){
@@ -38,10 +38,9 @@ public class PlayerDataService {
 
     public static void clearPlayerData(PlayerEntity player){
         PlayerData data = getPlayerData(player);
-        data.assignNewRace(null);
+        setRace(player, null);
         data.assignNewFactionInformation(null, null);
         data.assignNewOrigin(null);
-        mirrorRace(player);
     }
     // Not every faction has a spawn, playerPassedOnboarding wants both
     public static boolean hasFaction(PlayerEntity player){
@@ -77,18 +76,13 @@ public class PlayerDataService {
     // Works on both sides
     @Nullable
     public static Identifier getRaceId(PlayerEntity player){
-        if(player == null) return null;
         if(player.getEntityWorld().isClient()) return player.getAttached(RACE_MIRROR);
         return getPlayerData(player).getRace();
     }
     public static Race getPlayerRace(PlayerEntity player, World world){
         Identifier raceId = getRaceId(player);
         if(raceId == null) return null;
-        try{
-            return RaceLookup.getRace(world, raceId);
-        } catch (Exception exception){
-            return null;
-        }
+        return RaceLookup.getRace(world, raceId);
     }
     public static void setRace(PlayerEntity player, @Nullable Identifier raceId){
         getPlayerData(player).assignNewRace(raceId);

@@ -3,7 +3,6 @@ package net.sevenstars.middleearth.resources.datas.races;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.sevenstars.middleearth.config.ServerConfigME;
-import net.sevenstars.middleearth.resources.StateSaverAndLoader;
 import net.sevenstars.middleearth.resources.datas.common.RaceType;
 import net.sevenstars.middleearth.resources.datas.attributes.AttributePool;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
@@ -30,7 +29,7 @@ public class RaceUtil {
     }
 
     public static void applyRace(ServerPlayerEntity player) {
-        if(StateSaverAndLoader.getPlayerState(player).getRace() == null)
+        if(PlayerDataService.getRaceId(player) == null)
             return;
         reset(player);
         if(!DimensionRegistryME.isInMiddleEarth(player.getEntityWorld()) && !ServerConfigME.ENABLE_KEEP_RACE_ON_DIMENSION_SWAP)

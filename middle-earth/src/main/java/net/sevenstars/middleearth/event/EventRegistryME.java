@@ -79,7 +79,6 @@ public class EventRegistryME {
 
         // Vanilla keeps attribute bases through death but drops the race's modifiers
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
-            PlayerDataService.mirrorRace(newPlayer);
             // Leaving the End copies everything
             if(alive)
                 return;
