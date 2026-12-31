@@ -31,12 +31,6 @@ public class PheasantEntityRenderer extends MobEntityRenderer<PheasantEntity, Ph
         return OfBeastsAndWildThings.id(LOCATION_BY_VARIANT.get(state.variant));
     }
 
-    // chicks use the adult model
-    @Override
-    protected void scale(PheasantEntityRenderState state, MatrixStack matrices) {
-        matrices.scale(state.ageScale, state.ageScale, state.ageScale);
-    }
-
     @Override
     public PheasantEntityRenderState createRenderState() {
         return new PheasantEntityRenderState();
@@ -48,5 +42,11 @@ public class PheasantEntityRenderer extends MobEntityRenderer<PheasantEntity, Ph
         pheasantEntityRenderState.idleAnimationState.copyFrom(pheasantEntity.idleAnimationState);
         pheasantEntityRenderState.diggingAnimationState.copyFrom(pheasantEntity.diggingAnimationState);
         pheasantEntityRenderState.flapAnimationState.copyFrom(pheasantEntity.flapAnimationState);
+    }
+
+    // The model has no baby version, so shrink it like the hitbox and the shadow
+    @Override
+    protected void scale(PheasantEntityRenderState state, MatrixStack matrices) {
+        matrices.scale(state.ageScale, state.ageScale, state.ageScale);
     }
 }

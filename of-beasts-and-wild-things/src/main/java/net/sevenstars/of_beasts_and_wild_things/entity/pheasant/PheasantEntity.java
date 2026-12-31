@@ -67,7 +67,7 @@ public class PheasantEntity extends BirdEntity {
     @Override
     public PassiveEntity createChild(ServerWorld world, PassiveEntity entity) {
         PheasantEntity child = EntitiesWT.PHEASANT.create(world, SpawnReason.BREEDING);
-        if (child != null) child.setVariantId(this.pickVariant(world));
+        if (child != null) child.setVariantId(this.variantId());
         return child;
     }
 

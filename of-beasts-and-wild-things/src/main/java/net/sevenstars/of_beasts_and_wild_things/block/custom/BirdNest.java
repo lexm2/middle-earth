@@ -6,7 +6,6 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -36,14 +35,18 @@ public class BirdNest extends Block {
 
     @Override
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-        if(player.getStackInHand(player.getActiveHand()).isEmpty()){
+        if(player.getMainHandStack().isEmpty()){
             int level = state.get(NEST_LEVEL);
             if (level > 0 && !world.isClient()){
-                PlayerInventory inventory = player.getInventory();
-                inventory.offerOrDrop(new ItemStack(ItemsWT.SWAN_EGG, level));
-                inventory.offerOrDrop(new ItemStack(ItemsWT.SWAN_FEATHER, level - 1 + world.getRandom().nextInt(3)));
+                // Level 1: 1 egg and 0-2 feathers, level 2: 2 eggs and 1-3 feathers
+                player.giveOrDropStack(new ItemStack(ItemsWT.SWAN_EGG, level));
+                int feathers = world.getRandom().nextInt(3) + level - 1;
+                if (feathers > 0){
+                    player.giveOrDropStack(new ItemStack(ItemsWT.SWAN_FEATHER, feathers));
+                }
                 world.setBlockState(pos, state.with(NEST_LEVEL, 0));
 
+                //TODO to test in multiplayer
                 world.playSound(null , pos, SoundEvents.ENTITY_CHICKEN_EGG, SoundCategory.BLOCKS, 1.0F, 1.0F);
 
                 angerSwans(world, pos, player);

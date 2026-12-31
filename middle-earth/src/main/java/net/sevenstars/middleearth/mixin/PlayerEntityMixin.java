@@ -3,11 +3,8 @@ package net.sevenstars.middleearth.mixin;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.component.type.AttackRangeComponent;
-import net.minecraft.enchantment.Enchantment;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.entry.RegistryEntry;
 import net.sevenstars.middleearth.enchantments.EnchantmentsME;
 import net.sevenstars.middleearth.item.items.weapons.CustomDaggerWeaponItem;
 import net.sevenstars.middleearth.utils.IEntityDataSaver;
@@ -55,16 +52,10 @@ public abstract class PlayerEntityMixin extends LivingEntity {
     public float attack(float damage, Entity target) {
         float newDamage = damage;
         ItemStack mainStack = getMainHandStack();
-        RegistryEntry<Enchantment> enchantmentRegistryEntry = getEntityWorld().getRegistryManager()
-                .getOrThrow(RegistryKeys.ENCHANTMENT).getOptional(EnchantmentsME.FIRST_STRIKE).orElseThrow();
-        boolean hasEnchant = mainStack.getEnchantments().getEnchantments().contains(enchantmentRegistryEntry);
-        if(hasEnchant) {
-            if(target instanceof LivingEntity livingEntity) {
-                float healthRatio = livingEntity.getHealth() / livingEntity.getMaxHealth();
-                if(healthRatio > 0.9f) {
-                    newDamage *= 1.5f;
-                }
-            }
+        if(EnchantmentsME.getLevel(getEntityWorld(), EnchantmentsME.FIRST_STRIKE, mainStack) > 0
+                && target instanceof LivingEntity livingEntity
+                && livingEntity.getHealth() / livingEntity.getMaxHealth() > 0.9f) {
+            newDamage *= 1.5f;
         }
         if(mainStack.getItem() instanceof CustomDaggerWeaponItem) { // TODO config
             if(CustomDaggerWeaponItem.canBackStab(target, this)) {
@@ -126,15 +117,13 @@ public abstract class PlayerEntityMixin extends LivingEntity {
     @Inject(method = "createPlayerAttributes", require = 1, allow = 1, at = @At("RETURN"))
     private static void createPlayerAttributesInject(final CallbackInfoReturnable<DefaultAttributeContainer.Builder> info){
         info.getReturnValue().add(EntityAttributesME.POWDERED_SNOW_IMMUNITY);
-        info.getReturnValue().add(EntityAttributesME.DELVERS_FEAR_STRENGTH);
         info.getReturnValue().add(EntityAttributesME.CLIMBING_STRENGTH);
-        info.getReturnValue().add(EntityAttributesME.DETECTION_RANGE);
-
     }
 
     @Inject(method = "isClimbing", at = @At("HEAD"), cancellable = true)
     private void isClimbingInject(CallbackInfoReturnable<Boolean> cir) {
         if ((LivingEntity)this instanceof PlayerEntity entity){
+            if(entity.getAbilities().flying) return;
             if(!entity.isTouchingWater() && !entity.isOnGround() && PlayerUtil.isAgainstWall(entity)){
                 climbDistance += 1;
                 if(climbDistance < entity.getAttributeValue(EntityAttributesME.CLIMBING_STRENGTH)){

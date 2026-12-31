@@ -36,6 +36,7 @@ import net.minecraft.util.profiler.Profilers;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
+import net.minecraft.world.chunk.WorldChunk;
 import net.sevenstars.api.registries.brain.MemoryModulesAPI;
 import net.sevenstars.api.registries.brain.SchedulesAPI;
 import net.sevenstars.of_beasts_and_wild_things.OfBeastsAndWildThings;
@@ -51,6 +52,7 @@ import java.util.Optional;
 
 public class SwanEntity extends FloatingBirdEntity {
     private static final int EGG_COOLDOWN = 12000; // = 10 minutes
+    private static final int SPAWN_WATER_DISTANCE = 8;
     public int idleAnimationTimeout = this.random.nextInt(400) + 800; // 40 - 60 Seconds
     private static final TrackedData<Boolean> SLEEPING = DataTracker.registerData(SwanEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final TrackedData<Boolean> INTIMIDATING = DataTracker.registerData(SwanEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
@@ -72,10 +74,9 @@ public class SwanEntity extends FloatingBirdEntity {
                 .add(EntityAttributes.ATTACK_SPEED, 1.0);
     }
 
-    // open water counts as ground, or no swan would ever start out on a pond
     public static boolean canSpawn(EntityType<SwanEntity> type, WorldAccess world, SpawnReason reason, BlockPos pos, Random random) {
-        return (world.getFluidState(pos.down()).isIn(FluidTags.WATER) || isShore(world, pos))
-                && isLightLevelValidForNaturalSpawn(world, pos);
+        return isShore(world, pos) && isLightLevelValidForNaturalSpawn(world, pos)
+                && BlockPos.findClosest(pos, SPAWN_WATER_DISTANCE, 4, near -> world.getFluidState(near).isIn(FluidTags.WATER)).isPresent();
     }
 
     @Override
@@ -102,7 +103,11 @@ public class SwanEntity extends FloatingBirdEntity {
         Optional<GlobalPos> optional = this.getBrain().getOptionalRegisteredMemory(MemoryModuleType.HOME);
 
         if(optional.isPresent()) {
-            if(!this.getEntityWorld().getBlockState(optional.get().pos()).isOf(BlocksWT.BIRD_NEST)) {
+            GlobalPos home = optional.get();
+            World world = this.getEntityWorld();
+            // World.getBlockState would load a far nest's chunk and keep it loaded
+            WorldChunk chunk = world.getChunkManager().getWorldChunk(home.pos().getX() >> 4, home.pos().getZ() >> 4);
+            if(home.dimension() != world.getRegistryKey() || (chunk != null && !chunk.getBlockState(home.pos()).isOf(BlocksWT.BIRD_NEST))) {
                 this.getBrain().forget(MemoryModuleType.HOME);
             }
         }
@@ -114,7 +119,7 @@ public class SwanEntity extends FloatingBirdEntity {
         }
 
         Optional<Integer> cooldown = this.getBrain().getOptionalRegisteredMemory(MemoryModulesWT.EGG_COOLDOWN);
-        if(cooldown.isEmpty()) {
+        if(cooldown.isEmpty() && !this.isBaby()) {
             Optional<GlobalPos> optional = this.getBrain().getOptionalRegisteredMemory(MemoryModuleType.HOME);
 
             if(optional.isPresent()) {

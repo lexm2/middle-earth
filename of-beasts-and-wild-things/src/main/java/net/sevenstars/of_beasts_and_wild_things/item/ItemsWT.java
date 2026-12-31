@@ -1,5 +1,6 @@
 package net.sevenstars.of_beasts_and_wild_things.item;
 
+import net.minecraft.block.DispenserBlock;
 import net.minecraft.component.type.ConsumableComponents;
 import net.minecraft.component.type.FoodComponent;
 import net.minecraft.item.Item;
@@ -70,6 +71,8 @@ public class ItemsWT {
     }
 
     public static void register() {
+        DispenserBlock.registerProjectileBehavior(SWAN_EGG);
+
         OfBeastsAndWildThings.logRegistryMsg("Items");
     }
 }
