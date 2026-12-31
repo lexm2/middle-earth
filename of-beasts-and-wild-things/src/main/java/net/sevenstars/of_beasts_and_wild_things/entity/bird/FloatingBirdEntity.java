@@ -60,7 +60,7 @@ public abstract class FloatingBirdEntity extends BirdEntity {
         return below.isIn(BlockTags.DIRT) || below.isIn(BlockTags.SAND) || below.isOf(Blocks.GRAVEL);
     }
 
-    private void updateFloating() {
+    protected void updateFloating() {
         if (this.isTouchingWater()) {
             ShapeContext shapeContext = ShapeContext.of(this);
             if (!shapeContext.isAbove(FluidBlock.COLLISION_SHAPE, this.getBlockPos(), true)

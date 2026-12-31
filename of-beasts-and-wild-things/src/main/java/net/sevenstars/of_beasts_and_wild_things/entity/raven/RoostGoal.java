@@ -2,6 +2,7 @@ package net.sevenstars.of_beasts_and_wild_things.entity.raven;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.ai.goal.MoveToTargetPosGoal;
+import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
@@ -10,11 +11,21 @@ import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+
 // Perches on a tree top or a branch: for a minute or two by day, and all night
 class RoostGoal extends MoveToTargetPosGoal {
-    private static final int NIGHT_INTERVAL = toGoalTicks(40);
+    private static final int NIGHT_INTERVAL = toGoalTicks(20);
     private static final int RANGE = 20, MAX_HEIGHT_DIFFERENCE = 24, MAX_TREE = 32, MIN_HEIGHT = 3, TRIES = 24;
     private static final int GIVE_UP_TICKS = 400;
+    private static final int EXIT_RANGE = 8, CLEARANCE = 2, STEER_RANGE = 4;
+    private static final int MAX_FAILED = 4;
+    private final List<BlockPos> failed = new ArrayList<>();
+    private final Deque<BlockPos> legs = new ArrayDeque<>();
+    private boolean unreachable;
 
     RoostGoal(RavenEntity raven) {
         super(raven, 1.0, RANGE);
@@ -27,25 +38,102 @@ class RoostGoal extends MoveToTargetPosGoal {
 
     @Override
     protected int getInterval(PathAwareEntity raven) {
+        return raven.getEntityWorld().isNight() ? NIGHT_INTERVAL : longInterval(raven);
+    }
+
+    private static int longInterval(PathAwareEntity raven) {
         return toGoalTicks(800 + raven.getRandom().nextInt(800));
     }
 
     @Override
     public boolean canStart() {
-        if (this.mob.isLeashed()) return false;
-        if (this.mob.getEntityWorld().isNight()) this.cooldown = Math.min(this.cooldown, NIGHT_INTERVAL);
-        return super.canStart();
+        return !this.mob.isLeashed() && super.canStart();
+    }
+
+    @Override
+    public void start() {
+        this.unreachable = false;
+        this.planLegs();
+        super.start();
+    }
+
+    // one search gets lost under a crown or behind a wall, so it flies out from under cover, up, across and down
+    private void planLegs() {
+        this.legs.clear();
+        World world = this.mob.getEntityWorld();
+        BlockPos from = this.mob.getBlockPos();
+        if (isCovered(world, from)) {
+            from = BlockPos.findClosest(from, EXIT_RANGE, 0, pos -> !isCovered(world, pos) && isFree(world, pos)).orElse(null);
+            if (from == null) {
+                this.unreachable = true;
+                return;
+            }
+            this.legs.add(from);
+        }
+        int cruise = CLEARANCE + Math.max(from.getY(), world.getTopY(Heightmap.Type.MOTION_BLOCKING, this.targetPos.getX(), this.targetPos.getZ()));
+        this.legs.add(from.withY(cruise));
+        this.legs.add(this.targetPos.withY(cruise));
+        this.legs.add(this.targetPos.up());
+    }
+
+    private static boolean isCovered(World world, BlockPos pos) {
+        return world.getTopY(Heightmap.Type.MOTION_BLOCKING, pos.getX(), pos.getZ()) > pos.getY();
+    }
+
+    @Override
+    protected void startMovingToTarget() {
+        if (this.unreachable) return;
+        Path path = this.mob.getNavigation().findPathTo(this.legs.getFirst(), 0);
+        this.unreachable = path == null || !path.reachesTarget();
+        if (!this.unreachable) this.mob.getNavigation().startMovingAlong(path, this.speed);
+    }
+
+    @Override
+    protected BlockPos getTargetPos() {
+        return this.legs.getFirst();
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (this.hasReached()) {
+            if (this.legs.size() == 1) return;
+            this.legs.removeFirst();
+            this.startMovingToTarget();
+        } else if (this.mob.getNavigation().isIdle()) {
+            BlockPos end = this.legs.getFirst();
+            // a path can end just short of its target
+            if (end.isWithinDistance(this.mob.getEntityPos(), STEER_RANGE)) {
+                this.mob.getMoveControl().moveTo(end.getX() + 0.5, end.getY(), end.getZ() + 0.5, this.speed);
+            } else if (this.tryingTime % 10 == 0) this.startMovingToTarget();
+        }
+    }
+
+    // skips perches it couldn't reach, and rests after a few of them
+    @Override
+    public void stop() {
+        super.stop();
+        this.mob.getNavigation().stop();
+        if (this.hasReached()) this.failed.clear();
+        else if (this.unreachable || this.tryingTime >= GIVE_UP_TICKS) {
+            this.failed.add(this.targetPos);
+            this.cooldown = NIGHT_INTERVAL;
+            if (this.failed.size() == MAX_FAILED) {
+                this.failed.clear();
+                this.cooldown = longInterval(this.mob);
+            }
+        }
     }
 
     @Override
     public boolean shouldContinue() {
-        return super.shouldContinue() && this.tryingTime < GIVE_UP_TICKS
+        return !this.unreachable && super.shouldContinue() && this.tryingTime < GIVE_UP_TICKS
                 || this.hasReached() && this.mob.getEntityWorld().isNight() && this.isTargetPos(this.mob.getEntityWorld(), this.targetPos);
     }
 
     @Override
     public boolean shouldResetPath() {
-        return this.mob.getNavigation().isIdle() && this.tryingTime % 10 == 0;
+        return false;
     }
 
     @Override
@@ -77,7 +165,7 @@ class RoostGoal extends MoveToTargetPosGoal {
             BlockPos ground = groundUnder(world, top);
             for (BlockPos pos = top; pos.getY() - ground.getY() >= MIN_HEIGHT; pos = pos.down()) {
                 double score = pos.getY() - ground.getY() + random.nextDouble() * 8.0;
-                if (score > best && this.isTargetPos(world, pos)) {
+                if (score > best && this.isTargetPos(world, pos) && !this.failed.contains(pos)) {
                     best = score;
                     this.targetPos = pos;
                 }

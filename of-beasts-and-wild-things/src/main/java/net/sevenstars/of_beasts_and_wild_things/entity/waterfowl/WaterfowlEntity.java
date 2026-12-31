@@ -15,12 +15,14 @@ import net.minecraft.entity.passive.PassiveEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
@@ -35,6 +37,9 @@ import java.util.List;
 
 // Ducks and geese: they paddle about, dabble, preen and lay eggs like chickens
 public abstract class WaterfowlEntity extends FloatingBirdEntity {
+    // share of the body under water
+    private static final double DRAUGHT = 0.35;
+
     // client only
     final AnimationState eatState = new AnimationState(), dabbleState = new AnimationState(), preenState = new AnimationState(),
             ruffleState = new AnimationState(), attackState = new AnimationState();
@@ -65,6 +70,17 @@ public abstract class WaterfowlEntity extends FloatingBirdEntity {
 
     public static boolean canSpawn(EntityType<? extends AnimalEntity> type, WorldAccess world, SpawnReason reason, BlockPos pos, Random random) {
         return isShore(world, pos) && isLightLevelValidForNaturalSpawn(world, pos);
+    }
+
+    // swans sit on the water's collision shape, but that is deep enough to drown a duckling
+    @Override
+    protected void updateFloating() {
+        if (!this.isTouchingWater()) return;
+        boolean under = this.getEntityWorld().getFluidState(this.getBlockPos().up()).isIn(FluidTags.WATER);
+        double offLine = this.getFluidHeight(FluidTags.WATER) - this.getHeight() * DRAUGHT;
+        Vec3d velocity = this.getVelocity();
+        this.setVelocity(velocity.x, under ? 0.1 : Math.clamp(offLine * 0.4, -0.05, 0.1), velocity.z);
+        if (!under) this.setOnGround(true);
     }
 
     public WaterfowlVariant getVariant() {

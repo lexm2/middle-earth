@@ -23,11 +23,14 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.random.Random;
+import net.minecraft.world.ChunkRegion;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
+import net.minecraft.world.chunk.ProtoChunk;
 import org.jetbrains.annotations.Nullable;
 
 // Wild birds that walk, and take wing when a player or predator comes close: raven, thrush and heron
@@ -41,12 +44,26 @@ public abstract class FlyingBirdEntity extends BirdEntity implements Flutterer {
         super(type, world);
         this.moveControl = new FlightMoveControl(this, 10, false);
         this.setPathfindingPenalty(PathNodeType.DANGER_FIRE, -1.0F);
+        this.setPathfindingPenalty(PathNodeType.DAMAGE_FIRE, -1.0F);
     }
 
-    // the cap thins out later spawns of each kind; it can't count birds while a chunk generates
+    // each kind counts only its own against the cap
     public static <T extends FlyingBirdEntity> boolean canSpawn(EntityType<T> type, WorldAccess world, SpawnReason reason, BlockPos pos, Random random) {
         return MobEntity.canMobSpawn(type, world, reason, pos, random) && isLightLevelValidForNaturalSpawn(world, pos)
-                && world.getEntitiesByType(type, new Box(pos).expand(CAP_RANGE), bird -> true).size() < CAP;
+                && (world instanceof ChunkRegion region ? countGenerated(type, region, pos)
+                : world.getEntitiesByType(type, new Box(pos).expand(CAP_RANGE), bird -> true).size()) < CAP;
+    }
+
+    // while a chunk generates its entities are only saved data
+    private static long countGenerated(EntityType<?> type, ChunkRegion region, BlockPos pos) {
+        String id = EntityType.getId(type).toString();
+        return ChunkPos.stream(new ChunkPos(pos), CAP_RANGE >> 4)
+                .filter(chunk -> region.isChunkLoaded(chunk.x, chunk.z))
+                .map(chunk -> region.getChunk(chunk.x, chunk.z))
+                .filter(ProtoChunk.class::isInstance)
+                .flatMap(chunk -> ((ProtoChunk) chunk).getEntities().stream())
+                .filter(entity -> id.equals(entity.getString("id", "")))
+                .count();
     }
 
     // takes priorities 0 to 2

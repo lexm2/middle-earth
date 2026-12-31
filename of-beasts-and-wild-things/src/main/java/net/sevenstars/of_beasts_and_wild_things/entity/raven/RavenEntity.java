@@ -31,7 +31,9 @@ public class RavenEntity extends FlyingBirdEntity {
         return AnimalEntity.createAnimalAttributes()
                 .add(EntityAttributes.MAX_HEALTH, 6.0)
                 .add(EntityAttributes.FLYING_SPEED, 0.4)
-                .add(EntityAttributes.MOVEMENT_SPEED, 0.2);
+                .add(EntityAttributes.MOVEMENT_SPEED, 0.2)
+                // caps the length of a path, and perches are up to 28 blocks off
+                .add(EntityAttributes.FOLLOW_RANGE, 32.0);
     }
 
     @Override
@@ -63,6 +65,15 @@ public class RavenEntity extends FlyingBirdEntity {
         // higher when the last one ended against a block
         this.setVelocity(push.x, this.horizontalCollision ? 0.42 : 0.16, push.z);
         this.getEntityWorld().sendEntityStatus(this, HOP_STATUS);
+    }
+
+    // it only hops on the ground, so anything that steers it takes off instead of sliding along
+    @Override
+    public void travel(Vec3d input) {
+        if (this.isOnGround() && !this.isTouchingWater() && (input.y != 0.0 || input.z != 0.0)) {
+            this.setVelocity(this.getVelocity().x, 0.25, this.getVelocity().z);
+        }
+        super.travel(input);
     }
 
     @Override
