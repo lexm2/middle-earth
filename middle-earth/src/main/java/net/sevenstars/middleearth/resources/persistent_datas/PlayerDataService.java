@@ -1,10 +1,14 @@
 package net.sevenstars.middleearth.resources.persistent_datas;
 
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.exceptions.FactionIdentifierException;
 import net.sevenstars.middleearth.resources.StateSaverAndLoader;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
@@ -19,6 +23,15 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public class PlayerDataService {
+    // Copy of the stored race for the clients, the server never reads it
+    private static final AttachmentType<Identifier> RACE_MIRROR = AttachmentRegistry.create(MiddleEarth.id("race"),
+            builder -> builder.syncWith(Identifier.PACKET_CODEC, AttachmentSyncPredicate.all()));
+
+    // Called at mod init, the type has to exist before anyone joins
+    public static void registerAttachments(){
+        MiddleEarth.logRegistryMsg("Player Attachments");
+    }
+
     private static PlayerData getPlayerData(PlayerEntity player){
         return StateSaverAndLoader.getPlayerState(player);
     }
@@ -28,6 +41,7 @@ public class PlayerDataService {
         data.assignNewRace(null);
         data.assignNewFactionInformation(null, null);
         data.assignNewOrigin(null);
+        mirrorRace(player);
     }
     // Not every faction has a spawn, playerPassedOnboarding wants both
     public static boolean hasFaction(PlayerEntity player){
@@ -60,10 +74,15 @@ public class PlayerDataService {
         if(faction == null) return DispositionType.NEUTRAL;
         return faction.getDisposition();
     }
+    // Works on both sides
+    @Nullable
+    public static Identifier getRaceId(PlayerEntity player){
+        if(player == null) return null;
+        if(player.getEntityWorld().isClient()) return player.getAttached(RACE_MIRROR);
+        return getPlayerData(player).getRace();
+    }
     public static Race getPlayerRace(PlayerEntity player, World world){
-        PlayerData playerData = getPlayerData(player);
-        if(playerData == null) return null;
-        Identifier raceId = playerData.getRace();
+        Identifier raceId = getRaceId(player);
         if(raceId == null) return null;
         try{
             return RaceLookup.getRace(world, raceId);
@@ -73,6 +92,10 @@ public class PlayerDataService {
     }
     public static void setRace(PlayerEntity player, @Nullable Identifier raceId){
         getPlayerData(player).assignNewRace(raceId);
+        mirrorRace(player);
+    }
+    public static void mirrorRace(PlayerEntity player){
+        player.setAttached(RACE_MIRROR, getPlayerData(player).getRace());
     }
     @Nullable
     public static SpawnData getPlayerSpawnData(PlayerEntity player, World world){

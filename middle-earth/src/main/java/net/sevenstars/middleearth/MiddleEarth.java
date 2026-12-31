@@ -32,6 +32,7 @@ import net.sevenstars.middleearth.recipe.RecipesME;
 import net.sevenstars.middleearth.resources.datas.biome_events.BiomeEventDataLookup;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.registries.RegistriesME;
+import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
 import net.sevenstars.middleearth.sound.SoundsME;
 import net.sevenstars.middleearth.statusEffects.StatusEffectRegistryME;
 import net.sevenstars.api.utils.IdentifierUtil;
@@ -68,6 +69,7 @@ public class MiddleEarth implements ModInitializer {
 
 		ServerNetworkHandlerME.register(new ConnectionToClient());
 		EventRegistryME.register();
+		PlayerDataService.registerAttachments();
 		BiomeEventDataLookup.register();
 		StartInMiddleEarth.register();
 

@@ -180,7 +180,8 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
         return this.getEntityWorld().isClient();
     }
 
-    // Only the server knows the race. Answer a refused click with CONSUME, or vanilla still puts the saddle on
+    // Never on the client, refusing there also stops bows, shields and food
+    // Answer a refused click with CONSUME, or vanilla still puts the saddle on
     protected boolean refusesRace(PlayerEntity player) {
         return !this.isClientWorld() && !player.isCreative() && !PlayerUtil.isOfRace(player, this.getCompatibleRaces());
     }
@@ -442,7 +443,7 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
 
         boolean hurt = this.getHealth() < this.getMaxHealth();
         if(this.isClientWorld()) {
-            // Only the server knows the race, so it does the feeding and swings the arm
+            // Only the server refuses a race, so it does the feeding and swings the arm
             return hurt || !this.isBaby() ? ActionResult.SUCCESS_SERVER : ActionResult.PASS;
         }
 
@@ -474,7 +475,7 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
         }
 
         if(this.isTame()) {
-            // Only the server knows the race and owner, so it also swings the arm
+            // Only the server checks the race and owner, so it also swings the arm
             if(this.isClientWorld() && (isFoodItem(itemStack) || isCommandItem(itemStack))) {
                 return ActionResult.SUCCESS_SERVER;
             }

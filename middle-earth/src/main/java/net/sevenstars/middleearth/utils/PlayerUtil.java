@@ -19,8 +19,7 @@ import net.sevenstars.middleearth.resources.StateSaverAndLoader;
 import net.sevenstars.middleearth.resources.datas.common.RaceType;
 import net.sevenstars.middleearth.resources.datas.factions.Faction;
 import net.sevenstars.middleearth.resources.datas.factions.FactionLookup;
-import net.sevenstars.middleearth.resources.datas.races.Race;
-import net.sevenstars.middleearth.resources.datas.races.RaceLookup;
+import net.sevenstars.middleearth.resources.datas.races.RaceUtil;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerData;
 import org.jetbrains.annotations.NotNull;
 
@@ -56,27 +55,12 @@ public class PlayerUtil {
     }
 
     public static boolean isOfRace(@NotNull PlayerEntity entity, @NotNull RaceType type){
-        PlayerData data = StateSaverAndLoader.getPlayerState(entity);
-        if(data != null && data.getRace() != null){
-            Race race = RaceLookup.getRace(entity.getEntityWorld(), data.getRace());
-            if(race != null){
-                RaceType raceType = race.getRaceType();
-                return raceType == type;
-            }
-        }
-        return false;
+        return isOfRace(entity, List.of(type));
     }
 
     public static boolean isOfRace(@NotNull PlayerEntity entity, @NotNull List<RaceType> types){
-        PlayerData data = StateSaverAndLoader.getPlayerState(entity);
-        if(data != null && data.getRace() != null){
-            Race race = RaceLookup.getRace(entity.getEntityWorld(), data.getRace());
-            if(race != null){
-                RaceType raceType = race.getRaceType();
-                return types.contains(raceType);
-            }
-        }
-        return false;
+        RaceType raceType = RaceUtil.getRaceType(entity);
+        return raceType != null && types.contains(raceType);
     }
 
     public static Faction fetchFaction(@NotNull PlayerEntity entity){

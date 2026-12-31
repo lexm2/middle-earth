@@ -32,6 +32,7 @@ import net.sevenstars.middleearth.item.ResourceItemsME;
 import net.sevenstars.middleearth.item.utils.TwoHandedItems;
 import net.sevenstars.middleearth.resources.datas.factions.FactionUtil;
 import net.sevenstars.middleearth.resources.datas.races.RaceUtil;
+import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
 import net.sevenstars.middleearth.statusEffects.StatusEffectRegistryME;
 import net.sevenstars.middleearth.world.chunkgen.map.MiddleEarthHeightMap;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
@@ -64,6 +65,7 @@ public class EventRegistryME {
 
         ServerPlayConnectionEvents.JOIN.register((serverPlayNetworkHandler, packetSender, minecraftServer) -> {
             ServerPlayerEntity player = serverPlayNetworkHandler.getPlayer();
+            PlayerDataService.mirrorRace(player);
             RaceUtil.applyRace(player);
 
             if(!player.getCommandTags().contains(GOT_STARTER_ITEM)) {
@@ -77,6 +79,7 @@ public class EventRegistryME {
 
         // Vanilla keeps attribute bases through death but drops the race's modifiers
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
+            PlayerDataService.mirrorRace(newPlayer);
             // Leaving the End copies everything
             if(alive)
                 return;
