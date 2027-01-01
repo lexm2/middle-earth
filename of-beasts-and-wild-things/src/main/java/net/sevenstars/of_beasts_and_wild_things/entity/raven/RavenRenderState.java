@@ -9,6 +9,6 @@ import net.minecraft.util.Identifier;
 @Environment(EnvType.CLIENT)
 public class RavenRenderState extends LivingEntityRenderState {
     public Identifier texture;
-    public boolean flying;
+    public float wingOpen;
     public final AnimationState hopState = new AnimationState();
 }

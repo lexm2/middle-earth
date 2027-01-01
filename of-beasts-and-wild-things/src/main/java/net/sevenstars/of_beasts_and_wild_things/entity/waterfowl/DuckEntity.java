@@ -23,7 +23,7 @@ import java.util.List;
 
 // Shy: keeps away from predators, and from players unless they hold seeds
 public class DuckEntity extends WaterfowlEntity {
-    // saved by position, farm kind first, add new ones at the end
+    // saved by position, add new ones at the end
     private static final List<WaterfowlVariant> VARIANTS = List.of(WaterfowlVariant.WHITE_DUCK, WaterfowlVariant.MALLARD_DRAKE, WaterfowlVariant.MALLARD_HEN);
 
     public DuckEntity(EntityType<? extends AnimalEntity> type, World world) {
@@ -57,18 +57,34 @@ public class DuckEntity extends WaterfowlEntity {
     }
 
     @Override
+    protected double draught() {
+        return 0.26;
+    }
+
+    @Override
+    protected boolean laysEggs() {
+        return getVariant() != WaterfowlVariant.MALLARD_DRAKE;
+    }
+
+    // vanilla mobs ignore players on Peaceful
+    @Override
+    public boolean canTarget(LivingEntity target) {
+        return target.canTakeDamage();
+    }
+
+    @Override
     protected SoundEvent getAmbientSound() {
         return SoundEventWT.DUCK_IDLE;
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.ENTITY_CHICKEN_HURT;
+        return SoundEventWT.DUCK_HURT;
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.ENTITY_CHICKEN_DEATH;
+        return SoundEventWT.DUCK_DEATH;
     }
 
     @Override

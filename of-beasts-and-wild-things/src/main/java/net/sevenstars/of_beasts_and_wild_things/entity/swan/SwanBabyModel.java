@@ -11,10 +11,10 @@ public class SwanBabyModel extends SwanEntityModel{
     protected SwanBabyModel(ModelPart root) {
         super(root);
 
-        this.walkingAnimation = SwanEntityAnimations.BABY_WALK.createAnimation(root);
-        this.swimmingAnimation = SwanEntityAnimations.BABY_SWIM.createAnimation(root);
-        this.sleepingAnimation = SwanEntityAnimations.BABY_SLEEP.createAnimation(root);
-        this.flapAnimation = SwanEntityAnimations.BABY_FLAP.createAnimation(root);
+        this.walkingAnimation = SwanBabyAnimations.WALK.createAnimation(root);
+        this.swimmingAnimation = SwanBabyAnimations.SWIM.createAnimation(root);
+        this.sleepingAnimation = SwanBabyAnimations.SLEEP.createAnimation(root);
+        this.flapAnimation = SwanBabyAnimations.FLAP.createAnimation(root);
     }
 
     public static TexturedModelData getTexturedModelData() {
@@ -49,10 +49,11 @@ public class SwanBabyModel extends SwanEntityModel{
     @Override
     public void setAngles(SwanEntityRenderState state) {
         super.setAngles(state);
+        long time = (long) (state.age * 50.0F);
 
-        this.walkingAnimation.applyWalking(state.limbSwingAnimationProgress, state.limbSwingAmplitude, 2.0f, 1.0f);
-        this.swimmingAnimation.apply(state.swimmingAnimationState, state.age);
-        this.sleepingAnimation.apply(state.sleepingAnimationState, state.age);
-        this.flapAnimation.apply(state.flapAnimationState, state.age, 3f);
+        this.walkingAnimation.applyWalking(state.limbSwingAnimationProgress, state.limbSwingAmplitude * (1.0F - state.swimming), 2.0f, 1.0f);
+        this.swimmingAnimation.apply(time, state.swimming);
+        this.sleepingAnimation.apply(time, state.sleeping);
+        this.flapAnimation.apply(time * 3, state.flapping);
     }
 }

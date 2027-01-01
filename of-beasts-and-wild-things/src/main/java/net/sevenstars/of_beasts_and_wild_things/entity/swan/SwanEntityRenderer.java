@@ -57,11 +57,11 @@ public class SwanEntityRenderer  extends MobEntityRenderer<SwanEntity, SwanEntit
     public void updateRenderState(SwanEntity swan, SwanEntityRenderState swanEntityRenderState, float f) {
         super.updateRenderState(swan, swanEntityRenderState, f);
         swanEntityRenderState.variant = swan.getVariant();
-        swanEntityRenderState.sleepingAnimationState = swan.sleepingAnimationState;
-        swanEntityRenderState.swimmingAnimationState = swan.swimmingAnimationState;
-        swanEntityRenderState.intimidateAnimationState = swan.intimidateAnimationState;
+        swanEntityRenderState.sleeping = swan.sleeping.getValue(f);
+        swanEntityRenderState.swimming = swan.swimming.getValue(f);
+        swanEntityRenderState.intimidating = swan.intimidating.getValue(f);
         swanEntityRenderState.eatAnimationState = swan.eatAnimationState;
         swanEntityRenderState.swimIdleAnimationState = swan.swimIdleAnimationState;
-        swanEntityRenderState.flapAnimationState = swan.flapAnimationState;
+        swanEntityRenderState.flapping = swan.flapping.getValue(f);
     }
 }

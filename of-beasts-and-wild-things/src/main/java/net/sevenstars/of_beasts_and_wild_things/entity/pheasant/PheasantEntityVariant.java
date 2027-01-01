@@ -1,26 +1,17 @@
 package net.sevenstars.of_beasts_and_wild_things.entity.pheasant;
 
-import java.util.Arrays;
-import java.util.Comparator;
+import net.minecraft.util.function.ValueLists;
+
+import java.util.function.IntFunction;
 
 public enum PheasantEntityVariant {
-    MALE(0),
-    FEMALE(1);
+    // saved by ordinal, add new ones at the end
+    MALE,
+    FEMALE;
 
-    private static final PheasantEntityVariant[] BY_ID = Arrays.stream(values()).sorted(
-            Comparator.comparingInt(PheasantEntityVariant::getId)).toArray(PheasantEntityVariant[]::new);
-
-    private final int id;
-
-    PheasantEntityVariant(int id) {
-        this.id = id;
-    }
-
-    public int getId() {
-        return id;
-    }
+    private static final IntFunction<PheasantEntityVariant> BY_ID = ValueLists.createIndexToValueFunction(PheasantEntityVariant::ordinal, values(), ValueLists.OutOfBoundsHandling.WRAP);
 
     public static PheasantEntityVariant byId(int id) {
-        return BY_ID[id % BY_ID.length];
+        return BY_ID.apply(id);
     }
 }

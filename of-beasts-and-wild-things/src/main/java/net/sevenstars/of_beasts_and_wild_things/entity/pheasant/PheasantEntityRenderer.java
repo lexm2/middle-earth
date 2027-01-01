@@ -41,7 +41,8 @@ public class PheasantEntityRenderer extends MobEntityRenderer<PheasantEntity, Ph
         pheasantEntityRenderState.variant = pheasantEntity.getVariant();
         pheasantEntityRenderState.idleAnimationState.copyFrom(pheasantEntity.idleAnimationState);
         pheasantEntityRenderState.diggingAnimationState.copyFrom(pheasantEntity.diggingAnimationState);
-        pheasantEntityRenderState.flapAnimationState.copyFrom(pheasantEntity.flapAnimationState);
+        pheasantEntityRenderState.digging = pheasantEntity.digging.getValue(f);
+        pheasantEntityRenderState.flapping = pheasantEntity.flapping.getValue(f);
     }
 
     // The model has no baby version, so shrink it like the hitbox and the shadow

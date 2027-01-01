@@ -2,34 +2,19 @@ package net.sevenstars.of_beasts_and_wild_things.entity.raven;
 
 import net.minecraft.client.model.*;
 import net.minecraft.client.render.entity.animation.Animation;
-import net.minecraft.client.render.entity.model.EntityModel;
-import net.minecraft.util.math.MathHelper;
 
-public class RavenModel extends EntityModel<RavenRenderState> {
-    private final ModelPart head;
-    private final Animation idle, walk, hop, fly;
+public class RavenModel extends PerchingBirdModel {
+    private final Animation hop;
 
     public RavenModel(ModelPart root) {
-        super(root);
-        head = root.getChild("root").getChild("body").getChild("head");
-        idle = RavenAnimations.IDLE.createAnimation(root);
-        walk = RavenAnimations.HOP.createAnimation(root);
+        super(root, RavenAnimations.IDLE, RavenAnimations.HOP, RavenAnimations.FLY, 2.0F);
         hop = RavenAnimations.HOP_ONCE.createAnimation(root);
-        fly = RavenAnimations.FLY.createAnimation(root);
     }
 
     @Override
-    public void setAngles(RavenRenderState state) {
-        super.setAngles(state);
-        head.yaw += state.relativeHeadYaw * MathHelper.RADIANS_PER_DEGREE;
-        head.pitch += state.pitch * MathHelper.RADIANS_PER_DEGREE;
-        long time = (long) (state.age * 50.0F);
-        if (state.flying && !state.hopState.isRunning()) fly.apply(time, 1.0F);
-        else {
-            idle.apply(time, 1.0F);
-            if (state.hopState.isRunning()) hop.apply(state.hopState, state.age);
-            else walk.applyWalking(state.limbSwingAnimationProgress, state.limbSwingAmplitude, 1.0F, 2.0F);
-        }
+    protected void walk(RavenRenderState state, float ground) {
+        if (state.hopState.isRunning()) hop.apply(state.hopState.getTimeInMilliseconds(state.age), ground);
+        else super.walk(state, ground);
     }
 
     public static TexturedModelData getTexturedModelData() {

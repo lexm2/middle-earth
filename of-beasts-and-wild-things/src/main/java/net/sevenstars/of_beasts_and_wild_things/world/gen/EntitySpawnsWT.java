@@ -31,11 +31,11 @@ public class EntitySpawnsWT {
         add(EntitiesWT.DEER, BiomeTagsWT.DEER_SPAWNS, 50, 2, 6, AnimalEntity::isValidNaturalSpawn);
         add(EntitiesWT.DUCK, BiomeTagsWT.DUCK_SPAWNS, 8, 2, 4, WaterfowlEntity::canSpawn);
         add(EntitiesWT.GOOSE, BiomeTagsWT.GOOSE_SPAWNS, 5, 2, 4, WaterfowlEntity::canSpawn);
-        // these only spawn in middle-earth's biomes, which list them themselves
+        add(EntitiesWT.RAVEN, BiomeTagsWT.RAVEN_SPAWNS, 3, 1, 3, FlyingBirdEntity::canSpawn);
+        add(EntitiesWT.THRUSH, BiomeTagsWT.THRUSH_SPAWNS, 2, 1, 1, FlyingBirdEntity::canSpawn);
+        add(EntitiesWT.HERON, BiomeTagsWT.HERON_SPAWNS, 3, 1, 1, FlyingBirdEntity::canSpawn);
+        // only spawns in middle-earth's biomes, which list it themselves as its weight differs
         restrict(EntitiesWT.SWAN, SwanEntity::canSpawn);
-        restrict(EntitiesWT.RAVEN, FlyingBirdEntity::canSpawn);
-        restrict(EntitiesWT.THRUSH, FlyingBirdEntity::canSpawn);
-        restrict(EntitiesWT.HERON, FlyingBirdEntity::canSpawn);
     }
 
     private static <T extends AnimalEntity> void add(EntityType<T> type, TagKey<Biome> biomes, int weight, int minGroup, int maxGroup,

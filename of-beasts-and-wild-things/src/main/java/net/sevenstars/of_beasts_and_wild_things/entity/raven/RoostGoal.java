@@ -25,7 +25,7 @@ class RoostGoal extends MoveToTargetPosGoal {
     private static final int MAX_FAILED = 4;
     private final List<BlockPos> failed = new ArrayList<>();
     private final Deque<BlockPos> legs = new ArrayDeque<>();
-    private boolean unreachable;
+    private boolean unreachable, wasNight;
 
     RoostGoal(RavenEntity raven) {
         super(raven, 1.0, RANGE);
@@ -47,26 +47,31 @@ class RoostGoal extends MoveToTargetPosGoal {
 
     @Override
     public boolean canStart() {
-        return !this.mob.isLeashed() && super.canStart();
+        // the long daytime wait would run on after dusk
+        boolean night = this.mob.getEntityWorld().isNight();
+        if (night && !this.wasNight) this.cooldown = Math.min(this.cooldown, NIGHT_INTERVAL);
+        this.wasNight = night;
+        return !this.mob.isLeashed() && super.canStart() && this.planLegs();
     }
 
     @Override
     public void start() {
         this.unreachable = false;
-        this.planLegs();
         super.start();
     }
 
     // one search gets lost under a crown or behind a wall, so it flies out from under cover, up, across and down
-    private void planLegs() {
+    private boolean planLegs() {
         this.legs.clear();
         World world = this.mob.getEntityWorld();
-        BlockPos from = this.mob.getBlockPos();
+        // its feet are inside the block on a dirt path or in water
+        BlockPos from = BlockPos.ofFloored(this.mob.getX(), this.mob.getY() + 0.5, this.mob.getZ());
+        while (!world.getFluidState(from).isEmpty()) from = from.up();
         if (isCovered(world, from)) {
             from = BlockPos.findClosest(from, EXIT_RANGE, 0, pos -> !isCovered(world, pos) && isFree(world, pos)).orElse(null);
             if (from == null) {
-                this.unreachable = true;
-                return;
+                this.skipPerch();
+                return false;
             }
             this.legs.add(from);
         }
@@ -74,6 +79,7 @@ class RoostGoal extends MoveToTargetPosGoal {
         this.legs.add(from.withY(cruise));
         this.legs.add(this.targetPos.withY(cruise));
         this.legs.add(this.targetPos.up());
+        return true;
     }
 
     private static boolean isCovered(World world, BlockPos pos) {
@@ -82,7 +88,6 @@ class RoostGoal extends MoveToTargetPosGoal {
 
     @Override
     protected void startMovingToTarget() {
-        if (this.unreachable) return;
         Path path = this.mob.getNavigation().findPathTo(this.legs.getFirst(), 0);
         this.unreachable = path == null || !path.reachesTarget();
         if (!this.unreachable) this.mob.getNavigation().startMovingAlong(path, this.speed);
@@ -109,26 +114,34 @@ class RoostGoal extends MoveToTargetPosGoal {
         }
     }
 
-    // skips perches it couldn't reach, and rests after a few of them
-    @Override
-    public void stop() {
-        super.stop();
-        this.mob.getNavigation().stop();
-        if (this.hasReached()) this.failed.clear();
-        else if (this.unreachable || this.tryingTime >= GIVE_UP_TICKS) {
-            this.failed.add(this.targetPos);
-            this.cooldown = NIGHT_INTERVAL;
-            if (this.failed.size() == MAX_FAILED) {
-                this.failed.clear();
-                this.cooldown = longInterval(this.mob);
-            }
+    // hasReached is about the current leg, and still true from the last one right after a leg ends
+    private boolean isPerched() {
+        return this.legs.size() == 1 && this.legs.getFirst().isWithinDistance(this.mob.getEntityPos(), this.getDesiredDistanceToTarget());
+    }
+
+    // tries another one soon, and rests after a few of them
+    private void skipPerch() {
+        this.failed.add(this.targetPos);
+        this.cooldown = NIGHT_INTERVAL;
+        if (this.failed.size() == MAX_FAILED) {
+            this.failed.clear();
+            this.cooldown = longInterval(this.mob);
         }
     }
 
     @Override
+    public void stop() {
+        super.stop();
+        this.mob.getNavigation().stop();
+        if (this.isPerched()) this.failed.clear();
+        else if (this.unreachable || this.tryingTime >= GIVE_UP_TICKS) this.skipPerch();
+    }
+
+    @Override
     public boolean shouldContinue() {
+        if (this.mob.isLeashed()) return false;
         return !this.unreachable && super.shouldContinue() && this.tryingTime < GIVE_UP_TICKS
-                || this.hasReached() && this.mob.getEntityWorld().isNight() && this.isTargetPos(this.mob.getEntityWorld(), this.targetPos);
+                || this.isPerched() && this.mob.getEntityWorld().isNight() && this.isTargetPos(this.mob.getEntityWorld(), this.targetPos);
     }
 
     @Override

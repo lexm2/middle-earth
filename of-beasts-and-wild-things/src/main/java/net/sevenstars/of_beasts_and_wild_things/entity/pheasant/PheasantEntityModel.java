@@ -61,7 +61,7 @@ public class PheasantEntityModel extends EntityModel<PheasantEntityRenderState> 
 
         this.walkingAnimation.applyWalking(state.limbSwingAnimationProgress, state.limbSwingAmplitude, 5.0F, 5.0F);
         this.idlingAnimation.apply(state.idleAnimationState, state.age);
-        this.diggingAnimation.apply(state.diggingAnimationState, state.age, 1.2F);
-        this.flapAnimation.apply(state.flapAnimationState, state.age, 2.0F);
+        if (state.diggingAnimationState.isRunning()) this.diggingAnimation.apply((long) (state.diggingAnimationState.getTimeInMilliseconds(state.age) * 1.2F), state.digging);
+        this.flapAnimation.apply((long) (state.age * 100.0F), state.flapping);
     }
 }

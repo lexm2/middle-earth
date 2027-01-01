@@ -6,8 +6,11 @@ import org.jetbrains.annotations.Nullable;
 
 // Now and then takes off for another spot
 public class FlyAboutGoal extends FlyGoal {
+    private final FlyingBirdEntity bird;
+
     public FlyAboutGoal(FlyingBirdEntity bird, int chance) {
         super(bird, 1.0);
+        this.bird = bird;
         this.chance = chance;
     }
 
@@ -16,6 +19,6 @@ public class FlyAboutGoal extends FlyGoal {
     @Override
     protected Vec3d getWanderTarget() {
         Vec3d target = super.getWanderTarget();
-        return target == null ? null : target.add(0.0, WalkingBirdPathNodeMaker.FLIGHT_HEIGHT, 0.0);
+        return target == null ? null : new Vec3d(target.x, this.bird.flightY(target.y), target.z);
     }
 }

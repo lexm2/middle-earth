@@ -8,29 +8,21 @@ import net.sevenstars.of_beasts_and_wild_things.OfBeastsAndWildThings;
 import net.sevenstars.of_beasts_and_wild_things.entity.bird.FlyingBirdEntity;
 import net.sevenstars.of_beasts_and_wild_things.entity.model.EntityModelLayersWT;
 
-import java.util.function.BiConsumer;
-
-// The thrush of Erebor uses the raven's model too, smaller and with its own feathers
-public class RavenRenderer<T extends FlyingBirdEntity> extends MobEntityRenderer<T, RavenRenderState, RavenModel> {
+public class RavenRenderer extends MobEntityRenderer<FlyingBirdEntity, RavenRenderState, PerchingBirdModel> {
     private static final Identifier THRUSH = OfBeastsAndWildThings.id("textures/entity/thrush/thrush.png");
-    private final BiConsumer<T, RavenRenderState> look;
     private final float scale;
 
-    private RavenRenderer(EntityRendererFactory.Context context, BiConsumer<T, RavenRenderState> look, float scale) {
-        super(context, new RavenModel(context.getPart(EntityModelLayersWT.RAVEN)), scale / 2);
-        this.look = look;
+    private RavenRenderer(EntityRendererFactory.Context context, PerchingBirdModel model, float scale) {
+        super(context, model, scale / 2);
         this.scale = scale;
     }
 
-    public static RavenRenderer<RavenEntity> raven(EntityRendererFactory.Context context) {
-        return new RavenRenderer<>(context, (raven, state) -> {
-            state.texture = raven.getVariant().texture;
-            state.hopState.copyFrom(raven.hopState);
-        }, 0.4F);
+    public static RavenRenderer raven(EntityRendererFactory.Context context) {
+        return new RavenRenderer(context, new RavenModel(context.getPart(EntityModelLayersWT.RAVEN)), 0.55F);
     }
 
-    public static RavenRenderer<ThrushEntity> thrush(EntityRendererFactory.Context context) {
-        return new RavenRenderer<>(context, (thrush, state) -> state.texture = THRUSH, 0.25F);
+    public static RavenRenderer thrush(EntityRendererFactory.Context context) {
+        return new RavenRenderer(context, new ThrushModel(context.getPart(EntityModelLayersWT.THRUSH)), 0.4F);
     }
 
     @Override
@@ -44,10 +36,13 @@ public class RavenRenderer<T extends FlyingBirdEntity> extends MobEntityRenderer
     }
 
     @Override
-    public void updateRenderState(T bird, RavenRenderState state, float tickProgress) {
+    public void updateRenderState(FlyingBirdEntity bird, RavenRenderState state, float tickProgress) {
         super.updateRenderState(bird, state, tickProgress);
-        look.accept(bird, state);
-        state.flying = bird.isInAir();
+        if (bird instanceof RavenEntity raven) {
+            state.texture = raven.getVariant().texture;
+            state.hopState.copyFrom(raven.hopState);
+        } else state.texture = THRUSH;
+        state.wingOpen = bird.wings.getValue(tickProgress);
     }
 
     @Override

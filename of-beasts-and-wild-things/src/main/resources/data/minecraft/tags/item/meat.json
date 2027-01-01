@@ -1,0 +1,14 @@
+{
+  "values": [
+    "wild-things:raw_venison",
+    "wild-things:cooked_venison",
+    "wild-things:raw_poultry",
+    "wild-things:cooked_poultry",
+    "wild-things:raw_swan",
+    "wild-things:cooked_swan",
+    "wild-things:raw_duck",
+    "wild-things:cooked_duck",
+    "wild-things:raw_goose",
+    "wild-things:cooked_goose"
+  ]
+}

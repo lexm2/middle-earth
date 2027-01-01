@@ -25,7 +25,7 @@ import java.util.List;
 // Fierce: an adult goes for anyone who comes close without seeds in hand and stands its ground when hit.
 // Borrows the swan's honks
 public class GooseEntity extends WaterfowlEntity {
-    // saved by position, farm kind first, add new ones at the end
+    // saved by position, add new ones at the end
     private static final List<WaterfowlVariant> VARIANTS = List.of(WaterfowlVariant.WHITE_GOOSE, WaterfowlVariant.GREYLAG);
 
     public GooseEntity(EntityType<? extends AnimalEntity> type, World world) {
@@ -73,6 +73,11 @@ public class GooseEntity extends WaterfowlEntity {
     @Override
     protected Item egg() {
         return ItemsWT.GOOSE_EGG;
+    }
+
+    @Override
+    protected double draught() {
+        return 0.31;
     }
 
     @Override

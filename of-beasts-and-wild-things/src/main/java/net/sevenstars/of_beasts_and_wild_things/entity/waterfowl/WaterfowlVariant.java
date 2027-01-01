@@ -4,15 +4,17 @@ import net.minecraft.util.Identifier;
 import net.sevenstars.of_beasts_and_wild_things.OfBeastsAndWildThings;
 
 public enum WaterfowlVariant {
-    MALLARD_DRAKE("duck", "mallard_drake"),
-    MALLARD_HEN("duck", "mallard_hen"),
-    WHITE_DUCK("duck", "white"),
-    GREYLAG("goose", "greylag"),
-    WHITE_GOOSE("goose", "white");
+    MALLARD_DRAKE("duck", "mallard_drake", false),
+    MALLARD_HEN("duck", "mallard_hen", false),
+    WHITE_DUCK("duck", "white", true),
+    GREYLAG("goose", "greylag", false),
+    WHITE_GOOSE("goose", "white", true);
 
     public final Identifier texture;
+    final boolean farm;
 
-    WaterfowlVariant(String species, String texture) {
+    WaterfowlVariant(String species, String texture, boolean farm) {
         this.texture = OfBeastsAndWildThings.id("textures/entity/" + species + "/" + texture + ".png");
+        this.farm = farm;
     }
 }

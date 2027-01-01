@@ -29,8 +29,8 @@ public class EntitiesWT {
     public static final EntityType<DeerEntity> DEER = register("deer", EntityType.Builder.create(DeerEntity::new, SpawnGroup.CREATURE).dimensions(0.8f, 1.5f));
     public static final EntityType<DuckEntity> DUCK = register("duck", EntityType.Builder.create(DuckEntity::new, SpawnGroup.CREATURE).dimensions(0.5f, 0.6f));
     public static final EntityType<GooseEntity> GOOSE = register("goose", EntityType.Builder.create(GooseEntity::new, SpawnGroup.CREATURE).dimensions(0.6f, 0.9f));
-    public static final EntityType<RavenEntity> RAVEN = register("raven", EntityType.Builder.create(RavenEntity::new, SpawnGroup.CREATURE).dimensions(0.5f, 0.6f).maxTrackingRange(8));
-    public static final EntityType<ThrushEntity> THRUSH = register("thrush", EntityType.Builder.create(ThrushEntity::new, SpawnGroup.CREATURE).dimensions(0.3f, 0.35f).maxTrackingRange(8));
+    public static final EntityType<RavenEntity> RAVEN = register("raven", EntityType.Builder.create(RavenEntity::new, SpawnGroup.CREATURE).dimensions(0.55f, 0.65f).maxTrackingRange(8));
+    public static final EntityType<ThrushEntity> THRUSH = register("thrush", EntityType.Builder.create(ThrushEntity::new, SpawnGroup.CREATURE).dimensions(0.4f, 0.45f).maxTrackingRange(8));
     public static final EntityType<HeronEntity> HERON = register("heron", EntityType.Builder.create(HeronEntity::new, SpawnGroup.CREATURE).dimensions(0.6f, 1.6f).maxTrackingRange(10));
 
     // Projectiles

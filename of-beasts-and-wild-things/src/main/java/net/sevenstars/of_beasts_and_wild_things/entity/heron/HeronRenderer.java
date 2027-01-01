@@ -28,6 +28,6 @@ public class HeronRenderer extends MobEntityRenderer<HeronEntity, HeronRenderSta
         super.updateRenderState(heron, state, tickProgress);
         state.wingOpen = heron.wings.getValue(tickProgress);
         // spread out, so neighbouring ids don't strike together
-        state.seed = heron.getId() * 37 % HeronModel.STRIKE_PERIOD;
+        state.seed = Math.floorMod(heron.getId() * 37, HeronModel.STRIKE_PERIOD);
     }
 }

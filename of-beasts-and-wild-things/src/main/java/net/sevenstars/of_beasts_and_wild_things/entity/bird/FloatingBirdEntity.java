@@ -2,8 +2,6 @@ package net.sevenstars.of_beasts_and_wild_things.entity.bird;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.FluidBlock;
-import net.minecraft.block.ShapeContext;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityStatuses;
 import net.minecraft.entity.EntityType;
@@ -60,15 +58,5 @@ public abstract class FloatingBirdEntity extends BirdEntity {
         return below.isIn(BlockTags.DIRT) || below.isIn(BlockTags.SAND) || below.isOf(Blocks.GRAVEL);
     }
 
-    protected void updateFloating() {
-        if (this.isTouchingWater()) {
-            ShapeContext shapeContext = ShapeContext.of(this);
-            if (!shapeContext.isAbove(FluidBlock.COLLISION_SHAPE, this.getBlockPos(), true)
-                    || this.getEntityWorld().getFluidState(this.getBlockPos().up()).isIn(FluidTags.WATER)) {
-                this.setVelocity(this.getVelocity().getX(), 0.1F, this.getVelocity().getZ());
-            } else {
-                this.setOnGround(true);
-            }
-        }
-    }
+    protected abstract void updateFloating();
 }

@@ -10,5 +10,5 @@ public class PheasantEntityRenderState extends LivingEntityRenderState {
     public PheasantEntityVariant variant = PheasantEntityVariant.MALE;
     public AnimationState idleAnimationState = new AnimationState();
     public AnimationState diggingAnimationState = new AnimationState();
-    public AnimationState flapAnimationState = new AnimationState();
+    public float digging, flapping;
 }

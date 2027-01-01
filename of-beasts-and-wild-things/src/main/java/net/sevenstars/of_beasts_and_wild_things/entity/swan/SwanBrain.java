@@ -13,6 +13,7 @@ import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.ai.brain.sensor.Sensor;
 import net.minecraft.entity.ai.brain.sensor.SensorType;
 import net.minecraft.entity.ai.brain.task.*;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.TagKey;
@@ -147,19 +148,23 @@ public class SwanBrain {
     }
 
     public static void updateActivities(SwanEntity swan) {
-        Optional<LivingEntity> optional = swan.getBrain().getOptionalMemory(MemoryModuleType.ATTACK_TARGET);
-        if(swan.isBaby()) {
-            swan.getBrain().resetPossibleActivities(ImmutableList.of());
+        Brain<SwanEntity> brain = swan.getBrain();
+        boolean fighting = !swan.isBaby() && swan.getTarget() != null;
+
+        if(!fighting && swan.isAttacking()) {
+            brain.forget(MemoryModuleType.LOOK_TARGET);
+            brain.forget(MemoryModuleType.WALK_TARGET);
+            brain.forget(MemoryModulesAPI.DEFENDING_HOME);
         }
-        else if(optional != null && optional.isPresent()) {
-            swan.getBrain().resetPossibleActivities(ImmutableList.of(Activity.FIGHT));
-        }
-        else {
-            swan.getBrain().resetPossibleActivities(ImmutableList.of());
-        }
+        swan.setAttacking(fighting);
+        swan.setIntimidating(fighting && swan.getTarget() instanceof PlayerEntity);
+
+        brain.setSchedule(fighting ? SchedulesAPI.EMPTY
+                : swan.isBaby() ? SchedulesAPI.DEFAULT_BABY : SchedulesAPI.DEFAULT_SLEEP);
+        if(fighting) brain.resetPossibleActivities(ImmutableList.of(Activity.FIGHT));
 
         World world = swan.getEntityWorld();
-        swan.getBrain().refreshActivities(
+        brain.refreshActivities(
                 world.getEnvironmentAttributes(),
                 world.getTime(),
                 swan.getEntityPos()

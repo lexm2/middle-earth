@@ -21,6 +21,8 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
+import net.minecraft.util.Util;
+import net.minecraft.util.InterpolatedFlipFlop;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
@@ -37,13 +39,17 @@ import java.util.List;
 
 // Ducks and geese: they paddle about, dabble, preen and lay eggs like chickens
 public abstract class WaterfowlEntity extends FloatingBirdEntity {
-    // share of the body under water
-    private static final double DRAUGHT = 0.35;
+    // the longest idle clip, 4 seconds
+    private static final int IDLE_CLIP_TICKS = 80;
+    // between two bites
+    static final int ATTACK_TICKS = 20;
 
     // client only
     final AnimationState eatState = new AnimationState(), dabbleState = new AnimationState(), preenState = new AnimationState(),
             ruffleState = new AnimationState(), attackState = new AnimationState();
+    final InterpolatedFlipFlop afloat = new InterpolatedFlipFlop(5), calm = new InterpolatedFlipFlop(4), looking = new InterpolatedFlipFlop(6);
     private int idleTimer = 100 + this.random.nextInt(200);
+    private int idleClipTicks;
 
     private int eggLayTime = nextEggLayTime();
 
@@ -54,6 +60,13 @@ public abstract class WaterfowlEntity extends FloatingBirdEntity {
     protected abstract List<WaterfowlVariant> variants();
 
     protected abstract Item egg();
+
+    // share of the body under water
+    protected abstract double draught();
+
+    protected boolean laysEggs() {
+        return true;
+    }
 
     @Override
     protected void initGoals() {
@@ -72,12 +85,11 @@ public abstract class WaterfowlEntity extends FloatingBirdEntity {
         return isShore(world, pos) && isLightLevelValidForNaturalSpawn(world, pos);
     }
 
-    // swans sit on the water's collision shape, but that is deep enough to drown a duckling
     @Override
     protected void updateFloating() {
         if (!this.isTouchingWater()) return;
         boolean under = this.getEntityWorld().getFluidState(this.getBlockPos().up()).isIn(FluidTags.WATER);
-        double offLine = this.getFluidHeight(FluidTags.WATER) - this.getHeight() * DRAUGHT;
+        double offLine = this.getFluidHeight(FluidTags.WATER) - this.getHeight() * this.draught();
         Vec3d velocity = this.getVelocity();
         this.setVelocity(velocity.x, under ? 0.1 : Math.clamp(offLine * 0.4, -0.05, 0.1), velocity.z);
         if (!under) this.setOnGround(true);
@@ -90,8 +102,9 @@ public abstract class WaterfowlEntity extends FloatingBirdEntity {
 
     @Override
     protected int pickVariant(ServerWorldAccess world) {
-        if (world.getBiome(this.getBlockPos()).isIn(BiomeTagsWT.SPAWNS_FARM_FOWL)) return 0;
-        return 1 + this.random.nextInt(variants().size() - 1);
+        boolean farm = world.getBiome(this.getBlockPos()).isIn(BiomeTagsWT.SPAWNS_FARM_FOWL);
+        List<WaterfowlVariant> kinds = variants().stream().filter(variant -> variant.farm == farm).toList();
+        return variants().indexOf(Util.getRandom(kinds, this.random));
     }
 
     @Override
@@ -123,8 +136,8 @@ public abstract class WaterfowlEntity extends FloatingBirdEntity {
     public void tickMovement() {
         super.tickMovement();
         if (this.getEntityWorld() instanceof ServerWorld world && this.isAlive() && !this.isBaby()
-                && getVariant() != WaterfowlVariant.MALLARD_DRAKE && --eggLayTime <= 0) {
-            this.playSound(SoundEvents.ENTITY_CHICKEN_EGG, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+                && laysEggs() && --eggLayTime <= 0) {
+            this.playSound(SoundEvents.ENTITY_CHICKEN_EGG);
             this.dropItem(world, egg());
             this.emitGameEvent(GameEvent.ENTITY_PLACE);
             eggLayTime = nextEggLayTime();
@@ -138,14 +151,18 @@ public abstract class WaterfowlEntity extends FloatingBirdEntity {
     }
 
     private void animate() {
-        // the attack clip lasts 1000 ms at the model's speed and its state never stops by itself
-        boolean still = this.limbAnimator.getSpeed() < 0.05F && attackState.getTimeInMilliseconds(this.age) >= 1000;
-        if (!still) {
+        if (attackState.getTimeInMilliseconds(this.age) >= ATTACK_TICKS * 50) attackState.stop();
+        boolean still = this.limbAnimator.getSpeed() < 0.05F && !attackState.isRunning();
+        afloat.tick(this.isTouchingWater());
+        calm.tick(still);
+        if (calm.getValue(1.0F) == 0.0F) {
             eatState.stop();
             dabbleState.stop();
             preenState.stop();
             ruffleState.stop();
-        } else if (--idleTimer <= 0) {
+            idleClipTicks = 0;
+        } else if (still && --idleTimer <= 0) {
+            idleClipTicks = IDLE_CLIP_TICKS;
             idleTimer = 120 + this.random.nextInt(240);
             AnimationState clip = this.isTouchingWater() ? dabbleState : switch (this.random.nextInt(4)) {
                 case 0, 1 -> eatState;
@@ -154,6 +171,7 @@ public abstract class WaterfowlEntity extends FloatingBirdEntity {
             };
             clip.start(this.age);
         }
+        looking.tick(--idleClipTicks <= 0 && !attackState.isRunning());
     }
 
     @Override

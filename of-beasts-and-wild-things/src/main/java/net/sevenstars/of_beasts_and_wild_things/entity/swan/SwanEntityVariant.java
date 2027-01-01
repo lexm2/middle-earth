@@ -1,27 +1,19 @@
 package net.sevenstars.of_beasts_and_wild_things.entity.swan;
 
-import java.util.Arrays;
-import java.util.Comparator;
+import net.minecraft.util.function.ValueLists;
+
+import java.util.function.IntFunction;
 
 public enum SwanEntityVariant {
-    WHITE(0),
-    BLACK(1),
-    TRUMPETER(2),
-    WHOOPER(3);
+    // saved by ordinal, add new ones at the end
+    WHITE,
+    BLACK,
+    TRUMPETER,
+    WHOOPER;
 
-    private static final SwanEntityVariant[] BY_ID = Arrays.stream(values()).sorted(Comparator.comparingInt(SwanEntityVariant::getId)).toArray(SwanEntityVariant[]::new);
-
-    private final int id;
-
-    SwanEntityVariant(int id) {
-        this.id = id;
-    }
-
-    public int getId() {
-        return id;
-    }
+    private static final IntFunction<SwanEntityVariant> BY_ID = ValueLists.createIndexToValueFunction(SwanEntityVariant::ordinal, values(), ValueLists.OutOfBoundsHandling.WRAP);
 
     public static SwanEntityVariant byId(int id) {
-        return BY_ID[id % BY_ID.length];
+        return BY_ID.apply(id);
     }
 }

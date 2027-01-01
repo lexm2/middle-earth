@@ -23,26 +23,25 @@ public class StrollInWaterTask {
                         .apply(context, (attackTarget, walkTarget, lookTarget) -> (world, entity, time) -> {
                             if (time < mutableLong.getValue()) {
                                 return false;
-                            } else {
-                                BlockPos blockPos = null;
-                                BlockPos entityPos = entity.getBlockPos();
-
-                                for (BlockPos destinationPos : BlockPos.iterateOutwards(entityPos, range, range, range)) {
-                                    if (destinationPos.getX() != entityPos.getX() || destinationPos.getZ() != entityPos.getZ()) {
-                                        if (isWaterSurface(world, destinationPos) && entity.getRandom().nextDouble() < 0.1) {
-                                            blockPos = destinationPos.toImmutable();
-                                            break;
-                                        }
-                                    }
-                                }
-
-                                if (blockPos != null) {
-                                    lookTarget.remember(new BlockPosLookTarget(blockPos));
-                                    walkTarget.remember(new WalkTarget(new BlockPosLookTarget(blockPos), speed, 0));
-                                }
-
-                                mutableLong.setValue(time + 40L);
                             }
+
+                            BlockPos blockPos = null;
+                            BlockPos entityPos = entity.getBlockPos();
+
+                            for (BlockPos destinationPos : BlockPos.iterateOutwards(entityPos, range, range, range)) {
+                                if ((destinationPos.getX() != entityPos.getX() || destinationPos.getZ() != entityPos.getZ())
+                                        && isWaterSurface(world, destinationPos) && entity.getRandom().nextDouble() < 0.1) {
+                                    blockPos = destinationPos.toImmutable();
+                                    break;
+                                }
+                            }
+
+                            if (blockPos != null) {
+                                lookTarget.remember(new BlockPosLookTarget(blockPos));
+                                walkTarget.remember(new WalkTarget(new BlockPosLookTarget(blockPos), speed, 0));
+                            }
+
+                            mutableLong.setValue(time + 40L);
                             return true;
                         })
         );

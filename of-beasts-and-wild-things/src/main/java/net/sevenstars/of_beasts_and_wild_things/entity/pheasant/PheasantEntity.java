@@ -14,6 +14,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Util;
+import net.minecraft.util.InterpolatedFlipFlop;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.profiler.Profilers;
@@ -26,7 +27,8 @@ import org.jetbrains.annotations.Nullable;
 public class PheasantEntity extends BirdEntity {
     public final AnimationState idleAnimationState = new AnimationState();
     public final AnimationState diggingAnimationState = new AnimationState();
-    public final AnimationState flapAnimationState = new AnimationState();
+    // client only, how far into each pose it is
+    final InterpolatedFlipFlop digging = new InterpolatedFlipFlop(4), flapping = new InterpolatedFlipFlop(3);
 
     public PheasantEntity(EntityType<? extends AnimalEntity> entityType, World world) {
         super(entityType, world);
@@ -73,7 +75,7 @@ public class PheasantEntity extends BirdEntity {
 
     @Override
     protected int pickVariant(ServerWorldAccess world) {
-        return Util.getRandom(PheasantEntityVariant.values(), this.random).getId();
+        return Util.getRandom(PheasantEntityVariant.values(), this.random).ordinal();
     }
 
     @Override
@@ -86,10 +88,12 @@ public class PheasantEntity extends BirdEntity {
     }
 
     private void setupAnimationStates() {
+        this.digging.tick(this.isInPose(EntityPose.DIGGING));
+        this.flapping.tick(!this.isOnGround());
         if(this.isInPose(EntityPose.DIGGING)) {
-          diggingAnimationState.startIfNotRunning(this.age);
+            diggingAnimationState.startIfNotRunning(this.age);
         }
-        else {
+        else if(this.digging.getValue(1.0F) == 0.0F) {
             diggingAnimationState.stop();
         }
 
@@ -98,13 +102,6 @@ public class PheasantEntity extends BirdEntity {
         }
         else {
             idleAnimationState.stop();
-        }
-
-        if(!this.isOnGround()) {
-            this.flapAnimationState.startIfNotRunning(this.age);
-        }
-        else {
-            this.flapAnimationState.stop();
         }
     }
 

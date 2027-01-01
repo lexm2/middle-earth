@@ -8,12 +8,9 @@ import net.minecraft.entity.AnimationState;
 @Environment(EnvType.CLIENT)
 public class SwanEntityRenderState extends LivingEntityRenderState {
     public SwanEntityVariant variant;
-    public AnimationState swimmingAnimationState;
-    public AnimationState sleepingAnimationState;
-    public AnimationState intimidateAnimationState;
     public AnimationState eatAnimationState;
     public AnimationState swimIdleAnimationState;
-    public AnimationState flapAnimationState;
+    public float swimming, sleeping, intimidating, flapping;
 
     public SwanEntityRenderState() {
         variant = SwanEntityVariant.WHITE;

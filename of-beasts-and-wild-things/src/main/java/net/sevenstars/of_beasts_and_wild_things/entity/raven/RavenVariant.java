@@ -14,7 +14,7 @@ public enum RavenVariant {
     GREY("raven_grey"),
     BALD("raven_bald");
 
-    private static final IntFunction<RavenVariant> BY_ID = ValueLists.createIndexToValueFunction(RavenVariant::ordinal, values(), ValueLists.OutOfBoundsHandling.ZERO);
+    private static final IntFunction<RavenVariant> BY_ID = ValueLists.createIndexToValueFunction(RavenVariant::ordinal, values(), ValueLists.OutOfBoundsHandling.WRAP);
     static final WeightedPool<RavenVariant> WEIGHTS = WeightedPool.<RavenVariant>builder()
             .add(DARK, 9)
             .add(BLACK, 8)

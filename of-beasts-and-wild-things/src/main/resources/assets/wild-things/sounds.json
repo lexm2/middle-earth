@@ -54,6 +54,18 @@
       "wild-things:duck/duck_idle1"
     ]
   },
+  "duck_hurt": {
+    "subtitle": "sounds.wild-things.duck_hurt",
+    "sounds": [
+      { "name": "minecraft:entity.chicken.hurt", "type": "event" }
+    ]
+  },
+  "duck_death": {
+    "subtitle": "sounds.wild-things.duck_death",
+    "sounds": [
+      { "name": "minecraft:entity.chicken.death", "type": "event" }
+    ]
+  },
   "goose_idle": {
     "subtitle": "sounds.wild-things.goose_idle",
     "sounds": [

@@ -20,6 +20,8 @@ public class SoundEventWT {
 
     // DUCK
     public static SoundEvent DUCK_IDLE = registerSoundEvent("duck_idle");
+    public static SoundEvent DUCK_HURT = registerSoundEvent("duck_hurt");
+    public static SoundEvent DUCK_DEATH = registerSoundEvent("duck_death");
 
     // GOOSE
     public static SoundEvent GOOSE_IDLE = registerSoundEvent("goose_idle");

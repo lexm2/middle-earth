@@ -1070,7 +1070,9 @@ public class RecipeProvider extends FabricRecipeProvider {
                 createCookedFoodRecipes(exporter, FoodItemsME.RAW_HORSE, FoodItemsME.COOKED_HORSE);
                 createCookedFoodRecipes(exporter, FoodItemsME.MEAT_SKEWER, FoodItemsME.COOKED_MEAT_SKEWER);
                 createCookedFoodRecipes(exporter, FoodItemsME.VEGETABLE_SKEWER, FoodItemsME.COOKED_VEGETABLE_SKEWER);
-                createCookedFoodRecipes(exporter, Items.EGG, FoodItemsME.BOILED_EGG);
+                createBoiledEggRecipe(exporter, "smelting", RecipeSerializer.SMELTING, SmeltingRecipe::new, 200);
+                createBoiledEggRecipe(exporter, "smoking", RecipeSerializer.SMOKING, SmokingRecipe::new, 100);
+                createBoiledEggRecipe(exporter, "campfire_cooking", RecipeSerializer.CAMPFIRE_COOKING, CampfireCookingRecipe::new, 600);
                 //endregion
 
 
@@ -1140,7 +1142,7 @@ public class RecipeProvider extends FabricRecipeProvider {
                 AlloyRecipeJsonBuilder.createAlloyRecipe(itemLookup, RecipeCategory.MISC, "chicken_nugget", INGOT_LIQUID_VALUE, 1)
                         .input(Items.CHICKEN)
                         .input(Items.WHEAT)
-                        .input(Items.EGG)
+                        .input(ItemTags.EGGS)
                         .input(FarmingItems.GARLIC)
                         .criterion(hasItem(ResourceItemsME.PTEROSAUR_NUGGET),
                                 conditionsFromItem(ResourceItemsME.PTEROSAUR_NUGGET))
@@ -3991,6 +3993,12 @@ public class RecipeProvider extends FabricRecipeProvider {
                 offerFoodCookingRecipe("smelting", RecipeSerializer.SMELTING, SmeltingRecipe::new, 200, rawFood, cookedFood, 0.35f);
                 offerFoodCookingRecipe("smoking", RecipeSerializer.SMOKING, SmokingRecipe::new, 100, rawFood, cookedFood, 0.35f);
                 offerFoodCookingRecipe("campfire_cooking", RecipeSerializer.CAMPFIRE_COOKING, CampfireCookingRecipe::new, 600, rawFood, cookedFood, 0.35f);
+            }
+
+            private <T extends AbstractCookingRecipe> void createBoiledEggRecipe(RecipeExporter exporter, String cooker, RecipeSerializer<T> serializer, AbstractCookingRecipe.RecipeFactory<T> factory, int time) {
+                CookingRecipeJsonBuilder.create(this.ingredientFromTag(ItemTags.EGGS), RecipeCategory.FOOD, FoodItemsME.BOILED_EGG, 0.35f, time, serializer, factory)
+                        .criterion("has_egg", this.conditionsFromTag(ItemTags.EGGS))
+                        .offerTo(exporter, getItemPath(FoodItemsME.BOILED_EGG) + "_from_" + cooker);
             }
 
             private void createSmokingRecipe(RecipeExporter exporter, Item rawFood, Item cookedFood) {

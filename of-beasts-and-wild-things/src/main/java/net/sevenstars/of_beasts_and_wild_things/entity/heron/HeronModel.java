@@ -1,73 +1,44 @@
 package net.sevenstars.of_beasts_and_wild_things.entity.heron;
 
 import net.minecraft.client.model.*;
+import net.minecraft.client.render.entity.animation.Animation;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.util.math.MathHelper;
 
 public class HeronModel extends EntityModel<HeronRenderState> {
     static final int STRIKE_PERIOD = 400;
-    private final ModelPart leftLeg, rightLeg, body, leftWing, leftTip, rightWing, rightTip, neck, upperNeck, head;
+    private final ModelPart leftTip, rightTip, head;
+    private final Animation idle, walk, strike, fly;
 
     public HeronModel(ModelPart root) {
         super(root);
-        ModelPart r = root.getChild("root");
-        leftLeg = r.getChild("left_leg");
-        rightLeg = r.getChild("right_leg");
-        body = r.getChild("body");
-        leftWing = body.getChild("left_wing");
-        leftTip = leftWing.getChild("left_tip");
-        rightWing = body.getChild("right_wing");
-        rightTip = rightWing.getChild("right_tip");
-        neck = body.getChild("neck");
-        upperNeck = neck.getChild("upper_neck");
-        head = upperNeck.getChild("head");
+        ModelPart body = root.getChild("root").getChild("body");
+        leftTip = body.getChild("left_wing").getChild("left_tip");
+        rightTip = body.getChild("right_wing").getChild("right_tip");
+        head = body.getChild("neck").getChild("upper_neck").getChild("head");
+        idle = HeronAnimations.IDLE.createAnimation(root);
+        walk = HeronAnimations.WALK.createAnimation(root);
+        strike = HeronAnimations.STRIKE.createAnimation(root);
+        fly = HeronAnimations.FLY.createAnimation(root);
     }
 
     @Override
     public void setAngles(HeronRenderState state) {
         super.setAngles(state);
-        float age = state.age, wingOpen = state.wingOpen, ground = 1.0F - wingOpen;
-        float swing = state.limbSwingAnimationProgress, amount = Math.min(state.limbSwingAmplitude, 1.0F);
+        float ground = 1.0F - state.wingOpen;
+        long time = (long) (state.age * 50.0F);
         head.yaw += state.relativeHeadYaw * MathHelper.RADIANS_PER_DEGREE;
-        head.pitch += state.pitch * MathHelper.RADIANS_PER_DEGREE * 0.5F;
+        head.pitch += state.pitch * MathHelper.RADIANS_PER_DEGREE * 0.5F * ground;
 
-        leftLeg.pitch += MathHelper.cos(swing * 0.5F) * 0.5F * amount * ground;
-        rightLeg.pitch += MathHelper.cos(swing * 0.5F + MathHelper.PI) * 0.5F * amount * ground;
-        neck.pitch += MathHelper.sin(age * 0.05F) * 0.05F * ground;
-        // a strike at the water: every ~20 s per bird, lasting about 1 s
-        float t = (age + state.seed) % STRIKE_PERIOD;
-        if (t < 20.0F && state.touchingWater) {
-            float s = MathHelper.sin(t / 20.0F * MathHelper.PI);
-            neck.pitch += s * 0.9F;
-            upperNeck.pitch += s * 0.4F;
-        }
-
-        float beat = MathHelper.sin(age * 0.35F);
-        spreadWings(wingOpen, 0.15F + beat * 0.55F, MathHelper.sin(age * 0.35F - 0.8F) * 0.35F);
-        // the neck folds back into an S and the legs trail behind
-        blendPitch(body, wingOpen, 0.0F);
-        blendPitch(leftLeg, wingOpen, 75.0F);
-        blendPitch(rightLeg, wingOpen, 75.0F);
-        blendPitch(neck, wingOpen, -60.0F);
-        blendPitch(upperNeck, wingOpen, 100.0F);
-        blendPitch(head, wingOpen, -40.0F);
-        body.originY += beat * 0.4F * wingOpen;   // the body lifts a little on each downbeat
-    }
-
-    // the model's rest pose has the wings folded, so flight blends from the rest angles to the flight angles
-    private static void blendPitch(ModelPart part, float wingOpen, float degrees) {
-        part.pitch = MathHelper.lerp(wingOpen, part.pitch, degrees * MathHelper.RADIANS_PER_DEGREE);
-    }
-
-    // flap and tipLag in radians; the tips only show once the wings are mostly open
-    private void spreadWings(float wingOpen, float flap, float tipLag) {
-        leftWing.yaw = MathHelper.lerp(wingOpen, leftWing.yaw, 0.0F);
-        rightWing.yaw = MathHelper.lerp(wingOpen, rightWing.yaw, 0.0F);
-        leftWing.roll = MathHelper.lerp(wingOpen, leftWing.roll, -flap * wingOpen);
-        rightWing.roll = MathHelper.lerp(wingOpen, rightWing.roll, flap * wingOpen);
-        leftTip.roll = -tipLag * wingOpen;
-        rightTip.roll = tipLag * wingOpen;
-        leftTip.visible = rightTip.visible = wingOpen > 0.5F;
+        idle.apply(time, ground);
+        walk.applyWalking(state.limbSwingAnimationProgress, state.limbSwingAmplitude * ground, 1.6F, 1.0F);
+        // a strike at the water: every ~20 s per bird
+        float strikeAge = (state.age + state.seed) % STRIKE_PERIOD;
+        if (state.touchingWater && strikeAge < HeronAnimations.STRIKE.lengthInSeconds() * 20.0F) strike.apply((long) (strikeAge * 50.0F), ground);
+        // the rest pose has the wings folded, so taking off and landing blend into the flight pose
+        fly.apply(time, state.wingOpen);
+        // folded, the tips would stick out below the wings
+        leftTip.visible = rightTip.visible = state.wingOpen > 0.5F;
     }
 
     public static TexturedModelData getTexturedModelData() {

@@ -1,102 +1,47 @@
 package net.sevenstars.of_beasts_and_wild_things.entity.waterfowl;
 
-import net.minecraft.client.model.*;
+import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.entity.animation.Animation;
+import net.minecraft.client.render.entity.animation.AnimationDefinition;
 import net.minecraft.client.render.entity.model.EntityModel;
+import net.minecraft.entity.AnimationState;
 import net.minecraft.util.math.MathHelper;
-import net.sevenstars.of_beasts_and_wild_things.entity.swan.SwanEntityAnimations;
 
-// The duck and goose share one rig with the swan's bone names, so its walk, swim and eating clips drive them too
-public class WaterfowlModel extends EntityModel<WaterfowlRenderState> {
-    private final ModelPart headAndNeck;
+public abstract class WaterfowlModel extends EntityModel<WaterfowlRenderState> {
+    private final ModelPart head;
     private final Animation walk, swim, dabble, eat, preen, ruffle, attack;
+    private final float attackSpeed;
 
-    public WaterfowlModel(ModelPart part) {
+    protected WaterfowlModel(ModelPart part, AnimationDefinition walk, AnimationDefinition swim, AnimationDefinition dabble, AnimationDefinition eat,
+                             AnimationDefinition preen, AnimationDefinition ruffle, AnimationDefinition attack) {
         super(part);
-        headAndNeck = part.getChild("root").getChild("body").getChild("head_and_neck");
-        walk = SwanEntityAnimations.WALK.createAnimation(part);
-        swim = SwanEntityAnimations.SWIM.createAnimation(part);
-        dabble = SwanEntityAnimations.EATING_IN_WATER.createAnimation(part);
-        eat = SwanEntityAnimations.EATING.createAnimation(part);
-        preen = WaterfowlAnimations.PREEN.createAnimation(part);
-        ruffle = WaterfowlAnimations.RUFFLE_WING.createAnimation(part);
-        attack = WaterfowlAnimations.ATTACK.createAnimation(part);
+        head = part.createPartGetter().apply("head");
+        this.walk = walk.createAnimation(part);
+        this.swim = swim.createAnimation(part);
+        this.dabble = dabble.createAnimation(part);
+        this.eat = eat.createAnimation(part);
+        this.preen = preen.createAnimation(part);
+        this.ruffle = ruffle.createAnimation(part);
+        this.attack = attack.createAnimation(part);
+        attackSpeed = attack.lengthInSeconds() * 20 / WaterfowlEntity.ATTACK_TICKS;
     }
 
     @Override
     public void setAngles(WaterfowlRenderState state) {
         super.setAngles(state);
-        root.originY -= state.raise;
-        if (state.touchingWater) swim.apply((long) (state.age * 50.0F), 1.0F);
-        else walk.applyWalking(state.limbSwingAnimationProgress, state.limbSwingAmplitude, 6.0F, 1.5F);
-        dabble.apply(state.dabbleState, state.age);
-        eat.apply(state.eatState, state.age);
-        preen.apply(state.preenState, state.age);
-        ruffle.apply(state.ruffleState, state.age);
-        // sped up to end with the 20 ticks between two bites
-        attack.apply(state.attackState, state.age, 1.25F);
-        headAndNeck.yaw += MathHelper.clamp(state.relativeHeadYaw, -40F, 40F) * MathHelper.RADIANS_PER_DEGREE;
-        headAndNeck.pitch += MathHelper.clamp(state.pitch, -25F, 25F) * MathHelper.RADIANS_PER_DEGREE * 0.5F;
+        swim.apply((long) (state.age * 50.0F), state.afloat);
+        walk.applyWalking(state.limbSwingAnimationProgress, state.limbSwingAmplitude * (1.0F - state.afloat), 5.0F, 1.5F);
+        idle(dabble, state.dabbleState, state);
+        idle(eat, state.eatState, state);
+        idle(preen, state.preenState, state);
+        idle(ruffle, state.ruffleState, state);
+        attack.apply(state.attackState, state.age, attackSpeed);
+        head.yaw += MathHelper.clamp(state.relativeHeadYaw, -40F, 40F) * MathHelper.RADIANS_PER_DEGREE * state.looking;
+        head.pitch += MathHelper.clamp(state.pitch, -25F, 25F) * MathHelper.RADIANS_PER_DEGREE * 0.5F * state.looking;
     }
 
-    public static TexturedModelData duck() {
-        ModelData data = new ModelData();
-        ModelPartData parts = data.getRoot();
-        ModelPartData root = parts.addChild("root", ModelPartBuilder.create(), ModelTransform.origin(0.0F, 26.0F, 0.0F));
-        ModelPartData body = root.addChild("body", ModelPartBuilder.create()
-                .uv(0, 0).cuboid(-2.5F, -1.5F, -5.0F, 5.0F, 5.0F, 7.0F, new Dilation(0.0F)), ModelTransform.origin(-0.5F, -6.5F, 0.0F));
-        ModelPartData wing_left = body.addChild("wing_left", ModelPartBuilder.create(), ModelTransform.origin(4.0F, -0.75F, -4.5F));
-        ModelPartData wing_left_inner = wing_left.addChild("wing_left_inner", ModelPartBuilder.create()
-                .uv(16, 12).cuboid(-1.5F, -0.75F, -0.5F, 1.0F, 5.0F, 7.0F, new Dilation(0.0F)), ModelTransform.origin(0.0F, 0.0F, 0.0F));
-        ModelPartData wing_right = body.addChild("wing_right", ModelPartBuilder.create(), ModelTransform.origin(-3.0F, -0.75F, -4.5F));
-        ModelPartData wing_right_inner = wing_right.addChild("wing_right_inner", ModelPartBuilder.create()
-                .uv(0, 12).cuboid(-0.5F, -0.75F, -0.5F, 1.0F, 5.0F, 7.0F, new Dilation(0.0F)), ModelTransform.origin(0.0F, 0.0F, 0.0F));
-        ModelPartData head_and_neck = body.addChild("head_and_neck", ModelPartBuilder.create(), ModelTransform.origin(0.5F, -2.5F, -2.0F));
-        ModelPartData neck = head_and_neck.addChild("neck", ModelPartBuilder.create()
-                .uv(21, 4).cuboid(-1.5F, 1.25F, -3.0F, 3.0F, 1.0F, 2.0F, new Dilation(0.0F)), ModelTransform.origin(-0.5F, -1.25F, 1.0F));
-        ModelPartData head = head_and_neck.addChild("head", ModelPartBuilder.create()
-                .uv(0, 0).cuboid(-1.0F, -1.0F, -7.5F, 2.0F, 1.0F, 1.0F, new Dilation(0.0F))
-                .uv(9, 12).cuboid(-1.5F, -3.0F, -6.5F, 3.0F, 3.0F, 3.0F, new Dilation(0.0F))
-                .uv(23, 0).cuboid(-1.5F, -2.0F, -3.5F, 3.0F, 2.0F, 1.0F, new Dilation(0.0F)), ModelTransform.origin(-0.5F, 0.0F, 2.5F));
-        ModelPartData backtail = body.addChild("backtail", ModelPartBuilder.create()
-                .uv(0, 24).cuboid(-2.5F, -0.25F, 0.75F, 5.0F, 4.0F, 4.0F, new Dilation(0.0F)), ModelTransform.origin(0.0F, -1.25F, 1.25F));
-        ModelPartData leg_left = root.addChild("leg_left", ModelPartBuilder.create()
-                .uv(3, 3).cuboid(0.0F, 0.0F, -0.5F, 1.0F, 1.0F, 1.0F, new Dilation(0.0F))
-                .uv(14, 3).cuboid(-0.5F, 1.0F, -2.5F, 3.0F, 0.0F, 3.0F, new Dilation(0.0F)), ModelTransform.origin(1.0F, -3.0F, -0.5F));
-        ModelPartData leg_right = root.addChild("leg_right", ModelPartBuilder.create()
-                .uv(0, 2).cuboid(-1.0F, 0.0F, -0.5F, 1.0F, 1.0F, 1.0F, new Dilation(0.0F))
-                .uv(14, 0).cuboid(-2.5F, 1.0F, -2.5F, 3.0F, 0.0F, 3.0F, new Dilation(0.0F)), ModelTransform.origin(-2.0F, -3.0F, -0.5F));
-        return TexturedModelData.of(data, 32, 32);
-    }
-
-    public static TexturedModelData goose() {
-        ModelData data = new ModelData();
-        ModelPartData parts = data.getRoot();
-        ModelPartData root = parts.addChild("root", ModelPartBuilder.create(), ModelTransform.origin(0.0F, 26.0F, 0.0F));
-        ModelPartData body = root.addChild("body", ModelPartBuilder.create()
-                .uv(1, 1).cuboid(-2.5F, -3.5F, -5.0F, 5.0F, 5.0F, 6.0F, new Dilation(0.0F)), ModelTransform.origin(-0.5F, -6.5F, 0.0F));
-        ModelPartData wing_left = body.addChild("wing_left", ModelPartBuilder.create(), ModelTransform.origin(4.0F, -2.75F, -4.5F));
-        ModelPartData wing_left_inner = wing_left.addChild("wing_left_inner", ModelPartBuilder.create()
-                .uv(16, 12).cuboid(-1.5F, -0.75F, -0.5F, 1.0F, 5.0F, 7.0F, new Dilation(0.0F)), ModelTransform.origin(0.0F, 0.0F, 0.0F));
-        ModelPartData wing_right = body.addChild("wing_right", ModelPartBuilder.create(), ModelTransform.origin(-3.0F, -2.75F, -4.5F));
-        ModelPartData wing_right_inner = wing_right.addChild("wing_right_inner", ModelPartBuilder.create()
-                .uv(0, 12).cuboid(-0.5F, -0.75F, -0.5F, 1.0F, 5.0F, 7.0F, new Dilation(0.0F)), ModelTransform.origin(0.0F, 0.0F, 0.0F));
-        ModelPartData head_and_neck = body.addChild("head_and_neck", ModelPartBuilder.create(), ModelTransform.origin(0.5F, -2.5F, -2.0F));
-        ModelPartData neck = head_and_neck.addChild("neck", ModelPartBuilder.create()
-                .uv(1, 24).cuboid(-1.0F, -4.75F, -4.0F, 2.0F, 6.0F, 2.0F, new Dilation(0.0F))
-                .uv(11, 24).cuboid(-1.0F, -0.75F, -5.0F, 2.0F, 4.0F, 1.0F, new Dilation(0.0F)), ModelTransform.origin(-0.5F, -1.25F, 1.0F));
-        ModelPartData head = head_and_neck.addChild("head", ModelPartBuilder.create()
-                .uv(18, 24).cuboid(-1.0F, -1.0F, -7.5F, 2.0F, 1.0F, 2.0F, new Dilation(0.0F))
-                .uv(-1, 12).cuboid(-1.0F, -2.0F, -6.5F, 2.0F, 1.0F, 1.0F, new Dilation(0.0F))
-                .uv(11, 13).cuboid(-1.0F, -2.0F, -5.5F, 2.0F, 2.0F, 3.0F, new Dilation(0.0F)), ModelTransform.origin(-0.5F, -6.0F, 1.5F));
-        ModelPartData backtail = body.addChild("backtail", ModelPartBuilder.create()
-                .uv(25, 11).cuboid(-2.5F, -2.25F, -0.25F, 5.0F, 4.0F, 4.0F, new Dilation(0.0F)), ModelTransform.origin(0.0F, -1.25F, 1.25F));
-        ModelPartData leg_left = root.addChild("leg_left", ModelPartBuilder.create()
-                .uv(0, 0).cuboid(0.0F, -2.0F, -0.5F, 1.0F, 3.0F, 1.0F, new Dilation(0.0F))
-                .uv(21, 6).cuboid(-1.0F, 1.0F, -2.5F, 3.0F, 0.0F, 3.0F, new Dilation(0.0F)), ModelTransform.origin(1.0F, -3.0F, -0.5F));
-        ModelPartData leg_right = root.addChild("leg_right", ModelPartBuilder.create()
-                .uv(3, 3).cuboid(-1.0F, -2.0F, -0.5F, 1.0F, 3.0F, 1.0F, new Dilation(0.0F))
-                .uv(21, 9).cuboid(-2.0F, 1.0F, -2.5F, 3.0F, 0.0F, 3.0F, new Dilation(0.0F)), ModelTransform.origin(-2.0F, -3.0F, -0.5F));
-        return TexturedModelData.of(data, 64, 64);
+    // moving off in the middle of one fades it out
+    private static void idle(Animation animation, AnimationState clip, WaterfowlRenderState state) {
+        if (clip.isRunning()) animation.apply(clip.getTimeInMilliseconds(state.age), state.calm);
     }
 }

@@ -2,30 +2,22 @@ package net.sevenstars.of_beasts_and_wild_things.entity.waterfowl;
 
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.render.entity.MobEntityRenderer;
-import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.util.Identifier;
 import net.sevenstars.of_beasts_and_wild_things.entity.model.EntityModelLayersWT;
 
 // Babies are the adult model at half size with the adult skin
 public class WaterfowlRenderer extends MobEntityRenderer<WaterfowlEntity, WaterfowlRenderState, WaterfowlModel> {
-    // how deep a bird sits when it rests on the water, in pixels
-    private static final float SUBMERGED = 6.2F;
-    private final float waterline;
-
-    // waterline: how far up the model the water should reach, in pixels
-    private WaterfowlRenderer(EntityRendererFactory.Context context, EntityModelLayer layer, float shadow, float waterline) {
-        super(context, new WaterfowlModel(context.getPart(layer)), shadow);
-        this.waterline = waterline;
+    private WaterfowlRenderer(EntityRendererFactory.Context context, WaterfowlModel model, float shadow) {
+        super(context, model, shadow);
     }
 
     public static WaterfowlRenderer duck(EntityRendererFactory.Context context) {
-        return new WaterfowlRenderer(context, EntityModelLayersWT.DUCK, 0.3F, 2.5F);
+        return new WaterfowlRenderer(context, new DuckModel(context.getPart(EntityModelLayersWT.DUCK)), 0.3F);
     }
 
     public static WaterfowlRenderer goose(EntityRendererFactory.Context context) {
-        return new WaterfowlRenderer(context, EntityModelLayersWT.GOOSE, 0.4F, 4.5F);
+        return new WaterfowlRenderer(context, new GooseModel(context.getPart(EntityModelLayersWT.GOOSE)), 0.4F);
     }
 
     @Override
@@ -48,12 +40,13 @@ public class WaterfowlRenderer extends MobEntityRenderer<WaterfowlEntity, Waterf
     public void updateRenderState(WaterfowlEntity bird, WaterfowlRenderState state, float tickProgress) {
         super.updateRenderState(bird, state, tickProgress);
         state.variant = bird.getVariant();
+        state.afloat = bird.afloat.getValue(tickProgress);
+        state.calm = bird.calm.getValue(tickProgress);
+        state.looking = bird.looking.getValue(tickProgress);
         state.eatState.copyFrom(bird.eatState);
         state.dabbleState.copyFrom(bird.dabbleState);
         state.preenState.copyFrom(bird.preenState);
         state.ruffleState.copyFrom(bird.ruffleState);
         state.attackState.copyFrom(bird.attackState);
-        float submerged = Math.min((float) bird.getFluidHeight(FluidTags.WATER) * 16.0F, SUBMERGED);
-        state.raise = Math.max(submerged / state.ageScale - waterline, 0.0F);
     }
 }

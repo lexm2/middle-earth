@@ -179,6 +179,10 @@ public class ItemTagProvider extends FabricTagProvider.ItemTagProvider {
         }
         valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, MiddleEarth.idFilePath( "enchantable", "medium_foot"))).add(mediumBoots);
 
+        // hand-written tags, which datagen can't see
+        var raw_poultry = TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "raw_poultry"));
+        var cooked_poultry = TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "cooked_poultry"));
+
         warg_food.add(Items.RABBIT);
         warg_food.add(Items.CHICKEN);
         warg_food.add(Items.PORKCHOP);
@@ -186,6 +190,7 @@ public class ItemTagProvider extends FabricTagProvider.ItemTagProvider {
         warg_food.add(Items.MUTTON);
         warg_food.add(FoodItemsME.RAW_HORSE);
         warg_food.add(ItemsWT.RAW_VENISON);
+        warg_food.addOptionalTag(raw_poultry);
 
         warg_armor.add(EquipmentItemsME.WARG_MORDOR_PLATE_ARMOR);
         warg_armor.add(EquipmentItemsME.WARG_GUNDABAD_PLATE_ARMOR);
@@ -209,7 +214,6 @@ public class ItemTagProvider extends FabricTagProvider.ItemTagProvider {
         bones.add(ResourceItemsME.DIRTY_BONE);
         bones.add(ResourceItemsME.FANG);
 
-        feathers.add(ItemsWT.SWAN_FEATHER);
         feathers.add(Items.FEATHER);
         feathers.add(ItemsWT.SWAN_FEATHER);
         feathers.add(ItemsWT.DUCK_FEATHER);
@@ -241,6 +245,8 @@ public class ItemTagProvider extends FabricTagProvider.ItemTagProvider {
         troll_food.add(FoodItemsME.COOKED_HORSE);
         troll_food.add(ItemsWT.RAW_VENISON);
         troll_food.add(ItemsWT.COOKED_VENISON);
+        troll_food.addOptionalTag(raw_poultry);
+        troll_food.addOptionalTag(cooked_poultry);
         troll_food.add(FoodItemsME.COOKED_MEAT_SKEWER);
         troll_food.add(Items.PORKCHOP);
         troll_food.add(Items.COOKED_PORKCHOP);

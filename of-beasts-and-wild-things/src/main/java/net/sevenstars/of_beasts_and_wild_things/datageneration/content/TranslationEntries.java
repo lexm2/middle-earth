@@ -35,6 +35,8 @@ public class TranslationEntries {
             put(of(LangCategory.SOUNDS, "swan_step"), "Swan steps");
             put(of(LangCategory.SOUNDS, "swan_death"), "Swan dies");
             put(of(LangCategory.SOUNDS, "duck_idle"), "Duck quacks");
+            put(of(LangCategory.SOUNDS, "duck_hurt"), "Duck hurts");
+            put(of(LangCategory.SOUNDS, "duck_death"), "Duck dies");
 
             put(of(LangCategory.SOUNDS, "goose_idle"), "Goose honks");
             put(of(LangCategory.SOUNDS, "goose_hurt"), "Goose hurts");

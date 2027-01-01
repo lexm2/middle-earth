@@ -3,12 +3,9 @@
   "values": [
     "minecraft:cooked_porkchop",
     "minecraft:cooked_beef",
-    "minecraft:cooked_chicken",
+    "#middle-earth:cooked_poultry",
     "minecraft:cooked_mutton",
     "minecraft:cooked_rabbit",
-    "wild-things:cooked_swan",
-    "wild-things:cooked_duck",
-    "wild-things:cooked_goose",
     "middle-earth:cooked_horse"
   ]
 }

@@ -234,6 +234,7 @@ public class BiomeKeyRegistryME extends BiomeKeys {
     public static final RegistryKey<Biome> RHUN_HIDDEN_BLOSSOM = register("rhun_hidden_blossom");
     public static final RegistryKey<Biome> SEA_OF_RHUN = register("sea_of_rhun");
     public static final RegistryKey<Biome> RIVER = register("river");
+    // TODO not on the map yet. When it is, make sure herons spawn there (wild-things:heron_spawns lists it)
     public static final RegistryKey<Biome> RIVER_RUNNING = register("river_running");
     public static final RegistryKey<Biome> ROHAN = register("rohan");
     public static final RegistryKey<Biome> ROHAN_FOREST = register("rohan_forest");

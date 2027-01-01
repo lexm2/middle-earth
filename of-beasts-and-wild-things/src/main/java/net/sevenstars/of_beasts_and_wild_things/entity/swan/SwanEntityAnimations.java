@@ -1,453 +1,244 @@
 package net.sevenstars.of_beasts_and_wild_things.entity.swan;
 
-import net.minecraft.client.render.entity.animation.AnimationDefinition;
-import net.minecraft.client.render.entity.animation.AnimationHelper;
-import net.minecraft.client.render.entity.animation.Keyframe;
-import net.minecraft.client.render.entity.animation.Transformation;
+import net.minecraft.client.render.entity.animation.*;
 
+// Exported from Birds/Swan/swan_ingame.bbmodel in the assets repo
 public class SwanEntityAnimations {
-    // ducks and geese play this too: only use bones both rigs have
-    public static final AnimationDefinition WALK = AnimationDefinition.Builder.create(1.5f).looping()
-            .addBoneAnimation("leg_right",
-                    new Transformation(Transformation.Targets.MOVE_ORIGIN,
-                            new Keyframe(0f, AnimationHelper.createTranslationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(0.4583433f, AnimationHelper.createTranslationalVector(0f, 0.5f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(0.8343334f, AnimationHelper.createTranslationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC)))
-            .addBoneAnimation("leg_right",
-                    new Transformation(Transformation.Targets.ROTATE,
-                            new Keyframe(0f, AnimationHelper.createRotationalVector(40f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(0.8343334f, AnimationHelper.createRotationalVector(-40f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(1.5f, AnimationHelper.createRotationalVector(40f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC)))
-            .addBoneAnimation("leg_left",
-                    new Transformation(Transformation.Targets.MOVE_ORIGIN,
-                            new Keyframe(0f, AnimationHelper.createTranslationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(0.8343334f, AnimationHelper.createTranslationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(1.1676667f, AnimationHelper.createTranslationalVector(0f, 0.5f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(1.5f, AnimationHelper.createTranslationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC)))
-            .addBoneAnimation("leg_left",
-                    new Transformation(Transformation.Targets.ROTATE,
-                            new Keyframe(0f, AnimationHelper.createRotationalVector(-40f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(0.8343334f, AnimationHelper.createRotationalVector(40f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(1.5f, AnimationHelper.createRotationalVector(-40f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC)))
-            .addBoneAnimation("root",
-                    new Transformation(Transformation.Targets.ROTATE,
-                            new Keyframe(0f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(0.4583433f, AnimationHelper.createRotationalVector(0f, 7.5f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(1.1676667f, AnimationHelper.createRotationalVector(0f, -5f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(1.5f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC)))
-            .addBoneAnimation("head_and_neck",
-                    new Transformation(Transformation.Targets.ROTATE,
-                            new Keyframe(0f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(0.4583433f, AnimationHelper.createRotationalVector(0f, -7.5f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(1.1676667f, AnimationHelper.createRotationalVector(0f, 7.5f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(1.5f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC)))
-            .addBoneAnimation("wing_left",
-                    new Transformation(Transformation.Targets.ROTATE,
-                            new Keyframe(0f, AnimationHelper.createRotationalVector(5f, 0f, 0f),
-                                    Transformation.Interpolations.LINEAR)))
-            .addBoneAnimation("wing_right",
-                    new Transformation(Transformation.Targets.ROTATE,
-                            new Keyframe(0f, AnimationHelper.createRotationalVector(5f, 0f, 0f),
-                                    Transformation.Interpolations.LINEAR))).build();
-    // ducks and geese play this too: only use bones both rigs have
-    public static final AnimationDefinition EATING = AnimationDefinition.Builder.create(3.5f)
-            .addBoneAnimation("root",
-                    new Transformation(Transformation.Targets.MOVE_ORIGIN,
-                            new Keyframe(0f, AnimationHelper.createTranslationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(3.5f, AnimationHelper.createTranslationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC)))
-            .addBoneAnimation("head_and_neck",
-                    new Transformation(Transformation.Targets.ROTATE,
-                            new Keyframe(0f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(1f, AnimationHelper.createRotationalVector(65f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(1.25f, AnimationHelper.createRotationalVector(77.5f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(2.5f, AnimationHelper.createRotationalVector(64.05f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(3f, AnimationHelper.createRotationalVector(30f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(3.5f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC)))
-            .addBoneAnimation("body",
-                    new Transformation(Transformation.Targets.ROTATE,
-                            new Keyframe(0f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(0.5f, AnimationHelper.createRotationalVector(7.5f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(2.5f, AnimationHelper.createRotationalVector(7.5f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(3.5f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC)))
-            .addBoneAnimation("wing_left",
-                    new Transformation(Transformation.Targets.ROTATE,
-                            new Keyframe(0f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(1f, AnimationHelper.createRotationalVector(15f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(2.5f, AnimationHelper.createRotationalVector(15.28f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(3.5f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC)))
-            .addBoneAnimation("wing_right",
-                    new Transformation(Transformation.Targets.ROTATE,
-                            new Keyframe(0f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(1f, AnimationHelper.createRotationalVector(15f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(2.5f, AnimationHelper.createRotationalVector(15.28f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(3.5f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC)))
-            .addBoneAnimation("head",
-                    new Transformation(Transformation.Targets.MOVE_ORIGIN,
-                            new Keyframe(0f, AnimationHelper.createTranslationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(0.5f, AnimationHelper.createTranslationalVector(0f, -0.5f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(2.5f, AnimationHelper.createTranslationalVector(0f, -0.5f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(3.5f, AnimationHelper.createTranslationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC)))
-            .addBoneAnimation("head",
-                    new Transformation(Transformation.Targets.ROTATE,
-                            new Keyframe(0f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(0.5f, AnimationHelper.createRotationalVector(11.67f, -0.5f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(1f, AnimationHelper.createRotationalVector(-8.33f, -0.5f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(1.25f, AnimationHelper.createRotationalVector(-21.02f, -7.51f, 2.68f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(1.4167667f, AnimationHelper.createRotationalVector(-20.97f, 6.51f, -2.68f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(1.5834333f, AnimationHelper.createRotationalVector(-21.02f, -7.51f, 2.68f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(1.75f, AnimationHelper.createRotationalVector(-20.97f, 6.51f, -2.68f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(1.9167667f, AnimationHelper.createRotationalVector(-21.02f, -7.51f, 2.68f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(2.0834335f, AnimationHelper.createRotationalVector(-20.97f, 6.51f, -2.68f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(2.25f, AnimationHelper.createRotationalVector(-21.02f, -7.51f, 2.68f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(2.5f, AnimationHelper.createRotationalVector(11.67f, -0.5f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(3f, AnimationHelper.createRotationalVector(-1.02f, -7.51f, 2.68f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(3.5f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC))).build();
-    // ducks and geese play this too: only use bones both rigs have
-    public static final AnimationDefinition SWIM = AnimationDefinition.Builder.create(2f).looping()
-            .addBoneAnimation("leg_right",
-                    new Transformation(Transformation.Targets.ROTATE,
-                            new Keyframe(0f, AnimationHelper.createRotationalVector(47.5f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(1f, AnimationHelper.createRotationalVector(-12.5f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(2f, AnimationHelper.createRotationalVector(47.5f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC)))
-            .addBoneAnimation("leg_left",
-                    new Transformation(Transformation.Targets.ROTATE,
-                            new Keyframe(0f, AnimationHelper.createRotationalVector(-12.5f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(1f, AnimationHelper.createRotationalVector(47.5f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(2f, AnimationHelper.createRotationalVector(-12.5f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC)))
-            .addBoneAnimation("root",
-                    new Transformation(Transformation.Targets.MOVE_ORIGIN,
-                            new Keyframe(0f, AnimationHelper.createTranslationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC)))
-            .addBoneAnimation("wing_left",
-                    new Transformation(Transformation.Targets.ROTATE,
-                            new Keyframe(0f, AnimationHelper.createRotationalVector(12.5f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC)))
-            .addBoneAnimation("wing_right",
-                    new Transformation(Transformation.Targets.ROTATE,
-                            new Keyframe(0f, AnimationHelper.createRotationalVector(12.5f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC)))
-            .addBoneAnimation("head",
-                    new Transformation(Transformation.Targets.ROTATE,
-                            new Keyframe(0f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(2f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC)))
-            .addBoneAnimation("head_and_neck",
-                    new Transformation(Transformation.Targets.ROTATE,
-                            new Keyframe(0f, AnimationHelper.createRotationalVector(0f, 10f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(1f, AnimationHelper.createRotationalVector(0f, -10f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(2f, AnimationHelper.createRotationalVector(0f, 10f, 0f),
-                                    Transformation.Interpolations.CUBIC))).build();
-    public static final AnimationDefinition SLEEP = AnimationDefinition.Builder.create(1.5f).looping()
-            .addBoneAnimation("leg_right",
-                    new Transformation(Transformation.Targets.ROTATE,
-                            new Keyframe(0f, AnimationHelper.createRotationalVector(90f, 0f, 0f),
-                                    Transformation.Interpolations.LINEAR)))
-            .addBoneAnimation("leg_left",
-                    new Transformation(Transformation.Targets.ROTATE,
-                            new Keyframe(0f, AnimationHelper.createRotationalVector(90f, 0f, 0f),
-                                    Transformation.Interpolations.LINEAR)))
-            .addBoneAnimation("root",
-                    new Transformation(Transformation.Targets.MOVE_ORIGIN,
-                            new Keyframe(0f, AnimationHelper.createTranslationalVector(0f, -4f, 0f),
-                                    Transformation.Interpolations.LINEAR)))
-            .addBoneAnimation("head_and_neck",
-                    new Transformation(Transformation.Targets.MOVE_ORIGIN,
-                            new Keyframe(0f, AnimationHelper.createTranslationalVector(-0.5f, -1f, -1f),
-                                    Transformation.Interpolations.LINEAR)))
-            .addBoneAnimation("head_and_neck",
-                    new Transformation(Transformation.Targets.ROTATE,
-                            new Keyframe(0f, AnimationHelper.createRotationalVector(-89.04f, -32.48f, 90.87f),
-                                    Transformation.Interpolations.LINEAR)))
-            .addBoneAnimation("head",
-                    new Transformation(Transformation.Targets.MOVE_ORIGIN,
-                            new Keyframe(0f, AnimationHelper.createTranslationalVector(1.3f, -1f, 0f),
-                                    Transformation.Interpolations.LINEAR)))
-            .addBoneAnimation("head",
-                    new Transformation(Transformation.Targets.ROTATE,
-                            new Keyframe(0f, AnimationHelper.createRotationalVector(0f, -90f, -55f),
-                                    Transformation.Interpolations.LINEAR)))
-            .addBoneAnimation("tail",
-                    new Transformation(Transformation.Targets.ROTATE,
-                            new Keyframe(0f, AnimationHelper.createRotationalVector(5f, 0f, 0f),
-                                    Transformation.Interpolations.LINEAR))).build();
-    public static final AnimationDefinition INTIMIDATE = AnimationDefinition.Builder.create(0.75f).looping()
-            .addBoneAnimation("wing_left_outer",
-                                      new Transformation(Transformation.Targets.ROTATE,
-                    new Keyframe(0f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
-                Transformation.Interpolations.CUBIC),
-                        new Keyframe(1.25f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
-                Transformation.Interpolations.CUBIC)))
-                        .addBoneAnimation("wing_left_inner",
-                                                  new Transformation(Transformation.Targets.MOVE_ORIGIN,
-                    new Keyframe(0f, AnimationHelper.createTranslationalVector(0f, -4f, 2f),
-                Transformation.Interpolations.CUBIC),
-                        new Keyframe(0.75f, AnimationHelper.createTranslationalVector(0f, -4f, 2f),
-                Transformation.Interpolations.CUBIC)))
-                        .addBoneAnimation("wing_left_inner",
-                                                  new Transformation(Transformation.Targets.ROTATE,
-                    new Keyframe(0f, AnimationHelper.createRotationalVector(-109.84f, -65.45f, -97.69f),
-                Transformation.Interpolations.CUBIC),
-                        new Keyframe(0.375f, AnimationHelper.createRotationalVector(-94.94f, -66.34f, -114.17f),
-                Transformation.Interpolations.CUBIC),
-                        new Keyframe(0.625f, AnimationHelper.createRotationalVector(-127.21f, -60.61f, -78.25f),
-                Transformation.Interpolations.CUBIC),
-                        new Keyframe(0.75f, AnimationHelper.createRotationalVector(-109.84f, -65.45f, -97.69f),
-                Transformation.Interpolations.CUBIC)))
-                        .addBoneAnimation("wing_right_inner",
-                                                  new Transformation(Transformation.Targets.MOVE_ORIGIN,
-                    new Keyframe(0f, AnimationHelper.createTranslationalVector(0f, -3f, 2f),
-                Transformation.Interpolations.CUBIC),
-                        new Keyframe(0.75f, AnimationHelper.createTranslationalVector(0f, -3f, 2f),
-                Transformation.Interpolations.CUBIC)))
-                        .addBoneAnimation("wing_right_inner",
-                                                  new Transformation(Transformation.Targets.ROTATE,
-                    new Keyframe(0f, AnimationHelper.createRotationalVector(-122.92f, 63.26f, 85.88f),
-                Transformation.Interpolations.CUBIC),
-                        new Keyframe(0.375f, AnimationHelper.createRotationalVector(-98.68f, 67f, 112.64f),
-                Transformation.Interpolations.CUBIC),
-                        new Keyframe(0.625f, AnimationHelper.createRotationalVector(-130.4f, 60.27f, 77.4f),
-                Transformation.Interpolations.CUBIC),
-                        new Keyframe(0.75f, AnimationHelper.createRotationalVector(-122.92f, 63.26f, 85.88f),
-                Transformation.Interpolations.CUBIC)))
-                        .addBoneAnimation("head_and_neck",
-                                                  new Transformation(Transformation.Targets.ROTATE,
-                    new Keyframe(0f, AnimationHelper.createRotationalVector(20f, 0f, 0f),
-                Transformation.Interpolations.CUBIC),
-                        new Keyframe(0.375f, AnimationHelper.createRotationalVector(30f, 0f, 0f),
-                Transformation.Interpolations.CUBIC),
-                        new Keyframe(0.75f, AnimationHelper.createRotationalVector(20f, 0f, 0f),
-                Transformation.Interpolations.CUBIC)))
-                        .addBoneAnimation("head",
-                                                  new Transformation(Transformation.Targets.MOVE_ORIGIN,
-                    new Keyframe(0.375f, AnimationHelper.createTranslationalVector(0f, 0f, -0.5f),
-                Transformation.Interpolations.CUBIC)))
-                        .addBoneAnimation("head",
-                                                  new Transformation(Transformation.Targets.ROTATE,
-                    new Keyframe(0.375f, AnimationHelper.createRotationalVector(-25f, 0f, 0f),
-                Transformation.Interpolations.CUBIC),
-                        new Keyframe(0.75f, AnimationHelper.createRotationalVector(-26.09f, 0f, 0f),
-                Transformation.Interpolations.CUBIC))).build();
+    public static final AnimationDefinition WALK = AnimationDefinition.Builder.create(1.5F).looping()
+        .addBoneAnimation("leg_right", new Transformation(Transformation.Targets.ROTATE,
+            new Keyframe(0.0F, AnimationHelper.createRotationalVector(40.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(0.8343F, AnimationHelper.createRotationalVector(-40.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(1.5F, AnimationHelper.createRotationalVector(40.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)
+        ))
+        .addBoneAnimation("leg_right", new Transformation(Transformation.Targets.MOVE_ORIGIN,
+            new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(0.4583F, AnimationHelper.createTranslationalVector(0.0F, 0.5F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(0.8343F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)
+        ))
+        .addBoneAnimation("leg_left", new Transformation(Transformation.Targets.ROTATE,
+            new Keyframe(0.0F, AnimationHelper.createRotationalVector(-40.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(0.8343F, AnimationHelper.createRotationalVector(40.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(1.5F, AnimationHelper.createRotationalVector(-40.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)
+        ))
+        .addBoneAnimation("leg_left", new Transformation(Transformation.Targets.MOVE_ORIGIN,
+            new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(0.8343F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(1.1677F, AnimationHelper.createTranslationalVector(0.0F, 0.5F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(1.5F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)
+        ))
+        .addBoneAnimation("root", new Transformation(Transformation.Targets.ROTATE,
+            new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(0.4583F, AnimationHelper.createRotationalVector(0.0F, 7.5F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(1.1677F, AnimationHelper.createRotationalVector(0.0F, -5.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(1.5F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)
+        ))
+        .addBoneAnimation("head_and_neck", new Transformation(Transformation.Targets.ROTATE,
+            new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(0.4583F, AnimationHelper.createRotationalVector(0.0F, -7.5F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(1.1677F, AnimationHelper.createRotationalVector(0.0F, 7.5F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(1.5F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)
+        ))
+        .addBoneAnimation("wing_left", new Transformation(Transformation.Targets.ROTATE,
+            new Keyframe(0.0F, AnimationHelper.createRotationalVector(5.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR)
+        ))
+        .addBoneAnimation("wing_right", new Transformation(Transformation.Targets.ROTATE,
+            new Keyframe(0.0F, AnimationHelper.createRotationalVector(5.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR)
+        ))
+        .build();
 
-    // ducks and geese play this too: only use bones both rigs have
-    public static final AnimationDefinition EATING_IN_WATER = AnimationDefinition.Builder.create(2f)
-            .addBoneAnimation("head",
-                    new Transformation(Transformation.Targets.MOVE_ORIGIN,
-                            new Keyframe(0f, AnimationHelper.createTranslationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.LINEAR),
-                            new Keyframe(0.5f, AnimationHelper.createTranslationalVector(0f, 0f, -0.5f),
-                                    Transformation.Interpolations.LINEAR),
-                            new Keyframe(1.5f, AnimationHelper.createTranslationalVector(0f, 0f, -0.5f),
-                                    Transformation.Interpolations.LINEAR),
-                            new Keyframe(2f, AnimationHelper.createTranslationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.LINEAR)))
-            .addBoneAnimation("head",
-                    new Transformation(Transformation.Targets.ROTATE,
-                            new Keyframe(0f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(0.5f, AnimationHelper.createRotationalVector(-45f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(0.625f, AnimationHelper.createRotationalVector(-41.56f, -11.65f, 4.56f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(0.875f, AnimationHelper.createRotationalVector(-37.2f, 13.54f, -5.53f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(1.125f, AnimationHelper.createRotationalVector(-41.56f, -11.65f, 4.56f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(1.375f, AnimationHelper.createRotationalVector(-37.2f, 13.54f, -5.53f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(1.5f, AnimationHelper.createRotationalVector(-20f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(2f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC)))
-            .addBoneAnimation("head_and_neck",
-                    new Transformation(Transformation.Targets.ROTATE,
-                            new Keyframe(0f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(0.5f, AnimationHelper.createRotationalVector(97.5f, -3.75f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(0.75f, AnimationHelper.createRotationalVector(107.1f, -13.67f, -2.93f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(1f, AnimationHelper.createRotationalVector(108.34f, 7.38f, 4.03f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(1.25f, AnimationHelper.createRotationalVector(107.1f, -13.67f, -2.93f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(1.5f, AnimationHelper.createRotationalVector(97.5f, -3.75f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(2f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC))).build();
-    public static final AnimationDefinition FLAP = AnimationDefinition.Builder.create(1.5f).looping()
-            .addBoneAnimation("wing_left_inner",
-                    new Transformation(Transformation.Targets.ROTATE,
-                            new Keyframe(0f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(0.33333f, AnimationHelper.createRotationalVector(-27.5f, 0f, -110f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(0.75f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(1.08333f, AnimationHelper.createRotationalVector(-27.5f, 0f, -110f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(1.5f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC)))
-            .addBoneAnimation("wing_right_inner",
-                    new Transformation(Transformation.Targets.ROTATE,
-                            new Keyframe(0f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(0.33333f, AnimationHelper.createRotationalVector(-27.5f, 0f, 110f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(0.75f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(1.08333f, AnimationHelper.createRotationalVector(-27.5f, 0f, 110f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(1.5f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC))).build();
+    public static final AnimationDefinition SWIM = AnimationDefinition.Builder.create(2.0F).looping()
+        .addBoneAnimation("leg_right", new Transformation(Transformation.Targets.ROTATE,
+            new Keyframe(0.0F, AnimationHelper.createRotationalVector(47.5F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(1.0F, AnimationHelper.createRotationalVector(-12.5F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(2.0F, AnimationHelper.createRotationalVector(47.5F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)
+        ))
+        .addBoneAnimation("leg_left", new Transformation(Transformation.Targets.ROTATE,
+            new Keyframe(0.0F, AnimationHelper.createRotationalVector(-12.5F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(1.0F, AnimationHelper.createRotationalVector(47.5F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(2.0F, AnimationHelper.createRotationalVector(-12.5F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)
+        ))
+        .addBoneAnimation("root", new Transformation(Transformation.Targets.MOVE_ORIGIN,
+            new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)
+        ))
+        .addBoneAnimation("wing_left", new Transformation(Transformation.Targets.ROTATE,
+            new Keyframe(0.0F, AnimationHelper.createRotationalVector(12.5F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)
+        ))
+        .addBoneAnimation("wing_right", new Transformation(Transformation.Targets.ROTATE,
+            new Keyframe(0.0F, AnimationHelper.createRotationalVector(12.5F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)
+        ))
+        .addBoneAnimation("head", new Transformation(Transformation.Targets.ROTATE,
+            new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(2.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)
+        ))
+        .addBoneAnimation("head_and_neck", new Transformation(Transformation.Targets.ROTATE,
+            new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 10.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(1.0F, AnimationHelper.createRotationalVector(0.0F, -10.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(2.0F, AnimationHelper.createRotationalVector(0.0F, 10.0F, 0.0F), Transformation.Interpolations.CUBIC)
+        ))
+        .build();
 
+    public static final AnimationDefinition EATING = AnimationDefinition.Builder.create(3.5F)
+        .addBoneAnimation("root", new Transformation(Transformation.Targets.MOVE_ORIGIN,
+            new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(3.5F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)
+        ))
+        .addBoneAnimation("head_and_neck", new Transformation(Transformation.Targets.ROTATE,
+            new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(1.0F, AnimationHelper.createRotationalVector(65.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(1.25F, AnimationHelper.createRotationalVector(77.5F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(2.5F, AnimationHelper.createRotationalVector(64.05F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(3.0F, AnimationHelper.createRotationalVector(30.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(3.5F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)
+        ))
+        .addBoneAnimation("body", new Transformation(Transformation.Targets.ROTATE,
+            new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(0.5F, AnimationHelper.createRotationalVector(7.5F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(2.5F, AnimationHelper.createRotationalVector(7.5F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(3.5F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)
+        ))
+        .addBoneAnimation("wing_left", new Transformation(Transformation.Targets.ROTATE,
+            new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(1.0F, AnimationHelper.createRotationalVector(15.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(2.5F, AnimationHelper.createRotationalVector(15.28F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(3.5F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)
+        ))
+        .addBoneAnimation("wing_right", new Transformation(Transformation.Targets.ROTATE,
+            new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(1.0F, AnimationHelper.createRotationalVector(15.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(2.5F, AnimationHelper.createRotationalVector(15.28F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(3.5F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)
+        ))
+        .addBoneAnimation("head", new Transformation(Transformation.Targets.ROTATE,
+            new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(0.5F, AnimationHelper.createRotationalVector(11.67F, -0.5F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(1.0F, AnimationHelper.createRotationalVector(-8.33F, -0.5F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(1.25F, AnimationHelper.createRotationalVector(-21.02F, -7.51F, 2.68F), Transformation.Interpolations.CUBIC),
+            new Keyframe(1.4168F, AnimationHelper.createRotationalVector(-20.97F, 6.51F, -2.68F), Transformation.Interpolations.CUBIC),
+            new Keyframe(1.5834F, AnimationHelper.createRotationalVector(-21.02F, -7.51F, 2.68F), Transformation.Interpolations.CUBIC),
+            new Keyframe(1.75F, AnimationHelper.createRotationalVector(-20.97F, 6.51F, -2.68F), Transformation.Interpolations.CUBIC),
+            new Keyframe(1.9168F, AnimationHelper.createRotationalVector(-21.02F, -7.51F, 2.68F), Transformation.Interpolations.CUBIC),
+            new Keyframe(2.0834F, AnimationHelper.createRotationalVector(-20.97F, 6.51F, -2.68F), Transformation.Interpolations.CUBIC),
+            new Keyframe(2.25F, AnimationHelper.createRotationalVector(-21.02F, -7.51F, 2.68F), Transformation.Interpolations.CUBIC),
+            new Keyframe(2.5F, AnimationHelper.createRotationalVector(11.67F, -0.5F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(3.0F, AnimationHelper.createRotationalVector(-1.02F, -7.51F, 2.68F), Transformation.Interpolations.CUBIC),
+            new Keyframe(3.5F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)
+        ))
+        .addBoneAnimation("head", new Transformation(Transformation.Targets.MOVE_ORIGIN,
+            new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(0.5F, AnimationHelper.createTranslationalVector(0.0F, -0.5F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(2.5F, AnimationHelper.createTranslationalVector(0.0F, -0.5F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(3.5F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)
+        ))
+        .build();
 
-    // BABY
+    public static final AnimationDefinition EATING_IN_WATER = AnimationDefinition.Builder.create(2.0F)
+        .addBoneAnimation("head", new Transformation(Transformation.Targets.ROTATE,
+            new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(0.5F, AnimationHelper.createRotationalVector(-45.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(0.625F, AnimationHelper.createRotationalVector(-41.56F, -11.65F, 4.56F), Transformation.Interpolations.CUBIC),
+            new Keyframe(0.875F, AnimationHelper.createRotationalVector(-37.2F, 13.54F, -5.53F), Transformation.Interpolations.CUBIC),
+            new Keyframe(1.125F, AnimationHelper.createRotationalVector(-41.56F, -11.65F, 4.56F), Transformation.Interpolations.CUBIC),
+            new Keyframe(1.375F, AnimationHelper.createRotationalVector(-37.2F, 13.54F, -5.53F), Transformation.Interpolations.CUBIC),
+            new Keyframe(1.5F, AnimationHelper.createRotationalVector(-20.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(2.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)
+        ))
+        .addBoneAnimation("head", new Transformation(Transformation.Targets.MOVE_ORIGIN,
+            new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR),
+            new Keyframe(0.5F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, -0.5F), Transformation.Interpolations.LINEAR),
+            new Keyframe(1.5F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, -0.5F), Transformation.Interpolations.LINEAR),
+            new Keyframe(2.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR)
+        ))
+        .addBoneAnimation("head_and_neck", new Transformation(Transformation.Targets.ROTATE,
+            new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(0.5F, AnimationHelper.createRotationalVector(97.5F, -3.75F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(0.75F, AnimationHelper.createRotationalVector(107.1F, -13.67F, -2.93F), Transformation.Interpolations.CUBIC),
+            new Keyframe(1.0F, AnimationHelper.createRotationalVector(108.34F, 7.38F, 4.03F), Transformation.Interpolations.CUBIC),
+            new Keyframe(1.25F, AnimationHelper.createRotationalVector(107.1F, -13.67F, -2.93F), Transformation.Interpolations.CUBIC),
+            new Keyframe(1.5F, AnimationHelper.createRotationalVector(97.5F, -3.75F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(2.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)
+        ))
+        .build();
 
-    public static final AnimationDefinition BABY_WALK = AnimationDefinition.Builder.create(1f).looping()
-            .addBoneAnimation("root",
-                    new Transformation(Transformation.Targets.ROTATE,
-                            new Keyframe(0f, AnimationHelper.createRotationalVector(0f, -7.5f, 0f),
-                                    Transformation.Interpolations.LINEAR),
-                            new Keyframe(0.5f, AnimationHelper.createRotationalVector(0f, 7.5f, 0f),
-                                    Transformation.Interpolations.LINEAR),
-                            new Keyframe(1f, AnimationHelper.createRotationalVector(0f, -7.5f, 0f),
-                                    Transformation.Interpolations.LINEAR)))
-            .addBoneAnimation("left_leg",
-                    new Transformation(Transformation.Targets.ROTATE,
-                            new Keyframe(0f, AnimationHelper.createRotationalVector(30f, 0f, 0f),
-                                    Transformation.Interpolations.LINEAR),
-                            new Keyframe(0.5f, AnimationHelper.createRotationalVector(-30f, 0f, 0f),
-                                    Transformation.Interpolations.LINEAR),
-                            new Keyframe(1f, AnimationHelper.createRotationalVector(30f, 0f, 0f),
-                                    Transformation.Interpolations.LINEAR)))
-            .addBoneAnimation("right_leg",
-                    new Transformation(Transformation.Targets.ROTATE,
-                            new Keyframe(0f, AnimationHelper.createRotationalVector(-30f, 0f, 0f),
-                                    Transformation.Interpolations.LINEAR),
-                            new Keyframe(0.5f, AnimationHelper.createRotationalVector(30f, 0f, 0f),
-                                    Transformation.Interpolations.LINEAR),
-                            new Keyframe(1f, AnimationHelper.createRotationalVector(-30f, 0f, 0f),
-                                    Transformation.Interpolations.LINEAR))).build();
-    public static final AnimationDefinition BABY_SWIM = AnimationDefinition.Builder.create(1f).looping()
-            .addBoneAnimation("root",
-                    new Transformation(Transformation.Targets.MOVE_ORIGIN,
-                            new Keyframe(0f, AnimationHelper.createTranslationalVector(0f, 5f, 0f),
-                                    Transformation.Interpolations.LINEAR)))
-            .addBoneAnimation("left_leg",
-                    new Transformation(Transformation.Targets.ROTATE,
-                            new Keyframe(0f, AnimationHelper.createRotationalVector(30f, 0f, 0f),
-                                    Transformation.Interpolations.LINEAR),
-                            new Keyframe(0.5f, AnimationHelper.createRotationalVector(-30f, 0f, 0f),
-                                    Transformation.Interpolations.LINEAR),
-                            new Keyframe(1f, AnimationHelper.createRotationalVector(30f, 0f, 0f),
-                                    Transformation.Interpolations.LINEAR)))
-            .addBoneAnimation("right_leg",
-                    new Transformation(Transformation.Targets.ROTATE,
-                            new Keyframe(0f, AnimationHelper.createRotationalVector(-30f, 0f, 0f),
-                                    Transformation.Interpolations.LINEAR),
-                            new Keyframe(0.5f, AnimationHelper.createRotationalVector(30f, 0f, 0f),
-                                    Transformation.Interpolations.LINEAR),
-                            new Keyframe(1f, AnimationHelper.createRotationalVector(-30f, 0f, 0f),
-                                    Transformation.Interpolations.LINEAR))).build();
-    public static final AnimationDefinition BABY_SLEEP = AnimationDefinition.Builder.create(0f).looping()
-            .addBoneAnimation("body",
-                    new Transformation(Transformation.Targets.MOVE_ORIGIN,
-                            new Keyframe(0f, AnimationHelper.createTranslationalVector(0f, -1f, 0f),
-                                    Transformation.Interpolations.LINEAR)))
-            .addBoneAnimation("head",
-                    new Transformation(Transformation.Targets.MOVE_ORIGIN,
-                            new Keyframe(0f, AnimationHelper.createTranslationalVector(0f, -2f, -1f),
-                                    Transformation.Interpolations.LINEAR))).build();
-    public static final AnimationDefinition BABY_FLAP = AnimationDefinition.Builder.create(1.5f).looping()
-            .addBoneAnimation("left_wing",
-                    new Transformation(Transformation.Targets.ROTATE,
-                            new Keyframe(0f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(0.33333f, AnimationHelper.createRotationalVector(0f, 0f, -110f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(0.75f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(1.08333f, AnimationHelper.createRotationalVector(0f, 0f, -110f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(1.5f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC)))
-            .addBoneAnimation("right_wing",
-                    new Transformation(Transformation.Targets.ROTATE,
-                            new Keyframe(0f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(0.33333f, AnimationHelper.createRotationalVector(0f, 0f, 110f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(0.75f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(1.08333f, AnimationHelper.createRotationalVector(0f, 0f, 110f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(1.5f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC))).build();
+    public static final AnimationDefinition SLEEP = AnimationDefinition.Builder.create(1.5F).looping()
+        .addBoneAnimation("leg_right", new Transformation(Transformation.Targets.ROTATE,
+            new Keyframe(0.0F, AnimationHelper.createRotationalVector(90.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR)
+        ))
+        .addBoneAnimation("leg_left", new Transformation(Transformation.Targets.ROTATE,
+            new Keyframe(0.0F, AnimationHelper.createRotationalVector(90.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR)
+        ))
+        .addBoneAnimation("root", new Transformation(Transformation.Targets.MOVE_ORIGIN,
+            new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, -4.0F, 0.0F), Transformation.Interpolations.LINEAR)
+        ))
+        .addBoneAnimation("head_and_neck", new Transformation(Transformation.Targets.ROTATE,
+            new Keyframe(0.0F, AnimationHelper.createRotationalVector(-89.04F, -32.48F, 90.87F), Transformation.Interpolations.LINEAR)
+        ))
+        .addBoneAnimation("head_and_neck", new Transformation(Transformation.Targets.MOVE_ORIGIN,
+            new Keyframe(0.0F, AnimationHelper.createTranslationalVector(-0.5F, -1.0F, -1.0F), Transformation.Interpolations.LINEAR)
+        ))
+        .addBoneAnimation("head", new Transformation(Transformation.Targets.ROTATE,
+            new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, -90.0F, -55.0F), Transformation.Interpolations.LINEAR)
+        ))
+        .addBoneAnimation("head", new Transformation(Transformation.Targets.MOVE_ORIGIN,
+            new Keyframe(0.0F, AnimationHelper.createTranslationalVector(1.3F, -1.0F, 0.0F), Transformation.Interpolations.LINEAR)
+        ))
+        .addBoneAnimation("tail", new Transformation(Transformation.Targets.ROTATE,
+            new Keyframe(0.0F, AnimationHelper.createRotationalVector(5.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR)
+        ))
+        .build();
+
+    public static final AnimationDefinition INTIMIDATE = AnimationDefinition.Builder.create(0.75F).looping()
+        .addBoneAnimation("wing_left_outer", new Transformation(Transformation.Targets.ROTATE,
+            new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(1.25F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)
+        ))
+        .addBoneAnimation("wing_left_inner", new Transformation(Transformation.Targets.ROTATE,
+            new Keyframe(0.0F, AnimationHelper.createRotationalVector(-109.84F, -65.45F, -97.69F), Transformation.Interpolations.CUBIC),
+            new Keyframe(0.375F, AnimationHelper.createRotationalVector(-94.94F, -66.34F, -114.17F), Transformation.Interpolations.CUBIC),
+            new Keyframe(0.625F, AnimationHelper.createRotationalVector(-127.21F, -60.61F, -78.25F), Transformation.Interpolations.CUBIC),
+            new Keyframe(0.75F, AnimationHelper.createRotationalVector(-109.84F, -65.45F, -97.69F), Transformation.Interpolations.CUBIC)
+        ))
+        .addBoneAnimation("wing_left_inner", new Transformation(Transformation.Targets.MOVE_ORIGIN,
+            new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, -4.0F, 2.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(0.75F, AnimationHelper.createTranslationalVector(0.0F, -4.0F, 2.0F), Transformation.Interpolations.CUBIC)
+        ))
+        .addBoneAnimation("wing_right_inner", new Transformation(Transformation.Targets.ROTATE,
+            new Keyframe(0.0F, AnimationHelper.createRotationalVector(-122.92F, 63.26F, 85.88F), Transformation.Interpolations.CUBIC),
+            new Keyframe(0.375F, AnimationHelper.createRotationalVector(-98.68F, 67.0F, 112.64F), Transformation.Interpolations.CUBIC),
+            new Keyframe(0.625F, AnimationHelper.createRotationalVector(-130.4F, 60.27F, 77.4F), Transformation.Interpolations.CUBIC),
+            new Keyframe(0.75F, AnimationHelper.createRotationalVector(-122.92F, 63.26F, 85.88F), Transformation.Interpolations.CUBIC)
+        ))
+        .addBoneAnimation("wing_right_inner", new Transformation(Transformation.Targets.MOVE_ORIGIN,
+            new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, -3.0F, 2.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(0.75F, AnimationHelper.createTranslationalVector(0.0F, -3.0F, 2.0F), Transformation.Interpolations.CUBIC)
+        ))
+        .addBoneAnimation("head_and_neck", new Transformation(Transformation.Targets.ROTATE,
+            new Keyframe(0.0F, AnimationHelper.createRotationalVector(20.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(0.375F, AnimationHelper.createRotationalVector(30.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(0.75F, AnimationHelper.createRotationalVector(20.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)
+        ))
+        .addBoneAnimation("head", new Transformation(Transformation.Targets.ROTATE,
+            new Keyframe(0.375F, AnimationHelper.createRotationalVector(-25.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(0.75F, AnimationHelper.createRotationalVector(-26.09F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)
+        ))
+        .addBoneAnimation("head", new Transformation(Transformation.Targets.MOVE_ORIGIN,
+            new Keyframe(0.375F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, -0.5F), Transformation.Interpolations.CUBIC)
+        ))
+        .build();
+
+    public static final AnimationDefinition FLAP = AnimationDefinition.Builder.create(1.5F).looping()
+        .addBoneAnimation("wing_left_inner", new Transformation(Transformation.Targets.ROTATE,
+            new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(0.3333F, AnimationHelper.createRotationalVector(-27.5F, 0.0F, -110.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(0.75F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(1.0833F, AnimationHelper.createRotationalVector(-27.5F, 0.0F, -110.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(1.5F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)
+        ))
+        .addBoneAnimation("wing_right_inner", new Transformation(Transformation.Targets.ROTATE,
+            new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(0.3333F, AnimationHelper.createRotationalVector(-27.5F, 0.0F, 110.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(0.75F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(1.0833F, AnimationHelper.createRotationalVector(-27.5F, 0.0F, 110.0F), Transformation.Interpolations.CUBIC),
+            new Keyframe(1.5F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)
+        ))
+        .build();
 }

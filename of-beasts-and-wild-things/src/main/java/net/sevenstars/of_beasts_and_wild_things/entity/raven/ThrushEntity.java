@@ -12,7 +12,7 @@ import net.minecraft.world.World;
 import net.sevenstars.of_beasts_and_wild_things.entity.bird.FlyAboutGoal;
 import net.sevenstars.of_beasts_and_wild_things.entity.bird.FlyingBirdEntity;
 
-// The old thrush of Erebor: a small spotted songbird on the raven's model, bolder than the ravens
+// The old thrush of Erebor: a small spotted songbird, bolder than the ravens
 public class ThrushEntity extends FlyingBirdEntity {
     public ThrushEntity(EntityType<? extends AnimalEntity> type, World world) {
         super(type, world);

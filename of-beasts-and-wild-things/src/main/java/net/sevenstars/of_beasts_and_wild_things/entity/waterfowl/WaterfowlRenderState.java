@@ -9,6 +9,6 @@ import net.minecraft.entity.AnimationState;
 public class WaterfowlRenderState extends LivingEntityRenderState {
     public final AnimationState eatState = new AnimationState(), dabbleState = new AnimationState(), preenState = new AnimationState(),
             ruffleState = new AnimationState(), attackState = new AnimationState();
+    public float afloat, calm, looking;
     public WaterfowlVariant variant;
-    public float raise;
 }

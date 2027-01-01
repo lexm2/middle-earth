@@ -69,13 +69,14 @@ public class SwanAdultModel extends SwanEntityModel {
     @Override
     public void setAngles(SwanEntityRenderState state) {
         super.setAngles(state);
+        long time = (long) (state.age * 50.0F);
 
-        this.walkingAnimation.applyWalking(state.limbSwingAnimationProgress, state.limbSwingAmplitude, 6.0f, 1.5f);
-        this.sleepingAnimation.apply(state.sleepingAnimationState, state.age);
-        this.swimmingAnimation.apply(state.swimmingAnimationState, state.age);
-        this.intimidateAnimation.apply(state.intimidateAnimationState, state.age);
+        this.walkingAnimation.applyWalking(state.limbSwingAnimationProgress, state.limbSwingAmplitude * (1.0F - state.swimming), 6.0f, 1.5f);
+        this.sleepingAnimation.apply(time, state.sleeping);
+        this.swimmingAnimation.apply(time, state.swimming);
+        this.intimidateAnimation.apply(time, state.intimidating);
         this.eatAnimation.apply(state.eatAnimationState, state.age, 2.2f);
-        this.swimIdleAnimation.apply(state.swimIdleAnimationState, state.age);
-        this.flapAnimation.apply(state.flapAnimationState, state.age, 3f);
+        if (state.swimIdleAnimationState.isRunning()) this.swimIdleAnimation.apply(state.swimIdleAnimationState.getTimeInMilliseconds(state.age), state.swimming);
+        this.flapAnimation.apply(time * 3, state.flapping);
     }
 }

@@ -4,6 +4,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.Flutterer;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.ai.control.FlightMoveControl;
 import net.minecraft.entity.ai.goal.EscapeDangerGoal;
@@ -21,9 +22,10 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.InterpolatedFlipFlop;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
-import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.ChunkRegion;
 import net.minecraft.world.LocalDifficulty;
@@ -40,6 +42,9 @@ public abstract class FlyingBirdEntity extends BirdEntity implements Flutterer {
     private static final float THRUST = 0.1F;
     private static final float BRAKING_NODES = 6.0F;
 
+    // client only: 0 folded .. 1 spread
+    public final InterpolatedFlipFlop wings = new InterpolatedFlipFlop(4);
+
     protected FlyingBirdEntity(EntityType<? extends AnimalEntity> type, World world) {
         super(type, world);
         this.moveControl = new FlightMoveControl(this, 10, false);
@@ -49,21 +54,26 @@ public abstract class FlyingBirdEntity extends BirdEntity implements Flutterer {
 
     // each kind counts only its own against the cap
     public static <T extends FlyingBirdEntity> boolean canSpawn(EntityType<T> type, WorldAccess world, SpawnReason reason, BlockPos pos, Random random) {
-        return MobEntity.canMobSpawn(type, world, reason, pos, random) && isLightLevelValidForNaturalSpawn(world, pos)
-                && (world instanceof ChunkRegion region ? countGenerated(type, region, pos)
-                : world.getEntitiesByType(type, new Box(pos).expand(CAP_RANGE), bird -> true).size()) < CAP;
+        return MobEntity.canMobSpawn(type, world, reason, pos, random) && isLightLevelValidForNaturalSpawn(world, pos) && countNearby(type, world, pos) < CAP;
     }
 
-    // while a chunk generates its entities are only saved data
-    private static long countGenerated(EntityType<?> type, ChunkRegion region, BlockPos pos) {
+    private static long countNearby(EntityType<?> type, WorldAccess world, BlockPos pos) {
+        if (!(world instanceof ChunkRegion)) return world.getEntitiesByType(type, new Box(pos).expand(CAP_RANGE), bird -> true).size();
+        // while a chunk generates its entities are only saved data, and other threads may be filling the neighbours' lists
+        if (!(world.getChunk(pos) instanceof ProtoChunk chunk)) return 0;
         String id = EntityType.getId(type).toString();
-        return ChunkPos.stream(new ChunkPos(pos), CAP_RANGE >> 4)
-                .filter(chunk -> region.isChunkLoaded(chunk.x, chunk.z))
-                .map(chunk -> region.getChunk(chunk.x, chunk.z))
-                .filter(ProtoChunk.class::isInstance)
-                .flatMap(chunk -> ((ProtoChunk) chunk).getEntities().stream())
-                .filter(entity -> id.equals(entity.getString("id", "")))
-                .count();
+        return chunk.getEntities().stream().filter(entity -> id.equals(entity.getString("id", ""))).count();
+    }
+
+    // where to aim to fly to a spot at this height: more than they would climb on foot, so they take off even when it isn't open air there
+    int flightY(double targetY) {
+        return Math.max(MathHelper.floor(targetY), this.getBlockY()) + WalkingBirdPathNodeMaker.FLIGHT_HEIGHT;
+    }
+
+    // vanilla mobs ignore players on Peaceful
+    @Override
+    public boolean canTarget(LivingEntity target) {
+        return target.canTakeDamage();
     }
 
     // takes priorities 0 to 2
@@ -73,7 +83,7 @@ public abstract class FlyingBirdEntity extends BirdEntity implements Flutterer {
             @Override
             protected boolean findTarget() {
                 if (!super.findTarget()) return false;
-                this.targetY += WalkingBirdPathNodeMaker.FLIGHT_HEIGHT;
+                this.targetY = flightY(this.targetY);
                 return true;
             }
         });
@@ -114,6 +124,16 @@ public abstract class FlyingBirdEntity extends BirdEntity implements Flutterer {
     @Override
     public boolean isInAir() {
         return !this.isOnGround() && !this.isTouchingWater();
+    }
+
+    protected boolean spreadsWings() {
+        return this.isInAir();
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (this.getEntityWorld().isClient()) this.wings.tick(this.spreadsWings());
     }
 
     @Override
