@@ -32,29 +32,40 @@ public class Stations {
     private List<BlockPos> workplace = List.of();
     // Stations passed over at the next look, as it could walk to none of those before
     private int skipped;
+    // The look under way found none to go to, or not yet
+    private boolean lacking;
 
     void clear() {
         workplace = List.of();
+        lacking = false;
+    }
+
+    // At the end of a look. With none to go to the next one looks for a new workplace, past the stations it tried if it had none
+    void passOver() {
+        if(!lacking)
+            return;
+        if(workplace.isEmpty())
+            skipped += Spots.TRIES;
+        clear();
     }
 
     // An animal for a stables master, or else a block
     Optional<Duties.Stop> next(ServerWorld world, NpcEntity npc, NpcJob.Work work) {
+        lacking = false;
         // Animals walk about, so they are looked for each time
         Optional<Duties.Stop> animal = npc.identity().job().filter(job -> job.matchesKey(NpcJobs.STABLES_MASTER)).isPresent() ? choose(world, npc, nearest(npc, stalls(world, npc)), Duties.Kind.TEND) : Optional.empty();
         return animal.or(() -> block(world, npc, work));
     }
 
-    // With none left it looks for a new workplace the next time
     private Optional<Duties.Stop> block(ServerWorld world, NpcEntity npc, NpcJob.Work work) {
         if(workplace.isEmpty()) {
             List<BlockPos> found = around(world, npc.bed(), work);
+            if(skipped >= found.size())
+                skipped = 0;
             workplace = nearest(npc, found.stream().skip(skipped).toList());
-            if(workplace.isEmpty())
-                skipped = skipped + Spots.TRIES < found.size() ? skipped + Spots.TRIES : 0;
         }
         Optional<Duties.Stop> next = choose(world, npc, workplace.stream().filter(station -> world.getBlockState(station).isIn(work.station())).toList(), Duties.Kind.TRADE);
-        if(next.isEmpty())
-            clear();
+        lacking = next.isEmpty();
         return next;
     }
 
@@ -66,14 +77,14 @@ public class Stations {
     // One nobody else is bound for if there is any, or the same one again
     private static Optional<Duties.Stop> choose(ServerWorld world, NpcEntity npc, List<BlockPos> workplace, Duties.Kind kind) {
         Set<BlockPos> taken = Spots.taken(Spots.others(world, npc));
-        List<BlockPos> stations = Util.copyShuffled(workplace.stream(), npc.getRandom());
+        List<BlockPos> stations = Util.copyShuffled(workplace.stream(), npc.duties().random());
         stations.sort(Comparator.comparing((BlockPos station) -> taken.contains(station)).thenComparing(station -> npc.duties().place().filter(station::equals).isPresent()));
         return firstPath(npc, stations).map(path -> new Duties.Stop(path.getTarget(), kind));
     }
 
     // To where it would count as being at the station, which vanilla's own test does not say of corners and one at head height
     private static Optional<Path> firstPath(NpcEntity npc, List<BlockPos> stations) {
-        return Spots.firstPath(npc, stations, 1, path -> path.getEnd() != null && NpcSchedule.atStation(feet(npc, path.getEnd().getBlockPos()), path.getTarget()));
+        return npc.duties().firstPath(npc, stations, 1, path -> path.getEnd() != null && NpcSchedule.atStation(feet(npc, path.getEnd().getBlockPos()), path.getTarget()));
     }
 
     // The cell its feet are in there, which on a dirt path or a slab is the one below the node

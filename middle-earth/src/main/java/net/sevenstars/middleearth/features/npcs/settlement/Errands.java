@@ -43,7 +43,7 @@ public class Errands {
             Duties.Kind.GATHER, (world, npc) -> land(world, npc).filter(top -> Duties.Kind.GATHER.isDoneTo(world.getBlockState(top))).toList(),
             Duties.Kind.CHOP, (world, npc) -> land(world, npc).map(top -> trunk(world, top)).flatMap(Optional::stream).toList(),
             Duties.Kind.FISH, (world, npc) -> land(world, npc).filter(top -> bank(world, top) && Spots.site(world, top).isEmpty()).toList(),
-            Duties.Kind.HUNT, (world, npc) -> Util.copyShuffled(prey(world, npc, new Box(npc.bed()).expand(REACH)).stream().map(Entity::getBlockPos), npc.getRandom()),
+            Duties.Kind.HUNT, (world, npc) -> Util.copyShuffled(prey(world, npc, new Box(npc.bed()).expand(REACH)).stream().map(Entity::getBlockPos), npc.duties().random()),
             Duties.Kind.MEET, Pastimes::square);
 
     // The first kind, in a random order but for a woodcutter, who goes for a tree before anything else, with any place here that nobody else is bound for. If it can walk to none of the few it tries it looks again later, as each try is a path search
@@ -51,7 +51,7 @@ public class Errands {
         // In the rain only about the house
         Set<Duties.Kind> kinds = Spots.rains(world, npc) ? Set.of(Duties.Kind.CHORE) : PLACES.keySet();
         Set<BlockPos> taken = Spots.taken(Spots.others(world, npc));
-        List<Duties.Kind> order = Util.copyShuffled(kinds.stream(), npc.getRandom());
+        List<Duties.Kind> order = Util.copyShuffled(kinds.stream(), npc.duties().random());
         boolean woodcutter = npc.identity().job().filter(job -> job.matchesKey(NpcJobs.WOODCUTTER)).isPresent();
         if(woodcutter && order.remove(Duties.Kind.CHOP))
             order.addFirst(Duties.Kind.CHOP);
@@ -67,7 +67,7 @@ public class Errands {
                 return found;
             }
             // It stands where its prey is in range, which somebody else can be bound for
-            return Spots.firstPath(npc, places, SHOT, Path::reachesTarget).map(path -> new Duties.Stop(path.getEnd().getBlockPos(), kind)).filter(stop -> !taken.contains(stop.pos()));
+            return npc.duties().firstPath(npc, places, SHOT, path -> path.reachesTarget() && !taken.contains(path.getEnd().getBlockPos())).map(path -> new Duties.Stop(path.getEnd().getBlockPos(), kind));
         }
         return Optional.empty();
     }
@@ -86,14 +86,14 @@ public class Errands {
     private static List<BlockPos> chores(ServerWorld world, NpcEntity npc) {
         BlockPos bed = npc.bed();
         List<BlockPos> chores = new ArrayList<>();
-        for(BlockPos pos : BlockPos.iterateRandomly(npc.getRandom(), SAMPLES, bed.getX() - HOUSE, bed.getY() - HOUSE_HEIGHT, bed.getZ() - HOUSE, bed.getX() + HOUSE, bed.getY() + HOUSE_HEIGHT, bed.getZ() + HOUSE))
+        for(BlockPos pos : BlockPos.iterateRandomly(npc.duties().random(), SAMPLES, bed.getX() - HOUSE, bed.getY() - HOUSE_HEIGHT, bed.getZ() - HOUSE, bed.getX() + HOUSE, bed.getY() + HOUSE_HEIGHT, bed.getZ() + HOUSE))
             if(world.isPosLoaded(pos) && Duties.Kind.CHORE.isDoneTo(world.getBlockState(pos)) && !world.hasRain(pos.up()))
                 chores.add(pos.toImmutable());
         return chores;
     }
 
     private static Stream<BlockPos> land(ServerWorld world, NpcEntity npc) {
-        return Spots.columns(world, npc.getRandom(), npc.bed(), REACH, SAMPLES).stream();
+        return Spots.columns(world, npc.duties().random(), npc.bed(), REACH, SAMPLES).stream();
     }
 
     // The foot of a tree: logs with leaves over them, which a house's have not

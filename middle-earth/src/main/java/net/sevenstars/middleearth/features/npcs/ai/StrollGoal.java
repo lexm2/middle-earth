@@ -7,6 +7,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
+import net.sevenstars.middleearth.features.npcs.pathing.NpcNavigation;
 import net.sevenstars.middleearth.features.npcs.settlement.Spots;
 import org.jetbrains.annotations.Nullable;
 
@@ -31,7 +32,7 @@ public class StrollGoal extends WanderAroundFarGoal {
     // Not in a fight: the melee goal rests up to a second between two chases
     @Override
     public boolean canStart() {
-        return npc.getTarget() == null && super.canStart();
+        return npc.getTarget() == null && !NpcNavigation.waitsToSearch(npc) && super.canStart();
     }
 
     // Over when its home has moved, as at the start of work: it would walk past its station and out again

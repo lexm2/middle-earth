@@ -19,7 +19,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 // What there is to go to round a resident's bed, and whether it can walk there
@@ -96,17 +95,6 @@ public class Spots {
     }
 
     static Optional<Duties.Stop> reachable(NpcEntity npc, List<BlockPos> places, Duties.Kind kind) {
-        return firstPath(npc, places, 1, Path::reachesTarget).map(path -> new Duties.Stop(path.getTarget(), kind));
-    }
-
-    // The first way found to one of a few places, searched to within the distance and ending where it should
-    static Optional<Path> firstPath(NpcEntity npc, List<BlockPos> places, int distance, Predicate<Path> arrives) {
-        for(BlockPos place : places.subList(0, Math.min(TRIES, places.size()))) {
-            // Unlike the search without a length, this one does not move a solid target up
-            Path path = npc.getNavigation().findPathTo(place, distance, LONGEST);
-            if(path != null && arrives.test(path))
-                return Optional.of(path);
-        }
-        return Optional.empty();
+        return npc.duties().firstPath(npc, places, 1, Path::reachesTarget).map(path -> new Duties.Stop(path.getTarget(), kind));
     }
 }

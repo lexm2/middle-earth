@@ -21,19 +21,19 @@ class Rounds {
 
     static Optional<Duties.Stop> round(ServerWorld world, NpcEntity npc) {
         BlockPos bed = npc.bed();
-        List<BlockPos> cells = npc.household().underground() ? halls(world, npc.getRandom(), bed) : openGround(world, npc, bed);
+        List<BlockPos> cells = npc.household().underground() ? halls(world, npc.duties().random(), bed) : openGround(world, npc, bed);
         // A whole floor, which most roofs are not
         List<BlockPos> spots = cells.stream().filter(spot -> spot.isWithinDistance(bed, NpcSchedule.HOME_RADIUS) && Spots.onWholeFloor(world, spot)).toList();
         return Spots.reachable(npc, spots, Duties.Kind.ROUND);
     }
 
     private static List<BlockPos> openGround(ServerWorld world, NpcEntity npc, BlockPos bed) {
-        List<BlockPos> cells = Spots.columns(world, npc.getRandom(), bed, NpcSchedule.HOME_RADIUS, SAMPLES);
+        List<BlockPos> cells = Spots.columns(world, npc.duties().random(), bed, NpcSchedule.HOME_RADIUS, SAMPLES);
         // The ring alone leaves out the ends of the widest sites
         Optional<BlockBox> grounds = Spots.grounds(world, bed);
         npc.household().refuge().ifPresent(ring -> cells.removeIf(cell -> !ring.within(cell) && grounds.filter(box -> Spots.isOn(box, cell)).isEmpty()));
         // Every other time the highest first, which are its walls where a way leads up
-        if(npc.getRandom().nextBoolean())
+        if(npc.duties().random().nextBoolean())
             cells.sort(Comparator.comparingInt(BlockPos::getY).reversed());
         return cells;
     }

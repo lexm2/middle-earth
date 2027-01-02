@@ -35,9 +35,9 @@ public class Pastimes {
     private static final int INDOORS = 8;
 
     static Optional<Duties.Stop> pastime(ServerWorld world, NpcEntity npc) {
-        if(npc.getRandom().nextInt(STROLLS) == 0)
+        if(npc.duties().random().nextInt(STROLLS) == 0)
             return Optional.empty();
-        boolean stands = habits(npc).nextInt(STANDS) == 0 ^ npc.getRandom().nextInt(CHANGES) == 0;
+        boolean stands = habits(npc).nextInt(STANDS) == 0 ^ npc.duties().random().nextInt(CHANGES) == 0;
         return stands ? stand(world, npc).or(() -> sit(world, npc)) : sit(world, npc).or(() -> stand(world, npc));
     }
 
@@ -51,10 +51,10 @@ public class Pastimes {
 
     // Every other time with something to eat
     private static Optional<Duties.Stop> sit(ServerWorld world, NpcEntity npc) {
-        Optional<Item> meal = npc.getRandom().nextBoolean() ? Optional.empty() : Registries.ITEM.getRandomEntry(ItemTagsME.NPC_MEALS, habits(npc)).map(RegistryEntry::value);
+        Optional<Item> meal = npc.duties().random().nextBoolean() ? Optional.empty() : Registries.ITEM.getRandomEntry(ItemTagsME.NPC_MEALS, habits(npc)).map(RegistryEntry::value);
         List<BlockPos> seats = seats(world, npc);
         // With no way to its favourites any other will do
-        return Spots.reachable(npc, seats, Duties.Kind.SIT).or(() -> Spots.reachable(npc, Util.copyShuffled(seats.stream().skip(Spots.TRIES), npc.getRandom()), Duties.Kind.SIT)).map(stop -> new Duties.Stop(stop.pos(), stop.kind(), meal));
+        return Spots.reachable(npc, seats, Duties.Kind.SIT).or(() -> Spots.reachable(npc, Util.copyShuffled(seats.stream().skip(Spots.TRIES), npc.duties().random()), Duties.Kind.SIT)).map(stop -> new Duties.Stop(stop.pos(), stop.kind(), meal));
     }
 
     private static List<BlockPos> seats(ServerWorld world, NpcEntity npc) {
@@ -70,7 +70,7 @@ public class Pastimes {
         Optional<StructureStart> site = Spots.site(world, npc.bed());
         if(site.isEmpty() || npc.household().underground() || Spots.rains(world, npc))
             return List.of();
-        List<BlockPos> floors = Spots.columns(world, npc.getRandom(), site.get().getChildren().getFirst().getBoundingBox().getCenter(), SQUARE, SAMPLES);
+        List<BlockPos> floors = Spots.columns(world, npc.duties().random(), site.get().getChildren().getFirst().getBoundingBox().getCenter(), SQUARE, SAMPLES);
         return free(world, npc, floors).stream().filter(spot -> Spots.onWholeFloor(world, spot) && !Spots.bare(world, spot.down())).toList();
     }
 
@@ -80,7 +80,7 @@ public class Pastimes {
         Set<BlockPos> taken = Spots.taken(others);
         BlockPos bed = npc.bed();
         List<BlockPos> free = spots.stream().filter(spot -> !taken.contains(spot)).sorted(Comparator.comparingLong(spot -> MathHelper.hashCode(spot.subtract(bed)))).collect(Collectors.toList());
-        if(npc.getRandom().nextBoolean()) {
+        if(npc.duties().random().nextBoolean()) {
             List<BlockPos> company = others.stream().filter(other -> other.duties().atLeisure()).flatMap(other -> other.duties().place().stream()).toList();
             free.sort(Comparator.comparing(spot -> company.stream().noneMatch(other -> other.isWithinDistance(spot, COMPANY))));
         }

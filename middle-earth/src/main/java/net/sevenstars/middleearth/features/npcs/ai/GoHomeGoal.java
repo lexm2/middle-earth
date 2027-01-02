@@ -44,7 +44,9 @@ public class GoHomeGoal extends Goal {
     // Not every time it is asked: a home with no way to it costs a search
     @Override
     public boolean canStart() {
-        return npc.getRandom().nextInt(10) == 0 && !npc.isInPositionTargetRange() && npc.getEntityWorld().isPosLoaded(npc.getPositionTarget()) && mayTry(npc.getPositionTarget());
+        if(npc.getRandom().nextInt(10) != 0 || NpcNavigation.waitsToSearch(npc))
+            return false;
+        return !npc.isInPositionTargetRange() && npc.getEntityWorld().isPosLoaded(npc.getPositionTarget()) && mayTry(npc.getPositionTarget());
     }
 
     // A home further than its radius from the one it failed for is a new place; the same one is tried after the wait, or sooner when a block has changed near it since its way was searched for

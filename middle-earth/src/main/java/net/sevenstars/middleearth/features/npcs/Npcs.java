@@ -7,6 +7,7 @@ import net.minecraft.item.Items;
 import net.minecraft.registry.RegistryKeys;
 import net.sevenstars.middleearth.common.feature.Feature;
 import net.sevenstars.middleearth.features.npcs.classes.NpcRegistry;
+import net.sevenstars.middleearth.features.npcs.pathing.NpcNavigation;
 import net.sevenstars.middleearth.features.npcs.settlement.OffLimits;
 import net.sevenstars.middleearth.features.npcs.settlement.Residents;
 import net.sevenstars.middleearth.features.npcs.wild.WildFolk;
@@ -18,6 +19,7 @@ public class Npcs implements Feature {
         NpcEntityTypes.ALL.forEach(type -> FabricDefaultAttributeRegistry.register(type, NpcEntity.setAttributes()));
         // Vanilla gives its own eggs theirs before the mod's items exist
         DispenserBlock.registerBehavior(NpcItems.NPC_SPAWN_EGG, DispenserBlock.BEHAVIORS.get(Items.PIG_SPAWN_EGG));
+        NpcNavigation.register();
         Residents.register();
         LostMount.register();
         WildFolk.register();

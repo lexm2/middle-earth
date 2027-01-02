@@ -4,6 +4,7 @@ import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.mob.MobEntity;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.NpcTargets;
+import net.sevenstars.middleearth.features.npcs.pathing.NpcNavigation;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -53,7 +54,7 @@ public class RemountGoal extends Goal {
             // Refused for the first three seconds after a fall
             npc.startRiding(mount);
         }
-        else if(--repath <= 0) {
+        else if(--repath <= 0 && !NpcNavigation.waitsToSearch(npc)) {
             repath = getTickCount(REPATH);
             npc.getNavigation().startMovingTo(mount, speed);
         }

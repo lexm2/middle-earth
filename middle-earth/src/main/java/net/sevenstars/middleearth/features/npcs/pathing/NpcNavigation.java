@@ -1,10 +1,12 @@
 package net.sevenstars.middleearth.features.npcs.pathing;
 
 import com.google.common.collect.MapMaker;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.ai.pathing.MobNavigation;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathNodeNavigator;
+import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -26,6 +28,11 @@ public class NpcNavigation extends MobNavigation {
     private static final int REPLAN_INTERVAL = 20;
     // Blocks a hop rises
     private static final double HOP = 1.25;
+    // Searching in a server tick after which those in no hurry wait for the next
+    private static final long SEARCH_TIME = 5 * Util.NANOS_PER_MILLI;
+
+    // What all searches of this server tick took, in nanoseconds
+    private static long searchTime;
 
     // World time of the last such change that was not a door or gate it may open
     private long changedNearby;
@@ -41,6 +48,20 @@ public class NpcNavigation extends MobNavigation {
         setMaxFollowRange(FOLLOW_RANGE);
         setRangeMultiplier(SEARCH);
         setCanOpenDoors(true);
+    }
+
+    public static void register() {
+        ServerTickEvents.START_SERVER_TICK.register(server -> searchTime = 0);
+    }
+
+    // No search time is left in this tick, and it neither fights nor hides. Asked before a search: a refused one would look like no way there
+    public static boolean waitsToSearch(NpcEntity npc) {
+        return searchTime >= SEARCH_TIME && npc.getTarget() == null && !NpcAlarm.hides(npc);
+    }
+
+    // One that began at this nano time, by an NPC or its mount
+    public static void countSearch(long began) {
+        searchTime += System.nanoTime() - began;
     }
 
     @Override
@@ -66,7 +87,9 @@ public class NpcNavigation extends MobNavigation {
         Path underWay = currentPath;
         if(walked == null || !targets.contains(walked.target()))
             currentPath = null;
+        long began = System.nanoTime();
         Path path = super.findPathToAny(targets, range, above, distance, length);
+        countSearch(began);
         currentPath = underWay;
         if(path != null && path != underWay)
             searches.put(path, new Search(path.getTarget(), distance, (int) length));
@@ -114,10 +137,10 @@ public class NpcNavigation extends MobNavigation {
     }
 
     // Vanilla replans to its last search's target, with the full follow range, and even a walk that was stopped
-    // It can't search in mid-air and drops the path, so wait until it lands. tick() retries
+    // It can't search in mid-air and drops the path, so wait until it lands, or for its turn. tick() retries
     @Override
     public void recalculatePath() {
-        inRecalculationCooldown = !isAtValidPosition() || world.getTime() - lastRecalculateTime <= REPLAN_INTERVAL;
+        inRecalculationCooldown = !isAtValidPosition() || world.getTime() - lastRecalculateTime <= REPLAN_INTERVAL || waitsToSearch((NpcEntity) entity);
         if(inRecalculationCooldown || currentPath == null || walked == null)
             return;
         currentPath = null;
