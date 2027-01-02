@@ -57,15 +57,12 @@ public class SoundingWave extends NoRenderParticle {
             spawnRing(age);
         if (age++ < lastAge)
             return;
-        if (echo != null)
-            playEcho(echo);
+        if (echo != null) {
+            world.playSoundAtBlockCenterClient(echo.source(), echo.sound(), SoundCategory.BLOCKS, Echo.VOLUME, 1.0f, false);
+            if (!echo.ore())
+                shakeDust();
+        }
         markDead();
-    }
-
-    private void playEcho(Echo echo) {
-        world.playSoundAtBlockCenterClient(echo.source(), echo.sound(), SoundCategory.BLOCKS, Echo.VOLUME, 1.0f, false);
-        if (!echo.ore())
-            shakeDust();
     }
 
     private void spawnRing(int ring) {

@@ -27,7 +27,7 @@ public record Echo(SoundEvent sound, BlockPos source, int layer, boolean ore) {
     public static final float VOLUME = 2;
 
     // The nearest ore behind the wall, or the rarest for a hammer that knows each ore. Without one, the open space that stops the sound
-    public static Optional<Echo> find(World world, BlockPos wall, Direction side, int depth, int radius, Hearing hearing) {
+    public static Optional<Echo> find(World world, BlockPos wall, Direction side, int depth, Hearing hearing) {
         // So the sounds can be learned on ore in plain sight
         OreEcho tapped = OreEcho.of(world.getBlockState(wall));
         if (tapped != null)
@@ -44,7 +44,7 @@ public record Echo(SoundEvent sound, BlockPos source, int layer, boolean ore) {
             if (center.getY() < world.getBottomY())
                 break;
 
-            for (BlockPos pos : BlockPos.iterateInSquare(center, radius, across, along)) {
+            for (BlockPos pos : BlockPos.iterateInSquare(center, 1, across, along)) {
                 OreEcho ore = OreEcho.of(world.getBlockState(pos));
                 if (ore == null || (rarest != null && ore.compareTo(rarest) >= 0))
                     continue;
