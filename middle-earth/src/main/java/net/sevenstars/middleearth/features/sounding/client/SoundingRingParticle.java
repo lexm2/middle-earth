@@ -13,14 +13,14 @@ import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.features.sounding.Echo;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 // Lies flat on the wall and glows, its top pointing the way it moves. Only drawn where the wall is even
 public class SoundingRingParticle extends BillboardParticle {
-    // Placeholder from vanilla
-    private static final Identifier TEXTURE = Identifier.ofVanilla("generic_7");
+    private static final Identifier TEXTURE = MiddleEarth.id("sounding_ring");
     private static final int FADE_TICKS = 10;
     private static final float DISTANCE = 50;
     private static final float SIZE = 0.09f;
