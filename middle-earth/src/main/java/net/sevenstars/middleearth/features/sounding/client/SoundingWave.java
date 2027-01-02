@@ -17,11 +17,14 @@ import org.jetbrains.annotations.Nullable;
 public class SoundingWave extends NoRenderParticle {
     private static final int RINGS = 6;
     private static final int RING_PIECES = 24;
+    // How long the rings run back, the first one brings the answer
+    private static final int SHORTEST_BACK_TICKS = 4;
+    private static final int BACK_TICKS_PER_LAYER = 2;
     private static final int CHIPS = 6;
     private static final int HOLLOW_DUST = 24;
     private static final double HOLLOW_DUST_RADIUS = 1.5;
 
-    private final Vec3d hit;
+    private final Vec3d center;
     private final Direction side;
     @Nullable
     private final Echo echo;
@@ -30,15 +33,16 @@ public class SoundingWave extends NoRenderParticle {
 
     public SoundingWave(ClientWorld world, Vec3d hit, Direction side, @Nullable Echo echo) {
         super(world, hit.x, hit.y, hit.z);
-        this.hit = hit;
+        this.center = hit.offset(side, 0.05);
         this.side = side;
         this.echo = echo;
         if (echo == null) {
             this.backTicks = 0;
             this.lastAge = RINGS - 1;
         } else {
-            this.lastAge = echo.answerTicks();
-            this.backTicks = echo.isHollow() ? 0 : lastAge - Echo.RETURN_TICKS;
+            int runBack = SHORTEST_BACK_TICKS + echo.layer() * BACK_TICKS_PER_LAYER;
+            this.lastAge = SoundingRingParticle.RETURN_TICKS + runBack;
+            this.backTicks = echo.isHollow() ? 0 : runBack;
         }
 
         BlockPos wall = WallSurface.posBehind(hit, side);
@@ -59,13 +63,12 @@ public class SoundingWave extends NoRenderParticle {
     }
 
     private void playEcho(Echo echo) {
-        world.playSoundAtBlockCenterClient(echo.source(), echo.sound(), SoundCategory.BLOCKS, 1.0f, 1.0f, false);
+        world.playSoundAtBlockCenterClient(echo.source(), echo.sound(), SoundCategory.BLOCKS, Echo.VOLUME, 1.0f, false);
         if (echo.isHollow())
             shakeDust();
     }
 
     private void spawnRing(int ring) {
-        Vec3d center = aboveWall(Vec3d.ZERO);
         // Every other ring is turned half a step, or the pieces line up as spokes
         float turn = ring % 2 * 0.5f;
         for (int i = 0; i < RING_PIECES; i++) {
@@ -77,13 +80,9 @@ public class SoundingWave extends NoRenderParticle {
     private void shakeDust() {
         for (int i = 0; i < HOLLOW_DUST; i++) {
             Vec3d outward = WallSurface.heading(WallSurface.rotation(side, random.nextFloat() * MathHelper.TAU));
-            Vec3d point = aboveWall(outward.multiply(random.nextDouble() * HOLLOW_DUST_RADIUS));
+            Vec3d point = center.add(outward.multiply(random.nextDouble() * HOLLOW_DUST_RADIUS));
             if (WallSurface.isAgainst(world, point, side))
                 world.addParticleClient(new BlockStateParticleEffect(ParticleTypes.BLOCK, world.getBlockState(WallSurface.posBehind(point, side))), point.x, point.y, point.z, 0, 0, 0);
         }
-    }
-
-    private Vec3d aboveWall(Vec3d offset) {
-        return hit.add(offset).offset(side, 0.05);
     }
 }

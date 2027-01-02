@@ -110,7 +110,7 @@ public class ItemTagProvider extends FabricTagProvider.ItemTagProvider {
         valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of("minecraft", "enchantable/durability"))).add(ArmorTags.armors.toArray(new Item[0]));
         valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of("minecraft", "enchantable/durability"))).add(WeaponEnchants.weapons.toArray(new Item[0]));
         valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of("minecraft", "enchantable/durability"))).add(SmithingItems.smithingHammers.toArray(new Item[0]));
-        valueLookupBuilder(ItemTags.DURABILITY_ENCHANTABLE).add(SoundingItems.soundingHammers.toArray(new Item[0]));
+        valueLookupBuilder(ItemTags.DURABILITY_ENCHANTABLE).add(SoundingItems.BRONZE_SOUNDING_HAMMER, SoundingItems.STEEL_SOUNDING_HAMMER, SoundingItems.KHAZAD_STEEL_SOUNDING_HAMMER);
         valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of("minecraft", "enchantable/durability"))).add(Crossbows.crossbows.toArray(new Item[0]));
         valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of("minecraft", "enchantable/vanishing"))).add(ArmorTags.armors.toArray(new Item[0]));
         valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of("minecraft", "enchantable/vanishing"))).add(WeaponEnchants.weapons.toArray(new Item[0]));
@@ -290,6 +290,7 @@ public class ItemTagProvider extends FabricTagProvider.ItemTagProvider {
         copy(BlockTagsME.SILVER_ORES, ItemTagsME.SILVER_ORES);
         copy(BlockTags.GOLD_ORES, ItemTags.GOLD_ORES);
         copy(BlockTags.IRON_ORES, ItemTags.IRON_ORES);
+        copy(BlockTags.EMERALD_ORES, ItemTags.EMERALD_ORES);
         copy(BlockTagsME.MITHRIL_ORES, ItemTagsME.MITHRIL_ORES);
 
         // Warg armor has a tinted icon, but no texture that shows a dye on the warg

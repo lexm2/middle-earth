@@ -164,146 +164,92 @@
   },
   "sounding_hollow": {
     "sounds": [
-      {
-        "name": "middle-earth:sounding_hammer/hollow",
-        "attenuation_distance": 32
-      }
+      "middle-earth:sounding_hammer/hollow"
     ]
   },
   "sounding_coal": {
     "sounds": [
-      {
-        "name": "middle-earth:sounding_hammer/coal",
-        "attenuation_distance": 32
-      }
+      "middle-earth:sounding_hammer/coal"
     ]
   },
   "sounding_lead": {
     "sounds": [
-      {
-        "name": "middle-earth:sounding_hammer/lead",
-        "attenuation_distance": 32
-      }
+      "middle-earth:sounding_hammer/lead"
     ]
   },
   "sounding_iron": {
     "sounds": [
-      {
-        "name": "middle-earth:sounding_hammer/iron",
-        "attenuation_distance": 32
-      }
+      "middle-earth:sounding_hammer/iron"
     ]
   },
   "sounding_copper": {
     "sounds": [
-      {
-        "name": "middle-earth:sounding_hammer/copper",
-        "attenuation_distance": 32
-      }
+      "middle-earth:sounding_hammer/copper"
     ]
   },
   "sounding_tin": {
     "sounds": [
-      {
-        "name": "middle-earth:sounding_hammer/tin",
-        "attenuation_distance": 32
-      }
+      "middle-earth:sounding_hammer/tin"
     ]
   },
   "sounding_gold": {
     "sounds": [
-      {
-        "name": "middle-earth:sounding_hammer/gold",
-        "attenuation_distance": 32
-      }
+      "middle-earth:sounding_hammer/gold"
     ]
   },
   "sounding_silver": {
     "sounds": [
-      {
-        "name": "middle-earth:sounding_hammer/silver",
-        "attenuation_distance": 32
-      }
+      "middle-earth:sounding_hammer/silver"
     ]
   },
   "sounding_emerald": {
     "sounds": [
-      {
-        "name": "middle-earth:sounding_hammer/emerald",
-        "attenuation_distance": 32
-      }
+      "middle-earth:sounding_hammer/emerald"
     ]
   },
   "sounding_ruby": {
     "sounds": [
-      {
-        "name": "middle-earth:sounding_hammer/ruby",
-        "attenuation_distance": 32
-      }
+      "middle-earth:sounding_hammer/ruby"
     ]
   },
   "sounding_sapphire": {
     "sounds": [
-      {
-        "name": "middle-earth:sounding_hammer/sapphire",
-        "attenuation_distance": 32
-      }
+      "middle-earth:sounding_hammer/sapphire"
     ]
   },
   "sounding_adamant": {
     "sounds": [
-      {
-        "name": "middle-earth:sounding_hammer/adamant",
-        "attenuation_distance": 32
-      }
+      "middle-earth:sounding_hammer/adamant"
     ]
   },
   "sounding_mithril": {
     "sounds": [
-      {
-        "name": "middle-earth:sounding_hammer/mithril",
-        "attenuation_distance": 32
-      }
+      "middle-earth:sounding_hammer/mithril"
     ]
   },
   "sounding_ore": {
     "sounds": [
-      {
-        "name": "middle-earth:sounding_hammer/ore",
-        "attenuation_distance": 32
-      }
+      "middle-earth:sounding_hammer/ore"
     ]
   },
   "sounding_common_metal": {
     "sounds": [
-      {
-        "name": "middle-earth:sounding_hammer/common_metal",
-        "attenuation_distance": 32
-      }
+      "middle-earth:sounding_hammer/common_metal"
     ]
   },
   "sounding_precious_metal": {
     "sounds": [
-      {
-        "name": "middle-earth:sounding_hammer/precious_metal",
-        "attenuation_distance": 32
-      }
+      "middle-earth:sounding_hammer/precious_metal"
     ]
   },
   "sounding_gem": {
     "sounds": [
-      {
-        "name": "middle-earth:sounding_hammer/gem",
-        "attenuation_distance": 32
-      }
+      "middle-earth:sounding_hammer/gem"
     ]
   },
   "sounding_strange": {
     "sounds": [
-      {
-        "name": "middle-earth:sounding_hammer/strange",
-        "attenuation_distance": 32
-      }
+      "middle-earth:sounding_hammer/strange"
     ]
   }
 }

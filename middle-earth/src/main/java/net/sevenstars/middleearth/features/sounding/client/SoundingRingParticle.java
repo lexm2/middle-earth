@@ -11,17 +11,20 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Easing;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.sevenstars.middleearth.MiddleEarth;
-import net.sevenstars.middleearth.features.sounding.Echo;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 // Lies flat on the wall and glows, its top pointing the way it moves. Only drawn where the wall is even
 public class SoundingRingParticle extends BillboardParticle {
     private static final Identifier TEXTURE = MiddleEarth.id("sounding_ring");
+    private static final int OUT_TICKS = 14;
     private static final int FADE_TICKS = 10;
+    // When it starts back, after the wait at the far end
+    static final int RETURN_TICKS = OUT_TICKS + 60;
     private static final float DISTANCE = 50;
     private static final float SIZE = 0.09f;
     // Or the far side of the ring is too small to see
@@ -47,7 +50,7 @@ public class SoundingRingParticle extends BillboardParticle {
         this.center = center;
         this.side = side;
         this.backTicks = backTicks;
-        this.returnAge = backTicks > 0 ? Echo.RETURN_TICKS : Echo.OUT_TICKS + FADE_TICKS;
+        this.returnAge = backTicks > 0 ? RETURN_TICKS : OUT_TICKS + FADE_TICKS;
         this.maxAge = returnAge + backTicks;
         this.rotation = WallSurface.rotation(side, angle);
         this.outward = WallSurface.heading(rotation);
@@ -73,19 +76,19 @@ public class SoundingRingParticle extends BillboardParticle {
     // Slow near the tap and fast far out, or 50 blocks would pass in a flash
     private double radiusAt(float age) {
         float progress = 1;
-        if (age < Echo.OUT_TICKS)
-            progress = age / Echo.OUT_TICKS;
+        if (age < OUT_TICKS)
+            progress = age / OUT_TICKS;
         else if (age > returnAge)
             progress = (maxAge - age) / backTicks;
-        return DISTANCE * progress * progress * progress;
+        return DISTANCE * Easing.inCubic(progress);
     }
 
     // Gone while it waits at the far end
     private float fadeAt(float age) {
-        if (age <= Echo.OUT_TICKS)
+        if (age <= OUT_TICKS)
             return 1;
         if (age <= returnAge)
-            return Math.max(0, 1 - (age - Echo.OUT_TICKS) / FADE_TICKS);
+            return Math.max(0, 1 - (age - OUT_TICKS) / FADE_TICKS);
         return Math.min(1, 2 * (age - returnAge) / backTicks);
     }
 
@@ -107,7 +110,7 @@ public class SoundingRingParticle extends BillboardParticle {
             return;
         float radius = (float) drawn.distanceTo(center);
         scale = Math.min(SIZE + radius * GROWTH_PER_BLOCK, radius * MAX_SIZE_PER_RADIUS);
-        setAlpha(fade * MathHelper.lerp(Math.min(1, radius / DISTANCE), NEAR_ALPHA, FAR_ALPHA));
+        setAlpha(fade * MathHelper.clampedLerp(radius / DISTANCE, NEAR_ALPHA, FAR_ALPHA));
         render(submittable, camera, drawnAge <= returnAge ? rotation : returnRotation, tickProgress);
     }
 
