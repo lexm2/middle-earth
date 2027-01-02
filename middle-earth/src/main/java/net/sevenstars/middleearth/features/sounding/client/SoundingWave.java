@@ -42,7 +42,7 @@ public class SoundingWave extends NoRenderParticle {
         } else {
             int runBack = SHORTEST_BACK_TICKS + echo.layer() * BACK_TICKS_PER_LAYER;
             this.lastAge = SoundingRingParticle.RETURN_TICKS + runBack;
-            this.backTicks = echo.isHollow() ? 0 : runBack;
+            this.backTicks = echo.ore() ? runBack : 0;
         }
 
         BlockPos wall = WallSurface.posBehind(hit, side);
@@ -64,7 +64,7 @@ public class SoundingWave extends NoRenderParticle {
 
     private void playEcho(Echo echo) {
         world.playSoundAtBlockCenterClient(echo.source(), echo.sound(), SoundCategory.BLOCKS, Echo.VOLUME, 1.0f, false);
-        if (echo.isHollow())
+        if (!echo.ore())
             shakeDust();
     }
 

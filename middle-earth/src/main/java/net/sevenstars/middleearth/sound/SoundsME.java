@@ -38,6 +38,8 @@ public class SoundsME {
 
     public static SoundEvent SOUNDING_KNOCK = registerSoundEvent("sounding_knock");
     public static SoundEvent SOUNDING_HOLLOW = registerSoundEvent("sounding_hollow");
+    public static SoundEvent SOUNDING_WATER = registerSoundEvent("sounding_water");
+    public static SoundEvent SOUNDING_LAVA = registerSoundEvent("sounding_lava");
     public static SoundEvent SOUNDING_ORE = registerSoundEvent("sounding_ore");
     public static SoundEvent SOUNDING_COMMON_METAL = registerSoundEvent("sounding_common_metal");
     public static SoundEvent SOUNDING_PRECIOUS_METAL = registerSoundEvent("sounding_precious_metal");

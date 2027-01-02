@@ -167,6 +167,16 @@
       "middle-earth:sounding_hammer/hollow"
     ]
   },
+  "sounding_water": {
+    "sounds": [
+      "middle-earth:sounding_hammer/water"
+    ]
+  },
+  "sounding_lava": {
+    "sounds": [
+      "middle-earth:sounding_hammer/lava"
+    ]
+  },
   "sounding_coal": {
     "sounds": [
       "middle-earth:sounding_hammer/coal"

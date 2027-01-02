@@ -1,9 +1,11 @@
 package net.sevenstars.middleearth.features.sounding;
 
+import net.minecraft.fluid.FluidState;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -13,39 +15,56 @@ import net.sevenstars.middleearth.sound.SoundsME;
 import java.util.Optional;
 
 // The layer is how deep it was found, 0 for the tapped block
-public record Echo(SoundEvent sound, BlockPos source, int layer) {
+public record Echo(SoundEvent sound, BlockPos source, int layer, boolean ore) {
     public static final PacketCodec<RegistryByteBuf, Echo> PACKET_CODEC = PacketCodec.tuple(
             PacketCodecs.registryValue(RegistryKeys.SOUND_EVENT), Echo::sound,
             BlockPos.PACKET_CODEC, Echo::source,
             PacketCodecs.VAR_INT, Echo::layer,
+            PacketCodecs.BOOLEAN, Echo::ore,
             Echo::new);
 
     // Above 1 it is no louder, only heard from further away: 16 blocks times this
     public static final float VOLUME = 2;
 
-    // The shallowest ore behind the wall, or the open space that stops the sound first
+    // The nearest ore behind the wall, or the rarest for a hammer that knows each ore. Without one, the open space that stops the sound
     public static Optional<Echo> find(World world, BlockPos wall, Direction side, int depth, int radius, Hearing hearing) {
+        // So the sounds can be learned on ore in plain sight
+        OreEcho tapped = OreEcho.of(world.getBlockState(wall));
+        if (tapped != null)
+            return Optional.of(new Echo(tapped.heardWith(hearing), wall, 0, true));
+
         Direction across = side.getAxis().isHorizontal() ? Direction.UP : Direction.NORTH;
         Direction along = side.getAxis() == Direction.Axis.X ? Direction.NORTH : Direction.EAST;
+        OreEcho rarest = null;
+        Echo echo = null;
 
         for (int layer = 0; layer < depth; layer++) {
             BlockPos center = wall.offset(side.getOpposite(), layer);
             // The void under bedrock is not a cave
             if (center.getY() < world.getBottomY())
-                return Optional.empty();
+                break;
 
             for (BlockPos pos : BlockPos.iterateInSquare(center, radius, across, along)) {
-                SoundEvent sound = OreEcho.getSound(world.getBlockState(pos), hearing);
-                if (sound != null)
-                    return Optional.of(new Echo(sound, pos.toImmutable(), layer));
+                OreEcho ore = OreEcho.of(world.getBlockState(pos));
+                if (ore != null && (rarest == null || ore.compareTo(rarest) < 0)) {
+                    rarest = ore;
+                    echo = new Echo(ore.heardWith(hearing), pos.toImmutable(), layer, true);
+                }
             }
-            if (!world.getBlockState(center).isOpaqueFullCube())
-                return Optional.of(new Echo(SoundsME.SOUNDING_HOLLOW, center, layer));
+            if (echo != null && hearing != Hearing.EACH_ORE)
+                break;
+            if (!world.getBlockState(center).isOpaqueFullCube()) {
+                if (echo == null)
+                    echo = new Echo(getOpenSound(world.getFluidState(center)), center, layer, false);
+                break;
+            }
         }
-        return Optional.empty();
+        return Optional.ofNullable(echo);
     }
 
-    public boolean isHollow() {
-        return sound == SoundsME.SOUNDING_HOLLOW;
+    private static SoundEvent getOpenSound(FluidState fluid) {
+        if (fluid.isIn(FluidTags.LAVA))
+            return SoundsME.SOUNDING_LAVA;
+        return fluid.isIn(FluidTags.WATER) ? SoundsME.SOUNDING_WATER : SoundsME.SOUNDING_HOLLOW;
     }
 }

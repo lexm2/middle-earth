@@ -399,6 +399,8 @@ public class TranslationEntries {
             put(of(LangCategory.TOOLTIP, "blocks_range"), " Blocks");
             put(of(LangCategory.TOOLTIP, "backstab"), "+50% damage when backstabbing");
             put(of(LangCategory.TOOLTIP, "door_size"), "Door size: ");
+            put(of(LangCategory.TOOLTIP, "sounding_hammer"), "Tap rock and listen for what lies behind it");
+            put(of(LangCategory.TOOLTIP, "sounding_hammer_learn"), "Tap an ore you can see to learn its sound");
 
             put(of(LangCategory.TOOLTIP, "tier_clothing"), "Clothing");
             put(of(LangCategory.TOOLTIP, "tier_basic"), "Basic Armor");

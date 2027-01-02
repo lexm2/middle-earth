@@ -10,20 +10,23 @@ import net.sevenstars.middleearth.sound.SoundsME;
 import net.sevenstars.middleearth.utils.BlockTagsME;
 import org.jetbrains.annotations.Nullable;
 
+// Rarest first
 public enum OreEcho {
-    COAL(BlockTags.COAL_ORES, SoundsME.SOUNDING_COAL, SoundsME.SOUNDING_COAL),
-    LEAD(BlockTagsME.LEAD_ORES, SoundsME.SOUNDING_LEAD, SoundsME.SOUNDING_COMMON_METAL),
-    IRON(BlockTags.IRON_ORES, SoundsME.SOUNDING_IRON, SoundsME.SOUNDING_COMMON_METAL),
-    COPPER(BlockTags.COPPER_ORES, SoundsME.SOUNDING_COPPER, SoundsME.SOUNDING_COMMON_METAL),
-    TIN(BlockTagsME.TIN_ORES, SoundsME.SOUNDING_TIN, SoundsME.SOUNDING_COMMON_METAL),
-    GOLD(BlockTags.GOLD_ORES, SoundsME.SOUNDING_GOLD, SoundsME.SOUNDING_PRECIOUS_METAL),
-    SILVER(BlockTagsME.SILVER_ORES, SoundsME.SOUNDING_SILVER, SoundsME.SOUNDING_PRECIOUS_METAL),
-    EMERALD(BlockTags.EMERALD_ORES, SoundsME.SOUNDING_EMERALD, SoundsME.SOUNDING_GEM),
+    // Even the simplest hammer notices that mithril is something else
+    MITHRIL(BlockTagsME.MITHRIL_ORES, SoundsME.SOUNDING_MITHRIL, SoundsME.SOUNDING_STRANGE, SoundsME.SOUNDING_STRANGE),
+    ADAMANT(BlockTagsME.ADAMANT_ORES, SoundsME.SOUNDING_ADAMANT, SoundsME.SOUNDING_ADAMANT),
     RUBY(BlockTagsME.RUBY_ORES, SoundsME.SOUNDING_RUBY, SoundsME.SOUNDING_GEM),
     SAPPHIRE(BlockTagsME.SAPPHIRE_ORES, SoundsME.SOUNDING_SAPPHIRE, SoundsME.SOUNDING_GEM),
-    ADAMANT(BlockTagsME.ADAMANT_ORES, SoundsME.SOUNDING_ADAMANT, SoundsME.SOUNDING_ADAMANT),
-    // Even the simplest hammer notices that mithril is something else
-    MITHRIL(BlockTagsME.MITHRIL_ORES, SoundsME.SOUNDING_MITHRIL, SoundsME.SOUNDING_STRANGE, SoundsME.SOUNDING_STRANGE);
+    EMERALD(BlockTags.EMERALD_ORES, SoundsME.SOUNDING_EMERALD, SoundsME.SOUNDING_GEM),
+    GOLD(BlockTags.GOLD_ORES, SoundsME.SOUNDING_GOLD, SoundsME.SOUNDING_PRECIOUS_METAL),
+    SILVER(BlockTagsME.SILVER_ORES, SoundsME.SOUNDING_SILVER, SoundsME.SOUNDING_PRECIOUS_METAL),
+    IRON(BlockTags.IRON_ORES, SoundsME.SOUNDING_IRON, SoundsME.SOUNDING_COMMON_METAL),
+    LEAD(BlockTagsME.LEAD_ORES, SoundsME.SOUNDING_LEAD, SoundsME.SOUNDING_COMMON_METAL),
+    TIN(BlockTagsME.TIN_ORES, SoundsME.SOUNDING_TIN, SoundsME.SOUNDING_COMMON_METAL),
+    COPPER(BlockTags.COPPER_ORES, SoundsME.SOUNDING_COPPER, SoundsME.SOUNDING_COMMON_METAL),
+    COAL(BlockTags.COAL_ORES, SoundsME.SOUNDING_COAL, SoundsME.SOUNDING_COAL),
+    // Lapis, diamond, redstone and ores of other mods. Last, the tag holds the ones above too
+    OTHER(ConventionalBlockTags.ORES, SoundsME.SOUNDING_ORE, SoundsME.SOUNDING_ORE);
 
     private final TagKey<Block> ores;
     private final SoundEvent sound;
@@ -42,16 +45,15 @@ public enum OreEcho {
     }
 
     @Nullable
-    public static SoundEvent getSound(BlockState state, Hearing hearing) {
+    public static OreEcho of(BlockState state) {
         for (OreEcho echo : values()) {
             if (state.isIn(echo.ores))
-                return echo.heardWith(hearing);
+                return echo;
         }
-        // Lapis, diamond, redstone and ores of other mods
-        return state.isIn(ConventionalBlockTags.ORES) ? SoundsME.SOUNDING_ORE : null;
+        return null;
     }
 
-    private SoundEvent heardWith(Hearing hearing) {
+    public SoundEvent heardWith(Hearing hearing) {
         return switch (hearing) {
             case ANY_ORE -> anyOreSound;
             case FAMILY -> familySound;
