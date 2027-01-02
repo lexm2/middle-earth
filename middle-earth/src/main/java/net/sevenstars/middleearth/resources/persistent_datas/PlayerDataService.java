@@ -1,9 +1,11 @@
 package net.sevenstars.middleearth.resources.persistent_datas;
 
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 import net.sevenstars.middleearth.exceptions.FactionIdentifierException;
 import net.sevenstars.middleearth.resources.StateSaverAndLoader;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
@@ -13,6 +15,8 @@ import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
 import net.sevenstars.middleearth.resources.datas.races.Race;
 import net.sevenstars.middleearth.resources.datas.races.RaceLookup;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.UUID;
 
 public class PlayerDataService {
     private static PlayerData getPlayerData(PlayerEntity player){
@@ -32,11 +36,17 @@ public class PlayerDataService {
         return getPlayerSpawnData(player) != null;
     }
     public static Faction getPlayerFaction(PlayerEntity player){
-        PlayerData playerData = getPlayerData(player);
+        return getFaction(player.getEntityWorld(), getPlayerData(player));
+    }
+    // Works for offline players too
+    public static Faction getPlayerFaction(MinecraftServer server, UUID player){
+        return getFaction(server.getOverworld(), StateSaverAndLoader.getPlayerState(server, player));
+    }
+    private static Faction getFaction(World world, PlayerData playerData){
         Identifier factionId = playerData.getFaction();
         if(factionId == null) return null;
         try{
-            return FactionLookup.getFactionById(player.getEntityWorld(), factionId);
+            return FactionLookup.getFactionById(world, factionId);
         } catch (FactionIdentifierException exception){
             return null;
         }

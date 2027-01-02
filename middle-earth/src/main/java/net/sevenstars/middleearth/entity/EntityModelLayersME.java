@@ -40,6 +40,7 @@ import net.sevenstars.middleearth.entity.spider.EnwebbedModel;
 import net.sevenstars.middleearth.entity.spider.larva.ShelobiteLarvaModel;
 import net.sevenstars.middleearth.entity.spider.scuttler.ShelobiteScuttlerModel;
 import net.sevenstars.middleearth.entity.spider.spawn.SpawnOfShelobModel;
+import net.sevenstars.middleearth.features.watchstone.client.WatchStoneModel;
 
 @Environment(value= EnvType.CLIENT)
 public final class EntityModelLayersME {
@@ -91,6 +92,8 @@ public final class EntityModelLayersME {
     public static final EntityModelLayer REINFORCED_CHEST = EntityModelLayersME.registerEntityModelLayer("reinforced_chest", ReinforcedChestEntityRenderer.getTexturedModelData());
     public static final EntityModelLayer OLD_SKULL = EntityModelLayersME.registerEntityModelLayer("old_skull", OldSkullBlockEntityRenderer.getTexturedModelData());
 
+    public static final EntityModelLayer WATCH_STONE = registerEntityModelLayer("watch_stone", WatchStoneModel.getTexturedModelData());
+    public static final EntityModelLayer WATCH_STONE_FACE = registerEntityModelLayer("watch_stone_face", WatchStoneModel.getFaceTexturedModelData());
     public static final EntityModelLayer REINFORCED_BARREL = EntityModelLayersME.registerEntityModelLayer("reinforced_barrel", BarrelEntityModel.getTexturedModelData());
     public static final EntityModelLayer REINFORCED_BARREL_WATER_MASK = EntityModelLayersME.registerEntityModelLayer("reinforced_barrel_water_mask", BarrelEntityModel.getBaseTexturedModelData());
 

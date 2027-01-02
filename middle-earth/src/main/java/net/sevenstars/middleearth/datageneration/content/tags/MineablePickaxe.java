@@ -1,6 +1,7 @@
 package net.sevenstars.middleearth.datageneration.content.tags;
 
 import net.sevenstars.middleearth.features.smithing.SmithingBlocks;
+import net.sevenstars.middleearth.features.watchstone.WatchStone;
 
 import net.sevenstars.middleearth.block.registration.BlockRegistryME;
 import net.sevenstars.middleearth.block.registration.DecorativeBlockRegistryME;
@@ -27,6 +28,7 @@ public class MineablePickaxe {
             add(DecorativeBlockRegistryME.CHISELED_DOLOMITE_BOOKSHELF);
             add(DecorativeBlockRegistryME.DOLOMITE_BOOKSHELF);
 
+            add(WatchStone.BLOCK);
             add(DecorativeBlockRegistryME.BASALT_STATUE);
             add(DecorativeBlockRegistryME.CALCITE_STATUE);
             add(DecorativeBlockRegistryME.DEEPSLATE_STATUE);

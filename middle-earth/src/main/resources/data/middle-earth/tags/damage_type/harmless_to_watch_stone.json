@@ -1,0 +1,13 @@
+{
+  "values": [
+    "#minecraft:is_fire",
+    "#minecraft:is_fall",
+    "#minecraft:is_drowning",
+    "minecraft:arrow",
+    "minecraft:in_wall",
+    "minecraft:cramming",
+    "minecraft:cactus",
+    "minecraft:sweet_berry_bush",
+    "minecraft:freeze"
+  ]
+}

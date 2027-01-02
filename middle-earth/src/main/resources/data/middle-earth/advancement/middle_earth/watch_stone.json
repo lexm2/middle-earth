@@ -1,0 +1,36 @@
+{
+  "parent": "middle-earth:middle_earth/root",
+  "criteria": {
+    "hurt": {
+      "trigger": "minecraft:entity_hurt_player",
+      "conditions": {
+        "damage": {
+          "type": {
+            "tags": [
+              {
+                "id": "middle-earth:watch_stone_pain",
+                "expected": true
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.middle-earth.middle_earth.watch_stone.description"
+    },
+    "frame": "task",
+    "hidden": true,
+    "icon": {
+      "count": 1,
+      "id": "minecraft:blackstone"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.middle-earth.middle_earth.watch_stone.title"
+    }
+  }
+}

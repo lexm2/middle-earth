@@ -8,6 +8,7 @@ import net.sevenstars.middleearth.features.inscription.Inscription;
 import net.sevenstars.middleearth.features.artisan.Artisan;
 import net.sevenstars.middleearth.features.farming.Farming;
 import net.sevenstars.middleearth.features.titles.TitleMessages;
+import net.sevenstars.middleearth.features.watchstone.WatchStone;
 
 import java.util.List;
 
@@ -20,6 +21,7 @@ public class Features {
             new Inscription(),
             new Artisan(),
             new Farming(),
-            new TitleMessages()
+            new TitleMessages(),
+            new WatchStone()
     );
 }

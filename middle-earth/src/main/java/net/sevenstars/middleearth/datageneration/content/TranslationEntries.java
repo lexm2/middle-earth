@@ -96,6 +96,8 @@ public class TranslationEntries {
             put(of(LangCategory.ADVANCEMENTS, "middle_earth.strawberry.description"), "The taste of strawberries");
             put(of(LangCategory.ADVANCEMENTS, "middle_earth.mithril.title"), "As light as feathers");
             put(of(LangCategory.ADVANCEMENTS, "middle_earth.mithril.description"), "Mine some Mithril!");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.watch_stone.title"), "A Share in Its Hurts");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.watch_stone.description"), "Feel a blow that fell on your watch-stone. Your home is under attack!");
             put(of(LangCategory.ADVANCEMENTS, "middle_earth.tin.title"), "Fool's Iron");
             put(of(LangCategory.ADVANCEMENTS, "middle_earth.tin.description"), "Tin again! Maybe I can find iron deeper");
 
@@ -145,6 +147,32 @@ public class TranslationEntries {
             put(of(LangCategory.ADVANCEMENTS, "smithing.elven_lantern.description"), "Light your way like the Quendi");
             put(of(LangCategory.ADVANCEMENTS, "smithing.hot_ones.title"), "Hot Ones");
             put(of(LangCategory.ADVANCEMENTS, "smithing.hot_ones.description"), "Eat a spicy chicken nugget");
+
+            put(of(LangCategory.ALERT, "watch_stone.stage_done"), "The stone begins to take shape. Come back to it tomorrow.");
+            put(of(LangCategory.ALERT, "watch_stone.rest_until_tomorrow"), "You have done enough carving here for one day.");
+            put(of(LangCategory.ALERT, "watch_stone.finished"), "The figure is finished. Tap it with the chisel to change its pose, or lay your bare hand on it at night.");
+            put(of(LangCategory.ALERT, "watch_stone.pose.folded"), "Pose: arms folded");
+            put(of(LangCategory.ALERT, "watch_stone.pose.guard"), "Pose: on guard");
+            put(of(LangCategory.ALERT, "watch_stone.pose.warding"), "Pose: a hand raised in warning");
+            put(of(LangCategory.ALERT, "watch_stone.pose.oath"), "Pose: a hand on the heart");
+            put(of(LangCategory.ALERT, "watch_stone.pose.pointing"), "Pose: pointing the way");
+            put(of(LangCategory.ALERT, "watch_stone.pose.mourning"), "Pose: in mourning");
+            put(of(LangCategory.ALERT, "watch_stone.pose.seated"), "Pose: seated");
+            put(of(LangCategory.ALERT, "watch_stone.pose.planted"), "Pose: resting on its weapon");
+            put(of(LangCategory.ALERT, "watch_stone.pose.upright"), "Pose: weapon held upright");
+            put(of(LangCategory.ALERT, "watch_stone.pose.shouldered"), "Pose: weapon on the shoulder");
+            put(of(LangCategory.ALERT, "watch_stone.pose.saluting"), "Pose: saluting");
+            put(of(LangCategory.ALERT, "watch_stone.pose.levelled"), "Pose: weapon pointed forward");
+            put(of(LangCategory.ALERT, "watch_stone.pose.raised"), "Pose: weapon raised");
+            put(of(LangCategory.ALERT, "watch_stone.has_stone"), "Another stone already holds your hearts.");
+            put(of(LangCategory.ALERT, "watch_stone.not_night"), "It can only be done at night.");
+            put(of(LangCategory.ALERT, "watch_stone.never_night"), "It can't be done here, where night never falls.");
+            put(of(LangCategory.ALERT, "watch_stone.not_whole"), "You need all your health for this.");
+            put(of(LangCategory.ALERT, "watch_stone.not_yours"), "It holds the hearts of another.");
+            put(of(LangCategory.ALERT, "watch_stone.needs_stone"), "You need %s %s to mend it.");
+            put(of(LangCategory.ALERT, "watch_stone.hurt_while_away"), "Something hurt your watch-stone while you were away.");
+            put(of(LangCategory.ALERT, "watch_stone.broke_while_away"), "Your watch-stone was broken while you were away.");
+            put("death.attack.middle-earth.watch_stone", "%1$s shared the hurts of their watch-stone");
 
             put(of(LangCategory.EFFECT, "hallucination"), "Hallucination");
             put(of(LangCategory.EFFECT, "restrained"), "Restrained");

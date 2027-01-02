@@ -12,6 +12,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.sevenstars.middleearth.block.utils.BlockUtilsME;
+import net.sevenstars.middleearth.features.watchstone.WatchStoneBlock;
 
 import java.util.List;
 
@@ -43,7 +44,8 @@ public class BlockBreaking {
     private static void breakAndDamage(ServerPlayerEntity player, BlockPos pos, ItemStack stack, float hardness) {
         ServerWorld world = player.getEntityWorld();
         BlockState state = world.getBlockState(pos);
-        if (state.isAir() || !stack.isSuitableFor(state) || state.getBlock().getHardness() > hardness) {
+        // A watch-stone drops and lets go of its hearts only when it is mined itself
+        if (state.isAir() || state.getBlock() instanceof WatchStoneBlock || !stack.isSuitableFor(state) || state.getBlock().getHardness() > hardness) {
             return;
         }
 

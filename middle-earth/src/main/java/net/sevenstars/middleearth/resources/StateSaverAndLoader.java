@@ -15,6 +15,7 @@ import net.minecraft.world.World;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerData;
 
 import java.util.HashMap;
+import java.util.Objects;
 import java.util.UUID;
 /**
  * <a href="https://fabricmc.net/wiki/tutorial:persistent_states">Documentation</a><br/>
@@ -67,7 +68,11 @@ public class StateSaverAndLoader extends PersistentState {
         return state;
     }
     public static PlayerData getPlayerState(PlayerEntity player) {
-        return getServerState(player.getEntityWorld().getServer()).players.computeIfAbsent(player.getUuid(), k -> new PlayerData());
+        return getPlayerState(player.getEntityWorld().getServer(), player.getUuid());
+    }
+    // Works for offline players too
+    public static PlayerData getPlayerState(MinecraftServer server, UUID player) {
+        return getServerState(server).players.computeIfAbsent(Objects.requireNonNull(player), k -> new PlayerData());
     }
 
 

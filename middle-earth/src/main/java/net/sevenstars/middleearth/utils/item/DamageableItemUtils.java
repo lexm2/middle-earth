@@ -28,6 +28,18 @@ public class DamageableItemUtils {
         }
     }
 
+    // For chisels, which lack the component that isDamageable() wants. True once it is used up
+    public static boolean wearOut(ItemStack stack) {
+        if (stack.getMaxDamage() == 0) {
+            return false;
+        }
+        if (stack.getDamage() >= stack.getMaxDamage()) {
+            return true;
+        }
+        stack.setDamage(stack.getDamage() + 1);
+        return false;
+    }
+
     /**
      * Resets the damage value of the given {@link ItemStack} to zero, effectively restoring it to full durability.
      *

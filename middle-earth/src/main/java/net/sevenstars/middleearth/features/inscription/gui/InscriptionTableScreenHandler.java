@@ -29,11 +29,11 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.MiddleEarth;
-import net.sevenstars.middleearth.item.ToolItemsME;
 import net.sevenstars.middleearth.features.inscription.network.InscriptionEnchantInfoPacket;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.sound.SoundsME;
 import net.sevenstars.middleearth.utils.ItemTagsME;
+import net.sevenstars.middleearth.utils.item.DamageableItemUtils;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -275,10 +275,8 @@ public class InscriptionTableScreenHandler extends ScreenHandler {
             }
         }
 
-        if ((stackChisel.getDamage() == stackChisel.getMaxDamage()) && !stackChisel.isOf(ToolItemsME.MITHRIL_CHISEL)){
+        if (DamageableItemUtils.wearOut(stackChisel)) {
             this.input.setStack(1, ItemStack.EMPTY);
-        } else {
-            stackChisel.setDamage(stackChisel.getDamage() + 1);
         }
 
         refreshEnchantment();

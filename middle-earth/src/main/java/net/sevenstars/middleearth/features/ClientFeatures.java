@@ -8,6 +8,7 @@ import net.sevenstars.middleearth.features.inscription.InscriptionClient;
 import net.sevenstars.middleearth.features.artisan.ArtisanClient;
 import net.sevenstars.middleearth.features.regions.RegionsClient;
 import net.sevenstars.middleearth.features.titles.TitleMessagesClient;
+import net.sevenstars.middleearth.features.watchstone.client.WatchStoneClient;
 
 import java.util.List;
 
@@ -19,6 +20,7 @@ public class ClientFeatures {
             new InscriptionClient(),
             new ArtisanClient(),
             new TitleMessagesClient(),
-            new RegionsClient()
+            new RegionsClient(),
+            new WatchStoneClient()
     );
 }

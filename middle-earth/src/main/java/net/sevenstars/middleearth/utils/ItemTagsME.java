@@ -32,11 +32,14 @@ public class ItemTagsME {
 
     public static TagKey<Item> SPIDER_TOOL_MATERIALS = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("spider_tool_materials"));
 
+    public static TagKey<Item> CHISELS = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("chisels"));
     public static TagKey<Item> EARLY_CHISELS = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("early_chisels"));
     public static TagKey<Item> MID_CHISELS = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("mid_chisels"));
     public static TagKey<Item> LATE_CHISELS = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("late_chisels"));
     public static TagKey<Item> INSCRIPTION_CATALYSTS = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("inscription_catalysts"));
 
+    public static TagKey<Item> DAGGERS = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("daggers"));
+    public static TagKey<Item> MACES = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("maces"));
     public static TagKey<Item> BOW = TagKey.of(RegistryKeys.ITEM, Identifier.of("minecraft", "enchantable/bow"));
     public static TagKey<Item> CROSSBOW = TagKey.of(RegistryKeys.ITEM, Identifier.of("minecraft", "enchantable/crossbow"));
 
