@@ -34,7 +34,7 @@ import java.util.function.Consumer;
 public class SoundingHammerItem extends Item {
     // Shared, so carrying several hammers does not get around it
     private static final Identifier COOLDOWN_GROUP = MiddleEarth.id("sounding_hammer");
-    private static final float COOLDOWN_SECONDS = 20;
+    private static final int COOLDOWN_TICKS = 20 * 20;
     // When nothing answers
     private static final int SILENT_COOLDOWN_TICKS = 6 * 20;
 
@@ -44,7 +44,7 @@ public class SoundingHammerItem extends Item {
 
     public SoundingHammerItem(Settings settings, ToolMaterial material, int depth, int radius, Hearing hearing) {
         super(settings.maxDamage(material.durability()).repairable(material.repairItems())
-                .component(DataComponentTypes.USE_COOLDOWN, new UseCooldownComponent(COOLDOWN_SECONDS, Optional.of(COOLDOWN_GROUP))));
+                .component(DataComponentTypes.USE_COOLDOWN, new UseCooldownComponent(COOLDOWN_TICKS / 20f, Optional.of(COOLDOWN_GROUP))));
         this.depth = depth;
         this.radius = radius;
         this.hearing = hearing;
@@ -65,13 +65,7 @@ public class SoundingHammerItem extends Item {
             Optional<Echo> echo = Echo.find(world, pos, context.getSide(), depth, radius, hearing);
             // Vanilla only starts the cooldown itself for use in the air
             ItemStack stack = context.getStack();
-            UseCooldownComponent cooldown = stack.get(DataComponentTypes.USE_COOLDOWN);
-            if (cooldown != null) {
-                if (echo.isPresent())
-                    cooldown.set(stack, player);
-                else
-                    player.getItemCooldownManager().set(stack, SILENT_COOLDOWN_TICKS);
-            }
+            player.getItemCooldownManager().set(stack, echo.isPresent() ? COOLDOWN_TICKS : SILENT_COOLDOWN_TICKS);
 
             SoundingPacket packet = new SoundingPacket(context.getHitPos(), context.getSide(), echo);
             // The echo can come from as deep as the hammer reaches

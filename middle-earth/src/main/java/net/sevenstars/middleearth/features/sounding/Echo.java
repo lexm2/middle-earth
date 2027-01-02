@@ -46,13 +46,14 @@ public record Echo(SoundEvent sound, BlockPos source, int layer, boolean ore) {
 
             for (BlockPos pos : BlockPos.iterateInSquare(center, radius, across, along)) {
                 OreEcho ore = OreEcho.of(world.getBlockState(pos));
-                if (ore != null && (rarest == null || ore.compareTo(rarest) < 0)) {
-                    rarest = ore;
-                    echo = new Echo(ore.heardWith(hearing), pos.toImmutable(), layer, true);
-                }
+                if (ore == null || (rarest != null && ore.compareTo(rarest) >= 0))
+                    continue;
+                rarest = ore;
+                echo = new Echo(ore.heardWith(hearing), pos.toImmutable(), layer, true);
+                if (hearing != Hearing.EACH_ORE)
+                    return Optional.of(echo);
             }
-            if (echo != null && hearing != Hearing.EACH_ORE)
-                break;
+            // Checked after the ore, so ore beside the opening still counts
             if (!world.getBlockState(center).isOpaqueFullCube()) {
                 if (echo == null)
                     echo = new Echo(getOpenSound(world.getFluidState(center)), center, layer, false);
