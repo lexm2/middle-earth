@@ -1,4 +1,4 @@
-package net.sevenstars.middleearth.features.sounding.item;
+package net.sevenstars.middleearth.features.smithing.item;
 
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -7,9 +7,9 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.TooltipDisplayComponent;
 import net.minecraft.component.type.UseCooldownComponent;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsageContext;
+import net.minecraft.item.ToolMaterial;
 import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -31,18 +31,20 @@ import net.sevenstars.middleearth.sound.SoundsME;
 import java.util.Optional;
 import java.util.function.Consumer;
 
-public class SoundingHammerItem extends Item {
+public class SoundingHammerItem extends SmithingHammerItem {
     // Shared, so carrying several hammers does not get around it
     private static final Identifier COOLDOWN_GROUP = MiddleEarth.id("sounding_hammer");
     private static final int COOLDOWN_TICKS = 20 * 20;
     // When nothing answers
     private static final int SILENT_COOLDOWN_TICKS = 6 * 20;
+    // An anvil hit costs 1
+    private static final int TAP_DAMAGE = 2;
 
     private final int depth;
     private final Hearing hearing;
 
-    public SoundingHammerItem(Settings settings, int depth, Hearing hearing) {
-        super(settings.component(DataComponentTypes.USE_COOLDOWN, new UseCooldownComponent(COOLDOWN_TICKS / 20f, Optional.of(COOLDOWN_GROUP))));
+    public SoundingHammerItem(Settings settings, ToolMaterial material, float speed, int depth, Hearing hearing) {
+        super(settings.component(DataComponentTypes.USE_COOLDOWN, new UseCooldownComponent(COOLDOWN_TICKS / 20f, Optional.of(COOLDOWN_GROUP))), material, speed);
         this.depth = depth;
         this.hearing = hearing;
     }
@@ -70,7 +72,7 @@ public class SoundingHammerItem extends Item {
             for (ServerPlayerEntity listener : PlayerLookup.around(serverWorld, context.getHitPos(), range)) {
                 ServerPlayNetworking.send(listener, packet);
             }
-            stack.damage(1, player, context.getHand());
+            stack.damage(TAP_DAMAGE, player, context.getHand());
         }
         return ActionResult.SUCCESS;
     }

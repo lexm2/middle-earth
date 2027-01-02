@@ -105,7 +105,7 @@ public class SoundingRingParticle extends BillboardParticle {
         float fade = fadeAt(drawnAge);
         if (fade <= 0)
             return;
-        Vec3d drawn = new Vec3d(MathHelper.lerp(tickProgress, lastX, x), MathHelper.lerp(tickProgress, lastY, y), MathHelper.lerp(tickProgress, lastZ, z));
+        Vec3d drawn = new Vec3d(lastX, lastY, lastZ).lerp(new Vec3d(x, y, z), tickProgress);
         if (!WallSurface.isAgainst(world, drawn, side))
             return;
         float radius = (float) drawn.distanceTo(center);

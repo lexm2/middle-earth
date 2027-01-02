@@ -7,8 +7,6 @@ import net.sevenstars.middleearth.features.sounding.network.SoundingPacket;
 public class Sounding implements Feature {
     @Override
     public void register() {
-        Feature.load(SoundingItems.class);
-
         PayloadTypeRegistry.playS2C().register(SoundingPacket.ID, SoundingPacket.CODEC);
     }
 }

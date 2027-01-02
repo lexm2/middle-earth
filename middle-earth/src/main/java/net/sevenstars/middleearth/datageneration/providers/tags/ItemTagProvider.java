@@ -1,7 +1,6 @@
 package net.sevenstars.middleearth.datageneration.providers.tags;
 
 import net.sevenstars.middleearth.features.smithing.SmithingItems;
-import net.sevenstars.middleearth.features.sounding.SoundingItems;
 
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
@@ -110,7 +109,6 @@ public class ItemTagProvider extends FabricTagProvider.ItemTagProvider {
         valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of("minecraft", "enchantable/durability"))).add(ArmorTags.armors.toArray(new Item[0]));
         valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of("minecraft", "enchantable/durability"))).add(WeaponEnchants.weapons.toArray(new Item[0]));
         valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of("minecraft", "enchantable/durability"))).add(SmithingItems.smithingHammers.toArray(new Item[0]));
-        valueLookupBuilder(ItemTags.DURABILITY_ENCHANTABLE).add(SoundingItems.BRONZE_SOUNDING_HAMMER, SoundingItems.STEEL_SOUNDING_HAMMER, SoundingItems.KHAZAD_STEEL_SOUNDING_HAMMER);
         valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of("minecraft", "enchantable/durability"))).add(Crossbows.crossbows.toArray(new Item[0]));
         valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of("minecraft", "enchantable/vanishing"))).add(ArmorTags.armors.toArray(new Item[0]));
         valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of("minecraft", "enchantable/vanishing"))).add(WeaponEnchants.weapons.toArray(new Item[0]));

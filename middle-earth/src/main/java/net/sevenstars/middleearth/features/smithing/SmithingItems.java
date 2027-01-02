@@ -7,6 +7,8 @@ import net.minecraft.util.Unit;
 import net.sevenstars.middleearth.common.registration.ItemRegistrar;
 import net.sevenstars.middleearth.datageneration.content.models.SimpleHandheldItemModel;
 import net.sevenstars.middleearth.features.smithing.item.SmithingHammerItem;
+import net.sevenstars.middleearth.features.smithing.item.SoundingHammerItem;
+import net.sevenstars.middleearth.features.sounding.Hearing;
 import net.sevenstars.middleearth.item.utils.ItemGroupsME;
 import net.sevenstars.middleearth.item.utils.ToolMaterialsME;
 
@@ -37,35 +39,36 @@ public class SmithingItems {
 
     public static List<Item> smithingHammers = new ArrayList<>();
 
+    // Copper is too soft to sound rock
     public static final Item COPPER_SMITHING_HAMMER = registerHammer("copper_smithing_hammer",
             (settings) -> new SmithingHammerItem(settings, ToolMaterialsME.COPPER_HAMMER, -3.5f), new Item.Settings().enchantable(8));
     public static final Item BRONZE_SMITHING_HAMMER = registerHammer("bronze_smithing_hammer",
-            (settings) -> new SmithingHammerItem(settings, ToolMaterialsME.BRONZE_HAMMER, -3.35f), new Item.Settings().enchantable(10));
+            (settings) -> new SoundingHammerItem(settings, ToolMaterialsME.BRONZE_HAMMER, -3.35f, 5, Hearing.ANY_ORE), new Item.Settings().enchantable(10));
     public static final Item CRUDE_SMITHING_HAMMER = registerHammer("crude_smithing_hammer",
-            (settings) -> new SmithingHammerItem(settings, ToolMaterialsME.CRUDE_HAMMER, -3.35f), new Item.Settings().enchantable(10));
+            (settings) -> new SoundingHammerItem(settings, ToolMaterialsME.CRUDE_HAMMER, -3.35f, 5, Hearing.ANY_ORE), new Item.Settings().enchantable(10));
 
     public static final Item SMITHING_HAMMER = registerHammer("smithing_hammer",
-            (settings) -> new SmithingHammerItem(settings, ToolMaterialsME.STEEL_HAMMER, -3.2f), new Item.Settings().enchantable(12));
+            (settings) -> new SoundingHammerItem(settings, ToolMaterialsME.STEEL_HAMMER, -3.2f, 8, Hearing.FAMILY), new Item.Settings().enchantable(12));
     public static final Item NOBLE_SMITHING_HAMMER = registerHammer("noble_smithing_hammer",
-            (settings) -> new SmithingHammerItem(settings, ToolMaterialsME.NOBLE_STEEL_HAMMER, -3.0f), new Item.Settings().enchantable(15));
+            (settings) -> new SoundingHammerItem(settings, ToolMaterialsME.NOBLE_STEEL_HAMMER, -3.0f, 8, Hearing.FAMILY), new Item.Settings().enchantable(15));
 
     public static final Item DWARVEN_SMITHING_HAMMER = registerHammer("dwarven_smithing_hammer",
-            (settings) -> new SmithingHammerItem(settings, ToolMaterialsME.KHAZAD_STEEL_HAMMER, -3.2f), new Item.Settings().enchantable(12));
+            (settings) -> new SoundingHammerItem(settings, ToolMaterialsME.KHAZAD_STEEL_HAMMER, -3.2f, 12, Hearing.EACH_ORE), new Item.Settings().enchantable(12));
     public static final Item DWARVEN_NOBLE_SMITHING_HAMMER = registerHammer("dwarven_noble_smithing_hammer",
-            (settings) -> new SmithingHammerItem(settings, ToolMaterialsME.KHAZAD_NOBLE_STEEL_HAMMER, -3.0f), new Item.Settings().enchantable(15));
+            (settings) -> new SoundingHammerItem(settings, ToolMaterialsME.KHAZAD_NOBLE_STEEL_HAMMER, -3.0f, 12, Hearing.EACH_ORE), new Item.Settings().enchantable(15));
 
     public static final Item ELVEN_SMITHING_HAMMER = registerHammer("elven_smithing_hammer",
-            (settings) -> new SmithingHammerItem(settings, ToolMaterialsME.EDHEL_STEEL_HAMMER, -3.2f), new Item.Settings().enchantable(12));
+            (settings) -> new SoundingHammerItem(settings, ToolMaterialsME.EDHEL_STEEL_HAMMER, -3.2f, 8, Hearing.FAMILY), new Item.Settings().enchantable(12));
     public static final Item ELVEN_NOBLE_SMITHING_HAMMER = registerHammer("elven_noble_smithing_hammer",
-            (settings) -> new SmithingHammerItem(settings, ToolMaterialsME.EDHEL_NOBLE_STEEL_HAMMER, -3.0f), new Item.Settings().enchantable(15));
+            (settings) -> new SoundingHammerItem(settings, ToolMaterialsME.EDHEL_NOBLE_STEEL_HAMMER, -3.0f, 8, Hearing.FAMILY), new Item.Settings().enchantable(15));
 
     public static final Item ORCISH_SMITHING_HAMMER = registerHammer("orcish_smithing_hammer",
-            (settings) -> new SmithingHammerItem(settings, ToolMaterialsME.BURZUM_STEEL_HAMMER, -3.2f), new Item.Settings().enchantable(12));
+            (settings) -> new SoundingHammerItem(settings, ToolMaterialsME.BURZUM_STEEL_HAMMER, -3.2f, 8, Hearing.FAMILY), new Item.Settings().enchantable(12));
     public static final Item ORCISH_ELITE_SMITHING_HAMMER = registerHammer("orcish_elite_smithing_hammer",
-            (settings) -> new SmithingHammerItem(settings, ToolMaterialsME.BURZUM_NOBLE_STEEL_HAMMER, -3.0f), new Item.Settings().enchantable(15));
+            (settings) -> new SoundingHammerItem(settings, ToolMaterialsME.BURZUM_NOBLE_STEEL_HAMMER, -3.0f, 8, Hearing.FAMILY), new Item.Settings().enchantable(15));
 
     public static final Item MITHRIL_SMITHING_HAMMER = registerHammer("mithril_smithing_hammer",
-            (settings) -> new SmithingHammerItem(settings, ToolMaterialsME.MITHRIL_HAMMER, -2.5f), new Item.Settings().enchantable(20)
+            (settings) -> new SoundingHammerItem(settings, ToolMaterialsME.MITHRIL_HAMMER, -2.5f, 15, Hearing.EACH_ORE), new Item.Settings().enchantable(20)
                     .component(DataComponentTypes.UNBREAKABLE, Unit.INSTANCE));
 
     private static Item registerHammer(String name, Function<Item.Settings, Item> factory, Item.Settings settings) {
