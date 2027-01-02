@@ -2,6 +2,7 @@ package net.sevenstars.middleearth.features;
 
 import net.sevenstars.middleearth.common.feature.Feature;
 import net.sevenstars.middleearth.features.smithing.Smithing;
+import net.sevenstars.middleearth.features.sounding.Sounding;
 import net.sevenstars.middleearth.features.cooking.Cooking;
 import net.sevenstars.middleearth.features.storage.Storage;
 import net.sevenstars.middleearth.features.inscription.Inscription;
@@ -15,6 +16,7 @@ public class Features {
     // This order is the creative tab order
     public static final List<Feature> ALL = List.of(
             new Smithing(),
+            new Sounding(),
             new Cooking(),
             new Storage(),
             new Inscription(),

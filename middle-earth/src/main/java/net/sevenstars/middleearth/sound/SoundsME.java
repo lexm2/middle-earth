@@ -36,6 +36,26 @@ public class SoundsME {
     public static SoundEvent CAVE_TROLL_STEP = registerSoundEvent("cave_troll_step");
     public static SoundEvent TROLL_SLAM = registerSoundEvent("troll_slam");
 
+    public static SoundEvent SOUNDING_KNOCK = registerSoundEvent("sounding_knock");
+    public static SoundEvent SOUNDING_HOLLOW = registerSoundEvent("sounding_hollow");
+    public static SoundEvent SOUNDING_ORE = registerSoundEvent("sounding_ore");
+    public static SoundEvent SOUNDING_COMMON_METAL = registerSoundEvent("sounding_common_metal");
+    public static SoundEvent SOUNDING_PRECIOUS_METAL = registerSoundEvent("sounding_precious_metal");
+    public static SoundEvent SOUNDING_GEM = registerSoundEvent("sounding_gem");
+    public static SoundEvent SOUNDING_STRANGE = registerSoundEvent("sounding_strange");
+    public static SoundEvent SOUNDING_COAL = registerSoundEvent("sounding_coal");
+    public static SoundEvent SOUNDING_LEAD = registerSoundEvent("sounding_lead");
+    public static SoundEvent SOUNDING_IRON = registerSoundEvent("sounding_iron");
+    public static SoundEvent SOUNDING_COPPER = registerSoundEvent("sounding_copper");
+    public static SoundEvent SOUNDING_TIN = registerSoundEvent("sounding_tin");
+    public static SoundEvent SOUNDING_GOLD = registerSoundEvent("sounding_gold");
+    public static SoundEvent SOUNDING_SILVER = registerSoundEvent("sounding_silver");
+    public static SoundEvent SOUNDING_EMERALD = registerSoundEvent("sounding_emerald");
+    public static SoundEvent SOUNDING_RUBY = registerSoundEvent("sounding_ruby");
+    public static SoundEvent SOUNDING_SAPPHIRE = registerSoundEvent("sounding_sapphire");
+    public static SoundEvent SOUNDING_ADAMANT = registerSoundEvent("sounding_adamant");
+    public static SoundEvent SOUNDING_MITHRIL = registerSoundEvent("sounding_mithril");
+
     private static SoundEvent registerSoundEvent(String name) {
         Identifier id = Identifier.of(MiddleEarth.MOD_ID, name);
         return Registry.register(Registries.SOUND_EVENT, id, SoundEvent.of(id));

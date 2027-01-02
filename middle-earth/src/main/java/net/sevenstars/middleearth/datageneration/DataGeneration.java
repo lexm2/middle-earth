@@ -56,9 +56,9 @@ public class DataGeneration implements DataGeneratorEntrypoint {
         // Custom Dynamic Registries
         DynamicRegistriesME.addProviders(pack);
         // Others
-        pack.addProvider(BlockTagProvider::new);
+        BlockTagProvider blockTags = pack.addProvider(BlockTagProvider::new);
         pack.addProvider(BlockLootTableProvider::new);
-        pack.addProvider(ItemTagProvider::new);
+        pack.addProvider((output, registries) -> new ItemTagProvider(output, registries, blockTags));
         pack.addProvider(BiomeTagProvider::new);
         pack.addProvider(BlockModelProvider::new);
         pack.addProvider(ItemModelProvider::new);

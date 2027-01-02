@@ -154,5 +154,270 @@
     "sounds": [
       "middle-earth:cave_troll/troll_slam"
     ]
+  },
+  "sounding_knock": {
+    "sounds": [
+      {
+        "name": "minecraft:block/heavy_core/step1",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block/heavy_core/step2",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block/heavy_core/step3",
+        "pitch": 0.7
+      }
+    ]
+  },
+  "sounding_hollow": {
+    "sounds": [
+      {
+        "name": "minecraft:item/mace/smash_ground1",
+        "pitch": 0.5,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "sounding_coal": {
+    "sounds": [
+      {
+        "name": "minecraft:dig/gravel1",
+        "pitch": 0.8,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:dig/gravel2",
+        "pitch": 0.8,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "sounding_lead": {
+    "sounds": [
+      {
+        "name": "minecraft:random/anvil_land",
+        "pitch": 0.5,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "sounding_iron": {
+    "sounds": [
+      {
+        "name": "minecraft:random/anvil_land",
+        "pitch": 0.75,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "sounding_copper": {
+    "sounds": [
+      {
+        "name": "minecraft:random/anvil_land",
+        "pitch": 1.1,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "sounding_tin": {
+    "sounds": [
+      {
+        "name": "minecraft:random/anvil_land",
+        "pitch": 1.6,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "sounding_gold": {
+    "sounds": [
+      {
+        "name": "minecraft:note/iron_xylophone",
+        "pitch": 0.7,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "sounding_silver": {
+    "sounds": [
+      {
+        "name": "minecraft:note/iron_xylophone",
+        "pitch": 1.2,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "sounding_emerald": {
+    "sounds": [
+      {
+        "name": "minecraft:block/amethyst/place1",
+        "pitch": 0.6,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:block/amethyst/place2",
+        "pitch": 0.6,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:block/amethyst/place3",
+        "pitch": 0.6,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:block/amethyst/place4",
+        "pitch": 0.6,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "sounding_ruby": {
+    "sounds": [
+      {
+        "name": "minecraft:block/amethyst/place1",
+        "pitch": 1.0,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:block/amethyst/place2",
+        "pitch": 1.0,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:block/amethyst/place3",
+        "pitch": 1.0,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:block/amethyst/place4",
+        "pitch": 1.0,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "sounding_sapphire": {
+    "sounds": [
+      {
+        "name": "minecraft:block/amethyst/place1",
+        "pitch": 1.6,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:block/amethyst/place2",
+        "pitch": 1.6,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:block/amethyst/place3",
+        "pitch": 1.6,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:block/amethyst/place4",
+        "pitch": 1.6,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "sounding_adamant": {
+    "sounds": [
+      {
+        "name": "minecraft:block/vault/deactivate",
+        "pitch": 0.6,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "sounding_mithril": {
+    "sounds": [
+      {
+        "name": "minecraft:block/bell/bell_use01",
+        "pitch": 1.5,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:block/bell/bell_use02",
+        "pitch": 1.5,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "sounding_ore": {
+    "sounds": [
+      {
+        "name": "minecraft:block/heavy_core/break1",
+        "pitch": 1.2,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:block/heavy_core/break2",
+        "pitch": 1.2,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:block/heavy_core/break3",
+        "pitch": 1.2,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "sounding_common_metal": {
+    "sounds": [
+      {
+        "name": "minecraft:random/anvil_land",
+        "pitch": 0.9,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "sounding_precious_metal": {
+    "sounds": [
+      {
+        "name": "minecraft:note/iron_xylophone",
+        "pitch": 0.95,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "sounding_gem": {
+    "sounds": [
+      {
+        "name": "minecraft:block/amethyst/place1",
+        "pitch": 0.8,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:block/amethyst/place2",
+        "pitch": 0.8,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:block/amethyst/place3",
+        "pitch": 0.8,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:block/amethyst/place4",
+        "pitch": 0.8,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "sounding_strange": {
+    "sounds": [
+      {
+        "name": "minecraft:block/amethyst/resonate1",
+        "pitch": 0.5,
+        "volume": 0.6,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:block/amethyst/resonate2",
+        "pitch": 0.5,
+        "volume": 0.6,
+        "attenuation_distance": 32
+      }
+    ]
   }
 }

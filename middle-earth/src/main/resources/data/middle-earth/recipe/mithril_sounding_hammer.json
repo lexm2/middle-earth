@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "M M",
+    " M ",
+    " S "
+  ],
+  "key": {
+    "M": "middle-earth:mithril_ingot",
+    "S": {
+      "fabric:type": "fabric:components",
+      "base": "middle-earth:rod",
+      "components": {
+        "minecraft:trim": {
+          "material": "middle-earth:steel",
+          "pattern": "middle-earth:smithing_part"
+        }
+      }
+    }
+  },
+  "result": {
+    "id": "middle-earth:mithril_sounding_hammer",
+    "count": 1
+  }
+}

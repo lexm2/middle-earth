@@ -31,6 +31,7 @@ import net.sevenstars.middleearth.features.building.sets.BlockRecordTypes;
 import net.sevenstars.middleearth.datageneration.content.models.*;
 import net.sevenstars.middleearth.datageneration.content.tags.*;
 import net.sevenstars.middleearth.utils.BlockTagsME;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -123,49 +124,19 @@ public class BlockTagProvider extends FabricTagProvider.BlockTagProvider {
         valueLookupBuilder(BlockTags.MAINTAINS_FARMLAND).add(Crops.crops.toArray(new Block[0]));
 
         //Ores
-        TagKey<Block> iron_ores = TagKey.of(RegistryKeys.BLOCK, Identifier.of( "iron_ores"));
-        TagKey<Block> gold_ores = TagKey.of(RegistryKeys.BLOCK, Identifier.of( "gold_ores"));
-        TagKey<Block> copper_ores = TagKey.of(RegistryKeys.BLOCK, Identifier.of( "copper_ores"));
-        TagKey<Block> coal_ores = TagKey.of(RegistryKeys.BLOCK, Identifier.of( "coal_ores"));
-
-        TagKey<Block> tin_ores = TagKey.of(RegistryKeys.BLOCK, Identifier.of(MiddleEarth.MOD_ID, "tin_ores"));
-        TagKey<Block> lead_ores = TagKey.of(RegistryKeys.BLOCK, Identifier.of(MiddleEarth.MOD_ID, "lead_ores"));
-        TagKey<Block> silver_ores = TagKey.of(RegistryKeys.BLOCK, Identifier.of(MiddleEarth.MOD_ID, "silver_ores"));
-        TagKey<Block> mithril_ores = TagKey.of(RegistryKeys.BLOCK, Identifier.of(MiddleEarth.MOD_ID, "mithril_ores"));
-
         for (OreStoneSetRegistryME.OreRockSet set : OreStoneSetRegistryME.sets) {
-            if(set.coal_ore() != null) {
-                valueLookupBuilder(coal_ores)
-                        .add(set.coal_ore());
-            }
-            if(set.copper_ore() != null) {
-                valueLookupBuilder(copper_ores)
-                        .add(set.copper_ore());
-            }
-            if(set.tin_ore() != null) {
-                valueLookupBuilder(tin_ores)
-                        .add(set.tin_ore());
-            }
-            if(set.lead_ore() != null) {
-                valueLookupBuilder(lead_ores)
-                        .add(set.lead_ore());
-            }
-            if(set.silver_ore() != null) {
-                valueLookupBuilder(silver_ores)
-                        .add(set.silver_ore());
-            }
-            if(set.gold_ore() != null) {
-                valueLookupBuilder(gold_ores)
-                        .add(set.gold_ore());
-            }
-            if(set.iron_ore() != null) {
-                valueLookupBuilder(iron_ores)
-                        .add(set.iron_ore());
-            }
-            if(set.mithril_ore() != null) {
-                valueLookupBuilder(mithril_ores)
-                        .add(set.mithril_ore());
-            }
+            addOre(BlockTags.COAL_ORES, set.coal_ore());
+            addOre(BlockTags.COPPER_ORES, set.copper_ore());
+            addOre(BlockTagsME.TIN_ORES, set.tin_ore());
+            addOre(BlockTagsME.LEAD_ORES, set.lead_ore());
+            addOre(BlockTagsME.SILVER_ORES, set.silver_ore());
+            addOre(BlockTags.GOLD_ORES, set.gold_ore());
+            addOre(BlockTags.IRON_ORES, set.iron_ore());
+            addOre(BlockTagsME.MITHRIL_ORES, set.mithril_ore());
+            addOre(BlockTags.EMERALD_ORES, set.emerald_ore());
+            addOre(BlockTagsME.ADAMANT_ORES, set.adamant_ore());
+            addOre(BlockTagsME.RUBY_ORES, set.ruby_ore());
+            addOre(BlockTagsME.SAPPHIRE_ORES, set.sapphire_ore());
         }
 
         BlockRecordTypes.BaseStoneSet.getAllBlocks(StoneBlockSetRegistryME.NURGON_SET.baseBlocks).forEach(needsIronTools::add);
@@ -519,5 +490,11 @@ public class BlockTagProvider extends FabricTagProvider.BlockTagProvider {
         mineablePickaxe.add(BlockRegistryME.MEDIUM_GLOWSTONE_BUD);
         mineablePickaxe.add(BlockRegistryME.LARGE_GLOWSTONE_BUD);
         mineablePickaxe.add(BlockRegistryME.GLOWSTONE_CLUSTER);
+    }
+
+    // Not every stone has every ore
+    private void addOre(TagKey<Block> tag, @Nullable Block ore) {
+        if (ore != null)
+            valueLookupBuilder(tag).add(ore);
     }
 }

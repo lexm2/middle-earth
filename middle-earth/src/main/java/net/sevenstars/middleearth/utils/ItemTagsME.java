@@ -46,6 +46,11 @@ public class ItemTagsME {
     public static TagKey<Item> DIRT = TagKey.of(RegistryKeys.ITEM, Identifier.of("dirt"));
     public static TagKey<Item> SACKS = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("sacks"));
 
+    public static TagKey<Item> TIN_ORES = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("tin_ores"));
+    public static TagKey<Item> LEAD_ORES = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("lead_ores"));
+    public static TagKey<Item> SILVER_ORES = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("silver_ores"));
+    public static TagKey<Item> MITHRIL_ORES = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("mithril_ores"));
+
     public static TagKey<Item> HORSE_ARMORS = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("horse_armor"));
     public static TagKey<Item> WARG_ARMORS = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("warg_armor"));
 

@@ -1,6 +1,7 @@
 package net.sevenstars.middleearth.datageneration.providers.tags;
 
 import net.sevenstars.middleearth.features.smithing.SmithingItems;
+import net.sevenstars.middleearth.features.sounding.SoundingItems;
 
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
@@ -11,16 +12,18 @@ import net.minecraft.item.RangedWeaponItem;
 import net.minecraft.item.Items;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.registry.tag.BlockTags;
+import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.block.registration.DecorativeBlockRegistryME;
-import net.sevenstars.middleearth.block.registration.OreStoneSetRegistryME;
 import net.sevenstars.middleearth.features.building.StoneBlockSetRegistryME;
 import net.sevenstars.middleearth.features.smithing.datagen.HotMetalsModel;
 import net.sevenstars.middleearth.datageneration.content.models.SimpleDyeableItemModel;
 import net.sevenstars.middleearth.datageneration.content.tags.*;
 import net.sevenstars.middleearth.item.*;
+import net.sevenstars.middleearth.utils.BlockTagsME;
 import net.sevenstars.middleearth.utils.ItemTagsME;
 import net.sevenstars.of_beasts_and_wild_things.item.ItemsWT;
 
@@ -30,8 +33,8 @@ import java.util.concurrent.CompletableFuture;
 
 public class ItemTagProvider extends FabricTagProvider.ItemTagProvider {
 
-    public ItemTagProvider(FabricDataOutput output, CompletableFuture<RegistryWrapper.WrapperLookup> registriesFuture) {
-        super(output, registriesFuture);
+    public ItemTagProvider(FabricDataOutput output, CompletableFuture<RegistryWrapper.WrapperLookup> registriesFuture, BlockTagProvider blockTags) {
+        super(output, registriesFuture, blockTags);
     }
 
     @Override
@@ -52,11 +55,6 @@ public class ItemTagProvider extends FabricTagProvider.ItemTagProvider {
         var characterHideBeard = valueLookupBuilder(ItemTagsME.CHARACTER_HELMET_HIDE_BEARD);
         var characterShowEars = valueLookupBuilder(ItemTagsME.CHARACTER_HELMET_SHOW_EARS);
 
-        TagKey<Item> iron_ores = TagKey.of(RegistryKeys.ITEM, Identifier.of("iron_ores"));
-        TagKey<Item> gold_ores = TagKey.of(RegistryKeys.ITEM, Identifier.of("gold_ores"));
-        TagKey<Item> copper_ores = TagKey.of(RegistryKeys.ITEM, Identifier.of("copper_ores"));
-        TagKey<Item> coal_ores = TagKey.of(RegistryKeys.ITEM, Identifier.of("coal_ores"));
-
         TagKey<Item> saplings = TagKey.of(RegistryKeys.ITEM, Identifier.of("saplings"));
         TagKey<Item> wooden_slabs = TagKey.of(RegistryKeys.ITEM, Identifier.of("wooden_slabs"));
         TagKey<Item> wooden_vertical_slabs = TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "wooden_vertical_slabs"));
@@ -75,10 +73,6 @@ public class ItemTagProvider extends FabricTagProvider.ItemTagProvider {
         TagKey<Item> ingot_shaping = TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "ingot_shaping"));
         TagKey<Item> nugget_shaping = TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "nugget_shaping"));
 
-        TagKey<Item> tin_ores = TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "tin_ores"));
-        TagKey<Item> lead_ores = TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "lead_ores"));
-        TagKey<Item> silver_ores = TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "silver_ores"));
-        TagKey<Item> mithril_ores = TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "mithril_ores"));
         TagKey<Item> shingles = TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "shingles"));
 
         TagKey<Item> mod_stripped_logs = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("mod_stripped_logs"));
@@ -116,6 +110,7 @@ public class ItemTagProvider extends FabricTagProvider.ItemTagProvider {
         valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of("minecraft", "enchantable/durability"))).add(ArmorTags.armors.toArray(new Item[0]));
         valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of("minecraft", "enchantable/durability"))).add(WeaponEnchants.weapons.toArray(new Item[0]));
         valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of("minecraft", "enchantable/durability"))).add(SmithingItems.smithingHammers.toArray(new Item[0]));
+        valueLookupBuilder(ItemTags.DURABILITY_ENCHANTABLE).add(SoundingItems.soundingHammers.toArray(new Item[0]));
         valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of("minecraft", "enchantable/durability"))).add(Crossbows.crossbows.toArray(new Item[0]));
         valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of("minecraft", "enchantable/vanishing"))).add(ArmorTags.armors.toArray(new Item[0]));
         valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of("minecraft", "enchantable/vanishing"))).add(WeaponEnchants.weapons.toArray(new Item[0]));
@@ -288,40 +283,14 @@ public class ItemTagProvider extends FabricTagProvider.ItemTagProvider {
         characterHideBeard.add(EquipmentItemsME.CLOSED_MAIL_COIF);
         characterHideBeard.add(EquipmentItemsME.KETTLE_HAT_WITH_CLOSED_COIF);
 
-        for (OreStoneSetRegistryME.OreRockSet set : OreStoneSetRegistryME.sets) {
-            if(set.coal_ore() != null) {
-                valueLookupBuilder(coal_ores)
-                        .add(set.coal_ore().asItem());
-            }
-            if(set.copper_ore() != null) {
-                valueLookupBuilder(copper_ores)
-                        .add(set.copper_ore().asItem());
-            }
-            if(set.tin_ore() != null) {
-                valueLookupBuilder(tin_ores)
-                        .add(set.tin_ore().asItem());
-            }
-            if(set.lead_ore() != null) {
-                valueLookupBuilder(lead_ores)
-                        .add(set.lead_ore().asItem());
-            }
-            if(set.silver_ore() != null) {
-                valueLookupBuilder(silver_ores)
-                        .add(set.silver_ore().asItem());
-            }
-            if(set.gold_ore() != null) {
-                valueLookupBuilder(gold_ores)
-                        .add(set.gold_ore().asItem());
-            }
-            if(set.iron_ore() != null) {
-                valueLookupBuilder(iron_ores)
-                        .add(set.iron_ore().asItem());
-            }
-            if(set.mithril_ore() != null) {
-                valueLookupBuilder(mithril_ores)
-                        .add(set.mithril_ore().asItem());
-            }
-        }
+        copy(BlockTags.COAL_ORES, ItemTags.COAL_ORES);
+        copy(BlockTags.COPPER_ORES, ItemTags.COPPER_ORES);
+        copy(BlockTagsME.TIN_ORES, ItemTagsME.TIN_ORES);
+        copy(BlockTagsME.LEAD_ORES, ItemTagsME.LEAD_ORES);
+        copy(BlockTagsME.SILVER_ORES, ItemTagsME.SILVER_ORES);
+        copy(BlockTags.GOLD_ORES, ItemTags.GOLD_ORES);
+        copy(BlockTags.IRON_ORES, ItemTags.IRON_ORES);
+        copy(BlockTagsME.MITHRIL_ORES, ItemTagsME.MITHRIL_ORES);
 
         // Warg armor has a tinted icon, but no texture that shows a dye on the warg
         List<Item> wargArmors = List.of(EquipmentItemsME.WARG_LEATHER_ARMOR, EquipmentItemsME.WARG_REINFORCED_LEATHER_ARMOR, EquipmentItemsME.WARG_MORDOR_MAIL_ARMOR);
